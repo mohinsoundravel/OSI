@@ -1,0 +1,39 @@
+{
+ "schema": 1,
+ "fetchedAt": "2026-12-05T14:37:19.557Z",
+ "source": "AISStream.io",
+ "heardThisRun": 0,
+ "messages": 1,
+ "fields": [
+  "mmsi",
+  "name",
+  "lat",
+  "lng",
+  "sog",
+  "cog",
+  "heading",
+  "type",
+  "status",
+  "time",
+  "destination",
+  "callsign",
+  "lengthM"
+ ],
+ "ships": [
+  [
+   567989898,
+   "P.TANCHAI 11",
+   8.24492,
+   98.20467166666667,
+   3.2,
+   213.5,
+   null,
+   null,
+   0,
+   1796480560,
+   "",
+   "",
+   null
+  ]
+ ]
+}

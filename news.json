@@ -1,0 +1,21 @@
+{
+ "schema": 1,
+ "fetchedAt": "2026-12-05T16:07:19.563Z",
+ "source": "GDELT DOC 2.0 (headlines, unverified)",
+ "items": [
+  {
+   "id": "578db429e679",
+   "title": "Two arrested for robbing tempo passengers after police encounter in Azamgarh | Varanasi News",
+   "url": "https://timesofindia.indiatimes.com/city/varanasi/two-arrested-for-robbing-tempo-passengers-after-police-encounter-in-azamgarh/articleshow/136432626.cms",
+   "domain": "timesofindia.indiatimes.com",
+   "at": "2026-12-04T02:30:00Z",
+   "category": "security",
+   "place": "Varanasi",
+   "state": "Uttar Pradesh",
+   "precision": "city",
+   "lat": 25.32,
+   "lng": 82.97,
+   "sources": 1
+  }
+ ]
+}
