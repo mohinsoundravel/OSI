@@ -1,0 +1,8574 @@
+{
+ "httpCache": {
+  "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson": {
+   "lastModified": "Sun, 06 Dec 2026 17:37:16 GMT",
+   "hash": "33da611731bd6276b93945af0bd623429569b5ae5b8593d78ffe8ed22040fda6"
+  },
+  "https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml": {
+   "hash": "1131e7656714885067ab2d00e1fb82a0e074b72d0b4bc8f60126642c3bd1ee14"
+  },
+  "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=EQ;TC;FL;VO;DR;WF&alertlevel=Orange;Red&pageSize=100": {
+   "hash": "50f62e8535a3265b8299f14ffde4b16bee03c2ecb01134b8dbfbc7939000256f"
+  }
+ },
+ "health": {
+  "sachet": {
+   "failures": 0,
+   "lastOk": "2026-12-06T17:37:22.199Z",
+   "error": null,
+   "lastError": "2026-12-06T16:52:23.421Z"
+  },
+  "rivers": {
+   "failures": 0,
+   "lastOk": "2026-12-06T17:37:22.199Z",
+   "error": null,
+   "lastError": "2026-12-06T05:37:18.510Z"
+  },
+  "heat": {
+   "failures": 0,
+   "lastOk": "2026-12-06T17:37:22.199Z",
+   "error": null,
+   "lastError": "2026-12-05T16:52:24.906Z",
+   "degradedNotified": false
+  },
+  "gdacs": {
+   "failures": 0,
+   "error": null,
+   "lastError": "2026-12-05T13:07:19.663Z",
+   "lastOk": "2026-12-06T17:37:22.199Z",
+   "degradedNotified": false
+  },
+  "quakes": {
+   "failures": 0,
+   "lastOk": "2026-12-06T17:37:22.199Z",
+   "error": null
+  },
+  "flights": {
+   "failures": 0,
+   "lastOk": "2026-12-06T17:37:22.199Z",
+   "error": null
+  },
+  "satellites": {
+   "failures": 0,
+   "error": null,
+   "lastError": "2026-10-23T16:25:28.034Z",
+   "lastOk": "2026-12-06T17:37:22.199Z"
+  },
+  "reservoirs": {
+   "failures": 0,
+   "lastOk": "2026-12-06T17:37:22.199Z",
+   "error": null,
+   "lastError": "2026-12-02T22:52:28.734Z"
+  },
+  "ships": {
+   "failures": 2,
+   "lastOk": "2026-12-06T17:07:20.031Z",
+   "error": "websocket connect timeout",
+   "lastError": "2026-12-06T17:37:22.199Z"
+  },
+  "rain": {
+   "failures": 0,
+   "lastOk": "2026-12-06T17:37:22.199Z",
+   "error": null,
+   "lastError": "2026-12-04T10:07:22.568Z",
+   "degradedNotified": false
+  },
+  "cyclones": {
+   "failures": 0,
+   "lastOk": "2026-12-06T17:37:22.199Z",
+   "error": null,
+   "lastError": "2026-12-05T13:22:25.767Z",
+   "degradedNotified": false
+  },
+  "sea": {
+   "failures": 0,
+   "lastOk": "2026-12-06T17:37:22.199Z",
+   "error": null,
+   "lastError": "2026-12-05T09:52:28.080Z"
+  },
+  "fires": {
+   "failures": 0,
+   "lastOk": "2026-12-06T17:37:22.199Z",
+   "error": null,
+   "lastError": "2026-12-03T15:52:25.857Z"
+  },
+  "news": {
+   "failures": 0,
+   "lastOk": "2026-12-06T17:37:22.199Z",
+   "error": null,
+   "lastError": "2026-12-06T12:37:22.118Z"
+  },
+  "aircraft": {
+   "failures": 0,
+   "lastOk": "2026-12-06T17:37:22.199Z",
+   "error": null,
+   "lastError": "2026-12-04T16:37:21.522Z"
+  }
+ },
+ "notified": {
+  "reservoir:krishnagiri:full:medium": 1796578642199,
+  "squawk:8015e3:7700": 1796542641730
+ },
+ "quakesSnapshot": [
+  {
+   "id": "us6000ug4m",
+   "mag": 4.7,
+   "place": "Antarctic Peninsula",
+   "time": 1796573868233,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ug4m",
+   "lng": -62.0425,
+   "lat": -64.822,
+   "depthKm": 10
+  },
+  {
+   "id": "us6000ug40",
+   "mag": 4.6,
+   "place": "52 km NNW of Pante Makasar, Timor Leste",
+   "time": 1796565044061,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ug40",
+   "lng": 124.1377,
+   "lat": -8.7882,
+   "depthKm": 126.504
+  },
+  {
+   "id": "us6000ug3n",
+   "mag": 5.2,
+   "place": "249 km ESE of Tadine, New Caledonia",
+   "time": 1796561258883,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ug3n",
+   "lng": 170.2432,
+   "lat": -22.0207,
+   "depthKm": 10
+  },
+  {
+   "id": "us6000ug3j",
+   "mag": 5.6,
+   "place": "D'Entrecasteaux Islands region",
+   "time": 1796559693670,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ug3j",
+   "lng": 154.1799,
+   "lat": -9.8918,
+   "depthKm": 10
+  },
+  {
+   "id": "us6000ug3i",
+   "mag": 4.9,
+   "place": "D'Entrecasteaux Islands region",
+   "time": 1796559468594,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ug3i",
+   "lng": 154.1613,
+   "lat": -10.0884,
+   "depthKm": 10
+  },
+  {
+   "id": "us6000ug3f",
+   "mag": 4.8,
+   "place": "D'Entrecasteaux Islands region",
+   "time": 1796557227895,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ug3f",
+   "lng": 154.4747,
+   "lat": -9.7111,
+   "depthKm": 10
+  },
+  {
+   "id": "us6000ug3a",
+   "mag": 4.8,
+   "place": "Fiji region",
+   "time": 1796551206288,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ug3a",
+   "lng": -179.8082,
+   "lat": -21.7993,
+   "depthKm": 587.511
+  },
+  {
+   "id": "us6000ug36",
+   "mag": 4.6,
+   "place": "293 km SW of Gizo, Solomon Islands",
+   "time": 1796548344603,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ug36",
+   "lng": 154.8414,
+   "lat": -9.8613,
+   "depthKm": 10
+  },
+  {
+   "id": "us6000ug32",
+   "mag": 4.2,
+   "place": "21 km ENE of La Playa, Mexico",
+   "time": 1796546548447,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ug32",
+   "lng": -109.4659,
+   "lat": 23.1023,
+   "depthKm": 10
+  },
+  {
+   "id": "us6000ug2p",
+   "mag": 4.5,
+   "place": "101 km N of Baukau, Timor Leste",
+   "time": 1796541349423,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ug2p",
+   "lng": 126.4171,
+   "lat": -7.5563,
+   "depthKm": 13.904
+  },
+  {
+   "id": "us6000ug1q",
+   "mag": 5.6,
+   "place": "108 km NNE of Bangkalan, Indonesia",
+   "time": 1796536999431,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ug1q",
+   "lng": 113.084,
+   "lat": -6.1264,
+   "depthKm": 588.668
+  },
+  {
+   "id": "us6000ug1u",
+   "mag": 4.1,
+   "place": "285 km ESE of Attu Station, Alaska",
+   "time": 1796535195142,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ug1u",
+   "lng": 176.9008,
+   "lat": 51.6635,
+   "depthKm": 10
+  },
+  {
+   "id": "aka2026ychaxe",
+   "mag": 4.2,
+   "place": "29 km S of Circle, Alaska",
+   "time": 1796521712282,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026ychaxe",
+   "lng": -143.957,
+   "lat": 65.563,
+   "depthKm": 5
+  },
+  {
+   "id": "us6000ug0b",
+   "mag": 4.1,
+   "place": "92 km WSW of Sarupathar, India",
+   "time": 1796511310097,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ug0b",
+   "lng": 95.929,
+   "lat": 25.9402,
+   "depthKm": 95.917
+  },
+  {
+   "id": "us6000ug08",
+   "mag": 4.5,
+   "place": "92 km SW of Modisi, Indonesia",
+   "time": 1796509426613,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ug08",
+   "lng": 123.7545,
+   "lat": -0.0184,
+   "depthKm": 123.138
+  },
+  {
+   "id": "us6000ug01",
+   "mag": 4.4,
+   "place": "13 km WSW of Yablochnyy, Russia",
+   "time": 1796507757731,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ug01",
+   "lng": 141.8845,
+   "lat": 47.1105,
+   "depthKm": 10
+  },
+  {
+   "id": "us6000ug04",
+   "mag": 4.7,
+   "place": "88 km NW of Campo Verde, Peru",
+   "time": 1796507739475,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ug04",
+   "lng": -75.459,
+   "lat": -8.0127,
+   "depthKm": 10
+  },
+  {
+   "id": "us6000ufzs",
+   "mag": 4.2,
+   "place": "52 km NNE of Calama, Chile",
+   "time": 1796505897836,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufzs",
+   "lng": -68.7375,
+   "lat": -22.0107,
+   "depthKm": 130.245
+  },
+  {
+   "id": "us6000ufzl",
+   "mag": 4.6,
+   "place": "103 km NNE of Tatsugō, Japan",
+   "time": 1796502518763,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufzl",
+   "lng": 129.9919,
+   "lat": 29.3134,
+   "depthKm": 74.381
+  },
+  {
+   "id": "us6000ufz5",
+   "mag": 4.8,
+   "place": "south of the Kermadec Islands",
+   "time": 1796498557150,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufz5",
+   "lng": -178.2411,
+   "lat": -32.3153,
+   "depthKm": 10
+  },
+  {
+   "id": "us6000ufys",
+   "mag": 4.3,
+   "place": "19 km W of Ashkāsham, Afghanistan",
+   "time": 1796495984382,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufys",
+   "lng": 71.317,
+   "lat": 36.6771,
+   "depthKm": 161.632
+  }
+ ],
+ "initialized": true,
+ "schema": 4,
+ "gdacsSnapshot": [],
+ "sachetActive": {},
+ "sachetSeen": {
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796023700233038": 1796024241388,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796023892419038": 1796024241388,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796085430849036": 1796086348296,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796085432555036": 1796086348296,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796107514979036": 1796107946362,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796107517096024": 1796107946362,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796107515452036": 1796107946362,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796107228123038": 1796107946362,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796107077609038": 1796107946362,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796112671385007": 1796113345319,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796132687644029": 1796134042240,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796142102069041": 1796142145891,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796142100211007": 1796142145891,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796142099318007": 1796142145891,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796142299019029": 1796143041471,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796154415548007": 1796154744821,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796154265107041": 1796154744821,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796154262424007": 1796154744821,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796164474076007": 1796164640829,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796164472865007": 1796164640829,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796174100698041": 1796174545504,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796174097182007": 1796174545504,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796193360656008": 1796193439007,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796195073074038": 1796195246556,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796196020734008": 1796196144131,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796195770116008": 1796196144131,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796195635084008": 1796196144131,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796199216259008": 1796199745562,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796199917025008": 1796200643962,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796199840594008": 1796200643962,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796199745108008": 1796200643962,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796203265329008": 1796203351267,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796203886923008": 1796204240371,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796208186322007": 1796208751235,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796218230094007": 1796218641335,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796220030911006": 1796220442698,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796223654729040": 1796224042919,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796228076667007": 1796228550820,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796240017419007": 1796240241597,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796266813396041": 1796267243617,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796266810466007": 1796267243617,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1795654079613009": 1796267243617,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796280684385040": 1796281641586,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1795672520334028": 1796281641586,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1795667734587041": 1796281641586,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1795667731353007": 1796281641586,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796285102172041": 1796285240750,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796285098964007": 1796285240750
+ },
+ "flightsFetchedAt": "2026-12-06T17:22:23.626Z",
+ "squawkSnapshot": [
+  {
+   "icao24": "a2b3a2",
+   "callsign": "SWA4045",
+   "country": "United States",
+   "lat": 38.696,
+   "lng": -121.594,
+   "baroAltM": null,
+   "onGround": 1,
+   "velocity": 0,
+   "track": 183,
+   "verticalRate": null,
+   "squawk": "7500",
+   "positionTime": 1796577737
+  },
+  {
+   "icao24": "0d0df4",
+   "callsign": "XBJMV",
+   "country": "Mexico",
+   "lat": 18.735,
+   "lng": -98.747,
+   "baroAltM": 2195,
+   "onGround": 0,
+   "velocity": 48.8,
+   "track": 138,
+   "verticalRate": 0,
+   "squawk": "7600",
+   "positionTime": 1796577739
+  }
+ ],
+ "tleFetchedAt": "2026-12-06T17:07:20.031Z",
+ "reservoirs": {
+  "current": {
+   "date": "2026-12-06",
+   "items": [
+    {
+     "id": "mettur",
+     "label": "METTUR",
+     "fullFt": 120,
+     "levelFt": 62.96,
+     "inflow": 2010,
+     "outflow": 1003
+    },
+    {
+     "id": "krs",
+     "label": "Krishna Raja Sagar",
+     "fullFt": 124.8,
+     "levelFt": 89.86,
+     "inflow": 637,
+     "outflow": 4296
+    },
+    {
+     "id": "kabini",
+     "label": "Kabini",
+     "fullFt": 65,
+     "levelFt": 49.35,
+     "inflow": 225,
+     "outflow": 1096
+    },
+    {
+     "id": "harangi",
+     "label": "Harangi",
+     "fullFt": 129,
+     "levelFt": 105.45,
+     "inflow": 142,
+     "outflow": 900
+    },
+    {
+     "id": "hemavathy",
+     "label": "Hemavathy",
+     "fullFt": 117,
+     "levelFt": 90.96,
+     "inflow": 58,
+     "outflow": 330
+    },
+    {
+     "id": "bhavanisagar",
+     "label": "BHAVANISAGAR",
+     "fullFt": 105,
+     "levelFt": 82.26,
+     "inflow": 676,
+     "outflow": 457
+    },
+    {
+     "id": "amaravathi",
+     "label": "AMARAVATHI*",
+     "fullFt": 90,
+     "levelFt": 62.6,
+     "inflow": 105,
+     "outflow": null
+    },
+    {
+     "id": "periyar",
+     "label": "Periyar**",
+     "fullFt": 152,
+     "levelFt": 119.55,
+     "inflow": 883,
+     "outflow": 755
+    },
+    {
+     "id": "vaigai",
+     "label": "Vaigai",
+     "fullFt": 71,
+     "levelFt": 50.92,
+     "inflow": 529,
+     "outflow": 766
+    },
+    {
+     "id": "papanasam",
+     "label": "Papanasam (TN EB Dam)",
+     "fullFt": 143,
+     "levelFt": 85.7,
+     "inflow": 799,
+     "outflow": 405
+    },
+    {
+     "id": "manimuthar",
+     "label": "Manimuthar",
+     "fullFt": 118,
+     "levelFt": 79.15,
+     "inflow": 610,
+     "outflow": 5
+    },
+    {
+     "id": "pechiparai",
+     "label": "Pechiparai",
+     "fullFt": 48,
+     "levelFt": 31.32,
+     "inflow": 459,
+     "outflow": 423
+    },
+    {
+     "id": "perunchani",
+     "label": "Perunchani",
+     "fullFt": 77,
+     "levelFt": 47.35,
+     "inflow": 43,
+     "outflow": 150
+    },
+    {
+     "id": "krishnagiri",
+     "label": "Krishnagiri",
+     "fullFt": 52,
+     "levelFt": 50.25,
+     "inflow": 372,
+     "outflow": 310
+    },
+    {
+     "id": "sathanur",
+     "label": "Sathanur",
+     "fullFt": 119,
+     "levelFt": 103.1,
+     "inflow": null,
+     "outflow": null
+    },
+    {
+     "id": "sholayar",
+     "label": "Sholayar",
+     "fullFt": 160,
+     "levelFt": 52.52,
+     "inflow": 119,
+     "outflow": 20
+    },
+    {
+     "id": "parambikulam",
+     "label": "Parambikulam",
+     "fullFt": 72,
+     "levelFt": 44.04,
+     "inflow": 130,
+     "outflow": 1270
+    },
+    {
+     "id": "aliyar",
+     "label": "Aliyar",
+     "fullFt": 120,
+     "levelFt": 64.15,
+     "inflow": 306,
+     "outflow": 300
+    },
+    {
+     "id": "thirumurthy",
+     "label": "Thirumurthy",
+     "fullFt": 60,
+     "levelFt": 38.85,
+     "inflow": 881,
+     "outflow": 1030
+    }
+   ]
+  },
+  "previous": {
+   "date": "2026-12-05",
+   "items": [
+    {
+     "id": "mettur",
+     "label": "METTUR",
+     "fullFt": 120,
+     "levelFt": 62.86,
+     "inflow": 2462,
+     "outflow": 1003
+    },
+    {
+     "id": "krs",
+     "label": "Krishna Raja Sagar",
+     "fullFt": 124.8,
+     "levelFt": 90.4,
+     "inflow": 1021,
+     "outflow": 5703
+    },
+    {
+     "id": "kabini",
+     "label": "Kabini",
+     "fullFt": 65,
+     "levelFt": 49.52,
+     "inflow": 217,
+     "outflow": 1033
+    },
+    {
+     "id": "harangi",
+     "label": "Harangi",
+     "fullFt": 129,
+     "levelFt": 106.11,
+     "inflow": 118,
+     "outflow": 1273
+    },
+    {
+     "id": "hemavathy",
+     "label": "Hemavathy",
+     "fullFt": 117,
+     "levelFt": 91.01,
+     "inflow": 56,
+     "outflow": 330
+    },
+    {
+     "id": "bhavanisagar",
+     "label": "BHAVANISAGAR",
+     "fullFt": 105,
+     "levelFt": 82.24,
+     "inflow": 836,
+     "outflow": 432
+    },
+    {
+     "id": "amaravathi",
+     "label": "AMARAVATHI*",
+     "fullFt": 90,
+     "levelFt": 62.47,
+     "inflow": 127,
+     "outflow": null
+    },
+    {
+     "id": "periyar",
+     "label": "Periyar**",
+     "fullFt": 152,
+     "levelFt": 119.5,
+     "inflow": 568,
+     "outflow": 778
+    },
+    {
+     "id": "vaigai",
+     "label": "Vaigai",
+     "fullFt": 71,
+     "levelFt": 51.08,
+     "inflow": 590,
+     "outflow": 766
+    },
+    {
+     "id": "papanasam",
+     "label": "Papanasam (TN EB Dam)",
+     "fullFt": 143,
+     "levelFt": 85.1,
+     "inflow": 2010,
+     "outflow": 405
+    },
+    {
+     "id": "manimuthar",
+     "label": "Manimuthar",
+     "fullFt": 118,
+     "levelFt": 78.38,
+     "inflow": 1228,
+     "outflow": 25
+    },
+    {
+     "id": "pechiparai",
+     "label": "Pechiparai",
+     "fullFt": 48,
+     "levelFt": 31.3,
+     "inflow": 555,
+     "outflow": 423
+    },
+    {
+     "id": "perunchani",
+     "label": "Perunchani",
+     "fullFt": 77,
+     "levelFt": 47.6,
+     "inflow": 43,
+     "outflow": 150
+    },
+    {
+     "id": "krishnagiri",
+     "label": "Krishnagiri",
+     "fullFt": 52,
+     "levelFt": 50.2,
+     "inflow": 371,
+     "outflow": 310
+    },
+    {
+     "id": "sathanur",
+     "label": "Sathanur",
+     "fullFt": 119,
+     "levelFt": 103.1,
+     "inflow": null,
+     "outflow": null
+    },
+    {
+     "id": "sholayar",
+     "label": "Sholayar",
+     "fullFt": 160,
+     "levelFt": 52.14,
+     "inflow": 122,
+     "outflow": 20
+    },
+    {
+     "id": "parambikulam",
+     "label": "Parambikulam",
+     "fullFt": 72,
+     "levelFt": 44.9,
+     "inflow": 90,
+     "outflow": 1276
+    },
+    {
+     "id": "aliyar",
+     "label": "Aliyar",
+     "fullFt": 120,
+     "levelFt": 64.15,
+     "inflow": 227,
+     "outflow": 300
+    },
+    {
+     "id": "thirumurthy",
+     "label": "Thirumurthy",
+     "fullFt": 60,
+     "levelFt": 39.26,
+     "inflow": 881,
+     "outflow": 1008
+    }
+   ]
+  }
+ },
+ "reservoirsFetchedAt": "2026-12-06T17:22:23.626Z",
+ "ships": {
+  "417222424": {
+   "lat": 6.959918333333333,
+   "lng": 79.85505666666667,
+   "sog": 1.1,
+   "cog": 85.7,
+   "heading": null,
+   "status": 0,
+   "time": 1796572361792,
+   "name": ""
+  },
+  "567000416": {
+   "lat": 8.17017,
+   "lng": 98.34105500000001,
+   "sog": 0,
+   "cog": 246.2,
+   "heading": null,
+   "status": null,
+   "time": 1796572351830,
+   "name": ""
+  },
+  "567001279": {
+   "lat": 8.170005,
+   "lng": 98.34077666666667,
+   "sog": 0,
+   "cog": 99.2,
+   "heading": null,
+   "status": null,
+   "time": 1796576854839,
+   "name": ""
+  }
+ },
+ "shipStatic": {
+  "227901850": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "FAF8756",
+   "lengthM": 13,
+   "seen": 1796521043920
+  },
+  "232051435": {
+   "name": "BEAUTE",
+   "type": 37,
+   "destination": "PHUKET YACHT HAVEN",
+   "callsign": "MOLN8",
+   "lengthM": 36,
+   "seen": 1796564244319
+  },
+  "265036060": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "SFE4951",
+   "lengthM": 17,
+   "seen": 1796572342502
+  },
+  "319646000": {
+   "name": "PARAFFIN",
+   "type": 37,
+   "destination": "PHUKET",
+   "callsign": "ZCGG8",
+   "lengthM": 60,
+   "seen": 1796546238339
+  },
+  "319973000": {
+   "name": "PURSUIT",
+   "type": 37,
+   "destination": "PYH",
+   "callsign": "ZGEM3",
+   "lengthM": 50,
+   "seen": 1796554642150
+  },
+  "352745000": {
+   "name": "SOL FORTUNE",
+   "type": 79,
+   "destination": "IN CCU",
+   "callsign": "3FSC6",
+   "lengthM": 150,
+   "seen": 1796576840031
+  },
+  "503128430": {
+   "name": "MARATHON LADY",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1796572342502
+  },
+  "503170520": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "863894",
+   "lengthM": 14,
+   "seen": 1796564244319
+  },
+  "518100325": {
+   "name": "ABSINTHE",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1796564244319
+  },
+  "518100604": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "E5U3518",
+   "lengthM": 32,
+   "seen": 1796524971741
+  },
+  "518784000": {
+   "name": "M/Y HAPPY DAYS",
+   "type": 37,
+   "destination": "PHUKET",
+   "callsign": "E5U2731",
+   "lengthM": 34,
+   "seen": 1796535438510
+  },
+  "518999800": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "E5U5780",
+   "lengthM": 20,
+   "seen": 1796490442944
+  },
+  "533130577": {
+   "name": "LIBERTY 2",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1796572342502
+  },
+  "533132718": {
+   "name": "PAW",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1796521043920
+  },
+  "533133514": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "ZEFIR",
+   "lengthM": 14,
+   "seen": 1796560642118
+  },
+  "540017720": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "",
+   "lengthM": 16,
+   "seen": 1796490442944
+  },
+  "567001279": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "HSB6147",
+   "lengthM": 12,
+   "seen": 1796555242007
+  },
+  "567006735": {
+   "name": "",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1796487745797
+  },
+  "567007068": {
+   "name": "ANASTASSIA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1796551638979
+  },
+  "567007403": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "HSB9761",
+   "lengthM": 27,
+   "seen": 1796532742973
+  },
+  "567007643": {
+   "name": "ELLE BLUE BIRD",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1796564244319
+  },
+  "567007744": {
+   "name": "ELECTRIC E-MOTION",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1796512943088
+  },
+  "567007782": {
+   "name": "CHAITRAKAN 4",
+   "type": 30,
+   "destination": "",
+   "callsign": "",
+   "lengthM": 20,
+   "seen": 1796000063240
+  },
+  "567300710": {
+   "name": "",
+   "type": 60,
+   "destination": "",
+   "callsign": "HSB0710",
+   "lengthM": 27,
+   "seen": 1796532742973
+  }
+ },
+ "reservoirHistoryGaps": [
+  "2026-09-27",
+  "2026-10-04",
+  "2026-10-17",
+  "2026-10-31",
+  "2026-11-01"
+ ],
+ "rainSnapshot": [
+  {
+   "id": "ariyalur",
+   "name": "Ariyalur",
+   "state": "Tamil Nadu",
+   "lat": 11.14,
+   "lng": 79.08,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "chengalpattu",
+   "name": "Chengalpattu",
+   "state": "Tamil Nadu",
+   "lat": 12.69,
+   "lng": 79.98,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.3,
+   "next72": 0.1,
+   "peakMm": 0.1,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "chennai",
+   "name": "Chennai",
+   "state": "Tamil Nadu",
+   "lat": 13.08,
+   "lng": 80.27,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.1,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "coimbatore",
+   "name": "Coimbatore",
+   "state": "Tamil Nadu",
+   "lat": 11.02,
+   "lng": 76.96,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.1,
+   "next72": 0.3,
+   "peakMm": 0.3,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "cuddalore",
+   "name": "Cuddalore",
+   "state": "Tamil Nadu",
+   "lat": 11.75,
+   "lng": 79.75,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.2,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "dharmapuri",
+   "name": "Dharmapuri",
+   "state": "Tamil Nadu",
+   "lat": 12.13,
+   "lng": 78.16,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.1,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "dindigul",
+   "name": "Dindigul",
+   "state": "Tamil Nadu",
+   "lat": 10.36,
+   "lng": 77.98,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0.2,
+   "peakMm": 0.2,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "erode",
+   "name": "Erode",
+   "state": "Tamil Nadu",
+   "lat": 11.34,
+   "lng": 77.72,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "kallakurichi",
+   "name": "Kallakurichi",
+   "state": "Tamil Nadu",
+   "lat": 11.74,
+   "lng": 78.96,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "kancheepuram",
+   "name": "Kancheepuram",
+   "state": "Tamil Nadu",
+   "lat": 12.83,
+   "lng": 79.7,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.6
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.6,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "kanniyakumari",
+   "name": "Kanniyakumari",
+   "state": "Tamil Nadu",
+   "lat": 8.18,
+   "lng": 77.41,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0.3
+    }
+   ],
+   "past24": 0,
+   "next72": 0.5,
+   "peakMm": 0.3,
+   "peakDate": "2026-12-08"
+  },
+  {
+   "id": "karur",
+   "name": "Karur",
+   "state": "Tamil Nadu",
+   "lat": 10.96,
+   "lng": 78.08,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "krishnagiri",
+   "name": "Krishnagiri",
+   "state": "Tamil Nadu",
+   "lat": 12.52,
+   "lng": 78.21,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "madurai",
+   "name": "Madurai",
+   "state": "Tamil Nadu",
+   "lat": 9.93,
+   "lng": 78.12,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "mayiladuthurai",
+   "name": "Mayiladuthurai",
+   "state": "Tamil Nadu",
+   "lat": 11.1,
+   "lng": 79.65,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0.2,
+   "peakMm": 0.2,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "nagapattinam",
+   "name": "Nagapattinam",
+   "state": "Tamil Nadu",
+   "lat": 10.77,
+   "lng": 79.84,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.6
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.6,
+   "next72": 0.3,
+   "peakMm": 0.3,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "namakkal",
+   "name": "Namakkal",
+   "state": "Tamil Nadu",
+   "lat": 11.22,
+   "lng": 78.17,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "nilgiris",
+   "name": "Nilgiris",
+   "state": "Tamil Nadu",
+   "lat": 11.41,
+   "lng": 76.7,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0.1,
+   "peakMm": 0.1,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "perambalur",
+   "name": "Perambalur",
+   "state": "Tamil Nadu",
+   "lat": 11.23,
+   "lng": 78.88,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "pudukkottai",
+   "name": "Pudukkottai",
+   "state": "Tamil Nadu",
+   "lat": 10.38,
+   "lng": 78.82,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "ramanathapuram",
+   "name": "Ramanathapuram",
+   "state": "Tamil Nadu",
+   "lat": 9.37,
+   "lng": 78.83,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0.8
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0.8,
+   "peakMm": 0.8,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "ranipet",
+   "name": "Ranipet",
+   "state": "Tamil Nadu",
+   "lat": 12.93,
+   "lng": 79.33,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.7
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.7,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "salem",
+   "name": "Salem",
+   "state": "Tamil Nadu",
+   "lat": 11.66,
+   "lng": 78.15,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "sivaganga",
+   "name": "Sivaganga",
+   "state": "Tamil Nadu",
+   "lat": 9.85,
+   "lng": 78.48,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "tenkasi",
+   "name": "Tenkasi",
+   "state": "Tamil Nadu",
+   "lat": 8.96,
+   "lng": 77.3,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 1
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.3,
+   "next72": 1.1,
+   "peakMm": 1,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "thanjavur",
+   "name": "Thanjavur",
+   "state": "Tamil Nadu",
+   "lat": 10.79,
+   "lng": 79.14,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "theni",
+   "name": "Theni",
+   "state": "Tamil Nadu",
+   "lat": 10.01,
+   "lng": 77.48,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "thoothukudi",
+   "name": "Thoothukudi",
+   "state": "Tamil Nadu",
+   "lat": 8.76,
+   "lng": 78.13,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.1,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "tiruchirappalli",
+   "name": "Tiruchirappalli",
+   "state": "Tamil Nadu",
+   "lat": 10.79,
+   "lng": 78.7,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "tirunelveli",
+   "name": "Tirunelveli",
+   "state": "Tamil Nadu",
+   "lat": 8.71,
+   "lng": 77.76,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.5
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.5,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "tirupathur",
+   "name": "Tirupathur",
+   "state": "Tamil Nadu",
+   "lat": 12.5,
+   "lng": 78.57,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "tiruppur",
+   "name": "Tiruppur",
+   "state": "Tamil Nadu",
+   "lat": 11.11,
+   "lng": 77.34,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "tiruvallur",
+   "name": "Tiruvallur",
+   "state": "Tamil Nadu",
+   "lat": 13.14,
+   "lng": 79.91,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.8
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.8,
+   "next72": 0.2,
+   "peakMm": 0.2,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "tiruvannamalai",
+   "name": "Tiruvannamalai",
+   "state": "Tamil Nadu",
+   "lat": 12.23,
+   "lng": 79.07,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "tiruvarur",
+   "name": "Tiruvarur",
+   "state": "Tamil Nadu",
+   "lat": 10.77,
+   "lng": 79.64,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 1.7
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.1,
+   "next72": 1.7,
+   "peakMm": 1.7,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "vellore",
+   "name": "Vellore",
+   "state": "Tamil Nadu",
+   "lat": 12.92,
+   "lng": 79.13,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "viluppuram",
+   "name": "Viluppuram",
+   "state": "Tamil Nadu",
+   "lat": 11.94,
+   "lng": 79.49,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.2,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "virudhunagar",
+   "name": "Virudhunagar",
+   "state": "Tamil Nadu",
+   "lat": 9.58,
+   "lng": 77.96,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "puducherry",
+   "name": "Puducherry",
+   "state": "Puducherry",
+   "lat": 11.94,
+   "lng": 79.81,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.2,
+   "next72": 0.2,
+   "peakMm": 0.2,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "karaikal",
+   "name": "Karaikal",
+   "state": "Puducherry",
+   "lat": 10.93,
+   "lng": 79.84,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.1,
+   "next72": 0.3,
+   "peakMm": 0.3,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "idukki",
+   "name": "Idukki",
+   "state": "Kerala",
+   "lat": 9.85,
+   "lng": 76.97,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 1.1
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0.2
+    }
+   ],
+   "past24": 0,
+   "next72": 1.3,
+   "peakMm": 1.1,
+   "peakDate": "2026-12-07"
+  },
+  {
+   "id": "palakkad",
+   "name": "Palakkad",
+   "state": "Kerala",
+   "lat": 10.78,
+   "lng": 76.65,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.2,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "thiruvananthapuram",
+   "name": "Thiruvananthapuram",
+   "state": "Kerala",
+   "lat": 8.52,
+   "lng": 76.94,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 1
+    }
+   ],
+   "past24": 0,
+   "next72": 1.2,
+   "peakMm": 1,
+   "peakDate": "2026-12-08"
+  },
+  {
+   "id": "kollam",
+   "name": "Kollam",
+   "state": "Kerala",
+   "lat": 8.89,
+   "lng": 76.61,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0.1
+    }
+   ],
+   "past24": 0,
+   "next72": 0.1,
+   "peakMm": 0.1,
+   "peakDate": "2026-12-08"
+  },
+  {
+   "id": "pathanamthitta",
+   "name": "Pathanamthitta",
+   "state": "Kerala",
+   "lat": 9.26,
+   "lng": 76.79,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0.2,
+   "peakMm": 0.2,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "kottayam",
+   "name": "Kottayam",
+   "state": "Kerala",
+   "lat": 9.59,
+   "lng": 76.52,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.4
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0.3
+    }
+   ],
+   "past24": 0.4,
+   "next72": 0.5,
+   "peakMm": 0.3,
+   "peakDate": "2026-12-08"
+  },
+  {
+   "id": "ernakulam",
+   "name": "Ernakulam",
+   "state": "Kerala",
+   "lat": 9.98,
+   "lng": 76.28,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0.6
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0.5
+    }
+   ],
+   "past24": 0,
+   "next72": 1.1,
+   "peakMm": 0.6,
+   "peakDate": "2026-12-07"
+  },
+  {
+   "id": "thrissur",
+   "name": "Thrissur",
+   "state": "Kerala",
+   "lat": 10.53,
+   "lng": 76.21,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "wayanad",
+   "name": "Wayanad",
+   "state": "Kerala",
+   "lat": 11.69,
+   "lng": 76.13,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "chamarajanagar",
+   "name": "Chamarajanagar",
+   "state": "Karnataka",
+   "lat": 11.92,
+   "lng": 76.94,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "mysuru",
+   "name": "Mysuru",
+   "state": "Karnataka",
+   "lat": 12.3,
+   "lng": 76.64,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "bengaluru-urban",
+   "name": "Bengaluru Urban",
+   "state": "Karnataka",
+   "lat": 12.97,
+   "lng": 77.59,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "kolar",
+   "name": "Kolar",
+   "state": "Karnataka",
+   "lat": 13.14,
+   "lng": 78.13,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "chittoor",
+   "name": "Chittoor",
+   "state": "Andhra Pradesh",
+   "lat": 13.22,
+   "lng": 79.1,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "tirupati",
+   "name": "Tirupati",
+   "state": "Andhra Pradesh",
+   "lat": 13.63,
+   "lng": 79.42,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0
+    }
+   ],
+   "past24": 0.2,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-06"
+  },
+  {
+   "id": "nellore",
+   "name": "Nellore",
+   "state": "Andhra Pradesh",
+   "lat": 14.44,
+   "lng": 79.99,
+   "days": [
+    {
+     "date": "2026-12-05",
+     "mm": 1
+    },
+    {
+     "date": "2026-12-06",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-07",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-08",
+     "mm": 0.1
+    }
+   ],
+   "past24": 1,
+   "next72": 0.2,
+   "peakMm": 0.1,
+   "peakDate": "2026-12-06"
+  }
+ ],
+ "rainFetchedAt": "2026-12-06T16:52:23.421Z",
+ "telegramCommandsVersion": 2,
+ "telegramOffset": 360264234,
+ "tleCatalog": 3,
+ "cycloneCache": {
+  "1001353": {
+   "episode": "17",
+   "geom": {
+    "track": [
+     {
+      "t": "2026-12-02T12:00:00.000Z",
+      "lng": 94.2,
+      "lat": -4.2,
+      "cat": "TD",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-02T18:00:00.000Z",
+      "lng": 93.3,
+      "lat": -4.7,
+      "cat": "TD",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-03T00:00:00.000Z",
+      "lng": 92.26,
+      "lat": -5.4,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-03T06:00:00.000Z",
+      "lng": 91.01,
+      "lat": -5.78,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-03T12:00:00.000Z",
+      "lng": 90.05,
+      "lat": -5.85,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-03T18:00:00.000Z",
+      "lng": 89.3,
+      "lat": -5.8,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-04T00:00:00.000Z",
+      "lng": 88.46,
+      "lat": -5.82,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-04T06:00:00.000Z",
+      "lng": 87.82,
+      "lat": -5.54,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-04T12:00:00.000Z",
+      "lng": 87.52,
+      "lat": -5.41,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-04T18:00:00.000Z",
+      "lng": 87.28,
+      "lat": -5.3,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-05T00:00:00.000Z",
+      "lng": 86.87,
+      "lat": -5.19,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-05T06:00:00.000Z",
+      "lng": 86.26,
+      "lat": -5.11,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-05T12:00:00.000Z",
+      "lng": 85.89,
+      "lat": -5,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-05T18:00:00.000Z",
+      "lng": 85.43,
+      "lat": -5.19,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-06T00:00:00.000Z",
+      "lng": 84.75,
+      "lat": -5.23,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-06T06:00:00.000Z",
+      "lng": 84.23,
+      "lat": -5,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-06T12:00:00.000Z",
+      "lng": 83.8,
+      "lat": -4.88,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-07T00:00:00.000Z",
+      "lng": 83.35,
+      "lat": -4.85,
+      "cat": "TS",
+      "forecast": true
+     },
+     {
+      "t": "2026-12-07T12:00:00.000Z",
+      "lng": 82.78,
+      "lat": -5.26,
+      "cat": "TS",
+      "forecast": true
+     },
+     {
+      "t": "2026-12-08T00:00:00.000Z",
+      "lng": 82.08,
+      "lat": -5.88,
+      "cat": "TS",
+      "forecast": true
+     },
+     {
+      "t": "2026-12-08T12:00:00.000Z",
+      "lng": 81.31,
+      "lat": -6.58,
+      "cat": "TS",
+      "forecast": true
+     },
+     {
+      "t": "2026-12-09T00:00:00.000Z",
+      "lng": 80.72,
+      "lat": -7.25,
+      "cat": "TS",
+      "forecast": true
+     },
+     {
+      "t": "2026-12-09T12:00:00.000Z",
+      "lng": 80.14,
+      "lat": -7.88,
+      "cat": "TS",
+      "forecast": true
+     },
+     {
+      "t": "2026-12-10T00:00:00.000Z",
+      "lng": 79.44,
+      "lat": -8.38,
+      "cat": "TS",
+      "forecast": true
+     },
+     {
+      "t": "2026-12-10T12:00:00.000Z",
+      "lng": 78.48,
+      "lat": -8.92,
+      "cat": "TS",
+      "forecast": true
+     },
+     {
+      "t": "2026-12-11T00:00:00.000Z",
+      "lng": 77.29,
+      "lat": -9.61,
+      "cat": "TS",
+      "forecast": true
+     },
+     {
+      "t": "2026-12-11T12:00:00.000Z",
+      "lng": 75.94,
+      "lat": -10.41,
+      "cat": null,
+      "forecast": true
+     }
+    ],
+    "cone": [
+     [
+      75.94,
+      -12.83
+     ],
+     [
+      76.11,
+      -12.82
+     ],
+     [
+      76.28,
+      -12.81
+     ],
+     [
+      76.45,
+      -12.78
+     ],
+     [
+      76.62,
+      -12.74
+     ],
+     [
+      76.78,
+      -12.68
+     ],
+     [
+      76.94,
+      -12.62
+     ],
+     [
+      77.09,
+      -12.55
+     ],
+     [
+      77.24,
+      -12.46
+     ],
+     [
+      77.39,
+      -12.37
+     ],
+     [
+      77.52,
+      -12.26
+     ],
+     [
+      79.78,
+      -10.35
+     ],
+     [
+      79.88,
+      -10.25
+     ],
+     [
+      81.24,
+      -8.86
+     ],
+     [
+      81.31,
+      -8.78
+     ],
+     [
+      81.37,
+      -8.7
+     ],
+     [
+      81.42,
+      -8.61
+     ],
+     [
+      82.2,
+      -7.11
+     ],
+     [
+      83.28,
+      -5.65
+     ],
+     [
+      83.61,
+      -5.2
+     ],
+     [
+      83.89,
+      -5.11
+     ],
+     [
+      83.9,
+      -5.11
+     ],
+     [
+      83.92,
+      -5.1
+     ],
+     [
+      83.93,
+      -5.09
+     ],
+     [
+      83.95,
+      -5.08
+     ],
+     [
+      83.96,
+      -5.07
+     ],
+     [
+      83.97,
+      -5.06
+     ],
+     [
+      83.99,
+      -5.05
+     ],
+     [
+      84,
+      -5.03
+     ],
+     [
+      84.01,
+      -5.02
+     ],
+     [
+      84.02,
+      -5
+     ],
+     [
+      84.03,
+      -4.99
+     ],
+     [
+      84.03,
+      -4.97
+     ],
+     [
+      84.04,
+      -4.96
+     ],
+     [
+      84.04,
+      -4.94
+     ],
+     [
+      84.05,
+      -4.92
+     ],
+     [
+      84.05,
+      -4.91
+     ],
+     [
+      84.05,
+      -4.89
+     ],
+     [
+      84.05,
+      -4.87
+     ],
+     [
+      84.05,
+      -4.85
+     ],
+     [
+      84.05,
+      -4.84
+     ],
+     [
+      84.04,
+      -4.82
+     ],
+     [
+      84.04,
+      -4.8
+     ],
+     [
+      84.03,
+      -4.79
+     ],
+     [
+      84.03,
+      -4.77
+     ],
+     [
+      84.02,
+      -4.75
+     ],
+     [
+      84.01,
+      -4.74
+     ],
+     [
+      84,
+      -4.73
+     ],
+     [
+      83.99,
+      -4.71
+     ],
+     [
+      83.97,
+      -4.7
+     ],
+     [
+      83.96,
+      -4.69
+     ],
+     [
+      83.95,
+      -4.68
+     ],
+     [
+      83.93,
+      -4.67
+     ],
+     [
+      83.92,
+      -4.66
+     ],
+     [
+      83.53,
+      -4.48
+     ],
+     [
+      83.51,
+      -4.46
+     ],
+     [
+      83.48,
+      -4.45
+     ],
+     [
+      83.45,
+      -4.45
+     ],
+     [
+      83.42,
+      -4.44
+     ],
+     [
+      83.39,
+      -4.44
+     ],
+     [
+      83.36,
+      -4.43
+     ],
+     [
+      83.34,
+      -4.43
+     ],
+     [
+      83.31,
+      -4.44
+     ],
+     [
+      83.28,
+      -4.44
+     ],
+     [
+      83.25,
+      -4.45
+     ],
+     [
+      83.22,
+      -4.45
+     ],
+     [
+      82.56,
+      -4.66
+     ],
+     [
+      82.52,
+      -4.68
+     ],
+     [
+      82.48,
+      -4.7
+     ],
+     [
+      82.44,
+      -4.72
+     ],
+     [
+      80.79,
+      -5.68
+     ],
+     [
+      80.73,
+      -5.72
+     ],
+     [
+      77.88,
+      -7.1
+     ],
+     [
+      75.1,
+      -8.14
+     ],
+     [
+      74.94,
+      -8.2
+     ],
+     [
+      74.79,
+      -8.27
+     ],
+     [
+      74.64,
+      -8.36
+     ],
+     [
+      74.49,
+      -8.45
+     ],
+     [
+      74.36,
+      -8.56
+     ],
+     [
+      74.23,
+      -8.67
+     ],
+     [
+      74.11,
+      -8.79
+     ],
+     [
+      74,
+      -8.92
+     ],
+     [
+      73.9,
+      -9.06
+     ],
+     [
+      73.81,
+      -9.2
+     ],
+     [
+      73.73,
+      -9.35
+     ],
+     [
+      73.66,
+      -9.5
+     ],
+     [
+      73.6,
+      -9.66
+     ],
+     [
+      73.55,
+      -9.82
+     ],
+     [
+      73.52,
+      -9.99
+     ],
+     [
+      73.49,
+      -10.16
+     ],
+     [
+      73.48,
+      -10.33
+     ],
+     [
+      73.48,
+      -10.49
+     ],
+     [
+      73.49,
+      -10.66
+     ],
+     [
+      73.52,
+      -10.83
+     ],
+     [
+      73.55,
+      -11
+     ],
+     [
+      73.6,
+      -11.16
+     ],
+     [
+      73.66,
+      -11.32
+     ],
+     [
+      73.73,
+      -11.47
+     ],
+     [
+      73.81,
+      -11.62
+     ],
+     [
+      73.9,
+      -11.76
+     ],
+     [
+      74,
+      -11.9
+     ],
+     [
+      74.11,
+      -12.03
+     ],
+     [
+      74.23,
+      -12.15
+     ],
+     [
+      74.36,
+      -12.26
+     ],
+     [
+      74.49,
+      -12.37
+     ],
+     [
+      74.64,
+      -12.46
+     ],
+     [
+      74.79,
+      -12.55
+     ],
+     [
+      74.94,
+      -12.62
+     ],
+     [
+      75.1,
+      -12.68
+     ],
+     [
+      75.26,
+      -12.74
+     ],
+     [
+      75.43,
+      -12.78
+     ],
+     [
+      75.6,
+      -12.81
+     ],
+     [
+      75.77,
+      -12.82
+     ],
+     [
+      75.94,
+      -12.83
+     ],
+     [
+      75.94,
+      -12.83
+     ]
+    ],
+    "swaths": {
+     "kmh60": [
+      [
+       75.94,
+       -11.49
+      ],
+      [
+       76.06,
+       -11.49
+      ],
+      [
+       76.17,
+       -11.47
+      ],
+      [
+       76.28,
+       -11.44
+      ],
+      [
+       76.39,
+       -11.4
+      ],
+      [
+       76.49,
+       -11.35
+      ],
+      [
+       79.03,
+       -9.86
+      ],
+      [
+       80.05,
+       -9.28
+      ],
+      [
+       80.14,
+       -9.21
+      ],
+      [
+       80.84,
+       -8.6
+      ],
+      [
+       81.47,
+       -7.92
+      ],
+      [
+       83.4,
+       -5.94
+      ],
+      [
+       84.08,
+       -5.57
+      ],
+      [
+       84.55,
+       -5.78
+      ],
+      [
+       84.61,
+       -5.8
+      ],
+      [
+       84.67,
+       -5.81
+      ],
+      [
+       84.73,
+       -5.81
+      ],
+      [
+       84.79,
+       -5.81
+      ],
+      [
+       85.51,
+       -5.77
+      ],
+      [
+       85.79,
+       -5.71
+      ],
+      [
+       85.93,
+       -5.78
+      ],
+      [
+       86,
+       -5.81
+      ],
+      [
+       86.08,
+       -5.84
+      ],
+      [
+       86.16,
+       -5.85
+      ],
+      [
+       86.82,
+       -5.94
+      ],
+      [
+       86.9,
+       -5.94
+      ],
+      [
+       86.97,
+       -5.93
+      ],
+      [
+       87.05,
+       -5.92
+      ],
+      [
+       87.13,
+       -5.89
+      ],
+      [
+       87.17,
+       -5.91
+      ],
+      [
+       87.21,
+       -5.98
+      ],
+      [
+       87.26,
+       -6.04
+      ],
+      [
+       87.32,
+       -6.1
+      ],
+      [
+       87.38,
+       -6.15
+      ],
+      [
+       87.44,
+       -6.19
+      ],
+      [
+       87.51,
+       -6.23
+      ],
+      [
+       87.59,
+       -6.25
+      ],
+      [
+       88.3,
+       -6.47
+      ],
+      [
+       88.37,
+       -6.48
+      ],
+      [
+       88.44,
+       -6.49
+      ],
+      [
+       89.32,
+       -6.47
+      ],
+      [
+       89.39,
+       -6.46
+      ],
+      [
+       89.46,
+       -6.45
+      ],
+      [
+       89.53,
+       -6.43
+      ],
+      [
+       90.62,
+       -6.52
+      ],
+      [
+       90.7,
+       -6.55
+      ],
+      [
+       90.78,
+       -6.58
+      ],
+      [
+       90.86,
+       -6.6
+      ],
+      [
+       90.95,
+       -6.61
+      ],
+      [
+       91.04,
+       -6.61
+      ],
+      [
+       91.13,
+       -6.61
+      ],
+      [
+       91.21,
+       -6.59
+      ],
+      [
+       91.3,
+       -6.56
+      ],
+      [
+       91.38,
+       -6.53
+      ],
+      [
+       91.45,
+       -6.49
+      ],
+      [
+       91.53,
+       -6.44
+      ],
+      [
+       91.59,
+       -6.38
+      ],
+      [
+       91.65,
+       -6.32
+      ],
+      [
+       91.71,
+       -6.25
+      ],
+      [
+       91.75,
+       -6.17
+      ],
+      [
+       91.79,
+       -6.09
+      ],
+      [
+       91.82,
+       -6.01
+      ],
+      [
+       91.84,
+       -5.92
+      ],
+      [
+       91.85,
+       -5.84
+      ],
+      [
+       91.85,
+       -5.75
+      ],
+      [
+       91.84,
+       -5.66
+      ],
+      [
+       91.82,
+       -5.58
+      ],
+      [
+       91.8,
+       -5.49
+      ],
+      [
+       91.76,
+       -5.41
+      ],
+      [
+       91.72,
+       -5.34
+      ],
+      [
+       91.67,
+       -5.27
+      ],
+      [
+       91.61,
+       -5.2
+      ],
+      [
+       91.55,
+       -5.14
+      ],
+      [
+       91.48,
+       -5.09
+      ],
+      [
+       91.4,
+       -5.04
+      ],
+      [
+       91.32,
+       -5.01
+      ],
+      [
+       91.24,
+       -4.98
+      ],
+      [
+       91.16,
+       -4.96
+      ],
+      [
+       91.07,
+       -4.95
+      ],
+      [
+       90.98,
+       -4.95
+      ],
+      [
+       90.89,
+       -4.95
+      ],
+      [
+       90.81,
+       -4.97
+      ],
+      [
+       90.72,
+       -5
+      ],
+      [
+       90.64,
+       -5.03
+      ],
+      [
+       90.57,
+       -5.07
+      ],
+      [
+       90.03,
+       -5.45
+      ],
+      [
+       89.59,
+       -5.2
+      ],
+      [
+       89.53,
+       -5.17
+      ],
+      [
+       89.46,
+       -5.15
+      ],
+      [
+       89.39,
+       -5.14
+      ],
+      [
+       89.32,
+       -5.13
+      ],
+      [
+       88.64,
+       -5.15
+      ],
+      [
+       88.15,
+       -4.87
+      ],
+      [
+       88.08,
+       -4.84
+      ],
+      [
+       88,
+       -4.81
+      ],
+      [
+       87.92,
+       -4.8
+      ],
+      [
+       87.85,
+       -4.79
+      ],
+      [
+       87.77,
+       -4.79
+      ],
+      [
+       87.69,
+       -4.8
+      ],
+      [
+       87.61,
+       -4.82
+      ],
+      [
+       87.54,
+       -4.84
+      ],
+      [
+       87.51,
+       -4.79
+      ],
+      [
+       87.46,
+       -4.73
+      ],
+      [
+       87.41,
+       -4.67
+      ],
+      [
+       87.35,
+       -4.62
+      ],
+      [
+       87.29,
+       -4.57
+      ],
+      [
+       87.22,
+       -4.53
+      ],
+      [
+       87.15,
+       -4.49
+      ],
+      [
+       87.08,
+       -4.47
+      ],
+      [
+       87,
+       -4.45
+      ],
+      [
+       86.34,
+       -4.36
+      ],
+      [
+       85.91,
+       -4.33
+      ],
+      [
+       85.84,
+       -4.33
+      ],
+      [
+       85.77,
+       -4.34
+      ],
+      [
+       85.71,
+       -4.36
+      ],
+      [
+       85.64,
+       -4.38
+      ],
+      [
+       85.58,
+       -4.41
+      ],
+      [
+       85.24,
+       -4.62
+      ],
+      [
+       84.09,
+       -4.28
+      ],
+      [
+       83.66,
+       -4.08
+      ],
+      [
+       83.58,
+       -4.05
+      ],
+      [
+       83.5,
+       -4.03
+      ],
+      [
+       83.41,
+       -4.02
+      ],
+      [
+       83.32,
+       -4.02
+      ],
+      [
+       83.23,
+       -4.02
+      ],
+      [
+       83.15,
+       -4.04
+      ],
+      [
+       83.06,
+       -4.07
+      ],
+      [
+       82.98,
+       -4.1
+      ],
+      [
+       82.32,
+       -4.47
+      ],
+      [
+       82.24,
+       -4.52
+      ],
+      [
+       82.16,
+       -4.58
+      ],
+      [
+       80.66,
+       -5.81
+      ],
+      [
+       80.59,
+       -5.88
+      ],
+      [
+       79.5,
+       -7.09
+      ],
+      [
+       76.74,
+       -8.67
+      ],
+      [
+       75.29,
+       -9.53
+      ],
+      [
+       75.2,
+       -9.6
+      ],
+      [
+       75.12,
+       -9.68
+      ],
+      [
+       75.05,
+       -9.77
+      ],
+      [
+       74.99,
+       -9.87
+      ],
+      [
+       74.93,
+       -9.97
+      ],
+      [
+       74.89,
+       -10.07
+      ],
+      [
+       74.86,
+       -10.18
+      ],
+      [
+       74.84,
+       -10.3
+      ],
+      [
+       74.84,
+       -10.41
+      ],
+      [
+       74.84,
+       -10.52
+      ],
+      [
+       74.86,
+       -10.64
+      ],
+      [
+       74.89,
+       -10.74
+      ],
+      [
+       74.93,
+       -10.85
+      ],
+      [
+       74.99,
+       -10.95
+      ],
+      [
+       75.05,
+       -11.05
+      ],
+      [
+       75.12,
+       -11.14
+      ],
+      [
+       75.2,
+       -11.22
+      ],
+      [
+       75.29,
+       -11.29
+      ],
+      [
+       75.39,
+       -11.35
+      ],
+      [
+       75.49,
+       -11.4
+      ],
+      [
+       75.6,
+       -11.44
+      ],
+      [
+       75.71,
+       -11.47
+      ],
+      [
+       75.82,
+       -11.49
+      ],
+      [
+       75.94,
+       -11.49
+      ],
+      [
+       75.94,
+       -11.49
+      ]
+     ],
+     "kmh90": [
+      [
+       75.94,
+       -11.16
+      ],
+      [
+       76.02,
+       -11.16
+      ],
+      [
+       76.1,
+       -11.14
+      ],
+      [
+       76.18,
+       -11.12
+      ],
+      [
+       76.25,
+       -11.1
+      ],
+      [
+       76.32,
+       -11.06
+      ],
+      [
+       78.86,
+       -9.57
+      ],
+      [
+       79.82,
+       -8.93
+      ],
+      [
+       80.55,
+       -8.41
+      ],
+      [
+       80.61,
+       -8.36
+      ],
+      [
+       81.22,
+       -7.7
+      ],
+      [
+       83.13,
+       -5.62
+      ],
+      [
+       84.11,
+       -5.4
+      ],
+      [
+       84.68,
+       -5.56
+      ],
+      [
+       84.72,
+       -5.56
+      ],
+      [
+       84.75,
+       -5.56
+      ],
+      [
+       85.45,
+       -5.52
+      ],
+      [
+       85.49,
+       -5.52
+      ],
+      [
+       85.52,
+       -5.51
+      ],
+      [
+       85.56,
+       -5.5
+      ],
+      [
+       85.59,
+       -5.48
+      ],
+      [
+       85.93,
+       -5.27
+      ],
+      [
+       86.21,
+       -5.35
+      ],
+      [
+       86.82,
+       -5.44
+      ],
+      [
+       87.23,
+       -5.54
+      ],
+      [
+       87.24,
+       -5.58
+      ],
+      [
+       87.24,
+       -5.64
+      ],
+      [
+       87.26,
+       -5.7
+      ],
+      [
+       87.28,
+       -5.76
+      ],
+      [
+       87.3,
+       -5.81
+      ],
+      [
+       87.33,
+       -5.87
+      ],
+      [
+       87.37,
+       -5.91
+      ],
+      [
+       87.41,
+       -5.96
+      ],
+      [
+       87.46,
+       -6
+      ],
+      [
+       87.51,
+       -6.03
+      ],
+      [
+       87.56,
+       -6.06
+      ],
+      [
+       87.62,
+       -6.09
+      ],
+      [
+       87.68,
+       -6.11
+      ],
+      [
+       88.39,
+       -6.23
+      ],
+      [
+       88.43,
+       -6.24
+      ],
+      [
+       88.47,
+       -6.24
+      ],
+      [
+       89.34,
+       -6.21
+      ],
+      [
+       89.39,
+       -6.21
+      ],
+      [
+       89.43,
+       -6.2
+      ],
+      [
+       89.47,
+       -6.18
+      ],
+      [
+       89.51,
+       -6.16
+      ],
+      [
+       89.55,
+       -6.14
+      ],
+      [
+       89.58,
+       -6.11
+      ],
+      [
+       89.61,
+       -6.08
+      ],
+      [
+       89.64,
+       -6.05
+      ],
+      [
+       89.66,
+       -6.01
+      ],
+      [
+       89.68,
+       -5.97
+      ],
+      [
+       89.7,
+       -5.93
+      ],
+      [
+       89.71,
+       -5.89
+      ],
+      [
+       89.72,
+       -5.84
+      ],
+      [
+       89.72,
+       -5.8
+      ],
+      [
+       89.72,
+       -5.76
+      ],
+      [
+       89.71,
+       -5.71
+      ],
+      [
+       89.7,
+       -5.67
+      ],
+      [
+       89.68,
+       -5.63
+      ],
+      [
+       89.66,
+       -5.59
+      ],
+      [
+       89.64,
+       -5.55
+      ],
+      [
+       89.61,
+       -5.52
+      ],
+      [
+       89.58,
+       -5.49
+      ],
+      [
+       89.55,
+       -5.46
+      ],
+      [
+       89.51,
+       -5.44
+      ],
+      [
+       89.47,
+       -5.42
+      ],
+      [
+       89.43,
+       -5.4
+      ],
+      [
+       89.39,
+       -5.39
+      ],
+      [
+       89.34,
+       -5.39
+      ],
+      [
+       89.3,
+       -5.38
+      ],
+      [
+       88.18,
+       -5.08
+      ],
+      [
+       88.13,
+       -5.05
+      ],
+      [
+       88.08,
+       -5.02
+      ],
+      [
+       88.02,
+       -4.99
+      ],
+      [
+       87.96,
+       -4.97
+      ],
+      [
+       87.9,
+       -4.96
+      ],
+      [
+       87.84,
+       -4.96
+      ],
+      [
+       87.78,
+       -4.96
+      ],
+      [
+       87.72,
+       -4.97
+      ],
+      [
+       87.66,
+       -4.98
+      ],
+      [
+       87.6,
+       -5
+      ],
+      [
+       87.55,
+       -5.03
+      ],
+      [
+       87.49,
+       -5.06
+      ],
+      [
+       87.44,
+       -5.09
+      ],
+      [
+       87.42,
+       -5.09
+      ],
+      [
+       87.4,
+       -5.08
+      ],
+      [
+       87.37,
+       -5.07
+      ],
+      [
+       87.35,
+       -5.06
+      ],
+      [
+       86.92,
+       -4.95
+      ],
+      [
+       86.31,
+       -4.86
+      ],
+      [
+       85.94,
+       -4.76
+      ],
+      [
+       85.92,
+       -4.75
+      ],
+      [
+       85.89,
+       -4.75
+      ],
+      [
+       85.86,
+       -4.75
+      ],
+      [
+       85.84,
+       -4.76
+      ],
+      [
+       84.45,
+       -4.65
+      ],
+      [
+       84.41,
+       -4.63
+      ],
+      [
+       84.37,
+       -4.61
+      ],
+      [
+       83.92,
+       -4.48
+      ],
+      [
+       83.87,
+       -4.47
+      ],
+      [
+       83.83,
+       -4.46
+      ],
+      [
+       83.35,
+       -4.43
+      ],
+      [
+       83.31,
+       -4.44
+      ],
+      [
+       83.26,
+       -4.44
+      ],
+      [
+       83.22,
+       -4.45
+      ],
+      [
+       83.18,
+       -4.47
+      ],
+      [
+       83.14,
+       -4.49
+      ],
+      [
+       82.5,
+       -4.85
+      ],
+      [
+       81.72,
+       -5.42
+      ],
+      [
+       80.86,
+       -6.08
+      ],
+      [
+       80.81,
+       -6.13
+      ],
+      [
+       79.1,
+       -7.8
+      ],
+      [
+       78.1,
+       -8.27
+      ],
+      [
+       75.51,
+       -9.79
+      ],
+      [
+       75.45,
+       -9.84
+      ],
+      [
+       75.39,
+       -9.89
+      ],
+      [
+       75.34,
+       -9.95
+      ],
+      [
+       75.29,
+       -10.01
+      ],
+      [
+       75.25,
+       -10.08
+      ],
+      [
+       75.22,
+       -10.15
+      ],
+      [
+       75.2,
+       -10.23
+      ],
+      [
+       75.18,
+       -10.31
+      ],
+      [
+       75.18,
+       -10.38
+      ],
+      [
+       75.18,
+       -10.46
+      ],
+      [
+       75.19,
+       -10.54
+      ],
+      [
+       75.21,
+       -10.62
+      ],
+      [
+       75.23,
+       -10.69
+      ],
+      [
+       75.27,
+       -10.76
+      ],
+      [
+       75.31,
+       -10.83
+      ],
+      [
+       75.36,
+       -10.89
+      ],
+      [
+       75.41,
+       -10.95
+      ],
+      [
+       75.47,
+       -11
+      ],
+      [
+       75.54,
+       -11.05
+      ],
+      [
+       75.61,
+       -11.08
+      ],
+      [
+       75.68,
+       -11.11
+      ],
+      [
+       75.76,
+       -11.14
+      ],
+      [
+       75.83,
+       -11.15
+      ],
+      [
+       75.91,
+       -11.16
+      ],
+      [
+       75.94,
+       -11.16
+      ]
+     ],
+     "kmh120": [
+      [
+       75.94,
+       -10.99
+      ],
+      [
+       75.98,
+       -10.99
+      ],
+      [
+       76.02,
+       -10.99
+      ],
+      [
+       76.06,
+       -10.98
+      ],
+      [
+       76.1,
+       -10.97
+      ],
+      [
+       76.14,
+       -10.96
+      ],
+      [
+       76.18,
+       -10.94
+      ],
+      [
+       76.22,
+       -10.92
+      ],
+      [
+       76.25,
+       -10.9
+      ],
+      [
+       77.56,
+       -10.03
+      ],
+      [
+       79.69,
+       -8.81
+      ],
+      [
+       79.72,
+       -8.79
+      ],
+      [
+       80.44,
+       -8.28
+      ],
+      [
+       80.46,
+       -8.26
+      ],
+      [
+       80.49,
+       -8.24
+      ],
+      [
+       80.52,
+       -8.21
+      ],
+      [
+       80.54,
+       -8.19
+      ],
+      [
+       81.05,
+       -7.51
+      ],
+      [
+       82.36,
+       -6.19
+      ],
+      [
+       82.38,
+       -6.17
+      ],
+      [
+       83.44,
+       -5.11
+      ],
+      [
+       84.14,
+       -5.24
+      ],
+      [
+       84.66,
+       -5.46
+      ],
+      [
+       84.67,
+       -5.47
+      ],
+      [
+       84.69,
+       -5.47
+      ],
+      [
+       84.71,
+       -5.48
+      ],
+      [
+       84.72,
+       -5.48
+      ],
+      [
+       84.74,
+       -5.48
+      ],
+      [
+       84.76,
+       -5.48
+      ],
+      [
+       84.78,
+       -5.48
+      ],
+      [
+       84.79,
+       -5.48
+      ],
+      [
+       85.46,
+       -5.35
+      ],
+      [
+       85.48,
+       -5.35
+      ],
+      [
+       85.49,
+       -5.35
+      ],
+      [
+       85.92,
+       -5.17
+      ],
+      [
+       86.86,
+       -5.27
+      ],
+      [
+       87.46,
+       -5.47
+      ],
+      [
+       87.62,
+       -5.69
+      ],
+      [
+       87.63,
+       -5.71
+      ],
+      [
+       87.65,
+       -5.72
+      ],
+      [
+       87.66,
+       -5.73
+      ],
+      [
+       87.67,
+       -5.74
+      ],
+      [
+       87.69,
+       -5.75
+      ],
+      [
+       87.7,
+       -5.76
+      ],
+      [
+       87.72,
+       -5.77
+      ],
+      [
+       88.37,
+       -6.05
+      ],
+      [
+       88.38,
+       -6.06
+      ],
+      [
+       88.4,
+       -6.06
+      ],
+      [
+       88.42,
+       -6.07
+      ],
+      [
+       88.43,
+       -6.07
+      ],
+      [
+       88.45,
+       -6.07
+      ],
+      [
+       88.47,
+       -6.07
+      ],
+      [
+       88.49,
+       -6.07
+      ],
+      [
+       88.5,
+       -6.07
+      ],
+      [
+       88.52,
+       -6.06
+      ],
+      [
+       88.54,
+       -6.06
+      ],
+      [
+       88.55,
+       -6.05
+      ],
+      [
+       88.57,
+       -6.04
+      ],
+      [
+       88.59,
+       -6.04
+      ],
+      [
+       88.6,
+       -6.03
+      ],
+      [
+       88.61,
+       -6.02
+      ],
+      [
+       88.63,
+       -6.01
+      ],
+      [
+       88.64,
+       -5.99
+      ],
+      [
+       88.65,
+       -5.98
+      ],
+      [
+       88.66,
+       -5.97
+      ],
+      [
+       88.67,
+       -5.95
+      ],
+      [
+       88.68,
+       -5.94
+      ],
+      [
+       88.69,
+       -5.92
+      ],
+      [
+       88.7,
+       -5.91
+      ],
+      [
+       88.7,
+       -5.89
+      ],
+      [
+       88.71,
+       -5.87
+      ],
+      [
+       88.71,
+       -5.85
+      ],
+      [
+       88.71,
+       -5.84
+      ],
+      [
+       88.71,
+       -5.82
+      ],
+      [
+       88.71,
+       -5.8
+      ],
+      [
+       88.71,
+       -5.79
+      ],
+      [
+       88.71,
+       -5.77
+      ],
+      [
+       88.7,
+       -5.75
+      ],
+      [
+       88.7,
+       -5.73
+      ],
+      [
+       88.69,
+       -5.72
+      ],
+      [
+       88.68,
+       -5.7
+      ],
+      [
+       88.67,
+       -5.69
+      ],
+      [
+       88.66,
+       -5.67
+      ],
+      [
+       88.65,
+       -5.66
+      ],
+      [
+       88.64,
+       -5.65
+      ],
+      [
+       88.63,
+       -5.63
+      ],
+      [
+       88.61,
+       -5.62
+      ],
+      [
+       88.6,
+       -5.61
+      ],
+      [
+       88.59,
+       -5.6
+      ],
+      [
+       88.57,
+       -5.6
+      ],
+      [
+       87.92,
+       -5.31
+      ],
+      [
+       87.91,
+       -5.31
+      ],
+      [
+       87.89,
+       -5.3
+      ],
+      [
+       87.87,
+       -5.3
+      ],
+      [
+       87.86,
+       -5.29
+      ],
+      [
+       87.84,
+       -5.29
+      ],
+      [
+       87.82,
+       -5.29
+      ],
+      [
+       87.8,
+       -5.29
+      ],
+      [
+       87.79,
+       -5.29
+      ],
+      [
+       87.3,
+       -5.24
+      ],
+      [
+       86.9,
+       -5.11
+      ],
+      [
+       86.89,
+       -5.11
+      ],
+      [
+       86.88,
+       -5.11
+      ],
+      [
+       86.88,
+       -5.11
+      ],
+      [
+       85.97,
+       -4.86
+      ],
+      [
+       85.96,
+       -4.85
+      ],
+      [
+       85.95,
+       -4.85
+      ],
+      [
+       85.94,
+       -4.84
+      ],
+      [
+       85.93,
+       -4.84
+      ],
+      [
+       85.92,
+       -4.84
+      ],
+      [
+       85.91,
+       -4.83
+      ],
+      [
+       85.9,
+       -4.83
+      ],
+      [
+       85.88,
+       -4.83
+      ],
+      [
+       85.87,
+       -4.83
+      ],
+      [
+       85.86,
+       -4.84
+      ],
+      [
+       85.85,
+       -4.84
+      ],
+      [
+       85.84,
+       -4.84
+      ],
+      [
+       85.83,
+       -4.85
+      ],
+      [
+       84.81,
+       -4.98
+      ],
+      [
+       84.32,
+       -4.77
+      ],
+      [
+       84.31,
+       -4.76
+      ],
+      [
+       83.87,
+       -4.64
+      ],
+      [
+       83.85,
+       -4.64
+      ],
+      [
+       83.83,
+       -4.63
+      ],
+      [
+       83.82,
+       -4.63
+      ],
+      [
+       83.36,
+       -4.6
+      ],
+      [
+       83.34,
+       -4.6
+      ],
+      [
+       83.32,
+       -4.6
+      ],
+      [
+       83.31,
+       -4.6
+      ],
+      [
+       83.29,
+       -4.61
+      ],
+      [
+       83.27,
+       -4.61
+      ],
+      [
+       83.26,
+       -4.62
+      ],
+      [
+       83.24,
+       -4.63
+      ],
+      [
+       83.22,
+       -4.63
+      ],
+      [
+       82.6,
+       -4.98
+      ],
+      [
+       82.58,
+       -4.99
+      ],
+      [
+       81.82,
+       -5.55
+      ],
+      [
+       81.8,
+       -5.57
+      ],
+      [
+       81.02,
+       -6.28
+      ],
+      [
+       81,
+       -6.3
+      ],
+      [
+       79.82,
+       -7.49
+      ],
+      [
+       78.23,
+       -8.49
+      ],
+      [
+       75.66,
+       -9.9
+      ],
+      [
+       75.63,
+       -9.92
+      ],
+      [
+       75.59,
+       -9.94
+      ],
+      [
+       75.56,
+       -9.96
+      ],
+      [
+       75.53,
+       -9.99
+      ],
+      [
+       75.5,
+       -10.02
+      ],
+      [
+       75.47,
+       -10.05
+      ],
+      [
+       75.45,
+       -10.08
+      ],
+      [
+       75.43,
+       -10.12
+      ],
+      [
+       75.41,
+       -10.15
+      ],
+      [
+       75.39,
+       -10.19
+      ],
+      [
+       75.38,
+       -10.23
+      ],
+      [
+       75.36,
+       -10.27
+      ],
+      [
+       75.36,
+       -10.31
+      ],
+      [
+       75.35,
+       -10.35
+      ],
+      [
+       75.35,
+       -10.39
+      ],
+      [
+       75.35,
+       -10.43
+      ],
+      [
+       75.35,
+       -10.47
+      ],
+      [
+       75.36,
+       -10.51
+      ],
+      [
+       75.36,
+       -10.55
+      ],
+      [
+       75.38,
+       -10.59
+      ],
+      [
+       75.39,
+       -10.63
+      ],
+      [
+       75.41,
+       -10.67
+      ],
+      [
+       75.43,
+       -10.7
+      ],
+      [
+       75.45,
+       -10.74
+      ],
+      [
+       75.47,
+       -10.77
+      ],
+      [
+       75.5,
+       -10.8
+      ],
+      [
+       75.53,
+       -10.83
+      ],
+      [
+       75.56,
+       -10.86
+      ],
+      [
+       75.59,
+       -10.88
+      ],
+      [
+       75.63,
+       -10.9
+      ],
+      [
+       75.66,
+       -10.92
+      ],
+      [
+       75.7,
+       -10.94
+      ],
+      [
+       75.74,
+       -10.96
+      ],
+      [
+       75.78,
+       -10.97
+      ],
+      [
+       75.82,
+       -10.98
+      ],
+      [
+       75.86,
+       -10.99
+      ],
+      [
+       75.9,
+       -10.99
+      ],
+      [
+       75.94,
+       -10.99
+      ],
+      [
+       75.94,
+       -10.99
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "cycloneSnapshot": [
+  {
+   "id": "TC-1001353",
+   "eventId": "1001353",
+   "episode": "17",
+   "name": "BERTRAND-27",
+   "alertLevel": "Green",
+   "lat": -4.88,
+   "lng": 83.8,
+   "maxWindKmh": 232,
+   "severityText": "Tropical Cyclone (maximum wind speed of 232 km/h)",
+   "source": "RSMC",
+   "updatedAt": "2026-12-06T14:20:28Z",
+   "url": "https://www.gdacs.org/report.aspx?eventid=1001353&episodeid=17&eventtype=TC",
+   "track": [
+    {
+     "t": "2026-12-02T12:00:00.000Z",
+     "lng": 94.2,
+     "lat": -4.2,
+     "cat": "TD",
+     "forecast": false
+    },
+    {
+     "t": "2026-12-02T18:00:00.000Z",
+     "lng": 93.3,
+     "lat": -4.7,
+     "cat": "TD",
+     "forecast": false
+    },
+    {
+     "t": "2026-12-03T00:00:00.000Z",
+     "lng": 92.26,
+     "lat": -5.4,
+     "cat": "TS",
+     "forecast": false
+    },
+    {
+     "t": "2026-12-03T06:00:00.000Z",
+     "lng": 91.01,
+     "lat": -5.78,
+     "cat": "TS",
+     "forecast": false
+    },
+    {
+     "t": "2026-12-03T12:00:00.000Z",
+     "lng": 90.05,
+     "lat": -5.85,
+     "cat": "TS",
+     "forecast": false
+    },
+    {
+     "t": "2026-12-03T18:00:00.000Z",
+     "lng": 89.3,
+     "lat": -5.8,
+     "cat": "TS",
+     "forecast": false
+    },
+    {
+     "t": "2026-12-04T00:00:00.000Z",
+     "lng": 88.46,
+     "lat": -5.82,
+     "cat": "TS",
+     "forecast": false
+    },
+    {
+     "t": "2026-12-04T06:00:00.000Z",
+     "lng": 87.82,
+     "lat": -5.54,
+     "cat": "TS",
+     "forecast": false
+    },
+    {
+     "t": "2026-12-04T12:00:00.000Z",
+     "lng": 87.52,
+     "lat": -5.41,
+     "cat": "TS",
+     "forecast": false
+    },
+    {
+     "t": "2026-12-04T18:00:00.000Z",
+     "lng": 87.28,
+     "lat": -5.3,
+     "cat": "TS",
+     "forecast": false
+    },
+    {
+     "t": "2026-12-05T00:00:00.000Z",
+     "lng": 86.87,
+     "lat": -5.19,
+     "cat": "TS",
+     "forecast": false
+    },
+    {
+     "t": "2026-12-05T06:00:00.000Z",
+     "lng": 86.26,
+     "lat": -5.11,
+     "cat": "TS",
+     "forecast": false
+    },
+    {
+     "t": "2026-12-05T12:00:00.000Z",
+     "lng": 85.89,
+     "lat": -5,
+     "cat": "TS",
+     "forecast": false
+    },
+    {
+     "t": "2026-12-05T18:00:00.000Z",
+     "lng": 85.43,
+     "lat": -5.19,
+     "cat": "TS",
+     "forecast": false
+    },
+    {
+     "t": "2026-12-06T00:00:00.000Z",
+     "lng": 84.75,
+     "lat": -5.23,
+     "cat": "TS",
+     "forecast": false
+    },
+    {
+     "t": "2026-12-06T06:00:00.000Z",
+     "lng": 84.23,
+     "lat": -5,
+     "cat": "TS",
+     "forecast": false
+    },
+    {
+     "t": "2026-12-06T12:00:00.000Z",
+     "lng": 83.8,
+     "lat": -4.88,
+     "cat": "TS",
+     "forecast": false
+    },
+    {
+     "t": "2026-12-07T00:00:00.000Z",
+     "lng": 83.35,
+     "lat": -4.85,
+     "cat": "TS",
+     "forecast": true
+    },
+    {
+     "t": "2026-12-07T12:00:00.000Z",
+     "lng": 82.78,
+     "lat": -5.26,
+     "cat": "TS",
+     "forecast": true
+    },
+    {
+     "t": "2026-12-08T00:00:00.000Z",
+     "lng": 82.08,
+     "lat": -5.88,
+     "cat": "TS",
+     "forecast": true
+    },
+    {
+     "t": "2026-12-08T12:00:00.000Z",
+     "lng": 81.31,
+     "lat": -6.58,
+     "cat": "TS",
+     "forecast": true
+    },
+    {
+     "t": "2026-12-09T00:00:00.000Z",
+     "lng": 80.72,
+     "lat": -7.25,
+     "cat": "TS",
+     "forecast": true
+    },
+    {
+     "t": "2026-12-09T12:00:00.000Z",
+     "lng": 80.14,
+     "lat": -7.88,
+     "cat": "TS",
+     "forecast": true
+    },
+    {
+     "t": "2026-12-10T00:00:00.000Z",
+     "lng": 79.44,
+     "lat": -8.38,
+     "cat": "TS",
+     "forecast": true
+    },
+    {
+     "t": "2026-12-10T12:00:00.000Z",
+     "lng": 78.48,
+     "lat": -8.92,
+     "cat": "TS",
+     "forecast": true
+    },
+    {
+     "t": "2026-12-11T00:00:00.000Z",
+     "lng": 77.29,
+     "lat": -9.61,
+     "cat": "TS",
+     "forecast": true
+    },
+    {
+     "t": "2026-12-11T12:00:00.000Z",
+     "lng": 75.94,
+     "lat": -10.41,
+     "cat": null,
+     "forecast": true
+    }
+   ],
+   "cone": [
+    [
+     75.94,
+     -12.83
+    ],
+    [
+     76.11,
+     -12.82
+    ],
+    [
+     76.28,
+     -12.81
+    ],
+    [
+     76.45,
+     -12.78
+    ],
+    [
+     76.62,
+     -12.74
+    ],
+    [
+     76.78,
+     -12.68
+    ],
+    [
+     76.94,
+     -12.62
+    ],
+    [
+     77.09,
+     -12.55
+    ],
+    [
+     77.24,
+     -12.46
+    ],
+    [
+     77.39,
+     -12.37
+    ],
+    [
+     77.52,
+     -12.26
+    ],
+    [
+     79.78,
+     -10.35
+    ],
+    [
+     79.88,
+     -10.25
+    ],
+    [
+     81.24,
+     -8.86
+    ],
+    [
+     81.31,
+     -8.78
+    ],
+    [
+     81.37,
+     -8.7
+    ],
+    [
+     81.42,
+     -8.61
+    ],
+    [
+     82.2,
+     -7.11
+    ],
+    [
+     83.28,
+     -5.65
+    ],
+    [
+     83.61,
+     -5.2
+    ],
+    [
+     83.89,
+     -5.11
+    ],
+    [
+     83.9,
+     -5.11
+    ],
+    [
+     83.92,
+     -5.1
+    ],
+    [
+     83.93,
+     -5.09
+    ],
+    [
+     83.95,
+     -5.08
+    ],
+    [
+     83.96,
+     -5.07
+    ],
+    [
+     83.97,
+     -5.06
+    ],
+    [
+     83.99,
+     -5.05
+    ],
+    [
+     84,
+     -5.03
+    ],
+    [
+     84.01,
+     -5.02
+    ],
+    [
+     84.02,
+     -5
+    ],
+    [
+     84.03,
+     -4.99
+    ],
+    [
+     84.03,
+     -4.97
+    ],
+    [
+     84.04,
+     -4.96
+    ],
+    [
+     84.04,
+     -4.94
+    ],
+    [
+     84.05,
+     -4.92
+    ],
+    [
+     84.05,
+     -4.91
+    ],
+    [
+     84.05,
+     -4.89
+    ],
+    [
+     84.05,
+     -4.87
+    ],
+    [
+     84.05,
+     -4.85
+    ],
+    [
+     84.05,
+     -4.84
+    ],
+    [
+     84.04,
+     -4.82
+    ],
+    [
+     84.04,
+     -4.8
+    ],
+    [
+     84.03,
+     -4.79
+    ],
+    [
+     84.03,
+     -4.77
+    ],
+    [
+     84.02,
+     -4.75
+    ],
+    [
+     84.01,
+     -4.74
+    ],
+    [
+     84,
+     -4.73
+    ],
+    [
+     83.99,
+     -4.71
+    ],
+    [
+     83.97,
+     -4.7
+    ],
+    [
+     83.96,
+     -4.69
+    ],
+    [
+     83.95,
+     -4.68
+    ],
+    [
+     83.93,
+     -4.67
+    ],
+    [
+     83.92,
+     -4.66
+    ],
+    [
+     83.53,
+     -4.48
+    ],
+    [
+     83.51,
+     -4.46
+    ],
+    [
+     83.48,
+     -4.45
+    ],
+    [
+     83.45,
+     -4.45
+    ],
+    [
+     83.42,
+     -4.44
+    ],
+    [
+     83.39,
+     -4.44
+    ],
+    [
+     83.36,
+     -4.43
+    ],
+    [
+     83.34,
+     -4.43
+    ],
+    [
+     83.31,
+     -4.44
+    ],
+    [
+     83.28,
+     -4.44
+    ],
+    [
+     83.25,
+     -4.45
+    ],
+    [
+     83.22,
+     -4.45
+    ],
+    [
+     82.56,
+     -4.66
+    ],
+    [
+     82.52,
+     -4.68
+    ],
+    [
+     82.48,
+     -4.7
+    ],
+    [
+     82.44,
+     -4.72
+    ],
+    [
+     80.79,
+     -5.68
+    ],
+    [
+     80.73,
+     -5.72
+    ],
+    [
+     77.88,
+     -7.1
+    ],
+    [
+     75.1,
+     -8.14
+    ],
+    [
+     74.94,
+     -8.2
+    ],
+    [
+     74.79,
+     -8.27
+    ],
+    [
+     74.64,
+     -8.36
+    ],
+    [
+     74.49,
+     -8.45
+    ],
+    [
+     74.36,
+     -8.56
+    ],
+    [
+     74.23,
+     -8.67
+    ],
+    [
+     74.11,
+     -8.79
+    ],
+    [
+     74,
+     -8.92
+    ],
+    [
+     73.9,
+     -9.06
+    ],
+    [
+     73.81,
+     -9.2
+    ],
+    [
+     73.73,
+     -9.35
+    ],
+    [
+     73.66,
+     -9.5
+    ],
+    [
+     73.6,
+     -9.66
+    ],
+    [
+     73.55,
+     -9.82
+    ],
+    [
+     73.52,
+     -9.99
+    ],
+    [
+     73.49,
+     -10.16
+    ],
+    [
+     73.48,
+     -10.33
+    ],
+    [
+     73.48,
+     -10.49
+    ],
+    [
+     73.49,
+     -10.66
+    ],
+    [
+     73.52,
+     -10.83
+    ],
+    [
+     73.55,
+     -11
+    ],
+    [
+     73.6,
+     -11.16
+    ],
+    [
+     73.66,
+     -11.32
+    ],
+    [
+     73.73,
+     -11.47
+    ],
+    [
+     73.81,
+     -11.62
+    ],
+    [
+     73.9,
+     -11.76
+    ],
+    [
+     74,
+     -11.9
+    ],
+    [
+     74.11,
+     -12.03
+    ],
+    [
+     74.23,
+     -12.15
+    ],
+    [
+     74.36,
+     -12.26
+    ],
+    [
+     74.49,
+     -12.37
+    ],
+    [
+     74.64,
+     -12.46
+    ],
+    [
+     74.79,
+     -12.55
+    ],
+    [
+     74.94,
+     -12.62
+    ],
+    [
+     75.1,
+     -12.68
+    ],
+    [
+     75.26,
+     -12.74
+    ],
+    [
+     75.43,
+     -12.78
+    ],
+    [
+     75.6,
+     -12.81
+    ],
+    [
+     75.77,
+     -12.82
+    ],
+    [
+     75.94,
+     -12.83
+    ],
+    [
+     75.94,
+     -12.83
+    ]
+   ],
+   "swaths": {
+    "kmh60": [
+     [
+      75.94,
+      -11.49
+     ],
+     [
+      76.06,
+      -11.49
+     ],
+     [
+      76.17,
+      -11.47
+     ],
+     [
+      76.28,
+      -11.44
+     ],
+     [
+      76.39,
+      -11.4
+     ],
+     [
+      76.49,
+      -11.35
+     ],
+     [
+      79.03,
+      -9.86
+     ],
+     [
+      80.05,
+      -9.28
+     ],
+     [
+      80.14,
+      -9.21
+     ],
+     [
+      80.84,
+      -8.6
+     ],
+     [
+      81.47,
+      -7.92
+     ],
+     [
+      83.4,
+      -5.94
+     ],
+     [
+      84.08,
+      -5.57
+     ],
+     [
+      84.55,
+      -5.78
+     ],
+     [
+      84.61,
+      -5.8
+     ],
+     [
+      84.67,
+      -5.81
+     ],
+     [
+      84.73,
+      -5.81
+     ],
+     [
+      84.79,
+      -5.81
+     ],
+     [
+      85.51,
+      -5.77
+     ],
+     [
+      85.79,
+      -5.71
+     ],
+     [
+      85.93,
+      -5.78
+     ],
+     [
+      86,
+      -5.81
+     ],
+     [
+      86.08,
+      -5.84
+     ],
+     [
+      86.16,
+      -5.85
+     ],
+     [
+      86.82,
+      -5.94
+     ],
+     [
+      86.9,
+      -5.94
+     ],
+     [
+      86.97,
+      -5.93
+     ],
+     [
+      87.05,
+      -5.92
+     ],
+     [
+      87.13,
+      -5.89
+     ],
+     [
+      87.17,
+      -5.91
+     ],
+     [
+      87.21,
+      -5.98
+     ],
+     [
+      87.26,
+      -6.04
+     ],
+     [
+      87.32,
+      -6.1
+     ],
+     [
+      87.38,
+      -6.15
+     ],
+     [
+      87.44,
+      -6.19
+     ],
+     [
+      87.51,
+      -6.23
+     ],
+     [
+      87.59,
+      -6.25
+     ],
+     [
+      88.3,
+      -6.47
+     ],
+     [
+      88.37,
+      -6.48
+     ],
+     [
+      88.44,
+      -6.49
+     ],
+     [
+      89.32,
+      -6.47
+     ],
+     [
+      89.39,
+      -6.46
+     ],
+     [
+      89.46,
+      -6.45
+     ],
+     [
+      89.53,
+      -6.43
+     ],
+     [
+      90.62,
+      -6.52
+     ],
+     [
+      90.7,
+      -6.55
+     ],
+     [
+      90.78,
+      -6.58
+     ],
+     [
+      90.86,
+      -6.6
+     ],
+     [
+      90.95,
+      -6.61
+     ],
+     [
+      91.04,
+      -6.61
+     ],
+     [
+      91.13,
+      -6.61
+     ],
+     [
+      91.21,
+      -6.59
+     ],
+     [
+      91.3,
+      -6.56
+     ],
+     [
+      91.38,
+      -6.53
+     ],
+     [
+      91.45,
+      -6.49
+     ],
+     [
+      91.53,
+      -6.44
+     ],
+     [
+      91.59,
+      -6.38
+     ],
+     [
+      91.65,
+      -6.32
+     ],
+     [
+      91.71,
+      -6.25
+     ],
+     [
+      91.75,
+      -6.17
+     ],
+     [
+      91.79,
+      -6.09
+     ],
+     [
+      91.82,
+      -6.01
+     ],
+     [
+      91.84,
+      -5.92
+     ],
+     [
+      91.85,
+      -5.84
+     ],
+     [
+      91.85,
+      -5.75
+     ],
+     [
+      91.84,
+      -5.66
+     ],
+     [
+      91.82,
+      -5.58
+     ],
+     [
+      91.8,
+      -5.49
+     ],
+     [
+      91.76,
+      -5.41
+     ],
+     [
+      91.72,
+      -5.34
+     ],
+     [
+      91.67,
+      -5.27
+     ],
+     [
+      91.61,
+      -5.2
+     ],
+     [
+      91.55,
+      -5.14
+     ],
+     [
+      91.48,
+      -5.09
+     ],
+     [
+      91.4,
+      -5.04
+     ],
+     [
+      91.32,
+      -5.01
+     ],
+     [
+      91.24,
+      -4.98
+     ],
+     [
+      91.16,
+      -4.96
+     ],
+     [
+      91.07,
+      -4.95
+     ],
+     [
+      90.98,
+      -4.95
+     ],
+     [
+      90.89,
+      -4.95
+     ],
+     [
+      90.81,
+      -4.97
+     ],
+     [
+      90.72,
+      -5
+     ],
+     [
+      90.64,
+      -5.03
+     ],
+     [
+      90.57,
+      -5.07
+     ],
+     [
+      90.03,
+      -5.45
+     ],
+     [
+      89.59,
+      -5.2
+     ],
+     [
+      89.53,
+      -5.17
+     ],
+     [
+      89.46,
+      -5.15
+     ],
+     [
+      89.39,
+      -5.14
+     ],
+     [
+      89.32,
+      -5.13
+     ],
+     [
+      88.64,
+      -5.15
+     ],
+     [
+      88.15,
+      -4.87
+     ],
+     [
+      88.08,
+      -4.84
+     ],
+     [
+      88,
+      -4.81
+     ],
+     [
+      87.92,
+      -4.8
+     ],
+     [
+      87.85,
+      -4.79
+     ],
+     [
+      87.77,
+      -4.79
+     ],
+     [
+      87.69,
+      -4.8
+     ],
+     [
+      87.61,
+      -4.82
+     ],
+     [
+      87.54,
+      -4.84
+     ],
+     [
+      87.51,
+      -4.79
+     ],
+     [
+      87.46,
+      -4.73
+     ],
+     [
+      87.41,
+      -4.67
+     ],
+     [
+      87.35,
+      -4.62
+     ],
+     [
+      87.29,
+      -4.57
+     ],
+     [
+      87.22,
+      -4.53
+     ],
+     [
+      87.15,
+      -4.49
+     ],
+     [
+      87.08,
+      -4.47
+     ],
+     [
+      87,
+      -4.45
+     ],
+     [
+      86.34,
+      -4.36
+     ],
+     [
+      85.91,
+      -4.33
+     ],
+     [
+      85.84,
+      -4.33
+     ],
+     [
+      85.77,
+      -4.34
+     ],
+     [
+      85.71,
+      -4.36
+     ],
+     [
+      85.64,
+      -4.38
+     ],
+     [
+      85.58,
+      -4.41
+     ],
+     [
+      85.24,
+      -4.62
+     ],
+     [
+      84.09,
+      -4.28
+     ],
+     [
+      83.66,
+      -4.08
+     ],
+     [
+      83.58,
+      -4.05
+     ],
+     [
+      83.5,
+      -4.03
+     ],
+     [
+      83.41,
+      -4.02
+     ],
+     [
+      83.32,
+      -4.02
+     ],
+     [
+      83.23,
+      -4.02
+     ],
+     [
+      83.15,
+      -4.04
+     ],
+     [
+      83.06,
+      -4.07
+     ],
+     [
+      82.98,
+      -4.1
+     ],
+     [
+      82.32,
+      -4.47
+     ],
+     [
+      82.24,
+      -4.52
+     ],
+     [
+      82.16,
+      -4.58
+     ],
+     [
+      80.66,
+      -5.81
+     ],
+     [
+      80.59,
+      -5.88
+     ],
+     [
+      79.5,
+      -7.09
+     ],
+     [
+      76.74,
+      -8.67
+     ],
+     [
+      75.29,
+      -9.53
+     ],
+     [
+      75.2,
+      -9.6
+     ],
+     [
+      75.12,
+      -9.68
+     ],
+     [
+      75.05,
+      -9.77
+     ],
+     [
+      74.99,
+      -9.87
+     ],
+     [
+      74.93,
+      -9.97
+     ],
+     [
+      74.89,
+      -10.07
+     ],
+     [
+      74.86,
+      -10.18
+     ],
+     [
+      74.84,
+      -10.3
+     ],
+     [
+      74.84,
+      -10.41
+     ],
+     [
+      74.84,
+      -10.52
+     ],
+     [
+      74.86,
+      -10.64
+     ],
+     [
+      74.89,
+      -10.74
+     ],
+     [
+      74.93,
+      -10.85
+     ],
+     [
+      74.99,
+      -10.95
+     ],
+     [
+      75.05,
+      -11.05
+     ],
+     [
+      75.12,
+      -11.14
+     ],
+     [
+      75.2,
+      -11.22
+     ],
+     [
+      75.29,
+      -11.29
+     ],
+     [
+      75.39,
+      -11.35
+     ],
+     [
+      75.49,
+      -11.4
+     ],
+     [
+      75.6,
+      -11.44
+     ],
+     [
+      75.71,
+      -11.47
+     ],
+     [
+      75.82,
+      -11.49
+     ],
+     [
+      75.94,
+      -11.49
+     ],
+     [
+      75.94,
+      -11.49
+     ]
+    ],
+    "kmh90": [
+     [
+      75.94,
+      -11.16
+     ],
+     [
+      76.02,
+      -11.16
+     ],
+     [
+      76.1,
+      -11.14
+     ],
+     [
+      76.18,
+      -11.12
+     ],
+     [
+      76.25,
+      -11.1
+     ],
+     [
+      76.32,
+      -11.06
+     ],
+     [
+      78.86,
+      -9.57
+     ],
+     [
+      79.82,
+      -8.93
+     ],
+     [
+      80.55,
+      -8.41
+     ],
+     [
+      80.61,
+      -8.36
+     ],
+     [
+      81.22,
+      -7.7
+     ],
+     [
+      83.13,
+      -5.62
+     ],
+     [
+      84.11,
+      -5.4
+     ],
+     [
+      84.68,
+      -5.56
+     ],
+     [
+      84.72,
+      -5.56
+     ],
+     [
+      84.75,
+      -5.56
+     ],
+     [
+      85.45,
+      -5.52
+     ],
+     [
+      85.49,
+      -5.52
+     ],
+     [
+      85.52,
+      -5.51
+     ],
+     [
+      85.56,
+      -5.5
+     ],
+     [
+      85.59,
+      -5.48
+     ],
+     [
+      85.93,
+      -5.27
+     ],
+     [
+      86.21,
+      -5.35
+     ],
+     [
+      86.82,
+      -5.44
+     ],
+     [
+      87.23,
+      -5.54
+     ],
+     [
+      87.24,
+      -5.58
+     ],
+     [
+      87.24,
+      -5.64
+     ],
+     [
+      87.26,
+      -5.7
+     ],
+     [
+      87.28,
+      -5.76
+     ],
+     [
+      87.3,
+      -5.81
+     ],
+     [
+      87.33,
+      -5.87
+     ],
+     [
+      87.37,
+      -5.91
+     ],
+     [
+      87.41,
+      -5.96
+     ],
+     [
+      87.46,
+      -6
+     ],
+     [
+      87.51,
+      -6.03
+     ],
+     [
+      87.56,
+      -6.06
+     ],
+     [
+      87.62,
+      -6.09
+     ],
+     [
+      87.68,
+      -6.11
+     ],
+     [
+      88.39,
+      -6.23
+     ],
+     [
+      88.43,
+      -6.24
+     ],
+     [
+      88.47,
+      -6.24
+     ],
+     [
+      89.34,
+      -6.21
+     ],
+     [
+      89.39,
+      -6.21
+     ],
+     [
+      89.43,
+      -6.2
+     ],
+     [
+      89.47,
+      -6.18
+     ],
+     [
+      89.51,
+      -6.16
+     ],
+     [
+      89.55,
+      -6.14
+     ],
+     [
+      89.58,
+      -6.11
+     ],
+     [
+      89.61,
+      -6.08
+     ],
+     [
+      89.64,
+      -6.05
+     ],
+     [
+      89.66,
+      -6.01
+     ],
+     [
+      89.68,
+      -5.97
+     ],
+     [
+      89.7,
+      -5.93
+     ],
+     [
+      89.71,
+      -5.89
+     ],
+     [
+      89.72,
+      -5.84
+     ],
+     [
+      89.72,
+      -5.8
+     ],
+     [
+      89.72,
+      -5.76
+     ],
+     [
+      89.71,
+      -5.71
+     ],
+     [
+      89.7,
+      -5.67
+     ],
+     [
+      89.68,
+      -5.63
+     ],
+     [
+      89.66,
+      -5.59
+     ],
+     [
+      89.64,
+      -5.55
+     ],
+     [
+      89.61,
+      -5.52
+     ],
+     [
+      89.58,
+      -5.49
+     ],
+     [
+      89.55,
+      -5.46
+     ],
+     [
+      89.51,
+      -5.44
+     ],
+     [
+      89.47,
+      -5.42
+     ],
+     [
+      89.43,
+      -5.4
+     ],
+     [
+      89.39,
+      -5.39
+     ],
+     [
+      89.34,
+      -5.39
+     ],
+     [
+      89.3,
+      -5.38
+     ],
+     [
+      88.18,
+      -5.08
+     ],
+     [
+      88.13,
+      -5.05
+     ],
+     [
+      88.08,
+      -5.02
+     ],
+     [
+      88.02,
+      -4.99
+     ],
+     [
+      87.96,
+      -4.97
+     ],
+     [
+      87.9,
+      -4.96
+     ],
+     [
+      87.84,
+      -4.96
+     ],
+     [
+      87.78,
+      -4.96
+     ],
+     [
+      87.72,
+      -4.97
+     ],
+     [
+      87.66,
+      -4.98
+     ],
+     [
+      87.6,
+      -5
+     ],
+     [
+      87.55,
+      -5.03
+     ],
+     [
+      87.49,
+      -5.06
+     ],
+     [
+      87.44,
+      -5.09
+     ],
+     [
+      87.42,
+      -5.09
+     ],
+     [
+      87.4,
+      -5.08
+     ],
+     [
+      87.37,
+      -5.07
+     ],
+     [
+      87.35,
+      -5.06
+     ],
+     [
+      86.92,
+      -4.95
+     ],
+     [
+      86.31,
+      -4.86
+     ],
+     [
+      85.94,
+      -4.76
+     ],
+     [
+      85.92,
+      -4.75
+     ],
+     [
+      85.89,
+      -4.75
+     ],
+     [
+      85.86,
+      -4.75
+     ],
+     [
+      85.84,
+      -4.76
+     ],
+     [
+      84.45,
+      -4.65
+     ],
+     [
+      84.41,
+      -4.63
+     ],
+     [
+      84.37,
+      -4.61
+     ],
+     [
+      83.92,
+      -4.48
+     ],
+     [
+      83.87,
+      -4.47
+     ],
+     [
+      83.83,
+      -4.46
+     ],
+     [
+      83.35,
+      -4.43
+     ],
+     [
+      83.31,
+      -4.44
+     ],
+     [
+      83.26,
+      -4.44
+     ],
+     [
+      83.22,
+      -4.45
+     ],
+     [
+      83.18,
+      -4.47
+     ],
+     [
+      83.14,
+      -4.49
+     ],
+     [
+      82.5,
+      -4.85
+     ],
+     [
+      81.72,
+      -5.42
+     ],
+     [
+      80.86,
+      -6.08
+     ],
+     [
+      80.81,
+      -6.13
+     ],
+     [
+      79.1,
+      -7.8
+     ],
+     [
+      78.1,
+      -8.27
+     ],
+     [
+      75.51,
+      -9.79
+     ],
+     [
+      75.45,
+      -9.84
+     ],
+     [
+      75.39,
+      -9.89
+     ],
+     [
+      75.34,
+      -9.95
+     ],
+     [
+      75.29,
+      -10.01
+     ],
+     [
+      75.25,
+      -10.08
+     ],
+     [
+      75.22,
+      -10.15
+     ],
+     [
+      75.2,
+      -10.23
+     ],
+     [
+      75.18,
+      -10.31
+     ],
+     [
+      75.18,
+      -10.38
+     ],
+     [
+      75.18,
+      -10.46
+     ],
+     [
+      75.19,
+      -10.54
+     ],
+     [
+      75.21,
+      -10.62
+     ],
+     [
+      75.23,
+      -10.69
+     ],
+     [
+      75.27,
+      -10.76
+     ],
+     [
+      75.31,
+      -10.83
+     ],
+     [
+      75.36,
+      -10.89
+     ],
+     [
+      75.41,
+      -10.95
+     ],
+     [
+      75.47,
+      -11
+     ],
+     [
+      75.54,
+      -11.05
+     ],
+     [
+      75.61,
+      -11.08
+     ],
+     [
+      75.68,
+      -11.11
+     ],
+     [
+      75.76,
+      -11.14
+     ],
+     [
+      75.83,
+      -11.15
+     ],
+     [
+      75.91,
+      -11.16
+     ],
+     [
+      75.94,
+      -11.16
+     ]
+    ],
+    "kmh120": [
+     [
+      75.94,
+      -10.99
+     ],
+     [
+      75.98,
+      -10.99
+     ],
+     [
+      76.02,
+      -10.99
+     ],
+     [
+      76.06,
+      -10.98
+     ],
+     [
+      76.1,
+      -10.97
+     ],
+     [
+      76.14,
+      -10.96
+     ],
+     [
+      76.18,
+      -10.94
+     ],
+     [
+      76.22,
+      -10.92
+     ],
+     [
+      76.25,
+      -10.9
+     ],
+     [
+      77.56,
+      -10.03
+     ],
+     [
+      79.69,
+      -8.81
+     ],
+     [
+      79.72,
+      -8.79
+     ],
+     [
+      80.44,
+      -8.28
+     ],
+     [
+      80.46,
+      -8.26
+     ],
+     [
+      80.49,
+      -8.24
+     ],
+     [
+      80.52,
+      -8.21
+     ],
+     [
+      80.54,
+      -8.19
+     ],
+     [
+      81.05,
+      -7.51
+     ],
+     [
+      82.36,
+      -6.19
+     ],
+     [
+      82.38,
+      -6.17
+     ],
+     [
+      83.44,
+      -5.11
+     ],
+     [
+      84.14,
+      -5.24
+     ],
+     [
+      84.66,
+      -5.46
+     ],
+     [
+      84.67,
+      -5.47
+     ],
+     [
+      84.69,
+      -5.47
+     ],
+     [
+      84.71,
+      -5.48
+     ],
+     [
+      84.72,
+      -5.48
+     ],
+     [
+      84.74,
+      -5.48
+     ],
+     [
+      84.76,
+      -5.48
+     ],
+     [
+      84.78,
+      -5.48
+     ],
+     [
+      84.79,
+      -5.48
+     ],
+     [
+      85.46,
+      -5.35
+     ],
+     [
+      85.48,
+      -5.35
+     ],
+     [
+      85.49,
+      -5.35
+     ],
+     [
+      85.92,
+      -5.17
+     ],
+     [
+      86.86,
+      -5.27
+     ],
+     [
+      87.46,
+      -5.47
+     ],
+     [
+      87.62,
+      -5.69
+     ],
+     [
+      87.63,
+      -5.71
+     ],
+     [
+      87.65,
+      -5.72
+     ],
+     [
+      87.66,
+      -5.73
+     ],
+     [
+      87.67,
+      -5.74
+     ],
+     [
+      87.69,
+      -5.75
+     ],
+     [
+      87.7,
+      -5.76
+     ],
+     [
+      87.72,
+      -5.77
+     ],
+     [
+      88.37,
+      -6.05
+     ],
+     [
+      88.38,
+      -6.06
+     ],
+     [
+      88.4,
+      -6.06
+     ],
+     [
+      88.42,
+      -6.07
+     ],
+     [
+      88.43,
+      -6.07
+     ],
+     [
+      88.45,
+      -6.07
+     ],
+     [
+      88.47,
+      -6.07
+     ],
+     [
+      88.49,
+      -6.07
+     ],
+     [
+      88.5,
+      -6.07
+     ],
+     [
+      88.52,
+      -6.06
+     ],
+     [
+      88.54,
+      -6.06
+     ],
+     [
+      88.55,
+      -6.05
+     ],
+     [
+      88.57,
+      -6.04
+     ],
+     [
+      88.59,
+      -6.04
+     ],
+     [
+      88.6,
+      -6.03
+     ],
+     [
+      88.61,
+      -6.02
+     ],
+     [
+      88.63,
+      -6.01
+     ],
+     [
+      88.64,
+      -5.99
+     ],
+     [
+      88.65,
+      -5.98
+     ],
+     [
+      88.66,
+      -5.97
+     ],
+     [
+      88.67,
+      -5.95
+     ],
+     [
+      88.68,
+      -5.94
+     ],
+     [
+      88.69,
+      -5.92
+     ],
+     [
+      88.7,
+      -5.91
+     ],
+     [
+      88.7,
+      -5.89
+     ],
+     [
+      88.71,
+      -5.87
+     ],
+     [
+      88.71,
+      -5.85
+     ],
+     [
+      88.71,
+      -5.84
+     ],
+     [
+      88.71,
+      -5.82
+     ],
+     [
+      88.71,
+      -5.8
+     ],
+     [
+      88.71,
+      -5.79
+     ],
+     [
+      88.71,
+      -5.77
+     ],
+     [
+      88.7,
+      -5.75
+     ],
+     [
+      88.7,
+      -5.73
+     ],
+     [
+      88.69,
+      -5.72
+     ],
+     [
+      88.68,
+      -5.7
+     ],
+     [
+      88.67,
+      -5.69
+     ],
+     [
+      88.66,
+      -5.67
+     ],
+     [
+      88.65,
+      -5.66
+     ],
+     [
+      88.64,
+      -5.65
+     ],
+     [
+      88.63,
+      -5.63
+     ],
+     [
+      88.61,
+      -5.62
+     ],
+     [
+      88.6,
+      -5.61
+     ],
+     [
+      88.59,
+      -5.6
+     ],
+     [
+      88.57,
+      -5.6
+     ],
+     [
+      87.92,
+      -5.31
+     ],
+     [
+      87.91,
+      -5.31
+     ],
+     [
+      87.89,
+      -5.3
+     ],
+     [
+      87.87,
+      -5.3
+     ],
+     [
+      87.86,
+      -5.29
+     ],
+     [
+      87.84,
+      -5.29
+     ],
+     [
+      87.82,
+      -5.29
+     ],
+     [
+      87.8,
+      -5.29
+     ],
+     [
+      87.79,
+      -5.29
+     ],
+     [
+      87.3,
+      -5.24
+     ],
+     [
+      86.9,
+      -5.11
+     ],
+     [
+      86.89,
+      -5.11
+     ],
+     [
+      86.88,
+      -5.11
+     ],
+     [
+      86.88,
+      -5.11
+     ],
+     [
+      85.97,
+      -4.86
+     ],
+     [
+      85.96,
+      -4.85
+     ],
+     [
+      85.95,
+      -4.85
+     ],
+     [
+      85.94,
+      -4.84
+     ],
+     [
+      85.93,
+      -4.84
+     ],
+     [
+      85.92,
+      -4.84
+     ],
+     [
+      85.91,
+      -4.83
+     ],
+     [
+      85.9,
+      -4.83
+     ],
+     [
+      85.88,
+      -4.83
+     ],
+     [
+      85.87,
+      -4.83
+     ],
+     [
+      85.86,
+      -4.84
+     ],
+     [
+      85.85,
+      -4.84
+     ],
+     [
+      85.84,
+      -4.84
+     ],
+     [
+      85.83,
+      -4.85
+     ],
+     [
+      84.81,
+      -4.98
+     ],
+     [
+      84.32,
+      -4.77
+     ],
+     [
+      84.31,
+      -4.76
+     ],
+     [
+      83.87,
+      -4.64
+     ],
+     [
+      83.85,
+      -4.64
+     ],
+     [
+      83.83,
+      -4.63
+     ],
+     [
+      83.82,
+      -4.63
+     ],
+     [
+      83.36,
+      -4.6
+     ],
+     [
+      83.34,
+      -4.6
+     ],
+     [
+      83.32,
+      -4.6
+     ],
+     [
+      83.31,
+      -4.6
+     ],
+     [
+      83.29,
+      -4.61
+     ],
+     [
+      83.27,
+      -4.61
+     ],
+     [
+      83.26,
+      -4.62
+     ],
+     [
+      83.24,
+      -4.63
+     ],
+     [
+      83.22,
+      -4.63
+     ],
+     [
+      82.6,
+      -4.98
+     ],
+     [
+      82.58,
+      -4.99
+     ],
+     [
+      81.82,
+      -5.55
+     ],
+     [
+      81.8,
+      -5.57
+     ],
+     [
+      81.02,
+      -6.28
+     ],
+     [
+      81,
+      -6.3
+     ],
+     [
+      79.82,
+      -7.49
+     ],
+     [
+      78.23,
+      -8.49
+     ],
+     [
+      75.66,
+      -9.9
+     ],
+     [
+      75.63,
+      -9.92
+     ],
+     [
+      75.59,
+      -9.94
+     ],
+     [
+      75.56,
+      -9.96
+     ],
+     [
+      75.53,
+      -9.99
+     ],
+     [
+      75.5,
+      -10.02
+     ],
+     [
+      75.47,
+      -10.05
+     ],
+     [
+      75.45,
+      -10.08
+     ],
+     [
+      75.43,
+      -10.12
+     ],
+     [
+      75.41,
+      -10.15
+     ],
+     [
+      75.39,
+      -10.19
+     ],
+     [
+      75.38,
+      -10.23
+     ],
+     [
+      75.36,
+      -10.27
+     ],
+     [
+      75.36,
+      -10.31
+     ],
+     [
+      75.35,
+      -10.35
+     ],
+     [
+      75.35,
+      -10.39
+     ],
+     [
+      75.35,
+      -10.43
+     ],
+     [
+      75.35,
+      -10.47
+     ],
+     [
+      75.36,
+      -10.51
+     ],
+     [
+      75.36,
+      -10.55
+     ],
+     [
+      75.38,
+      -10.59
+     ],
+     [
+      75.39,
+      -10.63
+     ],
+     [
+      75.41,
+      -10.67
+     ],
+     [
+      75.43,
+      -10.7
+     ],
+     [
+      75.45,
+      -10.74
+     ],
+     [
+      75.47,
+      -10.77
+     ],
+     [
+      75.5,
+      -10.8
+     ],
+     [
+      75.53,
+      -10.83
+     ],
+     [
+      75.56,
+      -10.86
+     ],
+     [
+      75.59,
+      -10.88
+     ],
+     [
+      75.63,
+      -10.9
+     ],
+     [
+      75.66,
+      -10.92
+     ],
+     [
+      75.7,
+      -10.94
+     ],
+     [
+      75.74,
+      -10.96
+     ],
+     [
+      75.78,
+      -10.97
+     ],
+     [
+      75.82,
+      -10.98
+     ],
+     [
+      75.86,
+      -10.99
+     ],
+     [
+      75.9,
+      -10.99
+     ],
+     [
+      75.94,
+      -10.99
+     ],
+     [
+      75.94,
+      -10.99
+     ]
+    ]
+   },
+   "landfall": null
+  }
+ ],
+ "seaSnapshot": [
+  {
+   "id": "pulicat",
+   "name": "Pulicat",
+   "lat": 13.42,
+   "lng": 80.42,
+   "nowM": 0.8,
+   "swellNowM": 0.7,
+   "directionDeg": 84,
+   "periodS": 5.2,
+   "days": [
+    {
+     "date": "2026-12-06",
+     "maxM": 1,
+     "swellM": 1,
+     "periodS": 5.9
+    },
+    {
+     "date": "2026-12-07",
+     "maxM": 0.8,
+     "swellM": 0.6,
+     "periodS": 5.4
+    },
+    {
+     "date": "2026-12-08",
+     "maxM": 0.7,
+     "swellM": 0.6,
+     "periodS": 5.2
+    }
+   ],
+   "peakM": 1,
+   "peakDate": "2026-12-06",
+   "state": "Slight"
+  },
+  {
+   "id": "chennai",
+   "name": "Chennai",
+   "lat": 13.08,
+   "lng": 80.4,
+   "nowM": 0.8,
+   "swellNowM": 0.6,
+   "directionDeg": 85,
+   "periodS": 5.3,
+   "days": [
+    {
+     "date": "2026-12-06",
+     "maxM": 1,
+     "swellM": 0.9,
+     "periodS": 6.1
+    },
+    {
+     "date": "2026-12-07",
+     "maxM": 0.7,
+     "swellM": 0.6,
+     "periodS": 5.5
+    },
+    {
+     "date": "2026-12-08",
+     "maxM": 0.7,
+     "swellM": 0.6,
+     "periodS": 5.3
+    }
+   ],
+   "peakM": 1,
+   "peakDate": "2026-12-06",
+   "state": "Slight"
+  },
+  {
+   "id": "mamallapuram",
+   "name": "Mamallapuram",
+   "lat": 12.62,
+   "lng": 80.3,
+   "nowM": 0.6,
+   "swellNowM": 0.5,
+   "directionDeg": 76,
+   "periodS": 4.9,
+   "days": [
+    {
+     "date": "2026-12-06",
+     "maxM": 0.8,
+     "swellM": 0.7,
+     "periodS": 5.8
+    },
+    {
+     "date": "2026-12-07",
+     "maxM": 0.6,
+     "swellM": 0.5,
+     "periodS": 5.3
+    },
+    {
+     "date": "2026-12-08",
+     "maxM": 0.7,
+     "swellM": 0.4,
+     "periodS": 5.2
+    }
+   ],
+   "peakM": 0.8,
+   "peakDate": "2026-12-06",
+   "state": "Slight"
+  },
+  {
+   "id": "puducherry",
+   "name": "Puducherry",
+   "lat": 11.93,
+   "lng": 79.92,
+   "nowM": 1,
+   "swellNowM": 0.8,
+   "directionDeg": 75,
+   "periodS": 5.1,
+   "days": [
+    {
+     "date": "2026-12-06",
+     "maxM": 1.2,
+     "swellM": 1,
+     "periodS": 5.8
+    },
+    {
+     "date": "2026-12-07",
+     "maxM": 1,
+     "swellM": 0.8,
+     "periodS": 5.4
+    },
+    {
+     "date": "2026-12-08",
+     "maxM": 1,
+     "swellM": 0.8,
+     "periodS": 5.2
+    }
+   ],
+   "peakM": 1.2,
+   "peakDate": "2026-12-06",
+   "state": "Slight"
+  },
+  {
+   "id": "cuddalore",
+   "name": "Cuddalore",
+   "lat": 11.72,
+   "lng": 79.88,
+   "nowM": 0.8,
+   "swellNowM": 0.6,
+   "directionDeg": 69,
+   "periodS": 4.8,
+   "days": [
+    {
+     "date": "2026-12-06",
+     "maxM": 1,
+     "swellM": 0.8,
+     "periodS": 5.6
+    },
+    {
+     "date": "2026-12-07",
+     "maxM": 0.8,
+     "swellM": 0.6,
+     "periodS": 5.1
+    },
+    {
+     "date": "2026-12-08",
+     "maxM": 0.8,
+     "swellM": 0.5,
+     "periodS": 4.8
+    }
+   ],
+   "peakM": 1,
+   "peakDate": "2026-12-06",
+   "state": "Slight"
+  },
+  {
+   "id": "nagapattinam",
+   "name": "Nagapattinam",
+   "lat": 10.77,
+   "lng": 79.95,
+   "nowM": 0.8,
+   "swellNowM": 0.4,
+   "directionDeg": 47,
+   "periodS": 4.5,
+   "days": [
+    {
+     "date": "2026-12-06",
+     "maxM": 1,
+     "swellM": 0.6,
+     "periodS": 5.2
+    },
+    {
+     "date": "2026-12-07",
+     "maxM": 0.8,
+     "swellM": 0.5,
+     "periodS": 4.5
+    },
+    {
+     "date": "2026-12-08",
+     "maxM": 0.8,
+     "swellM": 0.4,
+     "periodS": 4.4
+    }
+   ],
+   "peakM": 1,
+   "peakDate": "2026-12-06",
+   "state": "Slight"
+  },
+  {
+   "id": "point-calimere",
+   "name": "Point Calimere",
+   "lat": 10.22,
+   "lng": 79.95,
+   "nowM": 0.9,
+   "swellNowM": 0.3,
+   "directionDeg": 37,
+   "periodS": 4,
+   "days": [
+    {
+     "date": "2026-12-06",
+     "maxM": 1,
+     "swellM": 0.3,
+     "periodS": 4.5
+    },
+    {
+     "date": "2026-12-07",
+     "maxM": 0.9,
+     "swellM": 0.3,
+     "periodS": 4
+    },
+    {
+     "date": "2026-12-08",
+     "maxM": 0.9,
+     "swellM": 0.3,
+     "periodS": 4
+    }
+   ],
+   "peakM": 1,
+   "peakDate": "2026-12-06",
+   "state": "Slight"
+  },
+  {
+   "id": "rameswaram",
+   "name": "Rameswaram (Gulf of Mannar)",
+   "lat": 9.15,
+   "lng": 79.35,
+   "nowM": 0.7,
+   "swellNowM": 0.2,
+   "directionDeg": 34,
+   "periodS": 4.5,
+   "days": [
+    {
+     "date": "2026-12-06",
+     "maxM": 0.9,
+     "swellM": 0.3,
+     "periodS": 4.8
+    },
+    {
+     "date": "2026-12-07",
+     "maxM": 0.8,
+     "swellM": 0.2,
+     "periodS": 4.6
+    },
+    {
+     "date": "2026-12-08",
+     "maxM": 0.8,
+     "swellM": 0.3,
+     "periodS": 4.7
+    }
+   ],
+   "peakM": 0.9,
+   "peakDate": "2026-12-06",
+   "state": "Slight"
+  },
+  {
+   "id": "thoothukudi",
+   "name": "Thoothukudi",
+   "lat": 8.75,
+   "lng": 78.3,
+   "nowM": 0.9,
+   "swellNowM": 0.6,
+   "directionDeg": 74,
+   "periodS": 4.8,
+   "days": [
+    {
+     "date": "2026-12-06",
+     "maxM": 1,
+     "swellM": 0.6,
+     "periodS": 5.2
+    },
+    {
+     "date": "2026-12-07",
+     "maxM": 0.9,
+     "swellM": 0.6,
+     "periodS": 5
+    },
+    {
+     "date": "2026-12-08",
+     "maxM": 0.9,
+     "swellM": 0.6,
+     "periodS": 5
+    }
+   ],
+   "peakM": 1,
+   "peakDate": "2026-12-06",
+   "state": "Slight"
+  },
+  {
+   "id": "kanyakumari",
+   "name": "Kanyakumari",
+   "lat": 7.98,
+   "lng": 77.55,
+   "nowM": 1,
+   "swellNowM": 0.8,
+   "directionDeg": 83,
+   "periodS": 6,
+   "days": [
+    {
+     "date": "2026-12-06",
+     "maxM": 1.3,
+     "swellM": 0.8,
+     "periodS": 6
+    },
+    {
+     "date": "2026-12-07",
+     "maxM": 1.1,
+     "swellM": 0.8,
+     "periodS": 6
+    },
+    {
+     "date": "2026-12-08",
+     "maxM": 1.2,
+     "swellM": 0.7,
+     "periodS": 6
+    }
+   ],
+   "peakM": 1.3,
+   "peakDate": "2026-12-06",
+   "state": "Moderate"
+  },
+  {
+   "id": "colachel",
+   "name": "Colachel",
+   "lat": 8.1,
+   "lng": 77.2,
+   "nowM": 0.7,
+   "swellNowM": 0.5,
+   "directionDeg": 144,
+   "periodS": 7.8,
+   "days": [
+    {
+     "date": "2026-12-06",
+     "maxM": 0.8,
+     "swellM": 0.6,
+     "periodS": 8.6
+    },
+    {
+     "date": "2026-12-07",
+     "maxM": 0.7,
+     "swellM": 0.5,
+     "periodS": 8.8
+    },
+    {
+     "date": "2026-12-08",
+     "maxM": 0.7,
+     "swellM": 0.5,
+     "periodS": 8.8
+    }
+   ],
+   "peakM": 0.8,
+   "peakDate": "2026-12-06",
+   "state": "Slight"
+  }
+ ],
+ "seaFetchedAt": "2026-12-06T17:22:23.626Z",
+ "firesFetchedAt": "2026-12-06T17:22:23.626Z",
+ "newsFetchedAt": "2026-12-06T17:37:22.199Z",
+ "digestDate": "2026-12-06",
+ "digestAt": "2026-12-06T01:37:23.920Z",
+ "feedback": {},
+ "feedbackRefs": {
+  "7422479c85": {
+   "at": "2026-11-20T19:07:21.435Z",
+   "items": [
+    {
+     "key": "river:vaigai-dam:high",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Vaigai below Vaigai Dam"
+    }
+   ]
+  },
+  "48f4324298": {
+   "at": "2026-11-19T19:07:19.717Z",
+   "items": [
+    {
+     "key": "river:thamirabarani:high",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Thamirabarani at Tirunelveli"
+    }
+   ]
+  },
+  "553b48d36c": {
+   "at": "2026-11-28T18:37:20.535Z",
+   "items": [
+    {
+     "key": "river:pennaiyar-cuddalore:medium",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Thenpennai near Cuddalore"
+    }
+   ]
+  },
+  "51ece42ca5": {
+   "at": "2026-11-30T17:07:23.246Z",
+   "items": [
+    {
+     "key": "river:thamirabarani:medium",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Thamirabarani at Tirunelveli"
+    }
+   ]
+  },
+  "62da497e84": {
+   "at": "2026-11-20T19:07:21.435Z",
+   "items": [
+    {
+     "key": "river:vaigai-madurai:high",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Vaigai at Madurai"
+    }
+   ]
+  },
+  "bc94903812": {
+   "at": "2026-11-16T20:07:29.327Z",
+   "items": [
+    {
+     "key": "gdacs:TC-1001351:Orange",
+     "rule": "gdacs_level",
+     "title": "GDACS Orange: Tropical cyclone Tropical Cyclone AKVAN-26"
+    }
+   ]
+  },
+  "d632a49d76": {
+   "at": "2026-11-16T20:07:29.327Z",
+   "items": [
+    {
+     "key": "cyclone:1001351:400",
+     "rule": "cyclone_track",
+     "title": "Cyclone AKVAN-26: forecast within 361 km of Pulicat"
+    }
+   ]
+  },
+  "d04f7d6e98": {
+   "at": "2026-11-18T09:22:24.976Z",
+   "items": [
+    {
+     "key": "squawk:702c21:7600",
+     "rule": "flight_squawk",
+     "title": "Squawk 7600 (radio failure): N"
+    }
+   ]
+  },
+  "1c5d8a9af0": {
+   "at": "2026-11-20T12:37:25.137Z",
+   "items": [
+    {
+     "key": "river:thamirabarani:medium",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Thamirabarani at Tirunelveli"
+    },
+    {
+     "key": "river:palar-vellore:medium",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Palar near Vellore"
+    }
+   ]
+  },
+  "5bd14f1b66": {
+   "at": "2026-11-20T19:07:21.435Z",
+   "items": [
+    {
+     "key": "river:palar-vellore:high",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Palar near Vellore"
+    }
+   ]
+  },
+  "3f7a685917": {
+   "at": "2026-11-21T14:22:24.364Z",
+   "items": [
+    {
+     "key": "river:vaigai-dam:medium",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Vaigai below Vaigai Dam"
+    },
+    {
+     "key": "river:vaigai-madurai:medium",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Vaigai at Madurai"
+    },
+    {
+     "key": "river:pennaiyar-krishnagiri:medium",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Thenpennai near Krishnagiri"
+    }
+   ]
+  },
+  "fe7e26e06b": {
+   "at": "2026-11-21T19:07:19.820Z",
+   "items": [
+    {
+     "key": "river:pennaiyar-cuddalore:high",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Thenpennai near Cuddalore"
+    }
+   ]
+  },
+  "c5cc9b8c2e": {
+   "at": "2026-11-22T11:22:24.311Z",
+   "items": [
+    {
+     "key": "squawk:7041c1:7600",
+     "rule": "flight_squawk",
+     "title": "Squawk 7600 (radio failure): UBA020"
+    }
+   ]
+  },
+  "75e3a4ae84": {
+   "at": "2026-11-24T12:37:19.790Z",
+   "items": [
+    {
+     "key": "river:pennaiyar-krishnagiri:high",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Thenpennai near Krishnagiri"
+    }
+   ]
+  },
+  "02960fa780": {
+   "at": "2026-11-26T18:37:20.828Z",
+   "items": [
+    {
+     "key": "river:adyar-chennai:medium",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Adyar, Chennai"
+    }
+   ]
+  },
+  "ed3f8c7780": {
+   "at": "2026-11-28T19:07:25.687Z",
+   "items": [
+    {
+     "key": "river:vaigai-madurai:medium",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Vaigai at Madurai"
+    }
+   ]
+  },
+  "2a5210a1c3": {
+   "at": "2026-12-02T16:07:21.727Z",
+   "items": [
+    {
+     "key": "squawk:800cbe:7700",
+     "rule": "flight_squawk",
+     "title": "Squawk 7700 (general emergency): IGO5KP"
+    }
+   ]
+  },
+  "7bd70b5acc": {
+   "at": "2026-12-06T07:22:23.392Z",
+   "items": [
+    {
+     "key": "squawk:8015e3:7700",
+     "rule": "flight_squawk",
+     "title": "Squawk 7700 (general emergency): IGO2456"
+    }
+   ]
+  }
+ },
+ "lastBrief": "2026-W49",
+ "weeklyWeek": "2026-W49",
+ "forecastChecks": {
+  "pennaiyar-cuddalore:2026-11-28": {
+   "pointId": "pennaiyar-cuddalore",
+   "name": "Thenpennai near Cuddalore",
+   "severity": "high",
+   "issuedAt": "2026-11-21T19:07:19.820Z",
+   "peakDate": "2026-11-28",
+   "leadDays": 6,
+   "forecastPeak": 99.9,
+   "baseline": 18.1,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 90.4,
+   "checkedAt": "2026-11-29T18:37:21.011Z"
+  },
+  "pennaiyar-krishnagiri:2026-11-27": {
+   "pointId": "pennaiyar-krishnagiri",
+   "name": "Thenpennai near Krishnagiri",
+   "severity": "medium",
+   "issuedAt": "2026-11-21T14:22:24.364Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 21.4,
+   "baseline": 9,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 21.3,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "vaigai-madurai:2026-11-27": {
+   "pointId": "vaigai-madurai",
+   "name": "Vaigai at Madurai",
+   "severity": "high",
+   "issuedAt": "2026-11-21T14:22:24.364Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 58,
+   "baseline": 15.7,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 203.2,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "vaigai-dam:2026-11-27": {
+   "pointId": "vaigai-dam",
+   "name": "Vaigai below Vaigai Dam",
+   "severity": "high",
+   "issuedAt": "2026-11-21T14:22:24.364Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 26.1,
+   "baseline": 6.5,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 77.7,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "pennaiyar-cuddalore:2026-11-27": {
+   "pointId": "pennaiyar-cuddalore",
+   "name": "Thenpennai near Cuddalore",
+   "severity": "medium",
+   "issuedAt": "2026-11-20T19:07:21.435Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 60.8,
+   "baseline": 19.4,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 70.6,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "palar-vellore:2026-11-27": {
+   "pointId": "palar-vellore",
+   "name": "Palar near Vellore",
+   "severity": "high",
+   "issuedAt": "2026-11-20T19:07:21.435Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 35.6,
+   "baseline": 8.6,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 56.9,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "palar-vellore:2026-11-26": {
+   "pointId": "palar-vellore",
+   "name": "Palar near Vellore",
+   "severity": "medium",
+   "issuedAt": "2026-11-20T12:37:25.137Z",
+   "peakDate": "2026-11-26",
+   "leadDays": 6,
+   "forecastPeak": 19.5,
+   "baseline": 9,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 56.9,
+   "checkedAt": "2026-11-27T18:37:23.619Z"
+  },
+  "thamirabarani:2026-11-26": {
+   "pointId": "thamirabarani",
+   "name": "Thamirabarani at Tirunelveli",
+   "severity": "high",
+   "issuedAt": "2026-11-20T12:37:25.137Z",
+   "peakDate": "2026-11-26",
+   "leadDays": 6,
+   "forecastPeak": 114.1,
+   "baseline": 36.8,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 147.6,
+   "checkedAt": "2026-11-27T18:37:23.619Z"
+  },
+  "pennaiyar-krishnagiri:2026-11-29": {
+   "pointId": "pennaiyar-krishnagiri",
+   "name": "Thenpennai near Krishnagiri",
+   "severity": "high",
+   "issuedAt": "2026-11-24T12:37:19.790Z",
+   "peakDate": "2026-11-29",
+   "leadDays": 5,
+   "forecastPeak": 33.7,
+   "baseline": 8.3,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 22.7,
+   "checkedAt": "2026-11-30T18:37:24.291Z"
+  },
+  "adyar-chennai:2026-11-27": {
+   "pointId": "adyar-chennai",
+   "name": "Adyar, Chennai",
+   "severity": "medium",
+   "issuedAt": "2026-11-26T18:37:20.828Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 0,
+   "forecastPeak": 24.8,
+   "baseline": 7.9,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 35.1,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "pennaiyar-cuddalore:2026-11-29": {
+   "pointId": "pennaiyar-cuddalore",
+   "name": "Thenpennai near Cuddalore",
+   "severity": "medium",
+   "issuedAt": "2026-11-28T18:37:20.535Z",
+   "peakDate": "2026-11-29",
+   "leadDays": 0,
+   "forecastPeak": 90.4,
+   "baseline": 26,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 90.4,
+   "checkedAt": "2026-11-30T18:37:24.291Z"
+  },
+  "vaigai-madurai:2026-11-29": {
+   "pointId": "vaigai-madurai",
+   "name": "Vaigai at Madurai",
+   "severity": "medium",
+   "issuedAt": "2026-11-28T19:07:25.687Z",
+   "peakDate": "2026-11-29",
+   "leadDays": 0,
+   "forecastPeak": 203.6,
+   "baseline": 51.3,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 203.6,
+   "checkedAt": "2026-11-30T18:37:24.291Z"
+  },
+  "thamirabarani:2026-12-06": {
+   "pointId": "thamirabarani",
+   "name": "Thamirabarani at Tirunelveli",
+   "severity": "medium",
+   "issuedAt": "2026-11-30T17:07:23.246Z",
+   "peakDate": "2026-12-06",
+   "leadDays": 6,
+   "forecastPeak": 268.8,
+   "baseline": 111.6,
+   "warningLevel": null,
+   "status": "pending"
+  }
+ },
+ "forecastSeeded": 1
+}
