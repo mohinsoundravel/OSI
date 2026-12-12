@@ -1,0 +1,7577 @@
+{
+ "schema": 1,
+ "generatedAt": "2026-12-12T11:52:23.777Z",
+ "durationMs": 58547,
+ "forecastCheck": {
+  "days": 30,
+  "checked": 13,
+  "happened": 12,
+  "partly": 1,
+  "missed": 0,
+  "pending": 0,
+  "byLead": {
+   "0-3 days": {
+    "checked": 3,
+    "happened": 3,
+    "partly": 0,
+    "missed": 0
+   },
+   "4-7 days": {
+    "checked": 10,
+    "happened": 9,
+    "partly": 1,
+    "missed": 0
+   }
+  },
+  "byPoint": {
+   "pennaiyar-cuddalore": {
+    "name": "Thenpennai near Cuddalore",
+    "checked": 3,
+    "happened": 3,
+    "partly": 0,
+    "missed": 0
+   },
+   "pennaiyar-krishnagiri": {
+    "name": "Thenpennai near Krishnagiri",
+    "checked": 2,
+    "happened": 2,
+    "partly": 0,
+    "missed": 0
+   },
+   "vaigai-madurai": {
+    "name": "Vaigai at Madurai",
+    "checked": 2,
+    "happened": 2,
+    "partly": 0,
+    "missed": 0
+   },
+   "vaigai-dam": {
+    "name": "Vaigai below Vaigai Dam",
+    "checked": 1,
+    "happened": 1,
+    "partly": 0,
+    "missed": 0
+   },
+   "palar-vellore": {
+    "name": "Palar near Vellore",
+    "checked": 2,
+    "happened": 2,
+    "partly": 0,
+    "missed": 0
+   },
+   "thamirabarani": {
+    "name": "Thamirabarani at Tirunelveli",
+    "checked": 2,
+    "happened": 1,
+    "partly": 1,
+    "missed": 0
+   },
+   "adyar-chennai": {
+    "name": "Adyar, Chennai",
+    "checked": 1,
+    "happened": 1,
+    "partly": 0,
+    "missed": 0
+   }
+  }
+ },
+ "health": {
+  "sachet": {
+   "ok": true,
+   "lastOk": "2026-12-12T11:52:23.777Z",
+   "failures": 0,
+   "error": null
+  },
+  "rivers": {
+   "ok": true,
+   "lastOk": "2026-12-12T11:52:23.777Z",
+   "failures": 0,
+   "error": null
+  },
+  "heat": {
+   "ok": true,
+   "lastOk": "2026-12-12T11:52:23.777Z",
+   "failures": 0,
+   "error": null
+  },
+  "rain": {
+   "ok": true,
+   "lastOk": "2026-12-12T11:52:23.777Z",
+   "failures": 0,
+   "error": null
+  },
+  "gdacs": {
+   "ok": true,
+   "lastOk": "2026-12-12T11:52:23.777Z",
+   "failures": 0,
+   "error": null
+  },
+  "quakes": {
+   "ok": true,
+   "lastOk": "2026-12-12T11:52:23.777Z",
+   "failures": 0,
+   "error": null
+  },
+  "reservoirs": {
+   "ok": true,
+   "lastOk": "2026-12-12T11:52:23.777Z",
+   "failures": 0,
+   "error": null
+  },
+  "flights": {
+   "ok": true,
+   "lastOk": "2026-12-12T11:52:23.777Z",
+   "failures": 0,
+   "error": null
+  },
+  "aircraft": {
+   "ok": true,
+   "lastOk": "2026-12-12T11:52:23.777Z",
+   "failures": 0,
+   "error": null
+  },
+  "ships": {
+   "ok": true,
+   "lastOk": "2026-12-12T11:52:23.777Z",
+   "failures": 0,
+   "error": null
+  },
+  "satellites": {
+   "ok": true,
+   "lastOk": "2026-12-12T11:52:23.777Z",
+   "failures": 0,
+   "error": null
+  },
+  "cyclones": {
+   "ok": true,
+   "lastOk": "2026-12-12T11:52:23.777Z",
+   "failures": 0,
+   "error": null
+  },
+  "sea": {
+   "ok": true,
+   "lastOk": "2026-12-12T11:52:23.777Z",
+   "failures": 0,
+   "error": null
+  },
+  "fires": {
+   "ok": true,
+   "lastOk": "2026-12-12T11:52:23.777Z",
+   "failures": 0,
+   "error": null
+  },
+  "news": {
+   "ok": true,
+   "lastOk": "2026-12-12T11:52:23.777Z",
+   "failures": 0,
+   "error": null
+  }
+ },
+ "layers": {
+  "sachet": [],
+  "rivers": [
+   {
+    "id": "cauvery-mettur",
+    "name": "Cauvery near Mettur reservoir",
+    "lat": 11.94,
+    "lng": 77.65,
+    "baseline": 84.9,
+    "peak": 77.5,
+    "peakDate": "2026-12-12",
+    "ensembleMax": 77.7,
+    "ratio": 0.91,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 125,
+    "series": [
+     {
+      "date": "2026-12-12",
+      "q": 77.5
+     },
+     {
+      "date": "2026-12-13",
+      "q": 75.9
+     },
+     {
+      "date": "2026-12-14",
+      "q": 74.3
+     },
+     {
+      "date": "2026-12-15",
+      "q": 73
+     },
+     {
+      "date": "2026-12-16",
+      "q": 71.6
+     },
+     {
+      "date": "2026-12-17",
+      "q": 70.3
+     },
+     {
+      "date": "2026-12-18",
+      "q": 69.2
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-05",
+      "q": 91.7
+     },
+     {
+      "date": "2026-12-06",
+      "q": 89
+     },
+     {
+      "date": "2026-12-07",
+      "q": 86.7
+     },
+     {
+      "date": "2026-12-08",
+      "q": 84.5
+     },
+     {
+      "date": "2026-12-09",
+      "q": 82.4
+     },
+     {
+      "date": "2026-12-10",
+      "q": 80.7
+     },
+     {
+      "date": "2026-12-11",
+      "q": 79.2
+     }
+    ]
+   },
+   {
+    "id": "cauvery-trichy",
+    "name": "Cauvery at Tiruchirappalli",
+    "lat": 10.91,
+    "lng": 78.45,
+    "baseline": 263.7,
+    "peak": 240.6,
+    "peakDate": "2026-12-12",
+    "ensembleMax": 249.6,
+    "ratio": 0.91,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 140,
+    "series": [
+     {
+      "date": "2026-12-12",
+      "q": 240.6
+     },
+     {
+      "date": "2026-12-13",
+      "q": 236.1
+     },
+     {
+      "date": "2026-12-14",
+      "q": 232.4
+     },
+     {
+      "date": "2026-12-15",
+      "q": 228.1
+     },
+     {
+      "date": "2026-12-16",
+      "q": 224.4
+     },
+     {
+      "date": "2026-12-17",
+      "q": 220.3
+     },
+     {
+      "date": "2026-12-18",
+      "q": 216.8
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-05",
+      "q": 295.5
+     },
+     {
+      "date": "2026-12-06",
+      "q": 273.2
+     },
+     {
+      "date": "2026-12-07",
+      "q": 266.9
+     },
+     {
+      "date": "2026-12-08",
+      "q": 260.8
+     },
+     {
+      "date": "2026-12-09",
+      "q": 254.9
+     },
+     {
+      "date": "2026-12-10",
+      "q": 249.6
+     },
+     {
+      "date": "2026-12-11",
+      "q": 245
+     }
+    ]
+   },
+   {
+    "id": "bhavani",
+    "name": "Bhavani at Bhavanisagar",
+    "lat": 11.47,
+    "lng": 77.13,
+    "baseline": 39,
+    "peak": 35.1,
+    "peakDate": "2026-12-12",
+    "ensembleMax": 45,
+    "ratio": 0.9,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 22,
+    "series": [
+     {
+      "date": "2026-12-12",
+      "q": 35.1
+     },
+     {
+      "date": "2026-12-13",
+      "q": 34.5
+     },
+     {
+      "date": "2026-12-14",
+      "q": 33.8
+     },
+     {
+      "date": "2026-12-15",
+      "q": 33.1
+     },
+     {
+      "date": "2026-12-16",
+      "q": 32.5
+     },
+     {
+      "date": "2026-12-17",
+      "q": 31.9
+     },
+     {
+      "date": "2026-12-18",
+      "q": 31.4
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-05",
+      "q": 43.8
+     },
+     {
+      "date": "2026-12-06",
+      "q": 40.6
+     },
+     {
+      "date": "2026-12-07",
+      "q": 39.6
+     },
+     {
+      "date": "2026-12-08",
+      "q": 38.6
+     },
+     {
+      "date": "2026-12-09",
+      "q": 37.6
+     },
+     {
+      "date": "2026-12-10",
+      "q": 36.7
+     },
+     {
+      "date": "2026-12-11",
+      "q": 35.9
+     }
+    ]
+   },
+   {
+    "id": "amaravathi-karur",
+    "name": "Amaravathi at Karur",
+    "lat": 10.96,
+    "lng": 78.08,
+    "baseline": 58.1,
+    "peak": 52.3,
+    "peakDate": "2026-12-12",
+    "ensembleMax": 52.3,
+    "ratio": 0.9,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 19,
+    "series": [
+     {
+      "date": "2026-12-12",
+      "q": 52.3
+     },
+     {
+      "date": "2026-12-13",
+      "q": 51.1
+     },
+     {
+      "date": "2026-12-14",
+      "q": 49.9
+     },
+     {
+      "date": "2026-12-15",
+      "q": 48.9
+     },
+     {
+      "date": "2026-12-16",
+      "q": 47.9
+     },
+     {
+      "date": "2026-12-17",
+      "q": 46.9
+     },
+     {
+      "date": "2026-12-18",
+      "q": 45.9
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-05",
+      "q": 63.3
+     },
+     {
+      "date": "2026-12-06",
+      "q": 61.4
+     },
+     {
+      "date": "2026-12-07",
+      "q": 59.4
+     },
+     {
+      "date": "2026-12-08",
+      "q": 57.9
+     },
+     {
+      "date": "2026-12-09",
+      "q": 56.4
+     },
+     {
+      "date": "2026-12-10",
+      "q": 54.9
+     },
+     {
+      "date": "2026-12-11",
+      "q": 53.6
+     }
+    ]
+   },
+   {
+    "id": "vaigai-dam",
+    "name": "Vaigai below Vaigai Dam",
+    "lat": 10.05,
+    "lng": 77.63,
+    "baseline": 12.4,
+    "peak": 2.6,
+    "peakDate": "2026-12-12",
+    "ensembleMax": 13.6,
+    "ratio": 0.21,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 10,
+    "series": [
+     {
+      "date": "2026-12-12",
+      "q": 2.6
+     },
+     {
+      "date": "2026-12-13",
+      "q": 2.4
+     },
+     {
+      "date": "2026-12-14",
+      "q": 2.3
+     },
+     {
+      "date": "2026-12-15",
+      "q": 2.2
+     },
+     {
+      "date": "2026-12-16",
+      "q": 2.1
+     },
+     {
+      "date": "2026-12-17",
+      "q": 2
+     },
+     {
+      "date": "2026-12-18",
+      "q": 2
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-05",
+      "q": 14.5
+     },
+     {
+      "date": "2026-12-06",
+      "q": 34.1
+     },
+     {
+      "date": "2026-12-07",
+      "q": 18.8
+     },
+     {
+      "date": "2026-12-08",
+      "q": 8.2
+     },
+     {
+      "date": "2026-12-09",
+      "q": 4.9
+     },
+     {
+      "date": "2026-12-10",
+      "q": 3.4
+     },
+     {
+      "date": "2026-12-11",
+      "q": 2.9
+     }
+    ]
+   },
+   {
+    "id": "vaigai-madurai",
+    "name": "Vaigai at Madurai",
+    "lat": 9.88,
+    "lng": 78.12,
+    "baseline": 26.8,
+    "peak": 5.6,
+    "peakDate": "2026-12-12",
+    "ensembleMax": 20.6,
+    "ratio": 0.21,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 16,
+    "series": [
+     {
+      "date": "2026-12-12",
+      "q": 5.6
+     },
+     {
+      "date": "2026-12-13",
+      "q": 5.2
+     },
+     {
+      "date": "2026-12-14",
+      "q": 4.9
+     },
+     {
+      "date": "2026-12-15",
+      "q": 4.6
+     },
+     {
+      "date": "2026-12-16",
+      "q": 4.4
+     },
+     {
+      "date": "2026-12-17",
+      "q": 4.3
+     },
+     {
+      "date": "2026-12-18",
+      "q": 4.1
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-05",
+      "q": 39.8
+     },
+     {
+      "date": "2026-12-06",
+      "q": 62
+     },
+     {
+      "date": "2026-12-07",
+      "q": 40
+     },
+     {
+      "date": "2026-12-08",
+      "q": 20.7
+     },
+     {
+      "date": "2026-12-09",
+      "q": 11.5
+     },
+     {
+      "date": "2026-12-10",
+      "q": 7.6
+     },
+     {
+      "date": "2026-12-11",
+      "q": 6.2
+     }
+    ]
+   },
+   {
+    "id": "thamirabarani",
+    "name": "Thamirabarani at Tirunelveli",
+    "lat": 8.68,
+    "lng": 77.8,
+    "baseline": 75.8,
+    "peak": 11.3,
+    "peakDate": "2026-12-12",
+    "ensembleMax": 268.2,
+    "ratio": 0.15,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 10,
+    "series": [
+     {
+      "date": "2026-12-12",
+      "q": 11.3
+     },
+     {
+      "date": "2026-12-13",
+      "q": 9.5
+     },
+     {
+      "date": "2026-12-14",
+      "q": 8.1
+     },
+     {
+      "date": "2026-12-15",
+      "q": 7.1
+     },
+     {
+      "date": "2026-12-16",
+      "q": 6.2
+     },
+     {
+      "date": "2026-12-17",
+      "q": 5.6
+     },
+     {
+      "date": "2026-12-18",
+      "q": 5.2
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-05",
+      "q": 145.2
+     },
+     {
+      "date": "2026-12-06",
+      "q": 199.9
+     },
+     {
+      "date": "2026-12-07",
+      "q": 90
+     },
+     {
+      "date": "2026-12-08",
+      "q": 40
+     },
+     {
+      "date": "2026-12-09",
+      "q": 24
+     },
+     {
+      "date": "2026-12-10",
+      "q": 17.6
+     },
+     {
+      "date": "2026-12-11",
+      "q": 13.8
+     }
+    ]
+   },
+   {
+    "id": "periyar-mullaperiyar",
+    "name": "Periyar at Mullaperiyar",
+    "lat": 9.53,
+    "lng": 77.14,
+    "baseline": 12.5,
+    "peak": 10,
+    "peakDate": "2026-12-12",
+    "ensembleMax": 10.1,
+    "ratio": 0.8,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 10,
+    "series": [
+     {
+      "date": "2026-12-12",
+      "q": 10
+     },
+     {
+      "date": "2026-12-13",
+      "q": 9.4
+     },
+     {
+      "date": "2026-12-14",
+      "q": 8.9
+     },
+     {
+      "date": "2026-12-15",
+      "q": 8.4
+     },
+     {
+      "date": "2026-12-16",
+      "q": 8
+     },
+     {
+      "date": "2026-12-17",
+      "q": 7.6
+     },
+     {
+      "date": "2026-12-18",
+      "q": 7.3
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-05",
+      "q": 11.1
+     },
+     {
+      "date": "2026-12-06",
+      "q": 15
+     },
+     {
+      "date": "2026-12-07",
+      "q": 14
+     },
+     {
+      "date": "2026-12-08",
+      "q": 13.1
+     },
+     {
+      "date": "2026-12-09",
+      "q": 12.2
+     },
+     {
+      "date": "2026-12-10",
+      "q": 11.4
+     },
+     {
+      "date": "2026-12-11",
+      "q": 10.7
+     }
+    ]
+   },
+   {
+    "id": "palar-vellore",
+    "name": "Palar near Vellore",
+    "lat": 12.92,
+    "lng": 79.28,
+    "baseline": 7.6,
+    "peak": 6.8,
+    "peakDate": "2026-12-12",
+    "ensembleMax": 6.8,
+    "ratio": 0.9,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 10,
+    "series": [
+     {
+      "date": "2026-12-12",
+      "q": 6.8
+     },
+     {
+      "date": "2026-12-13",
+      "q": 6.7
+     },
+     {
+      "date": "2026-12-14",
+      "q": 6.6
+     },
+     {
+      "date": "2026-12-15",
+      "q": 6.6
+     },
+     {
+      "date": "2026-12-16",
+      "q": 6.5
+     },
+     {
+      "date": "2026-12-17",
+      "q": 6.5
+     },
+     {
+      "date": "2026-12-18",
+      "q": 6.4
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-05",
+      "q": 8.6
+     },
+     {
+      "date": "2026-12-06",
+      "q": 8.1
+     },
+     {
+      "date": "2026-12-07",
+      "q": 7.7
+     },
+     {
+      "date": "2026-12-08",
+      "q": 7.4
+     },
+     {
+      "date": "2026-12-09",
+      "q": 7.2
+     },
+     {
+      "date": "2026-12-10",
+      "q": 7.1
+     },
+     {
+      "date": "2026-12-11",
+      "q": 6.9
+     }
+    ]
+   },
+   {
+    "id": "pennaiyar-krishnagiri",
+    "name": "Thenpennai near Krishnagiri",
+    "lat": 12.37,
+    "lng": 78.23,
+    "baseline": 8,
+    "peak": 7.2,
+    "peakDate": "2026-12-12",
+    "ensembleMax": 7.2,
+    "ratio": 0.9,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 10,
+    "series": [
+     {
+      "date": "2026-12-12",
+      "q": 7.2
+     },
+     {
+      "date": "2026-12-13",
+      "q": 7.1
+     },
+     {
+      "date": "2026-12-14",
+      "q": 7.1
+     },
+     {
+      "date": "2026-12-15",
+      "q": 7
+     },
+     {
+      "date": "2026-12-16",
+      "q": 7
+     },
+     {
+      "date": "2026-12-17",
+      "q": 6.9
+     },
+     {
+      "date": "2026-12-18",
+      "q": 6.9
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-05",
+      "q": 9.1
+     },
+     {
+      "date": "2026-12-06",
+      "q": 8.6
+     },
+     {
+      "date": "2026-12-07",
+      "q": 8.2
+     },
+     {
+      "date": "2026-12-08",
+      "q": 7.9
+     },
+     {
+      "date": "2026-12-09",
+      "q": 7.7
+     },
+     {
+      "date": "2026-12-10",
+      "q": 7.5
+     },
+     {
+      "date": "2026-12-11",
+      "q": 7.3
+     }
+    ]
+   },
+   {
+    "id": "pennaiyar-cuddalore",
+    "name": "Thenpennai near Cuddalore",
+    "lat": 11.76,
+    "lng": 79.7,
+    "baseline": 14.5,
+    "peak": 12.3,
+    "peakDate": "2026-12-12",
+    "ensembleMax": 12.3,
+    "ratio": 0.85,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 13,
+    "series": [
+     {
+      "date": "2026-12-12",
+      "q": 12.3
+     },
+     {
+      "date": "2026-12-13",
+      "q": 12.1
+     },
+     {
+      "date": "2026-12-14",
+      "q": 11.8
+     },
+     {
+      "date": "2026-12-15",
+      "q": 11.7
+     },
+     {
+      "date": "2026-12-16",
+      "q": 11.5
+     },
+     {
+      "date": "2026-12-17",
+      "q": 11.4
+     },
+     {
+      "date": "2026-12-18",
+      "q": 11.3
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-05",
+      "q": 17
+     },
+     {
+      "date": "2026-12-06",
+      "q": 16.3
+     },
+     {
+      "date": "2026-12-07",
+      "q": 14.8
+     },
+     {
+      "date": "2026-12-08",
+      "q": 14.1
+     },
+     {
+      "date": "2026-12-09",
+      "q": 13.5
+     },
+     {
+      "date": "2026-12-10",
+      "q": 13
+     },
+     {
+      "date": "2026-12-11",
+      "q": 12.6
+     }
+    ]
+   },
+   {
+    "id": "adyar-chennai",
+    "name": "Adyar, Chennai",
+    "lat": 13.01,
+    "lng": 80.24,
+    "baseline": 3.1,
+    "peak": 2.4,
+    "peakDate": "2026-12-12",
+    "ensembleMax": 2.4,
+    "ratio": 0.76,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 10,
+    "series": [
+     {
+      "date": "2026-12-12",
+      "q": 2.4
+     },
+     {
+      "date": "2026-12-13",
+      "q": 2.3
+     },
+     {
+      "date": "2026-12-14",
+      "q": 2.3
+     },
+     {
+      "date": "2026-12-15",
+      "q": 2.2
+     },
+     {
+      "date": "2026-12-16",
+      "q": 2.2
+     },
+     {
+      "date": "2026-12-17",
+      "q": 2.2
+     },
+     {
+      "date": "2026-12-18",
+      "q": 2.1
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-05",
+      "q": 4.3
+     },
+     {
+      "date": "2026-12-06",
+      "q": 3.7
+     },
+     {
+      "date": "2026-12-07",
+      "q": 3.2
+     },
+     {
+      "date": "2026-12-08",
+      "q": 2.9
+     },
+     {
+      "date": "2026-12-09",
+      "q": 2.7
+     },
+     {
+      "date": "2026-12-10",
+      "q": 2.6
+     },
+     {
+      "date": "2026-12-11",
+      "q": 2.5
+     }
+    ]
+   }
+  ],
+  "heat": [
+   {
+    "id": "chennai",
+    "name": "Chennai",
+    "lat": 13.08,
+    "lng": 80.27,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 29.3,
+      "normal": 27.5,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 29.7,
+      "normal": 27.5,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 30.3,
+      "normal": 27.5,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 31.1,
+      "normal": 27.5,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 30.5,
+      "normal": 27.5,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "vellore",
+    "name": "Vellore",
+    "lat": 12.92,
+    "lng": 79.13,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 28.8,
+      "normal": 27.3,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 28.4,
+      "normal": 27.3,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 29,
+      "normal": 27.3,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 31.6,
+      "normal": 27.3,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 31,
+      "normal": 27.3,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "tiruvannamalai",
+    "name": "Tiruvannamalai",
+    "lat": 12.23,
+    "lng": 79.07,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 29,
+      "normal": 27.7,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 28.8,
+      "normal": 27.7,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 30,
+      "normal": 27.7,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 31.1,
+      "normal": 27.7,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 31.1,
+      "normal": 27.7,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "cuddalore",
+    "name": "Cuddalore",
+    "lat": 11.75,
+    "lng": 79.75,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 28.5,
+      "normal": 27,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 28.4,
+      "normal": 27,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 28.9,
+      "normal": 27,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 29,
+      "normal": 27,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 29.2,
+      "normal": 27,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "puducherry",
+    "name": "Puducherry",
+    "lat": 11.94,
+    "lng": 79.81,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 28.4,
+      "normal": 27.1,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 28.5,
+      "normal": 27.1,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 28.9,
+      "normal": 27.1,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 29.1,
+      "normal": 27.1,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 29.1,
+      "normal": 27.1,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "salem",
+    "name": "Salem",
+    "lat": 11.66,
+    "lng": 78.15,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 31.2,
+      "normal": 28.7,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 31.2,
+      "normal": 28.7,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 32.2,
+      "normal": 28.7,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 34.1,
+      "normal": 28.7,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 34.3,
+      "normal": 28.7,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "dharmapuri",
+    "name": "Dharmapuri",
+    "lat": 12.13,
+    "lng": 78.16,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 29,
+      "normal": 27.3,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 28.5,
+      "normal": 27.3,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 29.8,
+      "normal": 27.3,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 32.2,
+      "normal": 27.3,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 32.2,
+      "normal": 27.3,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "erode",
+    "name": "Erode",
+    "lat": 11.34,
+    "lng": 77.72,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 31.8,
+      "normal": 29.4,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 31.4,
+      "normal": 29.4,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 31.7,
+      "normal": 29.4,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 32.2,
+      "normal": 29.4,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 32.9,
+      "normal": 29.4,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "coimbatore",
+    "name": "Coimbatore",
+    "lat": 11.02,
+    "lng": 76.96,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 29.1,
+      "normal": 27.6,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 29.2,
+      "normal": 27.6,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 30.5,
+      "normal": 27.6,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 32.1,
+      "normal": 27.6,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 31.6,
+      "normal": 27.6,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "tiruchirappalli",
+    "name": "Tiruchirappalli",
+    "lat": 10.79,
+    "lng": 78.7,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 29.6,
+      "normal": 28.8,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 30.2,
+      "normal": 28.8,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 30.1,
+      "normal": 28.8,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 31.8,
+      "normal": 28.8,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 32.2,
+      "normal": 28.8,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "karur",
+    "name": "Karur",
+    "lat": 10.96,
+    "lng": 78.08,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 31.1,
+      "normal": 29.5,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 30.8,
+      "normal": 29.5,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 30.7,
+      "normal": 29.5,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 33.1,
+      "normal": 29.5,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 33.4,
+      "normal": 29.5,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "thanjavur",
+    "name": "Thanjavur",
+    "lat": 10.79,
+    "lng": 79.14,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 29.2,
+      "normal": 28.2,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 28.9,
+      "normal": 28.2,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 29.9,
+      "normal": 28.2,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 30.9,
+      "normal": 28.2,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 30.1,
+      "normal": 28.2,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "nagapattinam",
+    "name": "Nagapattinam",
+    "lat": 10.77,
+    "lng": 79.84,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 28.4,
+      "normal": 26.9,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 28.1,
+      "normal": 26.9,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 28.4,
+      "normal": 26.9,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 29.2,
+      "normal": 26.9,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 29.1,
+      "normal": 26.9,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "madurai",
+    "name": "Madurai",
+    "lat": 9.93,
+    "lng": 78.12,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 30.2,
+      "normal": 28.9,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 30.6,
+      "normal": 28.9,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 31.8,
+      "normal": 28.9,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 33,
+      "normal": 28.9,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 31.6,
+      "normal": 28.9,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "ramanathapuram",
+    "name": "Ramanathapuram",
+    "lat": 9.37,
+    "lng": 78.83,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 29.3,
+      "normal": 27.9,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 29.5,
+      "normal": 27.9,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 29.4,
+      "normal": 27.9,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 30.6,
+      "normal": 27.9,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 29.7,
+      "normal": 27.9,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "thoothukudi",
+    "name": "Thoothukudi",
+    "lat": 8.76,
+    "lng": 78.13,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 29.6,
+      "normal": 28.2,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 29.6,
+      "normal": 28.2,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 29.4,
+      "normal": 28.2,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 28.9,
+      "normal": 28.2,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 29.2,
+      "normal": 28.2,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "tirunelveli",
+    "name": "Tirunelveli",
+    "lat": 8.71,
+    "lng": 77.76,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 30.3,
+      "normal": 28.7,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 30.4,
+      "normal": 28.7,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 28.9,
+      "normal": 28.7,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 31.2,
+      "normal": 28.7,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 30.9,
+      "normal": 28.7,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "kanniyakumari",
+    "name": "Kanniyakumari",
+    "lat": 8.18,
+    "lng": 77.41,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 32.7,
+      "normal": 29.2,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 33.4,
+      "normal": 29.2,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 33.5,
+      "normal": 29.2,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 33.6,
+      "normal": 29.2,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 32.5,
+      "normal": 29.2,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "nilgiris",
+    "name": "Nilgiris",
+    "lat": 11.41,
+    "lng": 76.7,
+    "region": "hilly",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 20.9,
+      "normal": 19.2,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 22.9,
+      "normal": 19.2,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 21.6,
+      "normal": 19.2,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 21.6,
+      "normal": 19.2,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 21.2,
+      "normal": 19.2,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "kodaikanal",
+    "name": "Kodaikanal",
+    "lat": 10.23,
+    "lng": 77.49,
+    "region": "hilly",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 19.2,
+      "normal": 17.9,
+      "level": null
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 20.1,
+      "normal": 17.9,
+      "level": null
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 19.9,
+      "normal": 17.9,
+      "level": null
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 20.2,
+      "normal": 17.9,
+      "level": null
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 18.9,
+      "normal": 17.9,
+      "level": null
+     }
+    ],
+    "alert": null
+   }
+  ],
+  "heatRaw": [
+   {
+    "id": "chennai",
+    "name": "Chennai",
+    "lat": 13.08,
+    "lng": 80.27,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 29.3
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 29.7
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 30.3
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 31.1
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 30.5
+     }
+    ]
+   },
+   {
+    "id": "vellore",
+    "name": "Vellore",
+    "lat": 12.92,
+    "lng": 79.13,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 28.8
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 28.4
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 29
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 31.6
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 31
+     }
+    ]
+   },
+   {
+    "id": "tiruvannamalai",
+    "name": "Tiruvannamalai",
+    "lat": 12.23,
+    "lng": 79.07,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 29
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 28.8
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 30
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 31.1
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 31.1
+     }
+    ]
+   },
+   {
+    "id": "cuddalore",
+    "name": "Cuddalore",
+    "lat": 11.75,
+    "lng": 79.75,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 28.5
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 28.4
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 28.9
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 29
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 29.2
+     }
+    ]
+   },
+   {
+    "id": "puducherry",
+    "name": "Puducherry",
+    "lat": 11.94,
+    "lng": 79.81,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 28.4
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 28.5
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 28.9
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 29.1
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 29.1
+     }
+    ]
+   },
+   {
+    "id": "salem",
+    "name": "Salem",
+    "lat": 11.66,
+    "lng": 78.15,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 31.2
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 31.2
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 32.2
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 34.1
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 34.3
+     }
+    ]
+   },
+   {
+    "id": "dharmapuri",
+    "name": "Dharmapuri",
+    "lat": 12.13,
+    "lng": 78.16,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 29
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 28.5
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 29.8
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 32.2
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 32.2
+     }
+    ]
+   },
+   {
+    "id": "erode",
+    "name": "Erode",
+    "lat": 11.34,
+    "lng": 77.72,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 31.8
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 31.4
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 31.7
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 32.2
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 32.9
+     }
+    ]
+   },
+   {
+    "id": "coimbatore",
+    "name": "Coimbatore",
+    "lat": 11.02,
+    "lng": 76.96,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 29.1
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 29.2
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 30.5
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 32.1
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 31.6
+     }
+    ]
+   },
+   {
+    "id": "tiruchirappalli",
+    "name": "Tiruchirappalli",
+    "lat": 10.79,
+    "lng": 78.7,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 29.6
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 30.2
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 30.1
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 31.8
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 32.2
+     }
+    ]
+   },
+   {
+    "id": "karur",
+    "name": "Karur",
+    "lat": 10.96,
+    "lng": 78.08,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 31.1
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 30.8
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 30.7
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 33.1
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 33.4
+     }
+    ]
+   },
+   {
+    "id": "thanjavur",
+    "name": "Thanjavur",
+    "lat": 10.79,
+    "lng": 79.14,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 29.2
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 28.9
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 29.9
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 30.9
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 30.1
+     }
+    ]
+   },
+   {
+    "id": "nagapattinam",
+    "name": "Nagapattinam",
+    "lat": 10.77,
+    "lng": 79.84,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 28.4
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 28.1
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 28.4
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 29.2
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 29.1
+     }
+    ]
+   },
+   {
+    "id": "madurai",
+    "name": "Madurai",
+    "lat": 9.93,
+    "lng": 78.12,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 30.2
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 30.6
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 31.8
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 33
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 31.6
+     }
+    ]
+   },
+   {
+    "id": "ramanathapuram",
+    "name": "Ramanathapuram",
+    "lat": 9.37,
+    "lng": 78.83,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 29.3
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 29.5
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 29.4
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 30.6
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 29.7
+     }
+    ]
+   },
+   {
+    "id": "thoothukudi",
+    "name": "Thoothukudi",
+    "lat": 8.76,
+    "lng": 78.13,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 29.6
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 29.6
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 29.4
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 28.9
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 29.2
+     }
+    ]
+   },
+   {
+    "id": "tirunelveli",
+    "name": "Tirunelveli",
+    "lat": 8.71,
+    "lng": 77.76,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 30.3
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 30.4
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 28.9
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 31.2
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 30.9
+     }
+    ]
+   },
+   {
+    "id": "kanniyakumari",
+    "name": "Kanniyakumari",
+    "lat": 8.18,
+    "lng": 77.41,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 32.7
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 33.4
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 33.5
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 33.6
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 32.5
+     }
+    ]
+   },
+   {
+    "id": "nilgiris",
+    "name": "Nilgiris",
+    "lat": 11.41,
+    "lng": 76.7,
+    "region": "hilly",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 20.9
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 22.9
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 21.6
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 21.6
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 21.2
+     }
+    ]
+   },
+   {
+    "id": "kodaikanal",
+    "name": "Kodaikanal",
+    "lat": 10.23,
+    "lng": 77.49,
+    "region": "hilly",
+    "days": [
+     {
+      "date": "2026-12-11",
+      "tmax": 19.2
+     },
+     {
+      "date": "2026-12-12",
+      "tmax": 20.1
+     },
+     {
+      "date": "2026-12-13",
+      "tmax": 19.9
+     },
+     {
+      "date": "2026-12-14",
+      "tmax": 20.2
+     },
+     {
+      "date": "2026-12-15",
+      "tmax": 18.9
+     }
+    ]
+   }
+  ],
+  "reservoirs": {
+   "date": "2026-12-11",
+   "prevDate": "2026-12-10",
+   "source": "https://tnagriculture.in/people_app/more/reservoir/en/",
+   "items": [
+    {
+     "id": "mettur",
+     "name": "Mettur (Stanley)",
+     "river": "Cauvery",
+     "state": "Tamil Nadu",
+     "lat": 11.8,
+     "lng": 77.81,
+     "fullFt": 120,
+     "levelFt": 63.07,
+     "pctDepth": 52.6,
+     "inflow": 1130,
+     "outflow": 1003,
+     "levelChangeFt": 0,
+     "outflowChange": 0,
+     "prevOutflow": 1003,
+     "releaseHigh": 30000
+    },
+    {
+     "id": "krs",
+     "name": "Krishna Raja Sagar",
+     "river": "Cauvery",
+     "state": "Karnataka",
+     "lat": 12.42,
+     "lng": 76.57,
+     "fullFt": 124.8,
+     "levelFt": 88.86,
+     "pctDepth": 71.2,
+     "inflow": 609,
+     "outflow": 391,
+     "levelChangeFt": 0.02,
+     "outflowChange": -626,
+     "prevOutflow": 1017,
+     "releaseHigh": 30000
+    },
+    {
+     "id": "kabini",
+     "name": "Kabini",
+     "river": "Kabini",
+     "state": "Karnataka",
+     "lat": 11.97,
+     "lng": 76.35,
+     "fullFt": 65,
+     "levelFt": 49.15,
+     "pctDepth": 75.6,
+     "inflow": 176,
+     "outflow": 500,
+     "levelChangeFt": -0.07,
+     "outflowChange": 250,
+     "prevOutflow": 250,
+     "releaseHigh": 30000
+    },
+    {
+     "id": "harangi",
+     "name": "Harangi",
+     "river": "Harangi",
+     "state": "Karnataka",
+     "lat": 12.49,
+     "lng": 75.91,
+     "fullFt": 129,
+     "levelFt": 105.69,
+     "pctDepth": 81.9,
+     "inflow": 284,
+     "outflow": 200,
+     "levelChangeFt": 0.04,
+     "outflowChange": 0,
+     "prevOutflow": 200,
+     "releaseHigh": 15000
+    },
+    {
+     "id": "hemavathy",
+     "name": "Hemavathy",
+     "river": "Hemavathi",
+     "state": "Karnataka",
+     "lat": 12.82,
+     "lng": 76.06,
+     "fullFt": 117,
+     "levelFt": 90.7,
+     "pctDepth": 77.5,
+     "inflow": 23,
+     "outflow": 310,
+     "levelChangeFt": -0.06,
+     "outflowChange": 0,
+     "prevOutflow": 310,
+     "releaseHigh": 20000
+    },
+    {
+     "id": "bhavanisagar",
+     "name": "Bhavanisagar",
+     "river": "Bhavani",
+     "state": "Tamil Nadu",
+     "lat": 11.47,
+     "lng": 77.11,
+     "fullFt": 105,
+     "levelFt": 82.29,
+     "pctDepth": 78.4,
+     "inflow": 241,
+     "outflow": 555,
+     "levelChangeFt": -0.06,
+     "outflowChange": 0,
+     "prevOutflow": 555,
+     "releaseHigh": 15000
+    },
+    {
+     "id": "amaravathi",
+     "name": "Amaravathi",
+     "river": "Amaravathi",
+     "state": "Tamil Nadu",
+     "lat": 10.41,
+     "lng": 77.26,
+     "fullFt": 90,
+     "levelFt": 62.96,
+     "pctDepth": 70,
+     "inflow": 31,
+     "outflow": null,
+     "levelChangeFt": 0.03,
+     "outflowChange": null,
+     "prevOutflow": null,
+     "releaseHigh": 10000
+    },
+    {
+     "id": "periyar",
+     "name": "Periyar (Mullaperiyar)",
+     "river": "Periyar",
+     "state": "Kerala (TN-operated)",
+     "lat": 9.53,
+     "lng": 77.14,
+     "fullFt": 152,
+     "levelFt": 118.7,
+     "pctDepth": 78.1,
+     "inflow": 187,
+     "outflow": 589,
+     "levelChangeFt": -0.2,
+     "outflowChange": -44,
+     "prevOutflow": 633,
+     "releaseHigh": 10000
+    },
+    {
+     "id": "vaigai",
+     "name": "Vaigai",
+     "river": "Vaigai",
+     "state": "Tamil Nadu",
+     "lat": 10.05,
+     "lng": 77.59,
+     "fullFt": 71,
+     "levelFt": 49.93,
+     "pctDepth": 70.3,
+     "inflow": 389,
+     "outflow": 766,
+     "levelChangeFt": -0.27,
+     "outflowChange": 0,
+     "prevOutflow": 766,
+     "releaseHigh": 7000
+    },
+    {
+     "id": "papanasam",
+     "name": "Papanasam",
+     "river": "Thamirabarani",
+     "state": "Tamil Nadu",
+     "lat": 8.71,
+     "lng": 77.37,
+     "fullFt": 143,
+     "levelFt": 85.3,
+     "pctDepth": 59.7,
+     "inflow": 367,
+     "outflow": 805,
+     "levelChangeFt": -0.4,
+     "outflowChange": 0,
+     "prevOutflow": 805,
+     "releaseHigh": 10000
+    },
+    {
+     "id": "manimuthar",
+     "name": "Manimuthar",
+     "river": "Manimuthar",
+     "state": "Tamil Nadu",
+     "lat": 8.65,
+     "lng": 77.43,
+     "fullFt": 118,
+     "levelFt": 80.33,
+     "pctDepth": 68.1,
+     "inflow": 115,
+     "outflow": 40,
+     "levelChangeFt": 0.08,
+     "outflowChange": 0,
+     "prevOutflow": 40,
+     "releaseHigh": 8000
+    },
+    {
+     "id": "pechiparai",
+     "name": "Pechiparai",
+     "river": "Kodayar",
+     "state": "Tamil Nadu",
+     "lat": 8.43,
+     "lng": 77.3,
+     "fullFt": 48,
+     "levelFt": 31.03,
+     "pctDepth": 64.6,
+     "inflow": 415,
+     "outflow": 569,
+     "levelChangeFt": -0.14,
+     "outflowChange": 0,
+     "prevOutflow": 569,
+     "releaseHigh": 8000
+    },
+    {
+     "id": "perunchani",
+     "name": "Perunchani",
+     "river": "Paralayar",
+     "state": "Tamil Nadu",
+     "lat": 8.39,
+     "lng": 77.35,
+     "fullFt": 77,
+     "levelFt": 45.82,
+     "pctDepth": 59.5,
+     "inflow": 29,
+     "outflow": 150,
+     "levelChangeFt": -0.26,
+     "outflowChange": 50,
+     "prevOutflow": 100,
+     "releaseHigh": 8000
+    },
+    {
+     "id": "krishnagiri",
+     "name": "Krishnagiri (KRP)",
+     "river": "Thenpennai",
+     "state": "Tamil Nadu",
+     "lat": 12.47,
+     "lng": 78.18,
+     "fullFt": 52,
+     "levelFt": 50.15,
+     "pctDepth": 96.4,
+     "inflow": 249,
+     "outflow": 310,
+     "levelChangeFt": -0.05,
+     "outflowChange": 0,
+     "prevOutflow": 310,
+     "releaseHigh": 5000
+    },
+    {
+     "id": "sathanur",
+     "name": "Sathanur",
+     "river": "Thenpennai",
+     "state": "Tamil Nadu",
+     "lat": 12.18,
+     "lng": 78.86,
+     "fullFt": 119,
+     "levelFt": 103,
+     "pctDepth": 86.6,
+     "inflow": null,
+     "outflow": null,
+     "levelChangeFt": 0,
+     "outflowChange": null,
+     "prevOutflow": null,
+     "releaseHigh": 10000
+    },
+    {
+     "id": "sholayar",
+     "name": "Sholayar",
+     "river": "Chalakudy",
+     "state": "Tamil Nadu",
+     "lat": 10.3,
+     "lng": 76.73,
+     "fullFt": 160,
+     "levelFt": 54.14,
+     "pctDepth": 33.8,
+     "inflow": 93,
+     "outflow": 20,
+     "levelChangeFt": 0.28,
+     "outflowChange": 0,
+     "prevOutflow": 20,
+     "releaseHigh": 8000
+    },
+    {
+     "id": "parambikulam",
+     "name": "Parambikulam",
+     "river": "Parambikulam",
+     "state": "Kerala (TN-operated)",
+     "lat": 10.39,
+     "lng": 76.78,
+     "fullFt": 72,
+     "levelFt": 42.22,
+     "pctDepth": 58.6,
+     "inflow": 25,
+     "outflow": 1038,
+     "levelChangeFt": -0.46,
+     "outflowChange": -15,
+     "prevOutflow": 1053,
+     "releaseHigh": 8000
+    },
+    {
+     "id": "aliyar",
+     "name": "Aliyar",
+     "river": "Aliyar",
+     "state": "Tamil Nadu",
+     "lat": 10.48,
+     "lng": 76.97,
+     "fullFt": 120,
+     "levelFt": 63.1,
+     "pctDepth": 52.6,
+     "inflow": 227,
+     "outflow": 300,
+     "levelChangeFt": -0.2,
+     "outflowChange": 0,
+     "prevOutflow": 300,
+     "releaseHigh": 8000
+    },
+    {
+     "id": "thirumurthy",
+     "name": "Thirumurthy",
+     "river": "Palar (Udumalai)",
+     "state": "Tamil Nadu",
+     "lat": 10.46,
+     "lng": 77.18,
+     "fullFt": 60,
+     "levelFt": 37.14,
+     "pctDepth": 61.9,
+     "inflow": 842,
+     "outflow": 965,
+     "levelChangeFt": -0.35,
+     "outflowChange": 0,
+     "prevOutflow": 965,
+     "releaseHigh": 8000
+    }
+   ]
+  },
+  "rain": [
+   {
+    "id": "ariyalur",
+    "name": "Ariyalur",
+    "state": "Tamil Nadu",
+    "lat": 11.14,
+    "lng": 79.08,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0.1
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0.1,
+    "peakMm": 0.1,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "chengalpattu",
+    "name": "Chengalpattu",
+    "state": "Tamil Nadu",
+    "lat": 12.69,
+    "lng": 79.98,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0.2
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0.2,
+    "peakMm": 0.2,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "chennai",
+    "name": "Chennai",
+    "state": "Tamil Nadu",
+    "lat": 13.08,
+    "lng": 80.27,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "coimbatore",
+    "name": "Coimbatore",
+    "state": "Tamil Nadu",
+    "lat": 11.02,
+    "lng": 76.96,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "cuddalore",
+    "name": "Cuddalore",
+    "state": "Tamil Nadu",
+    "lat": 11.75,
+    "lng": 79.75,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0.2
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0.2,
+    "peakMm": 0.2,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "dharmapuri",
+    "name": "Dharmapuri",
+    "state": "Tamil Nadu",
+    "lat": 12.13,
+    "lng": 78.16,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "dindigul",
+    "name": "Dindigul",
+    "state": "Tamil Nadu",
+    "lat": 10.36,
+    "lng": 77.98,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 7
+     }
+    ],
+    "past24": 0,
+    "next72": 7,
+    "peakMm": 7,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "erode",
+    "name": "Erode",
+    "state": "Tamil Nadu",
+    "lat": 11.34,
+    "lng": 77.72,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "kallakurichi",
+    "name": "Kallakurichi",
+    "state": "Tamil Nadu",
+    "lat": 11.74,
+    "lng": 78.96,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0.1
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0.1,
+    "peakMm": 0.1,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "kancheepuram",
+    "name": "Kancheepuram",
+    "state": "Tamil Nadu",
+    "lat": 12.83,
+    "lng": 79.7,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0.1
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0.1,
+    "peakMm": 0.1,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "kanniyakumari",
+    "name": "Kanniyakumari",
+    "state": "Tamil Nadu",
+    "lat": 8.18,
+    "lng": 77.41,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 8.5
+     }
+    ],
+    "past24": 0,
+    "next72": 8.5,
+    "peakMm": 8.5,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "karur",
+    "name": "Karur",
+    "state": "Tamil Nadu",
+    "lat": 10.96,
+    "lng": 78.08,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "krishnagiri",
+    "name": "Krishnagiri",
+    "state": "Tamil Nadu",
+    "lat": 12.52,
+    "lng": 78.21,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "madurai",
+    "name": "Madurai",
+    "state": "Tamil Nadu",
+    "lat": 9.93,
+    "lng": 78.12,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 2.3
+     }
+    ],
+    "past24": 0,
+    "next72": 2.3,
+    "peakMm": 2.3,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "mayiladuthurai",
+    "name": "Mayiladuthurai",
+    "state": "Tamil Nadu",
+    "lat": 11.1,
+    "lng": 79.65,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0.1
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0.3
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 2.4
+     }
+    ],
+    "past24": 0.1,
+    "next72": 2.7,
+    "peakMm": 2.4,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "nagapattinam",
+    "name": "Nagapattinam",
+    "state": "Tamil Nadu",
+    "lat": 10.77,
+    "lng": 79.84,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0.5
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0.2
+     }
+    ],
+    "past24": 0,
+    "next72": 0.7,
+    "peakMm": 0.5,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "namakkal",
+    "name": "Namakkal",
+    "state": "Tamil Nadu",
+    "lat": 11.22,
+    "lng": 78.17,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "nilgiris",
+    "name": "Nilgiris",
+    "state": "Tamil Nadu",
+    "lat": 11.41,
+    "lng": 76.7,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "perambalur",
+    "name": "Perambalur",
+    "state": "Tamil Nadu",
+    "lat": 11.23,
+    "lng": 78.88,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0.1
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0.1,
+    "peakMm": 0.1,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "pudukkottai",
+    "name": "Pudukkottai",
+    "state": "Tamil Nadu",
+    "lat": 10.38,
+    "lng": 78.82,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0.1
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 1.6
+     }
+    ],
+    "past24": 0.1,
+    "next72": 1.6,
+    "peakMm": 1.6,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "ramanathapuram",
+    "name": "Ramanathapuram",
+    "state": "Tamil Nadu",
+    "lat": 9.37,
+    "lng": 78.83,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0.1
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0.1
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0.3
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 1.3
+     }
+    ],
+    "past24": 0.1,
+    "next72": 1.7,
+    "peakMm": 1.3,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "ranipet",
+    "name": "Ranipet",
+    "state": "Tamil Nadu",
+    "lat": 12.93,
+    "lng": 79.33,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "salem",
+    "name": "Salem",
+    "state": "Tamil Nadu",
+    "lat": 11.66,
+    "lng": 78.15,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "sivaganga",
+    "name": "Sivaganga",
+    "state": "Tamil Nadu",
+    "lat": 9.85,
+    "lng": 78.48,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 1.9
+     }
+    ],
+    "past24": 0,
+    "next72": 1.9,
+    "peakMm": 1.9,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "tenkasi",
+    "name": "Tenkasi",
+    "state": "Tamil Nadu",
+    "lat": 8.96,
+    "lng": 77.3,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0.1
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 10.2
+     }
+    ],
+    "past24": 0,
+    "next72": 10.3,
+    "peakMm": 10.2,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "thanjavur",
+    "name": "Thanjavur",
+    "state": "Tamil Nadu",
+    "lat": 10.79,
+    "lng": 79.14,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0.1
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0.1
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 2.5
+     }
+    ],
+    "past24": 0.1,
+    "next72": 2.6,
+    "peakMm": 2.5,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "theni",
+    "name": "Theni",
+    "state": "Tamil Nadu",
+    "lat": 10.01,
+    "lng": 77.48,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0.8
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 16.5
+     }
+    ],
+    "past24": 0,
+    "next72": 17.3,
+    "peakMm": 16.5,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "thoothukudi",
+    "name": "Thoothukudi",
+    "state": "Tamil Nadu",
+    "lat": 8.76,
+    "lng": 78.13,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 4.7
+     }
+    ],
+    "past24": 0,
+    "next72": 4.7,
+    "peakMm": 4.7,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "tiruchirappalli",
+    "name": "Tiruchirappalli",
+    "state": "Tamil Nadu",
+    "lat": 10.79,
+    "lng": 78.7,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0.2
+     }
+    ],
+    "past24": 0,
+    "next72": 0.2,
+    "peakMm": 0.2,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "tirunelveli",
+    "name": "Tirunelveli",
+    "state": "Tamil Nadu",
+    "lat": 8.71,
+    "lng": 77.76,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0.1
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 3.1
+     }
+    ],
+    "past24": 0,
+    "next72": 3.2,
+    "peakMm": 3.1,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "tirupathur",
+    "name": "Tirupathur",
+    "state": "Tamil Nadu",
+    "lat": 12.5,
+    "lng": 78.57,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "tiruppur",
+    "name": "Tiruppur",
+    "state": "Tamil Nadu",
+    "lat": 11.11,
+    "lng": 77.34,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "tiruvallur",
+    "name": "Tiruvallur",
+    "state": "Tamil Nadu",
+    "lat": 13.14,
+    "lng": 79.91,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0.2
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0.2,
+    "peakMm": 0.2,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "tiruvannamalai",
+    "name": "Tiruvannamalai",
+    "state": "Tamil Nadu",
+    "lat": 12.23,
+    "lng": 79.07,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "tiruvarur",
+    "name": "Tiruvarur",
+    "state": "Tamil Nadu",
+    "lat": 10.77,
+    "lng": 79.64,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0.3
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0.3
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 1.8
+     }
+    ],
+    "past24": 0.3,
+    "next72": 2.1,
+    "peakMm": 1.8,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "vellore",
+    "name": "Vellore",
+    "state": "Tamil Nadu",
+    "lat": 12.92,
+    "lng": 79.13,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0.1
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0.1,
+    "peakMm": 0.1,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "viluppuram",
+    "name": "Viluppuram",
+    "state": "Tamil Nadu",
+    "lat": 11.94,
+    "lng": 79.49,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "virudhunagar",
+    "name": "Virudhunagar",
+    "state": "Tamil Nadu",
+    "lat": 9.58,
+    "lng": 77.96,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0.6
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 4
+     }
+    ],
+    "past24": 0,
+    "next72": 4.6,
+    "peakMm": 4,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "puducherry",
+    "name": "Puducherry",
+    "state": "Puducherry",
+    "lat": 11.94,
+    "lng": 79.81,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0.1
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0.1,
+    "peakMm": 0.1,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "karaikal",
+    "name": "Karaikal",
+    "state": "Puducherry",
+    "lat": 10.93,
+    "lng": 79.84,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0.1
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0.1
+     }
+    ],
+    "past24": 0,
+    "next72": 0.2,
+    "peakMm": 0.1,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "idukki",
+    "name": "Idukki",
+    "state": "Kerala",
+    "lat": 9.85,
+    "lng": 76.97,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 1.3
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 4.2
+     }
+    ],
+    "past24": 0,
+    "next72": 5.5,
+    "peakMm": 4.2,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "palakkad",
+    "name": "Palakkad",
+    "state": "Kerala",
+    "lat": 10.78,
+    "lng": 76.65,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "thiruvananthapuram",
+    "name": "Thiruvananthapuram",
+    "state": "Kerala",
+    "lat": 8.52,
+    "lng": 76.94,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0.6
+     }
+    ],
+    "past24": 0,
+    "next72": 0.6,
+    "peakMm": 0.6,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "kollam",
+    "name": "Kollam",
+    "state": "Kerala",
+    "lat": 8.89,
+    "lng": 76.61,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0.1
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 1.2
+     }
+    ],
+    "past24": 0,
+    "next72": 1.3,
+    "peakMm": 1.2,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "pathanamthitta",
+    "name": "Pathanamthitta",
+    "state": "Kerala",
+    "lat": 9.26,
+    "lng": 76.79,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 2
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 3.1
+     }
+    ],
+    "past24": 0,
+    "next72": 5.1,
+    "peakMm": 3.1,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "kottayam",
+    "name": "Kottayam",
+    "state": "Kerala",
+    "lat": 9.59,
+    "lng": 76.52,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 1.7
+     }
+    ],
+    "past24": 0,
+    "next72": 1.7,
+    "peakMm": 1.7,
+    "peakDate": "2026-12-14"
+   },
+   {
+    "id": "ernakulam",
+    "name": "Ernakulam",
+    "state": "Kerala",
+    "lat": 9.98,
+    "lng": 76.28,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "thrissur",
+    "name": "Thrissur",
+    "state": "Kerala",
+    "lat": 10.53,
+    "lng": 76.21,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "wayanad",
+    "name": "Wayanad",
+    "state": "Kerala",
+    "lat": 11.69,
+    "lng": 76.13,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "chamarajanagar",
+    "name": "Chamarajanagar",
+    "state": "Karnataka",
+    "lat": 11.92,
+    "lng": 76.94,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "mysuru",
+    "name": "Mysuru",
+    "state": "Karnataka",
+    "lat": 12.3,
+    "lng": 76.64,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "bengaluru-urban",
+    "name": "Bengaluru Urban",
+    "state": "Karnataka",
+    "lat": 12.97,
+    "lng": 77.59,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "kolar",
+    "name": "Kolar",
+    "state": "Karnataka",
+    "lat": 13.14,
+    "lng": 78.13,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "chittoor",
+    "name": "Chittoor",
+    "state": "Andhra Pradesh",
+    "lat": 13.22,
+    "lng": 79.1,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0.2
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0.2,
+    "peakMm": 0.2,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "tirupati",
+    "name": "Tirupati",
+    "state": "Andhra Pradesh",
+    "lat": 13.63,
+    "lng": 79.42,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   },
+   {
+    "id": "nellore",
+    "name": "Nellore",
+    "state": "Andhra Pradesh",
+    "lat": 14.44,
+    "lng": 79.99,
+    "days": [
+     {
+      "date": "2026-12-11",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-12",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-13",
+      "mm": 0
+     },
+     {
+      "date": "2026-12-14",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2026-12-12"
+   }
+  ],
+  "cyclones": [
+   {
+    "id": "TC-1001355",
+    "eventId": "1001355",
+    "episode": "12",
+    "name": "KAANI-26",
+    "alertLevel": "Green",
+    "lat": 2.1,
+    "lng": 72.8,
+    "maxWindKmh": 120,
+    "severityText": "Tropical Storm (maximum wind speed of 120 km/h)",
+    "source": "JTWC",
+    "updatedAt": "2026-12-11T18:21:28Z",
+    "url": "https://www.gdacs.org/report.aspx?eventid=1001355&episodeid=12&eventtype=TC",
+    "track": [
+     {
+      "t": "2026-12-08T06:00:00.000Z",
+      "lng": 80.8,
+      "lat": 3.6,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-08T12:00:00.000Z",
+      "lng": 80.1,
+      "lat": 3.4,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-08T18:00:00.000Z",
+      "lng": 79.6,
+      "lat": 3.3,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-09T00:00:00.000Z",
+      "lng": 79.1,
+      "lat": 2.8,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-09T06:00:00.000Z",
+      "lng": 78.9,
+      "lat": 1.4,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-09T12:00:00.000Z",
+      "lng": 78.1,
+      "lat": 1.4,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-09T18:00:00.000Z",
+      "lng": 77.3,
+      "lat": 1.4,
+      "cat": "HU",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-10T00:00:00.000Z",
+      "lng": 76.5,
+      "lat": 1.5,
+      "cat": "HU",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-10T06:00:00.000Z",
+      "lng": 75.4,
+      "lat": 1.5,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-10T12:00:00.000Z",
+      "lng": 74.3,
+      "lat": 1.5,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-10T18:00:00.000Z",
+      "lng": 73.7,
+      "lat": 1.9,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-11T00:00:00.000Z",
+      "lng": 72.8,
+      "lat": 2.1,
+      "cat": "TS",
+      "forecast": false
+     },
+     {
+      "t": "2026-12-11T12:00:00.000Z",
+      "lng": 71.3,
+      "lat": 2.4,
+      "cat": "TD",
+      "forecast": true
+     },
+     {
+      "t": "2026-12-12T00:00:00.000Z",
+      "lng": 69.7,
+      "lat": 2.8,
+      "cat": null,
+      "forecast": true
+     }
+    ],
+    "cone": [
+     [
+      72.8,
+      1.85
+     ],
+     [
+      72.81,
+      1.85
+     ],
+     [
+      72.82,
+      1.85
+     ],
+     [
+      72.83,
+      1.85
+     ],
+     [
+      72.83,
+      1.85
+     ],
+     [
+      72.84,
+      1.85
+     ],
+     [
+      72.85,
+      1.86
+     ],
+     [
+      72.86,
+      1.86
+     ],
+     [
+      72.87,
+      1.86
+     ],
+     [
+      72.88,
+      1.86
+     ],
+     [
+      72.89,
+      1.87
+     ],
+     [
+      72.89,
+      1.87
+     ],
+     [
+      72.9,
+      1.87
+     ],
+     [
+      72.91,
+      1.88
+     ],
+     [
+      72.92,
+      1.88
+     ],
+     [
+      72.93,
+      1.88
+     ],
+     [
+      72.93,
+      1.89
+     ],
+     [
+      72.94,
+      1.89
+     ],
+     [
+      72.95,
+      1.9
+     ],
+     [
+      72.95,
+      1.9
+     ],
+     [
+      72.96,
+      1.91
+     ],
+     [
+      72.97,
+      1.91
+     ],
+     [
+      72.97,
+      1.92
+     ],
+     [
+      72.98,
+      1.93
+     ],
+     [
+      72.99,
+      1.93
+     ],
+     [
+      72.99,
+      1.94
+     ],
+     [
+      73,
+      1.95
+     ],
+     [
+      73,
+      1.95
+     ],
+     [
+      73.01,
+      1.96
+     ],
+     [
+      73.01,
+      1.97
+     ],
+     [
+      73.02,
+      1.98
+     ],
+     [
+      73.02,
+      1.98
+     ],
+     [
+      73.02,
+      1.99
+     ],
+     [
+      73.03,
+      2
+     ],
+     [
+      73.03,
+      2.01
+     ],
+     [
+      73.04,
+      2.01
+     ],
+     [
+      73.04,
+      2.02
+     ],
+     [
+      73.04,
+      2.03
+     ],
+     [
+      73.04,
+      2.04
+     ],
+     [
+      73.04,
+      2.05
+     ],
+     [
+      73.05,
+      2.06
+     ],
+     [
+      73.05,
+      2.07
+     ],
+     [
+      73.05,
+      2.07
+     ],
+     [
+      73.05,
+      2.08
+     ],
+     [
+      73.05,
+      2.09
+     ],
+     [
+      73.05,
+      2.1
+     ],
+     [
+      73.05,
+      2.11
+     ],
+     [
+      73.05,
+      2.12
+     ],
+     [
+      73.05,
+      2.13
+     ],
+     [
+      73.05,
+      2.13
+     ],
+     [
+      73.05,
+      2.14
+     ],
+     [
+      73.04,
+      2.15
+     ],
+     [
+      73.04,
+      2.16
+     ],
+     [
+      73.04,
+      2.17
+     ],
+     [
+      73.04,
+      2.18
+     ],
+     [
+      73.04,
+      2.19
+     ],
+     [
+      73.03,
+      2.19
+     ],
+     [
+      73.03,
+      2.2
+     ],
+     [
+      73.02,
+      2.21
+     ],
+     [
+      73.02,
+      2.22
+     ],
+     [
+      73.02,
+      2.23
+     ],
+     [
+      73.01,
+      2.23
+     ],
+     [
+      73.01,
+      2.24
+     ],
+     [
+      73,
+      2.25
+     ],
+     [
+      73,
+      2.25
+     ],
+     [
+      72.99,
+      2.26
+     ],
+     [
+      72.99,
+      2.27
+     ],
+     [
+      72.98,
+      2.27
+     ],
+     [
+      72.97,
+      2.28
+     ],
+     [
+      72.97,
+      2.29
+     ],
+     [
+      72.96,
+      2.29
+     ],
+     [
+      72.95,
+      2.3
+     ],
+     [
+      72.95,
+      2.3
+     ],
+     [
+      72.94,
+      2.31
+     ],
+     [
+      72.93,
+      2.31
+     ],
+     [
+      72.93,
+      2.32
+     ],
+     [
+      72.92,
+      2.32
+     ],
+     [
+      72.91,
+      2.32
+     ],
+     [
+      72.9,
+      2.33
+     ],
+     [
+      72.89,
+      2.33
+     ],
+     [
+      72.89,
+      2.33
+     ],
+     [
+      72.88,
+      2.34
+     ],
+     [
+      71.44,
+      2.79
+     ],
+     [
+      69.94,
+      3.39
+     ],
+     [
+      69.92,
+      3.4
+     ],
+     [
+      69.9,
+      3.4
+     ],
+     [
+      69.88,
+      3.41
+     ],
+     [
+      69.85,
+      3.42
+     ],
+     [
+      69.83,
+      3.42
+     ],
+     [
+      69.81,
+      3.42
+     ],
+     [
+      69.79,
+      3.43
+     ],
+     [
+      69.77,
+      3.43
+     ],
+     [
+      69.74,
+      3.43
+     ],
+     [
+      69.72,
+      3.43
+     ],
+     [
+      69.7,
+      3.43
+     ],
+     [
+      69.68,
+      3.43
+     ],
+     [
+      69.66,
+      3.43
+     ],
+     [
+      69.63,
+      3.43
+     ],
+     [
+      69.61,
+      3.43
+     ],
+     [
+      69.59,
+      3.42
+     ],
+     [
+      69.57,
+      3.42
+     ],
+     [
+      69.55,
+      3.42
+     ],
+     [
+      69.53,
+      3.41
+     ],
+     [
+      69.5,
+      3.4
+     ],
+     [
+      69.48,
+      3.4
+     ],
+     [
+      69.46,
+      3.39
+     ],
+     [
+      69.44,
+      3.38
+     ],
+     [
+      69.42,
+      3.37
+     ],
+     [
+      69.4,
+      3.36
+     ],
+     [
+      69.38,
+      3.35
+     ],
+     [
+      69.36,
+      3.34
+     ],
+     [
+      69.35,
+      3.33
+     ],
+     [
+      69.33,
+      3.31
+     ],
+     [
+      69.31,
+      3.3
+     ],
+     [
+      69.29,
+      3.29
+     ],
+     [
+      69.28,
+      3.27
+     ],
+     [
+      69.26,
+      3.26
+     ],
+     [
+      69.24,
+      3.24
+     ],
+     [
+      69.23,
+      3.22
+     ],
+     [
+      69.21,
+      3.21
+     ],
+     [
+      69.2,
+      3.19
+     ],
+     [
+      69.19,
+      3.17
+     ],
+     [
+      69.17,
+      3.15
+     ],
+     [
+      69.16,
+      3.14
+     ],
+     [
+      69.15,
+      3.12
+     ],
+     [
+      69.14,
+      3.1
+     ],
+     [
+      69.13,
+      3.08
+     ],
+     [
+      69.12,
+      3.06
+     ],
+     [
+      69.11,
+      3.04
+     ],
+     [
+      69.1,
+      3.02
+     ],
+     [
+      69.1,
+      3
+     ],
+     [
+      69.09,
+      2.97
+     ],
+     [
+      69.08,
+      2.95
+     ],
+     [
+      69.08,
+      2.93
+     ],
+     [
+      69.07,
+      2.91
+     ],
+     [
+      69.07,
+      2.89
+     ],
+     [
+      69.07,
+      2.87
+     ],
+     [
+      69.07,
+      2.84
+     ],
+     [
+      69.07,
+      2.82
+     ],
+     [
+      69.07,
+      2.8
+     ],
+     [
+      69.07,
+      2.78
+     ],
+     [
+      69.07,
+      2.76
+     ],
+     [
+      69.07,
+      2.73
+     ],
+     [
+      69.07,
+      2.71
+     ],
+     [
+      69.07,
+      2.69
+     ],
+     [
+      69.08,
+      2.67
+     ],
+     [
+      69.08,
+      2.65
+     ],
+     [
+      69.09,
+      2.63
+     ],
+     [
+      69.1,
+      2.6
+     ],
+     [
+      69.1,
+      2.58
+     ],
+     [
+      69.11,
+      2.56
+     ],
+     [
+      69.12,
+      2.54
+     ],
+     [
+      69.13,
+      2.52
+     ],
+     [
+      69.14,
+      2.5
+     ],
+     [
+      69.15,
+      2.48
+     ],
+     [
+      69.16,
+      2.46
+     ],
+     [
+      69.17,
+      2.45
+     ],
+     [
+      69.19,
+      2.43
+     ],
+     [
+      69.2,
+      2.41
+     ],
+     [
+      69.21,
+      2.39
+     ],
+     [
+      69.23,
+      2.38
+     ],
+     [
+      69.24,
+      2.36
+     ],
+     [
+      69.26,
+      2.34
+     ],
+     [
+      69.28,
+      2.33
+     ],
+     [
+      69.29,
+      2.31
+     ],
+     [
+      69.31,
+      2.3
+     ],
+     [
+      69.33,
+      2.29
+     ],
+     [
+      69.35,
+      2.27
+     ],
+     [
+      69.36,
+      2.26
+     ],
+     [
+      69.38,
+      2.25
+     ],
+     [
+      69.4,
+      2.24
+     ],
+     [
+      69.42,
+      2.23
+     ],
+     [
+      69.44,
+      2.22
+     ],
+     [
+      69.46,
+      2.21
+     ],
+     [
+      69.48,
+      2.2
+     ],
+     [
+      69.5,
+      2.2
+     ],
+     [
+      69.53,
+      2.19
+     ],
+     [
+      69.55,
+      2.18
+     ],
+     [
+      69.57,
+      2.18
+     ],
+     [
+      69.59,
+      2.18
+     ],
+     [
+      69.61,
+      2.17
+     ],
+     [
+      69.63,
+      2.17
+     ],
+     [
+      71.26,
+      1.99
+     ],
+     [
+      72.77,
+      1.85
+     ],
+     [
+      72.78,
+      1.85
+     ],
+     [
+      72.79,
+      1.85
+     ],
+     [
+      72.8,
+      1.85
+     ],
+     [
+      72.8,
+      1.85
+     ]
+    ],
+    "swaths": {
+     "kmh60": [
+      [
+       78.9,
+       -0.1
+      ],
+      [
+       79,
+       -0.1
+      ],
+      [
+       79.11,
+       -0.09
+      ],
+      [
+       79.21,
+       -0.07
+      ],
+      [
+       79.31,
+       -0.04
+      ],
+      [
+       79.41,
+       -0.01
+      ],
+      [
+       79.51,
+       0.03
+      ],
+      [
+       79.6,
+       0.07
+      ],
+      [
+       79.7,
+       0.13
+      ],
+      [
+       79.78,
+       0.19
+      ],
+      [
+       79.87,
+       0.25
+      ],
+      [
+       79.94,
+       0.32
+      ],
+      [
+       80.02,
+       0.4
+      ],
+      [
+       80.08,
+       0.48
+      ],
+      [
+       80.14,
+       0.56
+      ],
+      [
+       80.2,
+       0.65
+      ],
+      [
+       80.25,
+       0.74
+      ],
+      [
+       80.29,
+       0.84
+      ],
+      [
+       80.33,
+       0.94
+      ],
+      [
+       80.36,
+       1.04
+      ],
+      [
+       80.38,
+       1.14
+      ],
+      [
+       80.39,
+       1.24
+      ],
+      [
+       80.4,
+       1.35
+      ],
+      [
+       80.4,
+       1.45
+      ],
+      [
+       80.39,
+       1.56
+      ],
+      [
+       80.38,
+       1.66
+      ],
+      [
+       80.36,
+       1.76
+      ],
+      [
+       80.33,
+       1.86
+      ],
+      [
+       80.29,
+       1.96
+      ],
+      [
+       80.25,
+       2.06
+      ],
+      [
+       80.2,
+       2.15
+      ],
+      [
+       79.84,
+       2.72
+      ],
+      [
+       80.22,
+       2.83
+      ],
+      [
+       80.26,
+       2.84
+      ],
+      [
+       80.98,
+       3.05
+      ],
+      [
+       81.02,
+       3.06
+      ],
+      [
+       81.06,
+       3.08
+      ],
+      [
+       81.09,
+       3.1
+      ],
+      [
+       81.13,
+       3.12
+      ],
+      [
+       81.16,
+       3.14
+      ],
+      [
+       81.19,
+       3.17
+      ],
+      [
+       81.22,
+       3.2
+      ],
+      [
+       81.25,
+       3.23
+      ],
+      [
+       81.27,
+       3.26
+      ],
+      [
+       81.3,
+       3.29
+      ],
+      [
+       81.32,
+       3.33
+      ],
+      [
+       81.33,
+       3.36
+      ],
+      [
+       81.35,
+       3.4
+      ],
+      [
+       81.36,
+       3.44
+      ],
+      [
+       81.37,
+       3.48
+      ],
+      [
+       81.38,
+       3.52
+      ],
+      [
+       81.38,
+       3.56
+      ],
+      [
+       81.38,
+       3.6
+      ],
+      [
+       81.38,
+       3.64
+      ],
+      [
+       81.38,
+       3.68
+      ],
+      [
+       81.37,
+       3.72
+      ],
+      [
+       81.36,
+       3.76
+      ],
+      [
+       81.35,
+       3.8
+      ],
+      [
+       81.33,
+       3.84
+      ],
+      [
+       81.32,
+       3.87
+      ],
+      [
+       81.3,
+       3.91
+      ],
+      [
+       81.27,
+       3.94
+      ],
+      [
+       81.25,
+       3.97
+      ],
+      [
+       81.22,
+       4.01
+      ],
+      [
+       81.19,
+       4.03
+      ],
+      [
+       81.16,
+       4.06
+      ],
+      [
+       81.13,
+       4.08
+      ],
+      [
+       81.09,
+       4.1
+      ],
+      [
+       81.06,
+       4.12
+      ],
+      [
+       81.02,
+       4.14
+      ],
+      [
+       80.98,
+       4.15
+      ],
+      [
+       80.94,
+       4.17
+      ],
+      [
+       80.9,
+       4.17
+      ],
+      [
+       80.86,
+       4.18
+      ],
+      [
+       80.82,
+       4.18
+      ],
+      [
+       80.78,
+       4.18
+      ],
+      [
+       80.74,
+       4.18
+      ],
+      [
+       80.7,
+       4.17
+      ],
+      [
+       80.66,
+       4.17
+      ],
+      [
+       79.96,
+       3.97
+      ],
+      [
+       79.46,
+       3.87
+      ],
+      [
+       79.42,
+       3.85
+      ],
+      [
+       79.38,
+       3.84
+      ],
+      [
+       79.34,
+       3.82
+      ],
+      [
+       79.31,
+       3.8
+      ],
+      [
+       79.27,
+       3.78
+      ],
+      [
+       79.24,
+       3.76
+      ],
+      [
+       79.21,
+       3.73
+      ],
+      [
+       79.18,
+       3.71
+      ],
+      [
+       78.14,
+       2.73
+      ],
+      [
+       77.31,
+       2.57
+      ],
+      [
+       76.62,
+       2.66
+      ],
+      [
+       76.54,
+       2.67
+      ],
+      [
+       75.4,
+       2.67
+      ],
+      [
+       75.32,
+       2.66
+      ],
+      [
+       75.24,
+       2.66
+      ],
+      [
+       74.26,
+       2.73
+      ],
+      [
+       74.2,
+       2.77
+      ],
+      [
+       74.14,
+       2.8
+      ],
+      [
+       74.08,
+       2.83
+      ],
+      [
+       74.01,
+       2.85
+      ],
+      [
+       73.94,
+       2.87
+      ],
+      [
+       73.01,
+       3.08
+      ],
+      [
+       72.94,
+       3.09
+      ],
+      [
+       71.41,
+       3.23
+      ],
+      [
+       69.8,
+       3.51
+      ],
+      [
+       69.75,
+       3.51
+      ],
+      [
+       69.7,
+       3.51
+      ],
+      [
+       69.65,
+       3.51
+      ],
+      [
+       69.6,
+       3.51
+      ],
+      [
+       69.55,
+       3.5
+      ],
+      [
+       69.5,
+       3.49
+      ],
+      [
+       69.46,
+       3.47
+      ],
+      [
+       69.41,
+       3.45
+      ],
+      [
+       69.36,
+       3.43
+      ],
+      [
+       69.32,
+       3.41
+      ],
+      [
+       69.28,
+       3.38
+      ],
+      [
+       69.24,
+       3.35
+      ],
+      [
+       69.2,
+       3.31
+      ],
+      [
+       69.17,
+       3.28
+      ],
+      [
+       69.14,
+       3.24
+      ],
+      [
+       69.11,
+       3.2
+      ],
+      [
+       69.08,
+       3.16
+      ],
+      [
+       69.06,
+       3.11
+      ],
+      [
+       69.04,
+       3.07
+      ],
+      [
+       69.02,
+       3.02
+      ],
+      [
+       69.01,
+       2.97
+      ],
+      [
+       69,
+       2.92
+      ],
+      [
+       68.99,
+       2.87
+      ],
+      [
+       68.99,
+       2.82
+      ],
+      [
+       68.99,
+       2.78
+      ],
+      [
+       68.99,
+       2.73
+      ],
+      [
+       69,
+       2.68
+      ],
+      [
+       69.01,
+       2.63
+      ],
+      [
+       69.02,
+       2.58
+      ],
+      [
+       69.04,
+       2.53
+      ],
+      [
+       69.06,
+       2.49
+      ],
+      [
+       69.08,
+       2.44
+      ],
+      [
+       69.11,
+       2.4
+      ],
+      [
+       69.14,
+       2.36
+      ],
+      [
+       69.17,
+       2.32
+      ],
+      [
+       69.2,
+       2.29
+      ],
+      [
+       69.24,
+       2.25
+      ],
+      [
+       69.28,
+       2.22
+      ],
+      [
+       69.32,
+       2.19
+      ],
+      [
+       69.36,
+       2.17
+      ],
+      [
+       69.41,
+       2.15
+      ],
+      [
+       69.46,
+       2.13
+      ],
+      [
+       71.04,
+       1.61
+      ],
+      [
+       72.52,
+       1.14
+      ],
+      [
+       72.59,
+       1.12
+      ],
+      [
+       73.74,
+       0.67
+      ],
+      [
+       73.8,
+       0.63
+      ],
+      [
+       73.86,
+       0.6
+      ],
+      [
+       73.92,
+       0.57
+      ],
+      [
+       73.99,
+       0.55
+      ],
+      [
+       74.06,
+       0.53
+      ],
+      [
+       74.13,
+       0.51
+      ],
+      [
+       75.24,
+       0.34
+      ],
+      [
+       75.32,
+       0.34
+      ],
+      [
+       75.4,
+       0.33
+      ],
+      [
+       77.14,
+       0.24
+      ],
+      [
+       77.84,
+       0.17
+      ],
+      [
+       78.49,
+       -0.04
+      ],
+      [
+       78.59,
+       -0.07
+      ],
+      [
+       78.69,
+       -0.09
+      ],
+      [
+       78.8,
+       -0.1
+      ],
+      [
+       78.9,
+       -0.1
+      ],
+      [
+       78.9,
+       -0.1
+      ]
+     ],
+     "kmh90": [
+      [
+       78.1,
+       0.9
+      ],
+      [
+       78.13,
+       0.9
+      ],
+      [
+       78.17,
+       0.9
+      ],
+      [
+       78.2,
+       0.91
+      ],
+      [
+       78.24,
+       0.92
+      ],
+      [
+       78.27,
+       0.93
+      ],
+      [
+       78.3,
+       0.94
+      ],
+      [
+       78.33,
+       0.96
+      ],
+      [
+       78.36,
+       0.98
+      ],
+      [
+       78.39,
+       1
+      ],
+      [
+       78.42,
+       1.02
+      ],
+      [
+       78.45,
+       1.04
+      ],
+      [
+       78.47,
+       1.07
+      ],
+      [
+       78.49,
+       1.09
+      ],
+      [
+       78.51,
+       1.12
+      ],
+      [
+       78.53,
+       1.15
+      ],
+      [
+       78.55,
+       1.18
+      ],
+      [
+       78.56,
+       1.21
+      ],
+      [
+       78.58,
+       1.25
+      ],
+      [
+       78.59,
+       1.28
+      ],
+      [
+       78.59,
+       1.31
+      ],
+      [
+       78.6,
+       1.35
+      ],
+      [
+       78.6,
+       1.38
+      ],
+      [
+       78.6,
+       1.42
+      ],
+      [
+       78.6,
+       1.45
+      ],
+      [
+       78.59,
+       1.49
+      ],
+      [
+       78.59,
+       1.52
+      ],
+      [
+       78.58,
+       1.55
+      ],
+      [
+       78.56,
+       1.59
+      ],
+      [
+       78.55,
+       1.62
+      ],
+      [
+       78.53,
+       1.65
+      ],
+      [
+       78.51,
+       1.68
+      ],
+      [
+       78.49,
+       1.71
+      ],
+      [
+       78.47,
+       1.73
+      ],
+      [
+       78.45,
+       1.76
+      ],
+      [
+       78.42,
+       1.78
+      ],
+      [
+       78.39,
+       1.8
+      ],
+      [
+       78.36,
+       1.82
+      ],
+      [
+       78.33,
+       1.84
+      ],
+      [
+       78.3,
+       1.86
+      ],
+      [
+       78.27,
+       1.87
+      ],
+      [
+       78.24,
+       1.88
+      ],
+      [
+       78.2,
+       1.89
+      ],
+      [
+       78.17,
+       1.9
+      ],
+      [
+       78.13,
+       1.9
+      ],
+      [
+       78.1,
+       1.9
+      ],
+      [
+       78.07,
+       1.9
+      ],
+      [
+       77.33,
+       1.82
+      ],
+      [
+       76.6,
+       1.99
+      ],
+      [
+       76.57,
+       2
+      ],
+      [
+       76.53,
+       2
+      ],
+      [
+       76.5,
+       2
+      ],
+      [
+       74.41,
+       2
+      ],
+      [
+       73.84,
+       2.25
+      ],
+      [
+       73.82,
+       2.26
+      ],
+      [
+       73.79,
+       2.26
+      ],
+      [
+       73.77,
+       2.27
+      ],
+      [
+       73.74,
+       2.27
+      ],
+      [
+       73.71,
+       2.27
+      ],
+      [
+       73.69,
+       2.27
+      ],
+      [
+       73.66,
+       2.27
+      ],
+      [
+       73.63,
+       2.27
+      ],
+      [
+       73.61,
+       2.26
+      ],
+      [
+       73.58,
+       2.26
+      ],
+      [
+       73.56,
+       2.25
+      ],
+      [
+       73.54,
+       2.24
+      ],
+      [
+       73.51,
+       2.22
+      ],
+      [
+       73.49,
+       2.21
+      ],
+      [
+       73.47,
+       2.2
+      ],
+      [
+       73.45,
+       2.18
+      ],
+      [
+       73.43,
+       2.16
+      ],
+      [
+       73.41,
+       2.14
+      ],
+      [
+       73.4,
+       2.12
+      ],
+      [
+       73.38,
+       2.1
+      ],
+      [
+       73.37,
+       2.08
+      ],
+      [
+       73.36,
+       2.05
+      ],
+      [
+       73.35,
+       2.03
+      ],
+      [
+       73.34,
+       2
+      ],
+      [
+       73.33,
+       1.98
+      ],
+      [
+       73.33,
+       1.95
+      ],
+      [
+       73.33,
+       1.93
+      ],
+      [
+       73.32,
+       1.9
+      ],
+      [
+       73.33,
+       1.87
+      ],
+      [
+       73.33,
+       1.85
+      ],
+      [
+       73.33,
+       1.82
+      ],
+      [
+       73.34,
+       1.8
+      ],
+      [
+       73.35,
+       1.77
+      ],
+      [
+       73.36,
+       1.75
+      ],
+      [
+       73.37,
+       1.72
+      ],
+      [
+       73.38,
+       1.7
+      ],
+      [
+       73.4,
+       1.68
+      ],
+      [
+       73.41,
+       1.66
+      ],
+      [
+       73.43,
+       1.64
+      ],
+      [
+       73.95,
+       1.14
+      ],
+      [
+       73.98,
+       1.12
+      ],
+      [
+       74.01,
+       1.1
+      ],
+      [
+       74.03,
+       1.08
+      ],
+      [
+       74.07,
+       1.06
+      ],
+      [
+       74.1,
+       1.04
+      ],
+      [
+       74.13,
+       1.03
+      ],
+      [
+       74.16,
+       1.02
+      ],
+      [
+       74.2,
+       1.01
+      ],
+      [
+       74.23,
+       1
+      ],
+      [
+       74.27,
+       1
+      ],
+      [
+       74.3,
+       1
+      ],
+      [
+       76.5,
+       1
+      ],
+      [
+       78.05,
+       0.9
+      ],
+      [
+       78.08,
+       0.9
+      ],
+      [
+       78.1,
+       0.9
+      ]
+     ],
+     "kmh120": [
+      [
+       75.4,
+       1.17
+      ],
+      [
+       76.5,
+       1.17
+      ],
+      [
+       76.51,
+       1.17
+      ],
+      [
+       76.52,
+       1.17
+      ],
+      [
+       76.53,
+       1.17
+      ],
+      [
+       76.55,
+       1.17
+      ],
+      [
+       76.56,
+       1.17
+      ],
+      [
+       76.57,
+       1.17
+      ],
+      [
+       76.58,
+       1.18
+      ],
+      [
+       76.59,
+       1.18
+      ],
+      [
+       76.6,
+       1.18
+      ],
+      [
+       76.61,
+       1.19
+      ],
+      [
+       76.62,
+       1.19
+      ],
+      [
+       76.64,
+       1.2
+      ],
+      [
+       76.65,
+       1.2
+      ],
+      [
+       76.66,
+       1.21
+      ],
+      [
+       76.67,
+       1.21
+      ],
+      [
+       76.68,
+       1.22
+      ],
+      [
+       76.69,
+       1.22
+      ],
+      [
+       76.7,
+       1.23
+      ],
+      [
+       76.71,
+       1.24
+      ],
+      [
+       76.71,
+       1.24
+      ],
+      [
+       76.72,
+       1.25
+      ],
+      [
+       76.73,
+       1.26
+      ],
+      [
+       76.74,
+       1.27
+      ],
+      [
+       76.75,
+       1.28
+      ],
+      [
+       76.76,
+       1.29
+      ],
+      [
+       76.76,
+       1.3
+      ],
+      [
+       76.77,
+       1.3
+      ],
+      [
+       76.78,
+       1.31
+      ],
+      [
+       76.78,
+       1.32
+      ],
+      [
+       76.79,
+       1.33
+      ],
+      [
+       76.79,
+       1.34
+      ],
+      [
+       76.8,
+       1.35
+      ],
+      [
+       76.8,
+       1.36
+      ],
+      [
+       76.81,
+       1.38
+      ],
+      [
+       76.81,
+       1.39
+      ],
+      [
+       76.82,
+       1.4
+      ],
+      [
+       76.82,
+       1.41
+      ],
+      [
+       76.82,
+       1.42
+      ],
+      [
+       76.83,
+       1.43
+      ],
+      [
+       76.83,
+       1.44
+      ],
+      [
+       76.83,
+       1.45
+      ],
+      [
+       76.83,
+       1.47
+      ],
+      [
+       76.83,
+       1.48
+      ],
+      [
+       76.83,
+       1.49
+      ],
+      [
+       76.83,
+       1.5
+      ],
+      [
+       76.83,
+       1.51
+      ],
+      [
+       76.83,
+       1.52
+      ],
+      [
+       76.83,
+       1.53
+      ],
+      [
+       76.83,
+       1.55
+      ],
+      [
+       76.83,
+       1.56
+      ],
+      [
+       76.83,
+       1.57
+      ],
+      [
+       76.82,
+       1.58
+      ],
+      [
+       76.82,
+       1.59
+      ],
+      [
+       76.82,
+       1.6
+      ],
+      [
+       76.81,
+       1.61
+      ],
+      [
+       76.81,
+       1.62
+      ],
+      [
+       76.8,
+       1.64
+      ],
+      [
+       76.8,
+       1.65
+      ],
+      [
+       76.79,
+       1.66
+      ],
+      [
+       76.79,
+       1.67
+      ],
+      [
+       76.78,
+       1.68
+      ],
+      [
+       76.78,
+       1.69
+      ],
+      [
+       76.77,
+       1.7
+      ],
+      [
+       76.76,
+       1.71
+      ],
+      [
+       76.76,
+       1.71
+      ],
+      [
+       76.75,
+       1.72
+      ],
+      [
+       76.74,
+       1.73
+      ],
+      [
+       76.73,
+       1.74
+      ],
+      [
+       76.72,
+       1.75
+      ],
+      [
+       76.71,
+       1.76
+      ],
+      [
+       76.71,
+       1.76
+      ],
+      [
+       76.7,
+       1.77
+      ],
+      [
+       76.69,
+       1.78
+      ],
+      [
+       76.68,
+       1.78
+      ],
+      [
+       76.67,
+       1.79
+      ],
+      [
+       76.66,
+       1.79
+      ],
+      [
+       76.65,
+       1.8
+      ],
+      [
+       76.64,
+       1.8
+      ],
+      [
+       76.62,
+       1.81
+      ],
+      [
+       76.61,
+       1.81
+      ],
+      [
+       76.6,
+       1.82
+      ],
+      [
+       76.59,
+       1.82
+      ],
+      [
+       76.58,
+       1.82
+      ],
+      [
+       76.57,
+       1.83
+      ],
+      [
+       76.56,
+       1.83
+      ],
+      [
+       76.55,
+       1.83
+      ],
+      [
+       76.53,
+       1.83
+      ],
+      [
+       76.52,
+       1.83
+      ],
+      [
+       76.51,
+       1.83
+      ],
+      [
+       76.5,
+       1.83
+      ],
+      [
+       75.4,
+       1.83
+      ],
+      [
+       75.39,
+       1.83
+      ],
+      [
+       74.29,
+       1.81
+      ],
+      [
+       74.28,
+       1.81
+      ],
+      [
+       74.27,
+       1.81
+      ],
+      [
+       74.26,
+       1.8
+      ],
+      [
+       74.25,
+       1.8
+      ],
+      [
+       74.24,
+       1.8
+      ],
+      [
+       74.23,
+       1.8
+      ],
+      [
+       74.22,
+       1.8
+      ],
+      [
+       74.21,
+       1.79
+      ],
+      [
+       74.19,
+       1.79
+      ],
+      [
+       74.19,
+       1.78
+      ],
+      [
+       74.18,
+       1.78
+      ],
+      [
+       74.17,
+       1.78
+      ],
+      [
+       74.16,
+       1.77
+      ],
+      [
+       74.15,
+       1.77
+      ],
+      [
+       74.14,
+       1.76
+      ],
+      [
+       74.13,
+       1.75
+      ],
+      [
+       74.12,
+       1.75
+      ],
+      [
+       74.11,
+       1.74
+      ],
+      [
+       74.1,
+       1.74
+      ],
+      [
+       74.09,
+       1.73
+      ],
+      [
+       74.09,
+       1.72
+      ],
+      [
+       74.08,
+       1.71
+      ],
+      [
+       74.07,
+       1.71
+      ],
+      [
+       74.06,
+       1.7
+      ],
+      [
+       74.06,
+       1.69
+      ],
+      [
+       74.05,
+       1.68
+      ],
+      [
+       74.05,
+       1.67
+      ],
+      [
+       74.04,
+       1.66
+      ],
+      [
+       74.03,
+       1.65
+      ],
+      [
+       74.03,
+       1.64
+      ],
+      [
+       74.02,
+       1.63
+      ],
+      [
+       74.02,
+       1.62
+      ],
+      [
+       74.02,
+       1.62
+      ],
+      [
+       74.01,
+       1.61
+      ],
+      [
+       74.01,
+       1.59
+      ],
+      [
+       74,
+       1.58
+      ],
+      [
+       74,
+       1.57
+      ],
+      [
+       74,
+       1.56
+      ],
+      [
+       74,
+       1.55
+      ],
+      [
+       74,
+       1.54
+      ],
+      [
+       73.99,
+       1.53
+      ],
+      [
+       73.99,
+       1.52
+      ],
+      [
+       73.99,
+       1.51
+      ],
+      [
+       73.99,
+       1.5
+      ],
+      [
+       73.99,
+       1.49
+      ],
+      [
+       73.99,
+       1.48
+      ],
+      [
+       73.99,
+       1.47
+      ],
+      [
+       74,
+       1.46
+      ],
+      [
+       74,
+       1.45
+      ],
+      [
+       74,
+       1.44
+      ],
+      [
+       74,
+       1.43
+      ],
+      [
+       74,
+       1.42
+      ],
+      [
+       74.01,
+       1.41
+      ],
+      [
+       74.01,
+       1.4
+      ],
+      [
+       74.02,
+       1.39
+      ],
+      [
+       74.02,
+       1.38
+      ],
+      [
+       74.02,
+       1.37
+      ],
+      [
+       74.03,
+       1.36
+      ],
+      [
+       74.03,
+       1.35
+      ],
+      [
+       74.04,
+       1.34
+      ],
+      [
+       74.05,
+       1.33
+      ],
+      [
+       74.05,
+       1.32
+      ],
+      [
+       74.06,
+       1.31
+      ],
+      [
+       74.06,
+       1.3
+      ],
+      [
+       74.07,
+       1.29
+      ],
+      [
+       74.08,
+       1.29
+      ],
+      [
+       74.09,
+       1.28
+      ],
+      [
+       74.09,
+       1.27
+      ],
+      [
+       74.1,
+       1.26
+      ],
+      [
+       74.11,
+       1.26
+      ],
+      [
+       74.12,
+       1.25
+      ],
+      [
+       74.13,
+       1.25
+      ],
+      [
+       74.14,
+       1.24
+      ],
+      [
+       74.15,
+       1.23
+      ],
+      [
+       74.16,
+       1.23
+      ],
+      [
+       74.17,
+       1.22
+      ],
+      [
+       74.18,
+       1.22
+      ],
+      [
+       74.19,
+       1.22
+      ],
+      [
+       74.19,
+       1.21
+      ],
+      [
+       74.21,
+       1.21
+      ],
+      [
+       74.22,
+       1.2
+      ],
+      [
+       74.23,
+       1.2
+      ],
+      [
+       74.24,
+       1.2
+      ],
+      [
+       74.25,
+       1.2
+      ],
+      [
+       74.26,
+       1.2
+      ],
+      [
+       74.27,
+       1.19
+      ],
+      [
+       74.28,
+       1.19
+      ],
+      [
+       74.29,
+       1.19
+      ],
+      [
+       75.39,
+       1.17
+      ],
+      [
+       75.4,
+       1.17
+      ],
+      [
+       75.4,
+       1.17
+      ]
+     ]
+    },
+    "landfall": null
+   }
+  ],
+  "sea": [
+   {
+    "id": "pulicat",
+    "name": "Pulicat",
+    "lat": 13.42,
+    "lng": 80.42,
+    "nowM": 0.5,
+    "swellNowM": 0.4,
+    "directionDeg": 117,
+    "periodS": 8.5,
+    "days": [
+     {
+      "date": "2026-12-12",
+      "maxM": 0.5,
+      "swellM": 0.4,
+      "periodS": 9.1
+     },
+     {
+      "date": "2026-12-13",
+      "maxM": 0.5,
+      "swellM": 0.4,
+      "periodS": 9.4
+     },
+     {
+      "date": "2026-12-14",
+      "maxM": 0.5,
+      "swellM": 0.4,
+      "periodS": 9.2
+     }
+    ],
+    "peakM": 0.5,
+    "peakDate": "2026-12-12",
+    "state": "Slight"
+   },
+   {
+    "id": "chennai",
+    "name": "Chennai",
+    "lat": 13.08,
+    "lng": 80.4,
+    "nowM": 0.5,
+    "swellNowM": 0.4,
+    "directionDeg": 110,
+    "periodS": 8.5,
+    "days": [
+     {
+      "date": "2026-12-12",
+      "maxM": 0.6,
+      "swellM": 0.5,
+      "periodS": 9.4
+     },
+     {
+      "date": "2026-12-13",
+      "maxM": 0.5,
+      "swellM": 0.4,
+      "periodS": 10
+     },
+     {
+      "date": "2026-12-14",
+      "maxM": 0.5,
+      "swellM": 0.4,
+      "periodS": 10.1
+     }
+    ],
+    "peakM": 0.6,
+    "peakDate": "2026-12-12",
+    "state": "Slight"
+   },
+   {
+    "id": "mamallapuram",
+    "name": "Mamallapuram",
+    "lat": 12.62,
+    "lng": 80.3,
+    "nowM": 0.5,
+    "swellNowM": 0.3,
+    "directionDeg": 113,
+    "periodS": 9,
+    "days": [
+     {
+      "date": "2026-12-12",
+      "maxM": 0.5,
+      "swellM": 0.4,
+      "periodS": 9.7
+     },
+     {
+      "date": "2026-12-13",
+      "maxM": 0.5,
+      "swellM": 0.4,
+      "periodS": 10.2
+     },
+     {
+      "date": "2026-12-14",
+      "maxM": 0.4,
+      "swellM": 0.3,
+      "periodS": 10.2
+     }
+    ],
+    "peakM": 0.5,
+    "peakDate": "2026-12-12",
+    "state": "Slight"
+   },
+   {
+    "id": "puducherry",
+    "name": "Puducherry",
+    "lat": 11.93,
+    "lng": 79.92,
+    "nowM": 0.7,
+    "swellNowM": 0.5,
+    "directionDeg": 102,
+    "periodS": 7.6,
+    "days": [
+     {
+      "date": "2026-12-12",
+      "maxM": 0.7,
+      "swellM": 0.6,
+      "periodS": 8.4
+     },
+     {
+      "date": "2026-12-13",
+      "maxM": 0.7,
+      "swellM": 0.5,
+      "periodS": 9
+     },
+     {
+      "date": "2026-12-14",
+      "maxM": 0.6,
+      "swellM": 0.4,
+      "periodS": 9
+     }
+    ],
+    "peakM": 0.7,
+    "peakDate": "2026-12-12",
+    "state": "Slight"
+   },
+   {
+    "id": "cuddalore",
+    "name": "Cuddalore",
+    "lat": 11.72,
+    "lng": 79.88,
+    "nowM": 0.6,
+    "swellNowM": 0.4,
+    "directionDeg": 89,
+    "periodS": 6.3,
+    "days": [
+     {
+      "date": "2026-12-12",
+      "maxM": 0.6,
+      "swellM": 0.5,
+      "periodS": 7.2
+     },
+     {
+      "date": "2026-12-13",
+      "maxM": 0.5,
+      "swellM": 0.4,
+      "periodS": 8
+     },
+     {
+      "date": "2026-12-14",
+      "maxM": 0.4,
+      "swellM": 0.3,
+      "periodS": 8.1
+     }
+    ],
+    "peakM": 0.6,
+    "peakDate": "2026-12-12",
+    "state": "Slight"
+   },
+   {
+    "id": "nagapattinam",
+    "name": "Nagapattinam",
+    "lat": 10.77,
+    "lng": 79.95,
+    "nowM": 0.6,
+    "swellNowM": 0.3,
+    "directionDeg": 64,
+    "periodS": 4.8,
+    "days": [
+     {
+      "date": "2026-12-12",
+      "maxM": 0.6,
+      "swellM": 0.4,
+      "periodS": 5.6
+     },
+     {
+      "date": "2026-12-13",
+      "maxM": 0.4,
+      "swellM": 0.4,
+      "periodS": 6.4
+     },
+     {
+      "date": "2026-12-14",
+      "maxM": 0.4,
+      "swellM": 0.3,
+      "periodS": 7.1
+     }
+    ],
+    "peakM": 0.6,
+    "peakDate": "2026-12-12",
+    "state": "Slight"
+   },
+   {
+    "id": "point-calimere",
+    "name": "Point Calimere",
+    "lat": 10.22,
+    "lng": 79.95,
+    "nowM": 0.6,
+    "swellNowM": 0.2,
+    "directionDeg": 46,
+    "periodS": 3.6,
+    "days": [
+     {
+      "date": "2026-12-12",
+      "maxM": 0.6,
+      "swellM": 0.2,
+      "periodS": 3.7
+     },
+     {
+      "date": "2026-12-13",
+      "maxM": 0.5,
+      "swellM": 0.3,
+      "periodS": 4.2
+     },
+     {
+      "date": "2026-12-14",
+      "maxM": 0.3,
+      "swellM": 0.2,
+      "periodS": 4.8
+     }
+    ],
+    "peakM": 0.6,
+    "peakDate": "2026-12-12",
+    "state": "Slight"
+   },
+   {
+    "id": "rameswaram",
+    "name": "Rameswaram (Gulf of Mannar)",
+    "lat": 9.15,
+    "lng": 79.35,
+    "nowM": 1,
+    "swellNowM": 0.8,
+    "directionDeg": 161,
+    "periodS": 9.6,
+    "days": [
+     {
+      "date": "2026-12-12",
+      "maxM": 1,
+      "swellM": 0.8,
+      "periodS": 10.4
+     },
+     {
+      "date": "2026-12-13",
+      "maxM": 1,
+      "swellM": 0.8,
+      "periodS": 10.8
+     },
+     {
+      "date": "2026-12-14",
+      "maxM": 0.8,
+      "swellM": 0.7,
+      "periodS": 11.5
+     }
+    ],
+    "peakM": 1,
+    "peakDate": "2026-12-12",
+    "state": "Slight"
+   },
+   {
+    "id": "thoothukudi",
+    "name": "Thoothukudi",
+    "lat": 8.75,
+    "lng": 78.3,
+    "nowM": 1,
+    "swellNowM": 0.7,
+    "directionDeg": 96,
+    "periodS": 8,
+    "days": [
+     {
+      "date": "2026-12-12",
+      "maxM": 1.1,
+      "swellM": 0.8,
+      "periodS": 8.7
+     },
+     {
+      "date": "2026-12-13",
+      "maxM": 1,
+      "swellM": 0.8,
+      "periodS": 9.8
+     },
+     {
+      "date": "2026-12-14",
+      "maxM": 0.9,
+      "swellM": 0.7,
+      "periodS": 9.9
+     }
+    ],
+    "peakM": 1.1,
+    "peakDate": "2026-12-12",
+    "state": "Slight"
+   },
+   {
+    "id": "kanyakumari",
+    "name": "Kanyakumari",
+    "lat": 7.98,
+    "lng": 77.55,
+    "nowM": 1.6,
+    "swellNowM": 1,
+    "directionDeg": 120,
+    "periodS": 8.7,
+    "days": [
+     {
+      "date": "2026-12-12",
+      "maxM": 1.9,
+      "swellM": 1.1,
+      "periodS": 9.2
+     },
+     {
+      "date": "2026-12-13",
+      "maxM": 1.6,
+      "swellM": 1.2,
+      "periodS": 9.7
+     },
+     {
+      "date": "2026-12-14",
+      "maxM": 1.4,
+      "swellM": 1.2,
+      "periodS": 9.8
+     }
+    ],
+    "peakM": 1.9,
+    "peakDate": "2026-12-12",
+    "state": "Moderate"
+   },
+   {
+    "id": "colachel",
+    "name": "Colachel",
+    "lat": 8.1,
+    "lng": 77.2,
+    "nowM": 1.3,
+    "swellNowM": 0.9,
+    "directionDeg": 166,
+    "periodS": 11.6,
+    "days": [
+     {
+      "date": "2026-12-12",
+      "maxM": 1.4,
+      "swellM": 1.2,
+      "periodS": 11.7
+     },
+     {
+      "date": "2026-12-13",
+      "maxM": 1.4,
+      "swellM": 1.3,
+      "periodS": 11.5
+     },
+     {
+      "date": "2026-12-14",
+      "maxM": 1.4,
+      "swellM": 1.3,
+      "periodS": 10.9
+     }
+    ],
+    "peakM": 1.4,
+    "peakDate": "2026-12-12",
+    "state": "Moderate"
+   }
+  ],
+  "fires": {
+   "fetchedAt": "2026-12-12T11:22:25.449Z",
+   "count": 4112,
+   "areas": [
+    {
+     "id": "sathyamangalam",
+     "name": "Sathyamangalam",
+     "count": 3
+    }
+   ]
+  },
+  "news": {
+   "fetchedAt": "2026-12-12T11:22:25.449Z",
+   "count": 0,
+   "tnCount": 0,
+   "byCategory": {},
+   "top": []
+  }
+ },
+ "active": [
+  {
+   "key": "reservoir:krishnagiri:full:medium",
+   "rule": "reservoir_full",
+   "origin": "derived",
+   "kind": "dam",
+   "severity": "medium",
+   "title": "Near full: Krishnagiri (KRP) dam",
+   "summary": "Thenpennai, level 50.15 of 52 ft (-0.05 ft in a day); inflow 249, outflow 310 cusecs (was 310), as on 2026-12-11. Surplus release likely if inflow continues. Daily WRD figures; not an official flood warning.",
+   "source": "TN Agriculture Dept (WRD reservoir data)",
+   "sourceUrl": "https://tnagriculture.in/people_app/more/reservoir/en/",
+   "lat": 12.47,
+   "lng": 78.18,
+   "zones": [
+    "Tamil Nadu & coast",
+    "Indian subcontinent"
+   ]
+  },
+  {
+   "key": "fire:sathyamangalam:medium:2026-12-11",
+   "rule": "forest_fire",
+   "origin": "derived",
+   "kind": "fire",
+   "severity": "medium",
+   "title": "Fire hotspots: Sathyamangalam (3 in 24 h)",
+   "summary": "3 VIIRS detections within 35 km, total radiative power 7 MW, latest 2026-12-11 20:53 UTC. Hotspots can also be crop burning or other heat sources.",
+   "source": "NASA FIRMS (VIIRS)",
+   "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+   "lat": 11.460066666666668,
+   "lng": 77.03026666666666,
+   "zones": [
+    "Tamil Nadu & coast",
+    "Indian subcontinent"
+   ]
+  }
+ ],
+ "heartbeat": {
+  "configured": true,
+  "ok": true,
+  "at": "2026-12-12T11:53:22.336Z",
+  "status": 200,
+  "signal": "success",
+  "host": "hc-ping.com"
+ },
+ "notifications": {
+  "telegramConfigured": true,
+  "attempted": 0,
+  "sent": 0,
+  "scheduled": {
+   "digest": false,
+   "weekly": false
+  },
+  "commandsAnswered": 0,
+  "feedbackRecorded": 0
+ },
+ "mutes": {}
+}

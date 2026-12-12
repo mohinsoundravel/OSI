@@ -1,0 +1,94 @@
+[
+ {
+  "id": "fire:sathyamangalam:medium:2026-12-11",
+  "detectedAt": "2026-12-11T23:52:25.069Z",
+  "baseline": false,
+  "rule": "forest_fire",
+  "origin": "derived",
+  "kind": "fire",
+  "severity": "medium",
+  "title": "Fire hotspots: Sathyamangalam (3 in 24 h)",
+  "summary": "3 VIIRS detections within 35 km, total radiative power 7 MW, latest 2026-12-11 20:53 UTC. Hotspots can also be crop burning or other heat sources.",
+  "source": "NASA FIRMS (VIIRS)",
+  "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+  "lat": 11.460066666666668,
+  "lng": 77.03026666666666,
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "squawk:801672:7600",
+  "detectedAt": "2026-12-10T00:22:27.158Z",
+  "baseline": false,
+  "rule": "flight_squawk",
+  "origin": "official",
+  "kind": "aviation",
+  "severity": "medium",
+  "title": "Squawk 7600 (radio failure): VTTQW",
+  "summary": "Aircraft from India at 0 m. Transponder data via OpenSky; position may be up to 30 minutes old.",
+  "source": "OpenSky Network",
+  "sourceUrl": "https://globe.adsbexchange.com/?icao=801672",
+  "lat": 22.641,
+  "lng": 88.44,
+  "zones": [
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "fire:megamalai:medium:2026-12-09",
+  "detectedAt": "2026-12-09T11:22:23.249Z",
+  "baseline": false,
+  "rule": "forest_fire",
+  "origin": "derived",
+  "kind": "fire",
+  "severity": "medium",
+  "title": "Fire hotspots: Megamalai and Theni hills (3 in 24 h)",
+  "summary": "3 VIIRS detections within 30 km, total radiative power 12 MW, latest 2026-12-09 07:56 UTC. Hotspots can also be crop burning or other heat sources.",
+  "source": "NASA FIRMS (VIIRS)",
+  "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+  "lat": 9.716133333333334,
+  "lng": 77.35553333333334,
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "squawk:801536:7600",
+  "detectedAt": "2026-12-09T05:22:24.330Z",
+  "baseline": false,
+  "rule": "flight_squawk",
+  "origin": "official",
+  "kind": "aviation",
+  "severity": "medium",
+  "title": "Squawk 7600 (radio failure): IGO6441",
+  "summary": "Aircraft from India at 4305 m. Transponder data via OpenSky; position may be up to 30 minutes old.",
+  "source": "OpenSky Network",
+  "sourceUrl": "https://globe.adsbexchange.com/?icao=801536",
+  "lat": 25.85,
+  "lng": 91.345,
+  "zones": [
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "squawk:8015e3:7700",
+  "detectedAt": "2026-12-06T07:22:23.392Z",
+  "baseline": false,
+  "rule": "flight_squawk",
+  "origin": "official",
+  "kind": "aviation",
+  "severity": "high",
+  "title": "Squawk 7700 (general emergency): IGO2456",
+  "summary": "Aircraft from India at 4564 m. Transponder data via OpenSky; position may be up to 30 minutes old.",
+  "source": "OpenSky Network",
+  "sourceUrl": "https://globe.adsbexchange.com/?icao=8015e3",
+  "lat": 28.829,
+  "lng": 77.56,
+  "zones": [
+   "Indian subcontinent"
+  ]
+ }
+]
