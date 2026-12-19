@@ -1,0 +1,4528 @@
+{
+ "httpCache": {
+  "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson": {
+   "lastModified": "Sat, 19 Dec 2026 13:06:44 GMT",
+   "hash": "8153334b29910418a3076486f3959438d5ece264be4a5f03178e61249ae7af63"
+  },
+  "https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml": {
+   "hash": "56f01a53dca6a3c409d2c99144daaedca2b5e4c571339c95666003ed55bc1285"
+  },
+  "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=EQ;TC;FL;VO;DR;WF&alertlevel=Orange;Red&pageSize=100": {
+   "hash": "ac8c5cc656b8d3ce48e1c06af3e0eb9638c1235471ee122ae243653e4309274a"
+  }
+ },
+ "health": {
+  "sachet": {
+   "failures": 0,
+   "lastOk": "2026-12-19T13:07:24.085Z",
+   "error": null,
+   "lastError": "2026-12-18T22:29:21.324Z"
+  },
+  "rivers": {
+   "failures": 0,
+   "lastOk": "2026-12-19T13:07:24.085Z",
+   "error": null,
+   "lastError": "2026-12-19T10:52:29.728Z"
+  },
+  "heat": {
+   "failures": 0,
+   "lastOk": "2026-12-19T13:07:24.085Z",
+   "error": null,
+   "lastError": "2026-12-19T12:22:29.717Z",
+   "degradedNotified": false
+  },
+  "gdacs": {
+   "failures": 0,
+   "error": null,
+   "lastError": "2026-12-19T12:37:41.044Z",
+   "lastOk": "2026-12-19T13:07:24.085Z",
+   "degradedNotified": false
+  },
+  "quakes": {
+   "failures": 0,
+   "lastOk": "2026-12-19T13:07:24.085Z",
+   "error": null
+  },
+  "flights": {
+   "failures": 0,
+   "lastOk": "2026-12-19T13:07:24.085Z",
+   "error": null
+  },
+  "satellites": {
+   "failures": 0,
+   "error": null,
+   "lastError": "2026-10-23T16:25:28.034Z",
+   "lastOk": "2026-12-19T13:07:24.085Z"
+  },
+  "reservoirs": {
+   "failures": 0,
+   "lastOk": "2026-12-19T13:07:24.085Z",
+   "error": null,
+   "lastError": "2026-12-19T12:37:41.044Z"
+  },
+  "ships": {
+   "failures": 0,
+   "lastOk": "2026-12-19T13:07:24.085Z",
+   "error": null,
+   "lastError": "2026-12-18T18:22:30.506Z"
+  },
+  "rain": {
+   "failures": 0,
+   "lastOk": "2026-12-19T13:07:24.085Z",
+   "error": null,
+   "lastError": "2026-12-17T07:07:26.016Z",
+   "degradedNotified": false
+  },
+  "cyclones": {
+   "failures": 0,
+   "lastOk": "2026-12-19T13:07:24.085Z",
+   "error": null,
+   "lastError": "2026-12-19T12:37:41.044Z",
+   "degradedNotified": false
+  },
+  "sea": {
+   "failures": 0,
+   "lastOk": "2026-12-19T13:07:24.085Z",
+   "error": null,
+   "lastError": "2026-12-17T00:07:22.384Z"
+  },
+  "fires": {
+   "failures": 0,
+   "lastOk": "2026-12-19T13:07:24.085Z",
+   "error": null,
+   "lastError": "2026-12-18T23:52:49.590Z"
+  },
+  "news": {
+   "failures": 0,
+   "lastOk": "2026-12-19T13:07:24.085Z",
+   "error": null,
+   "lastError": "2026-12-19T03:22:31.669Z"
+  },
+  "aircraft": {
+   "failures": 0,
+   "lastOk": "2026-12-19T13:07:24.085Z",
+   "error": null,
+   "lastError": "2026-12-18T22:29:21.324Z"
+  }
+ },
+ "notified": {
+  "reservoir:krishnagiri:full:medium": 1797685644085
+ },
+ "quakesSnapshot": [
+  {
+   "id": "us7000u79f",
+   "mag": 4.6,
+   "place": "43 km SE of Astypálaia, Greece",
+   "time": 1797669045439,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u79f",
+   "lng": 26.6955,
+   "lat": 36.2756,
+   "depthKm": 127.872
+  },
+  {
+   "id": "us7000u79d",
+   "mag": 4.5,
+   "place": "170 km ESE of Kimbe, Papua New Guinea",
+   "time": 1797668579141,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u79d",
+   "lng": 151.5398,
+   "lat": -6.181,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u78k",
+   "mag": 4.4,
+   "place": "29 km ENE of Palekastro, Greece",
+   "time": 1797661019489,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u78k",
+   "lng": 26.5693,
+   "lat": 35.2683,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u78j",
+   "mag": 5.7,
+   "place": "252 km SE of Masohi, Indonesia",
+   "time": 1797660181622,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u78j",
+   "lng": 130.4188,
+   "lat": -5.059,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u78h",
+   "mag": 4.5,
+   "place": "44 km SSE of Champerico, Guatemala",
+   "time": 1797658973637,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u78h",
+   "lng": -91.7017,
+   "lat": 13.9482,
+   "depthKm": 35
+  },
+  {
+   "id": "us7000u78e",
+   "mag": 5.5,
+   "place": "56 km S of Champerico, Guatemala",
+   "time": 1797656206701,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u78e",
+   "lng": -91.9133,
+   "lat": 13.7809,
+   "depthKm": 35
+  },
+  {
+   "id": "us7000u78b",
+   "mag": 5.3,
+   "place": "45 km SSE of Champerico, Guatemala",
+   "time": 1797653551922,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u78b",
+   "lng": -91.8242,
+   "lat": 13.8943,
+   "depthKm": 35
+  },
+  {
+   "id": "us7000u789",
+   "mag": 4.6,
+   "place": "16 km S of Nyaungdon, Burma (Myanmar)",
+   "time": 1797652835529,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u789",
+   "lng": 95.6609,
+   "lat": 16.9002,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u77a",
+   "mag": 4.9,
+   "place": "17 km WSW of Charikar, Afghanistan",
+   "time": 1797636092707,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u77a",
+   "lng": 69.0005,
+   "lat": 34.9484,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u775",
+   "mag": 5,
+   "place": "central Mid-Atlantic Ridge",
+   "time": 1797634813875,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u775",
+   "lng": -26.4298,
+   "lat": 1.0695,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u76t",
+   "mag": 5.1,
+   "place": "100 km W of El Aguilar, Argentina",
+   "time": 1797633497823,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u76t",
+   "lng": -66.6654,
+   "lat": -23.1934,
+   "depthKm": 202.816
+  },
+  {
+   "id": "us7000u76p",
+   "mag": 5.6,
+   "place": "244 km N of Saipan, Northern Mariana Islands",
+   "time": 1797632892078,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u76p",
+   "lng": 145.9585,
+   "lat": 17.4092,
+   "depthKm": 112.588
+  },
+  {
+   "id": "us7000u76d",
+   "mag": 5,
+   "place": "57 km WSW of Puerto Madero, Mexico",
+   "time": 1797631883794,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u76d",
+   "lng": -92.9272,
+   "lat": 14.553,
+   "depthKm": 86.06
+  },
+  {
+   "id": "us7000u76a",
+   "mag": 4.5,
+   "place": "123 km SW of Puerto Madero, Mexico",
+   "time": 1797631527314,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u76a",
+   "lng": -93.2239,
+   "lat": 13.9309,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u75e",
+   "mag": 5.5,
+   "place": "central Mid-Atlantic Ridge",
+   "time": 1797622975555,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u75e",
+   "lng": -26.5235,
+   "lat": 0.6797,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u75d",
+   "mag": 4.4,
+   "place": "66 km ENE of Shikotan, Russia",
+   "time": 1797622642089,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u75d",
+   "lng": 147.5264,
+   "lat": 43.9481,
+   "depthKm": 63.813
+  },
+  {
+   "id": "us7000u757",
+   "mag": 4.4,
+   "place": "114 km S of Gambiran Satu, Indonesia",
+   "time": 1797621394912,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u757",
+   "lng": 113.9541,
+   "lat": -9.4144,
+   "depthKm": 48.877
+  },
+  {
+   "id": "us7000u75s",
+   "mag": 4.4,
+   "place": "294 km ESE of Attu Station, Alaska",
+   "time": 1797620608024,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u75s",
+   "lng": 176.8662,
+   "lat": 51.4748,
+   "depthKm": 15.449
+  },
+  {
+   "id": "us7000u751",
+   "mag": 4.3,
+   "place": "south of the Fiji Islands",
+   "time": 1797618541169,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u751",
+   "lng": -179.0011,
+   "lat": -24.6684,
+   "depthKm": 393.152
+  },
+  {
+   "id": "us7000u74t",
+   "mag": 4.5,
+   "place": "123 km WSW of Gorontalo, Indonesia",
+   "time": 1797617002303,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u74t",
+   "lng": 121.9855,
+   "lat": 0.256,
+   "depthKm": 193.271
+  },
+  {
+   "id": "us7000u72v",
+   "mag": 4.3,
+   "place": "32 km ESE of Yokohama, Japan",
+   "time": 1797606741291,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u72v",
+   "lng": 141.6211,
+   "lat": 40.9897,
+   "depthKm": 79.156
+  },
+  {
+   "id": "us7000u72r",
+   "mag": 4.5,
+   "place": "90 km WNW of San Antonio de los Cobres, Argentina",
+   "time": 1797603858411,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u72r",
+   "lng": -67.1044,
+   "lat": -23.8365,
+   "depthKm": 179.254
+  },
+  {
+   "id": "us7000u72q",
+   "mag": 4.5,
+   "place": "11 km SW of Ha, Bhutan",
+   "time": 1797603633848,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u72q",
+   "lng": 89.2048,
+   "lat": 27.3048,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u72g",
+   "mag": 4.9,
+   "place": "100 km SSE of Lorengau, Papua New Guinea",
+   "time": 1797600231558,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u72g",
+   "lng": 147.7652,
+   "lat": -2.7961,
+   "depthKm": 10
+  }
+ ],
+ "initialized": true,
+ "schema": 4,
+ "gdacsSnapshot": [
+  {
+   "id": "DR-1018545",
+   "type": "Drought",
+   "name": "Drought in Brunei, Indonesia, Cambodia, Laos, Malaysia, Papua New Guinea, Philippines, Singapore, Vietnam",
+   "alertLevel": "Orange",
+   "country": "Brunei, Indonesia, Cambodia, Laos, Malaysia, Papua New Guinea, Philippines, Singapore, Vietnam",
+   "lng": 107.999,
+   "lat": 13.746,
+   "url": "https://www.gdacs.org/report.aspx?eventid=1018545&episodeid=23&eventtype=DR",
+   "modifiedAt": "2026-12-19T05:51:41Z"
+  }
+ ],
+ "sachetActive": {},
+ "sachetSeen": {},
+ "flightsFetchedAt": "2026-12-19T13:05:27.014Z",
+ "squawkSnapshot": [
+  {
+   "icao24": "a4c527",
+   "callsign": "RPA4626",
+   "country": "United States",
+   "lat": 39.919,
+   "lng": -84.856,
+   "baroAltM": 7833,
+   "onGround": 0,
+   "velocity": 221.2,
+   "track": 90,
+   "verticalRate": 5.5,
+   "squawk": "7500",
+   "positionTime": 1797685523
+  }
+ ],
+ "tleFetchedAt": "2026-12-19T13:05:27.014Z",
+ "reservoirs": {
+  "current": {
+   "date": "2026-12-19",
+   "items": [
+    {
+     "id": "mettur",
+     "label": "METTUR",
+     "fullFt": 120,
+     "levelFt": 62.47,
+     "inflow": 401,
+     "outflow": 1003
+    },
+    {
+     "id": "krs",
+     "label": "Krishna Raja Sagar",
+     "fullFt": 124.8,
+     "levelFt": 88.48,
+     "inflow": 524,
+     "outflow": 702
+    },
+    {
+     "id": "kabini",
+     "label": "Kabini",
+     "fullFt": 65,
+     "levelFt": 48.33,
+     "inflow": 122,
+     "outflow": 600
+    },
+    {
+     "id": "harangi",
+     "label": "Harangi",
+     "fullFt": 129,
+     "levelFt": 104.22,
+     "inflow": 75,
+     "outflow": 725
+    },
+    {
+     "id": "hemavathy",
+     "label": "Hemavathy",
+     "fullFt": 117,
+     "levelFt": 90.29,
+     "inflow": 49,
+     "outflow": 320
+    },
+    {
+     "id": "bhavanisagar",
+     "label": "BHAVANISAGAR",
+     "fullFt": 105,
+     "levelFt": 81.01,
+     "inflow": 972,
+     "outflow": 2850
+    },
+    {
+     "id": "amaravathi",
+     "label": "AMARAVATHI*",
+     "fullFt": 90,
+     "levelFt": 63.06,
+     "inflow": 9,
+     "outflow": null
+    },
+    {
+     "id": "periyar",
+     "label": "Periyar**",
+     "fullFt": 152,
+     "levelFt": 117.5,
+     "inflow": 144,
+     "outflow": 467
+    },
+    {
+     "id": "vaigai",
+     "label": "Vaigai",
+     "fullFt": 71,
+     "levelFt": 47.87,
+     "inflow": 339,
+     "outflow": 786
+    },
+    {
+     "id": "papanasam",
+     "label": "Papanasam (TN EB Dam)",
+     "fullFt": 143,
+     "levelFt": 82.35,
+     "inflow": 318,
+     "outflow": 805
+    },
+    {
+     "id": "manimuthar",
+     "label": "Manimuthar",
+     "fullFt": 118,
+     "levelFt": 84.32,
+     "inflow": 274,
+     "outflow": 40
+    },
+    {
+     "id": "pechiparai",
+     "label": "Pechiparai",
+     "fullFt": 48,
+     "levelFt": 30.36,
+     "inflow": 395,
+     "outflow": 519
+    },
+    {
+     "id": "perunchani",
+     "label": "Perunchani",
+     "fullFt": 77,
+     "levelFt": 44.46,
+     "inflow": 47,
+     "outflow": null
+    },
+    {
+     "id": "krishnagiri",
+     "label": "Krishnagiri",
+     "fullFt": 52,
+     "levelFt": 50.05,
+     "inflow": 310,
+     "outflow": 310
+    },
+    {
+     "id": "sathanur",
+     "label": "Sathanur",
+     "fullFt": 119,
+     "levelFt": 102.85,
+     "inflow": null,
+     "outflow": null
+    },
+    {
+     "id": "sholayar",
+     "label": "Sholayar",
+     "fullFt": 160,
+     "levelFt": 56.12,
+     "inflow": 79,
+     "outflow": 20
+    },
+    {
+     "id": "parambikulam",
+     "label": "Parambikulam",
+     "fullFt": 72,
+     "levelFt": 38.76,
+     "inflow": 154,
+     "outflow": 1167
+    },
+    {
+     "id": "aliyar",
+     "label": "Aliyar",
+     "fullFt": 120,
+     "levelFt": 63,
+     "inflow": 740,
+     "outflow": 300
+    },
+    {
+     "id": "thirumurthy",
+     "label": "Thirumurthy",
+     "fullFt": 60,
+     "levelFt": 35.06,
+     "inflow": 383,
+     "outflow": 659
+    }
+   ]
+  },
+  "previous": {
+   "date": "2026-12-18",
+   "items": [
+    {
+     "id": "mettur",
+     "label": "METTUR",
+     "fullFt": 120,
+     "levelFt": 62.55,
+     "inflow": 413,
+     "outflow": 1003
+    },
+    {
+     "id": "krs",
+     "label": "Krishna Raja Sagar",
+     "fullFt": 124.8,
+     "levelFt": 88.52,
+     "inflow": 498,
+     "outflow": 808
+    },
+    {
+     "id": "kabini",
+     "label": "Kabini",
+     "fullFt": 65,
+     "levelFt": 48.43,
+     "inflow": 122,
+     "outflow": 600
+    },
+    {
+     "id": "harangi",
+     "label": "Harangi",
+     "fullFt": 129,
+     "levelFt": 104.79,
+     "inflow": 78,
+     "outflow": 800
+    },
+    {
+     "id": "hemavathy",
+     "label": "Hemavathy",
+     "fullFt": 117,
+     "levelFt": 90.34,
+     "inflow": 29,
+     "outflow": 300
+    },
+    {
+     "id": "bhavanisagar",
+     "label": "BHAVANISAGAR",
+     "fullFt": 105,
+     "levelFt": 81.32,
+     "inflow": 578,
+     "outflow": 2850
+    },
+    {
+     "id": "amaravathi",
+     "label": "AMARAVATHI*",
+     "fullFt": 90,
+     "levelFt": 63.06,
+     "inflow": 9,
+     "outflow": null
+    },
+    {
+     "id": "periyar",
+     "label": "Periyar**",
+     "fullFt": 152,
+     "levelFt": 117.65,
+     "inflow": 375,
+     "outflow": 467
+    },
+    {
+     "id": "vaigai",
+     "label": "Vaigai",
+     "fullFt": 71,
+     "levelFt": 48.2,
+     "inflow": 292,
+     "outflow": 786
+    },
+    {
+     "id": "papanasam",
+     "label": "Papanasam (TN EB Dam)",
+     "fullFt": 143,
+     "levelFt": 82.95,
+     "inflow": 318,
+     "outflow": 805
+    },
+    {
+     "id": "manimuthar",
+     "label": "Manimuthar",
+     "fullFt": 118,
+     "levelFt": 84.05,
+     "inflow": 361,
+     "outflow": 40
+    },
+    {
+     "id": "pechiparai",
+     "label": "Pechiparai",
+     "fullFt": 48,
+     "levelFt": 30.48,
+     "inflow": 443,
+     "outflow": 519
+    },
+    {
+     "id": "perunchani",
+     "label": "Perunchani",
+     "fullFt": 77,
+     "levelFt": 44.38,
+     "inflow": 42,
+     "outflow": null
+    },
+    {
+     "id": "krishnagiri",
+     "label": "Krishnagiri",
+     "fullFt": 52,
+     "levelFt": 50.05,
+     "inflow": 310,
+     "outflow": 310
+    },
+    {
+     "id": "sathanur",
+     "label": "Sathanur",
+     "fullFt": 119,
+     "levelFt": 102.85,
+     "inflow": null,
+     "outflow": null
+    },
+    {
+     "id": "sholayar",
+     "label": "Sholayar",
+     "fullFt": 160,
+     "levelFt": 55.91,
+     "inflow": 91,
+     "outflow": 20
+    },
+    {
+     "id": "parambikulam",
+     "label": "Parambikulam",
+     "fullFt": 72,
+     "levelFt": 39.22,
+     "inflow": 190,
+     "outflow": 1206
+    },
+    {
+     "id": "aliyar",
+     "label": "Aliyar",
+     "fullFt": 120,
+     "levelFt": 61.9,
+     "inflow": 148,
+     "outflow": 300
+    },
+    {
+     "id": "thirumurthy",
+     "label": "Thirumurthy",
+     "fullFt": 60,
+     "levelFt": 35.79,
+     "inflow": 876,
+     "outflow": 659
+    }
+   ]
+  }
+ },
+ "reservoirsFetchedAt": "2026-12-19T12:52:29.032Z",
+ "ships": {
+  "227893350": {
+   "lat": 8.169738333333333,
+   "lng": 98.34097333333334,
+   "sog": 0,
+   "cog": 51.1,
+   "heading": null,
+   "status": null,
+   "time": 1797682998468,
+   "name": ""
+  },
+  "229764000": {
+   "lat": 8.171221666666666,
+   "lng": 98.3421,
+   "sog": 0,
+   "cog": 251.2,
+   "heading": 155,
+   "status": 5,
+   "time": 1797684778781,
+   "name": "CAVALLO"
+  },
+  "319138500": {
+   "lat": 8.168496666666666,
+   "lng": 98.34243833333333,
+   "sog": 0,
+   "cog": 174,
+   "heading": 334,
+   "status": 5,
+   "time": 1797682998470,
+   "name": "GLOBAS"
+  },
+  "319646000": {
+   "lat": 8.16958,
+   "lng": 98.34277333333333,
+   "sog": 0,
+   "cog": 101.2,
+   "heading": 335,
+   "status": 5,
+   "time": 1797683878691,
+   "name": "PARAFFIN"
+  },
+  "417222707": {
+   "lat": 6.945111666666667,
+   "lng": 79.84878833333333,
+   "sog": 0.5,
+   "cog": null,
+   "heading": null,
+   "status": 0,
+   "time": 1797684792265,
+   "name": "TAHID MAHAWELI"
+  },
+  "518100604": {
+   "lat": 8.171581666666667,
+   "lng": 98.33943,
+   "sog": 0,
+   "cog": null,
+   "heading": null,
+   "status": null,
+   "time": 1797683898709,
+   "name": ""
+  },
+  "518100685": {
+   "lat": 8.168501666666666,
+   "lng": 98.34257666666667,
+   "sog": 0,
+   "cog": 288.7,
+   "heading": null,
+   "status": null,
+   "time": 1797684778775,
+   "name": ""
+  },
+  "533131151": {
+   "lat": 8.169923333333333,
+   "lng": 98.34226166666667,
+   "sog": 0,
+   "cog": 0,
+   "heading": 156,
+   "status": 0,
+   "time": 1797683898708,
+   "name": "AZUL V"
+  },
+  "538072122": {
+   "lat": 8.071176666666666,
+   "lng": 98.457065,
+   "sog": 0.3,
+   "cog": 279.2,
+   "heading": 345,
+   "status": 1,
+   "time": 1797685678881,
+   "name": "LAUNCHPAD"
+  },
+  "540017720": {
+   "lat": 8.17121,
+   "lng": 98.34081166666667,
+   "sog": 0,
+   "cog": null,
+   "heading": null,
+   "status": null,
+   "time": 1797684788784,
+   "name": ""
+  },
+  "567002203": {
+   "lat": 8.170221666666666,
+   "lng": 98.33954166666668,
+   "sog": 0,
+   "cog": 267.6,
+   "heading": null,
+   "status": null,
+   "time": 1797685668876,
+   "name": ""
+  },
+  "567002282": {
+   "lat": 8.17015,
+   "lng": 98.3407,
+   "sog": 0,
+   "cog": null,
+   "heading": null,
+   "status": null,
+   "time": 1797682998471,
+   "name": ""
+  },
+  "636027012": {
+   "lat": 6.945915,
+   "lng": 79.82935166666667,
+   "sog": 0,
+   "cog": 189.5,
+   "heading": 269,
+   "status": 0,
+   "time": 1797685551433,
+   "name": "MSC SAMANTHA VI"
+  }
+ },
+ "shipStatic": {
+  "106000059": {
+   "name": "",
+   "type": 30,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797469641764
+  },
+  "119002755": {
+   "name": "",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797517352504
+  },
+  "212350000": {
+   "name": "HYUNDAI BUSAN",
+   "type": 70,
+   "destination": "CNSHA",
+   "callsign": "5BZN3",
+   "lengthM": 304,
+   "seen": 1797502953320
+  },
+  "215556000": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "9HB7008",
+   "lengthM": 37,
+   "seen": 1797649645018
+  },
+  "215606000": {
+   "name": "M/Y BE MINE",
+   "type": 37,
+   "destination": "PHUKET",
+   "callsign": "9HA2755",
+   "lengthM": 40,
+   "seen": 1797474151317
+  },
+  "215992000": {
+   "name": "CMA CGM AMERIGO VESP",
+   "type": 70,
+   "destination": "LKCMB",
+   "callsign": "9HA5406",
+   "lengthM": 365,
+   "seen": 1797401241891
+  },
+  "218058200": {
+   "name": "MOANA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797296844627
+  },
+  "219609000": {
+   "name": "MORTEN MAERSK",
+   "type": 71,
+   "destination": "LKCMB>>SGSIN",
+   "callsign": "OWLW2",
+   "lengthM": 399,
+   "seen": 1797584845566
+  },
+  "227901850": {
+   "name": "SPARROW",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797584845566
+  },
+  "228207800": {
+   "name": "SUAY",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797685644085
+  },
+  "229764000": {
+   "name": "CAVALLO",
+   "type": 36,
+   "destination": "",
+   "callsign": "9HB3701",
+   "lengthM": 43,
+   "seen": 1797502953320
+  },
+  "229846000": {
+   "name": "CMA CGM MONTREAL",
+   "type": 73,
+   "destination": "IN MAA",
+   "callsign": "9HA5616",
+   "lengthM": 200,
+   "seen": 1797106944182
+  },
+  "232009800": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "MBLZ4",
+   "lengthM": 20,
+   "seen": 1797663354270
+  },
+  "232027871": {
+   "name": "EL GATO",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797663354270
+  },
+  "232040362": {
+   "name": "NAVASANA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797392240074
+  },
+  "232046110": {
+   "name": "KAHALA",
+   "type": 37,
+   "destination": "PHUKET YACHT HAVEN",
+   "callsign": "MNDH8",
+   "lengthM": 40,
+   "seen": 1797467946240
+  },
+  "232046830": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "MNJO3",
+   "lengthM": 20,
+   "seen": 1797659552765
+  },
+  "232050193": {
+   "name": "CARINA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797661368178
+  },
+  "232051435": {
+   "name": "BEAUTE",
+   "type": 37,
+   "destination": "PHUKET YACHT HAVEN",
+   "callsign": "MOLN8",
+   "lengthM": 36,
+   "seen": 1797647846040
+  },
+  "232062807": {
+   "name": "PACIFIC VULCAN",
+   "type": 52,
+   "destination": "COLOMBO",
+   "callsign": "MSOF5",
+   "lengthM": 66,
+   "seen": 1797665849579
+  },
+  "235051012": {
+   "name": "NAVAL AUXILIARY",
+   "type": 35,
+   "destination": "",
+   "callsign": "",
+   "lengthM": 176,
+   "seen": 1797570467235
+  },
+  "235071062": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "2CAQ3",
+   "lengthM": 22,
+   "seen": 1797155542486
+  },
+  "235098885": {
+   "name": "EVER LEARNED",
+   "type": 74,
+   "destination": "IN MUN > LK CMB",
+   "callsign": "2GNG3",
+   "lengthM": 335,
+   "seen": 1797557845325
+  },
+  "248974000": {
+   "name": "PLATYTERA",
+   "type": 80,
+   "destination": "LKCMB",
+   "callsign": "9HA4894",
+   "lengthM": 182,
+   "seen": 1797469641764
+  },
+  "249522000": {
+   "name": "CMA CGM MEDEA",
+   "type": 70,
+   "destination": "LKCMB",
+   "callsign": "9HA6282",
+   "lengthM": 348,
+   "seen": 1797313041049
+  },
+  "255806170": {
+   "name": "MSC JAMBOREE IX",
+   "type": 70,
+   "destination": "DURBAN ( ZADUR )",
+   "callsign": "CQAG8",
+   "lengthM": 332,
+   "seen": 1797090747883
+  },
+  "255915689": {
+   "name": "ESL WASL",
+   "type": 71,
+   "destination": "INNSA",
+   "callsign": "CQ2147",
+   "lengthM": 306,
+   "seen": 1797493951168
+  },
+  "256548000": {
+   "name": "CMA CGM PELLEAS",
+   "type": 79,
+   "destination": "CNSHK",
+   "callsign": "9HA3489",
+   "lengthM": 350,
+   "seen": 1797385944208
+  },
+  "256951000": {
+   "name": "CMACGM POINTE PERCEE",
+   "type": 71,
+   "destination": "SGSIN",
+   "callsign": "9HA6036",
+   "lengthM": 272,
+   "seen": 1797132143738
+  },
+  "269697000": {
+   "name": "BLUE JUICE",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797088944937
+  },
+  "311002537": {
+   "name": "HPC HORIZON",
+   "type": 70,
+   "destination": "LKCMB",
+   "callsign": "C6MR9",
+   "lengthM": 180,
+   "seen": 1797664967080
+  },
+  "319080700": {
+   "name": "AZAMANTA",
+   "type": 37,
+   "destination": "TH HKT",
+   "callsign": "ZGEU6",
+   "lengthM": 55,
+   "seen": 1797467946240
+  },
+  "319105400": {
+   "name": "MY SEA MYSTERY",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797467946240
+  },
+  "319138500": {
+   "name": "GLOBAS",
+   "type": 37,
+   "destination": "PKT-TH",
+   "callsign": "ZGHN6",
+   "lengthM": 43,
+   "seen": 1797532654467
+  },
+  "319144900": {
+   "name": "YUZU",
+   "type": 37,
+   "destination": "TH PKT",
+   "callsign": "ZGHX2",
+   "lengthM": 51,
+   "seen": 1797521842735
+  },
+  "319181100": {
+   "name": "KHARITES",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797565949751
+  },
+  "319198600": {
+   "name": "ANNABELLA",
+   "type": 37,
+   "destination": "YACHT HEAVEN PHUKET",
+   "callsign": "ZGKX5",
+   "lengthM": 44,
+   "seen": 1797568645689
+  },
+  "319300200": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "",
+   "lengthM": 12,
+   "seen": 1797504744508
+  },
+  "319518000": {
+   "name": "RASA",
+   "type": 37,
+   "destination": "PHUKET THAILAND",
+   "callsign": "ZCFO9",
+   "lengthM": 40,
+   "seen": 1797656846310
+  },
+  "319973000": {
+   "name": "PURSUIT",
+   "type": 37,
+   "destination": "BANG TAO",
+   "callsign": "ZGEM3",
+   "lengthM": 50,
+   "seen": 1797378745363
+  },
+  "352002665": {
+   "name": "UNITY AUSPIC",
+   "type": 70,
+   "destination": "COLOMBO",
+   "callsign": "3E4987",
+   "lengthM": 190,
+   "seen": 1797407900867
+  },
+  "352005215": {
+   "name": "HAIAN ZETA",
+   "type": 79,
+   "destination": "LKCMB",
+   "callsign": "3E8365",
+   "lengthM": 183,
+   "seen": 1797523642628
+  },
+  "352745000": {
+   "name": "SOL FORTUNE",
+   "type": 79,
+   "destination": "LKCMB",
+   "callsign": "3FSC6",
+   "lengthM": 150,
+   "seen": 1797685527014
+  },
+  "366781080": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "WDF8259",
+   "lengthM": 14,
+   "seen": 1797326550391
+  },
+  "368021810": {
+   "name": "SECOND SET",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797100640028
+  },
+  "368409680": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "WDQ2648",
+   "lengthM": 14,
+   "seen": 1797323840799
+  },
+  "374391000": {
+   "name": "MSC TIGER F",
+   "type": 79,
+   "destination": "LKCMB",
+   "callsign": "3EQK4",
+   "lengthM": 154,
+   "seen": 1797110546644
+  },
+  "376683780": {
+   "name": "",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797486747286
+  },
+  "377467000": {
+   "name": "HANUMA",
+   "type": 52,
+   "destination": "CMB",
+   "callsign": "J8B7003",
+   "lengthM": 30,
+   "seen": 1797613657372
+  },
+  "405000291": {
+   "name": "HR SARERA",
+   "type": 70,
+   "destination": "LKCMB",
+   "callsign": "S2BE9",
+   "lengthM": 184,
+   "seen": 1797427345532
+  },
+  "405000386": {
+   "name": "HR TURAG",
+   "type": 70,
+   "destination": "BDCGP",
+   "callsign": "S2CK6",
+   "lengthM": 155,
+   "seen": 1797438146083
+  },
+  "417222424": {
+   "name": "OCEAN TRINCO",
+   "type": 7,
+   "destination": "COLOMBO",
+   "callsign": "4REP",
+   "lengthM": 88,
+   "seen": 1797408440937
+  },
+  "417222463": {
+   "name": "LANKA FREEDOM",
+   "type": 89,
+   "destination": "CMB",
+   "callsign": "4RGC",
+   "lengthM": 57,
+   "seen": 1797399439848
+  },
+  "417222707": {
+   "name": "TAHID MAHAWELI",
+   "type": 52,
+   "destination": "COLOMBO",
+   "callsign": "4RHV",
+   "lengthM": 32,
+   "seen": 1797492144874
+  },
+  "422204100": {
+   "name": "DREAM II",
+   "type": 80,
+   "destination": "FOR ORDER",
+   "callsign": "EPJB3",
+   "lengthM": 333,
+   "seen": 1797655951744
+  },
+  "422209700": {
+   "name": "DUNE",
+   "type": 89,
+   "destination": "TO ORDER",
+   "callsign": "EPJH6",
+   "lengthM": 333,
+   "seen": 1797549765621
+  },
+  "422219000": {
+   "name": "HALTI",
+   "type": 80,
+   "destination": "TO ORDER",
+   "callsign": "EPA3010",
+   "lengthM": 334,
+   "seen": 1797476844823
+  },
+  "422222000": {
+   "name": "HENNA",
+   "type": 89,
+   "destination": "TO ORDER",
+   "callsign": "EPA3013",
+   "lengthM": 335,
+   "seen": 1797572248444
+  },
+  "477178400": {
+   "name": "MAERSK TANJONG",
+   "type": 70,
+   "destination": "ENNORE",
+   "callsign": "VROX5",
+   "lengthM": 332,
+   "seen": 1797399439848
+  },
+  "477220100": {
+   "name": "OOCL MALAYSIA",
+   "type": 71,
+   "destination": "INNSA",
+   "callsign": "VRME7",
+   "lengthM": 366,
+   "seen": 1797407900867
+  },
+  "477842800": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "VRIW2",
+   "lengthM": 29,
+   "seen": 1797405744726
+  },
+  "477942100": {
+   "name": "FX XINRONG",
+   "type": 70,
+   "destination": "COLOMBO",
+   "callsign": "VRMR6",
+   "lengthM": 190,
+   "seen": 1797365242674
+  },
+  "503040610": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "R0775",
+   "lengthM": 11,
+   "seen": 1797133944001
+  },
+  "503128430": {
+   "name": "MARATHON LADY",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797443545708
+  },
+  "503147340": {
+   "name": "SV OO-WAH! _._/)_._",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797663354270
+  },
+  "503147770": {
+   "name": "INNFORAPENNYIII",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797139344247
+  },
+  "503169850": {
+   "name": "TINGIRA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797228440233
+  },
+  "503170520": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "863894",
+   "lengthM": 14,
+   "seen": 1797308550193
+  },
+  "503186590": {
+   "name": "NFIESA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797660446220
+  },
+  "503190320": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "VNZ3767",
+   "lengthM": 13,
+   "seen": 1797237441179
+  },
+  "503580700": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "VHN5359",
+   "lengthM": 13,
+   "seen": 1797412049057
+  },
+  "511101831": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "T8A2129",
+   "lengthM": 12,
+   "seen": 1797369747999
+  },
+  "512004937": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "ZMG3106",
+   "lengthM": 17,
+   "seen": 1797229343828
+  },
+  "518100325": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "E5U3261",
+   "lengthM": 15,
+   "seen": 1797656846310
+  },
+  "518100544": {
+   "name": "MAJESTY ELENOLIYA",
+   "type": 37,
+   "destination": "PHUKET THAILAND",
+   "callsign": "E5U3458",
+   "lengthM": 54,
+   "seen": 1797685644085
+  },
+  "518100825": {
+   "name": "M150",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797657750721
+  },
+  "518776000": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "E5U2723",
+   "lengthM": 38,
+   "seen": 1797290547303
+  },
+  "518784000": {
+   "name": "M/Y HAPPY DAYS",
+   "type": 37,
+   "destination": "PHUKET",
+   "callsign": "E5U2731",
+   "lengthM": 34,
+   "seen": 1797633446684
+  },
+  "518999184": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "E5U5165",
+   "lengthM": 20,
+   "seen": 1797231143875
+  },
+  "518999313": {
+   "name": "ASTERIA",
+   "type": 37,
+   "destination": "MYLGK",
+   "callsign": "E5U5294",
+   "lengthM": 49,
+   "seen": 1797530843991
+  },
+  "518999429": {
+   "name": "MINOR FAMILY AFFAIR",
+   "type": 37,
+   "destination": "",
+   "callsign": "E5U5410",
+   "lengthM": 35,
+   "seen": 1797420146390
+  },
+  "518999687": {
+   "name": "PANAKEIA",
+   "type": 37,
+   "destination": "PSY",
+   "callsign": "E5U5667",
+   "lengthM": 45,
+   "seen": 1797661368178
+  },
+  "518999712": {
+   "name": "ANTIOXIDANT",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797559642103
+  },
+  "518999800": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "E5U5780",
+   "lengthM": 20,
+   "seen": 1797530843991
+  },
+  "533110201": {
+   "name": "NIOBE",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797304945551
+  },
+  "533110319": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "",
+   "lengthM": 22,
+   "seen": 1797663354270
+  },
+  "533130093": {
+   "name": "TANGO 5",
+   "type": 37,
+   "destination": "PHUKET",
+   "callsign": "9MSM9",
+   "lengthM": 35,
+   "seen": 1797352648212
+  },
+  "533130577": {
+   "name": "LIBERTY 2",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797682949717
+  },
+  "533131151": {
+   "name": "AZUL V",
+   "type": 90,
+   "destination": "PHUKET",
+   "callsign": "9M2130",
+   "lengthM": 48,
+   "seen": 1797619950794
+  },
+  "533132153": {
+   "name": "TINGS TU SEA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797454345266
+  },
+  "533132204": {
+   "name": "S/Y SNOW",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797430063857
+  },
+  "533132322": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "9M2743",
+   "lengthM": 12,
+   "seen": 1797648754013
+  },
+  "533132521": {
+   "name": "ONE LOVE",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797589348771
+  },
+  "533132522": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "9M2940",
+   "lengthM": 12,
+   "seen": 1797662244587
+  },
+  "533133012": {
+   "name": "HERMANUS",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797228440233
+  },
+  "533133255": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "9M3775",
+   "lengthM": 32,
+   "seen": 1797161839520
+  },
+  "533133304": {
+   "name": "OGA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797583062766
+  },
+  "533133487": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "9M4010",
+   "lengthM": 18,
+   "seen": 1797310349782
+  },
+  "533133514": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "ZEFIR",
+   "lengthM": 14,
+   "seen": 1797667647147
+  },
+  "533133934": {
+   "name": "LABI LABI",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797665849579
+  },
+  "533133961": {
+   "name": "EXCESS 13",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797303143643
+  },
+  "533134131": {
+   "name": "",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797646047131
+  },
+  "533730093": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "9MSM9",
+   "lengthM": 9,
+   "seen": 1797555145782
+  },
+  "538002879": {
+   "name": "NAWDEEP",
+   "type": 80,
+   "destination": "LK CMB",
+   "callsign": "V7MO4",
+   "lengthM": 129,
+   "seen": 1797322943879
+  },
+  "538003101": {
+   "name": "FRAIHA",
+   "type": 80,
+   "destination": "PHUKET THAILAND",
+   "callsign": "V7OJ5",
+   "lengthM": 315,
+   "seen": 1797641551535
+  },
+  "538003822": {
+   "name": "GLOBE ELECTRA",
+   "type": 79,
+   "destination": "LK CMB",
+   "callsign": "V7TK8",
+   "lengthM": 229,
+   "seen": 1797385041420
+  },
+  "538004647": {
+   "name": "AP SLANO",
+   "type": 79,
+   "destination": "LKCMB",
+   "callsign": "V7YF3",
+   "lengthM": 184,
+   "seen": 1797570467235
+  },
+  "538006172": {
+   "name": "CHEM MELBOURNE",
+   "type": 80,
+   "destination": "THKRV",
+   "callsign": "V7KL8",
+   "lengthM": 127,
+   "seen": 1797238343988
+  },
+  "538013345": {
+   "name": "ECO SPARTA",
+   "type": 80,
+   "destination": "COLOMBO",
+   "callsign": "V7B4090",
+   "lengthM": 146,
+   "seen": 1797466042384
+  },
+  "538071772": {
+   "name": "WINGMAN",
+   "type": 37,
+   "destination": "TH HKT",
+   "callsign": "V7A5554",
+   "lengthM": 83,
+   "seen": 1797438146083
+  },
+  "538072122": {
+   "name": "LAUNCHPAD",
+   "type": 37,
+   "destination": "XXXX",
+   "callsign": "V7A6458",
+   "lengthM": 118,
+   "seen": 1797500243154
+  },
+  "538072394": {
+   "name": "NYUTA",
+   "type": 37,
+   "destination": "PYHM PHUKET",
+   "callsign": "V7A3129",
+   "lengthM": 46,
+   "seen": 1797685644085
+  },
+  "538072603": {
+   "name": "T/T NYUTA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797561443700
+  },
+  "540017720": {
+   "name": "KARYSTA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797089841801
+  },
+  "548955000": {
+   "name": "EVA HONGKONG",
+   "type": 80,
+   "destination": "COLOMBO",
+   "callsign": "DUIW",
+   "lengthM": 146,
+   "seen": 1797290547303
+  },
+  "560000221": {
+   "name": "",
+   "type": 60,
+   "destination": "",
+   "callsign": "HSB0221",
+   "lengthM": 15,
+   "seen": 1797561443700
+  },
+  "563067680": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "VRNL3",
+   "lengthM": 6,
+   "seen": 1797651449212
+  },
+  "563155500": {
+   "name": "EVER APEX",
+   "type": 74,
+   "destination": "NLRDM>LKCMB",
+   "callsign": "9V7623",
+   "lengthM": 399,
+   "seen": 1797145639474
+  },
+  "563296400": {
+   "name": "ONE RECOMMENDATION",
+   "type": 71,
+   "destination": "LKCMB",
+   "callsign": "9V5126",
+   "lengthM": 272,
+   "seen": 1797615447761
+  },
+  "563487000": {
+   "name": "CARL SCHULTE",
+   "type": 74,
+   "destination": "THLCH",
+   "callsign": "9V2334",
+   "lengthM": 255,
+   "seen": 1797613657372
+  },
+  "564756000": {
+   "name": "THOR MAXIMUS",
+   "type": 70,
+   "destination": "TH HKT",
+   "callsign": "9V2805",
+   "lengthM": 190,
+   "seen": 1797539841402
+  },
+  "567000220": {
+   "name": "",
+   "type": 60,
+   "destination": "",
+   "callsign": "HSB0220",
+   "lengthM": 15,
+   "seen": 1797569548674
+  },
+  "567000581": {
+   "name": "OCTOPUSSY",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797309443878
+  },
+  "567000655": {
+   "name": "",
+   "type": 60,
+   "destination": "",
+   "callsign": "HSB5506",
+   "lengthM": 21,
+   "seen": 1797586645749
+  },
+  "567001003": {
+   "name": "",
+   "type": 60,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797390442632
+  },
+  "567001484": {
+   "name": "ANDAMAN DISCOVERY 6",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797296844627
+  },
+  "567001793": {
+   "name": "MAMI",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797132143738
+  },
+  "567002132": {
+   "name": "SY ISABELLA 2",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797685644085
+  },
+  "567002203": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "HSB7229",
+   "lengthM": 16,
+   "seen": 1797685527014
+  },
+  "567002216": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "HSB3249",
+   "lengthM": 16,
+   "seen": 1797391347027
+  },
+  "567002282": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "HSB7271",
+   "lengthM": 14,
+   "seen": 1797667647147
+  },
+  "567002753": {
+   "name": "",
+   "type": 59,
+   "destination": "",
+   "callsign": "HSB7838",
+   "lengthM": 17,
+   "seen": 1797131241677
+  },
+  "567004245": {
+   "name": "",
+   "type": 30,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797456149139
+  },
+  "567006154": {
+   "name": "S/Y KAYA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797392240074
+  },
+  "567006958": {
+   "name": "",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797311241247
+  },
+  "567007068": {
+   "name": "ANASTASSIA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797154639053
+  },
+  "567007197": {
+   "name": "",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797468749939
+  },
+  "567007223": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "HSB9419",
+   "lengthM": 11,
+   "seen": 1797147439754
+  },
+  "567007226": {
+   "name": "",
+   "type": 60,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797504744508
+  },
+  "567007253": {
+   "name": "",
+   "type": 60,
+   "destination": "",
+   "callsign": "HSB9609",
+   "lengthM": 19,
+   "seen": 1797412049057
+  },
+  "567007403": {
+   "name": "MOON GLIDERR",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797491246016
+  },
+  "567007426": {
+   "name": "",
+   "type": 60,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797559642103
+  },
+  "567007427": {
+   "name": "OPUS ONE",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797502953320
+  },
+  "567007455": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "HSB9821",
+   "lengthM": 6,
+   "seen": 1797484946532
+  },
+  "567007612": {
+   "name": "ANDAMAN CRUISE",
+   "type": 37,
+   "destination": "",
+   "callsign": "HSB9961",
+   "lengthM": 10,
+   "seen": 1797222145759
+  },
+  "567007631": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "HSB9977",
+   "lengthM": 13,
+   "seen": 1797595665127
+  },
+  "567007695": {
+   "name": "MANDALA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797495745145
+  },
+  "567007744": {
+   "name": "ELECTRIC E-MOTION",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797637044511
+  },
+  "567007781": {
+   "name": "CHATRAKAN 3",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797664967080
+  },
+  "567007782": {
+   "name": "",
+   "type": 30,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797666752360
+  },
+  "567007915": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "HSB5904",
+   "lengthM": null,
+   "seen": 1797662244587
+  },
+  "567062724": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "",
+   "lengthM": 12,
+   "seen": 1797489694934
+  },
+  "567074900": {
+   "name": "SEA BEAR",
+   "type": 37,
+   "destination": "AO PO MARINA,PHUKET",
+   "callsign": "HSB8091",
+   "lengthM": 50,
+   "seen": 1797153742193
+  },
+  "567110011": {
+   "name": "VAVINTA 11",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797554246203
+  },
+  "567220626": {
+   "name": "",
+   "type": 70,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797571360519
+  },
+  "567222222": {
+   "name": "",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797139344247
+  },
+  "567300710": {
+   "name": "",
+   "type": 60,
+   "destination": "",
+   "callsign": "HSB0710",
+   "lengthM": 27,
+   "seen": 1797658644194
+  },
+  "611000270": {
+   "name": "VIVIAN",
+   "type": 80,
+   "destination": "FOR ORDER",
+   "callsign": "A2AB97",
+   "lengthM": 333,
+   "seen": 1797568645689
+  },
+  "636014788": {
+   "name": "NAVIGR8 SATURN",
+   "type": 79,
+   "destination": "LK CMB",
+   "callsign": "A8WN7",
+   "lengthM": 189,
+   "seen": 1797664967080
+  },
+  "636016858": {
+   "name": "MSC CRISTINA",
+   "type": 71,
+   "destination": "SGSIN PWBGA",
+   "callsign": "D5BU7",
+   "lengthM": 366,
+   "seen": 1797467946240
+  },
+  "636017140": {
+   "name": "SIDERA",
+   "type": 80,
+   "destination": "LK CMB",
+   "callsign": "D5JM5",
+   "lengthM": 180,
+   "seen": 1797532959045
+  },
+  "636017921": {
+   "name": "MSC PERLE",
+   "type": 71,
+   "destination": "DJJIB",
+   "callsign": "D5NI7",
+   "lengthM": 366,
+   "seen": 1797487641630
+  },
+  "636019337": {
+   "name": "FSL KELANG",
+   "type": 70,
+   "destination": "INTUT",
+   "callsign": "D5UB2",
+   "lengthM": 172,
+   "seen": 1797633446684
+  },
+  "636019762": {
+   "name": "MSC DIYA F",
+   "type": 70,
+   "destination": "INPRT>>>LKCMB",
+   "callsign": "D5WA7",
+   "lengthM": 148,
+   "seen": 1797437242691
+  },
+  "636020483": {
+   "name": "STAMATIS B",
+   "type": 70,
+   "destination": "GH TEM",
+   "callsign": "D5XF8",
+   "lengthM": 261,
+   "seen": 1797097945185
+  },
+  "636020930": {
+   "name": "MSC PATNAREE III",
+   "type": 74,
+   "destination": "INENR",
+   "callsign": "D5NK9",
+   "lengthM": 207,
+   "seen": 1797656846310
+  },
+  "636023987": {
+   "name": "AFRICAN PLOVER",
+   "type": 70,
+   "destination": "LK CMB",
+   "callsign": "5LQK4",
+   "lengthM": 180,
+   "seen": 1797293242106
+  },
+  "636024354": {
+   "name": "DP WORLD JEBEL ALI",
+   "type": 71,
+   "destination": "LKCMB",
+   "callsign": "5LSE6",
+   "lengthM": 238,
+   "seen": 1797546143902
+  },
+  "636027405": {
+   "name": "KMAX EVDOKIA",
+   "type": 70,
+   "destination": "LKCMB",
+   "callsign": "D5VW3",
+   "lengthM": 225,
+   "seen": 1797663354270
+  },
+  "636093364": {
+   "name": "RDO GRACE",
+   "type": 71,
+   "destination": "LKCMB>GHTEM",
+   "callsign": "5LTF3",
+   "lengthM": 250,
+   "seen": 1797547966206
+  },
+  "983390005": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "6YXQ4",
+   "lengthM": 12,
+   "seen": 1797649645018
+  },
+  "983390006": {
+   "name": "T/T KONA 1",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797475041116
+  }
+ },
+ "reservoirHistoryGaps": [
+  "2026-09-27",
+  "2026-10-04",
+  "2026-10-17",
+  "2026-10-31",
+  "2026-11-01"
+ ],
+ "rainSnapshot": [
+  {
+   "id": "ariyalur",
+   "name": "Ariyalur",
+   "state": "Tamil Nadu",
+   "lat": 11.14,
+   "lng": 79.08,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0.5,
+   "peakMm": 0.3,
+   "peakDate": "2026-12-20"
+  },
+  {
+   "id": "chengalpattu",
+   "name": "Chengalpattu",
+   "state": "Tamil Nadu",
+   "lat": 12.69,
+   "lng": 79.98,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 1.6
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0.4
+    }
+   ],
+   "past24": 1.6,
+   "next72": 0.7,
+   "peakMm": 0.4,
+   "peakDate": "2026-12-21"
+  },
+  {
+   "id": "chennai",
+   "name": "Chennai",
+   "state": "Tamil Nadu",
+   "lat": 13.08,
+   "lng": 80.27,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0.8
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0.7
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0.8,
+   "next72": 0.7,
+   "peakMm": 0.7,
+   "peakDate": "2026-12-20"
+  },
+  {
+   "id": "coimbatore",
+   "name": "Coimbatore",
+   "state": "Tamil Nadu",
+   "lat": 11.02,
+   "lng": 76.96,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "cuddalore",
+   "name": "Cuddalore",
+   "state": "Tamil Nadu",
+   "lat": 11.75,
+   "lng": 79.75,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0.8
+    }
+   ],
+   "past24": 0,
+   "next72": 0.8,
+   "peakMm": 0.8,
+   "peakDate": "2026-12-21"
+  },
+  {
+   "id": "dharmapuri",
+   "name": "Dharmapuri",
+   "state": "Tamil Nadu",
+   "lat": 12.13,
+   "lng": 78.16,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0.6
+    }
+   ],
+   "past24": 0,
+   "next72": 0.7,
+   "peakMm": 0.6,
+   "peakDate": "2026-12-21"
+  },
+  {
+   "id": "dindigul",
+   "name": "Dindigul",
+   "state": "Tamil Nadu",
+   "lat": 10.36,
+   "lng": 77.98,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0.6,
+   "peakMm": 0.3,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "erode",
+   "name": "Erode",
+   "state": "Tamil Nadu",
+   "lat": 11.34,
+   "lng": 77.72,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "kallakurichi",
+   "name": "Kallakurichi",
+   "state": "Tamil Nadu",
+   "lat": 11.74,
+   "lng": 78.96,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0.5
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0.1
+    }
+   ],
+   "past24": 0,
+   "next72": 0.7,
+   "peakMm": 0.5,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "kancheepuram",
+   "name": "Kancheepuram",
+   "state": "Tamil Nadu",
+   "lat": 12.83,
+   "lng": 79.7,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0.4
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0.4,
+   "peakMm": 0.4,
+   "peakDate": "2026-12-20"
+  },
+  {
+   "id": "kanniyakumari",
+   "name": "Kanniyakumari",
+   "state": "Tamil Nadu",
+   "lat": 8.18,
+   "lng": 77.41,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "karur",
+   "name": "Karur",
+   "state": "Tamil Nadu",
+   "lat": 10.96,
+   "lng": 78.08,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0.1,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "krishnagiri",
+   "name": "Krishnagiri",
+   "state": "Tamil Nadu",
+   "lat": 12.52,
+   "lng": 78.21,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "madurai",
+   "name": "Madurai",
+   "state": "Tamil Nadu",
+   "lat": 9.93,
+   "lng": 78.12,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "mayiladuthurai",
+   "name": "Mayiladuthurai",
+   "state": "Tamil Nadu",
+   "lat": 11.1,
+   "lng": 79.65,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 1.2
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0.9
+    }
+   ],
+   "past24": 0.2,
+   "next72": 2.1,
+   "peakMm": 1.2,
+   "peakDate": "2026-12-20"
+  },
+  {
+   "id": "nagapattinam",
+   "name": "Nagapattinam",
+   "state": "Tamil Nadu",
+   "lat": 10.77,
+   "lng": 79.84,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0.8
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0.7
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0.6
+    }
+   ],
+   "past24": 0.8,
+   "next72": 1.3,
+   "peakMm": 0.7,
+   "peakDate": "2026-12-20"
+  },
+  {
+   "id": "namakkal",
+   "name": "Namakkal",
+   "state": "Tamil Nadu",
+   "lat": 11.22,
+   "lng": 78.17,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "nilgiris",
+   "name": "Nilgiris",
+   "state": "Tamil Nadu",
+   "lat": 11.41,
+   "lng": 76.7,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "perambalur",
+   "name": "Perambalur",
+   "state": "Tamil Nadu",
+   "lat": 11.23,
+   "lng": 78.88,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0.4,
+   "peakMm": 0.3,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "pudukkottai",
+   "name": "Pudukkottai",
+   "state": "Tamil Nadu",
+   "lat": 10.38,
+   "lng": 78.82,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0.4
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0.7,
+   "peakMm": 0.4,
+   "peakDate": "2026-12-20"
+  },
+  {
+   "id": "ramanathapuram",
+   "name": "Ramanathapuram",
+   "state": "Tamil Nadu",
+   "lat": 9.37,
+   "lng": 78.83,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "ranipet",
+   "name": "Ranipet",
+   "state": "Tamil Nadu",
+   "lat": 12.93,
+   "lng": 79.33,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0.3
+    }
+   ],
+   "past24": 0,
+   "next72": 0.4,
+   "peakMm": 0.3,
+   "peakDate": "2026-12-21"
+  },
+  {
+   "id": "salem",
+   "name": "Salem",
+   "state": "Tamil Nadu",
+   "lat": 11.66,
+   "lng": 78.15,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "sivaganga",
+   "name": "Sivaganga",
+   "state": "Tamil Nadu",
+   "lat": 9.85,
+   "lng": 78.48,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0.4
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0.5,
+   "peakMm": 0.4,
+   "peakDate": "2026-12-20"
+  },
+  {
+   "id": "tenkasi",
+   "name": "Tenkasi",
+   "state": "Tamil Nadu",
+   "lat": 8.96,
+   "lng": 77.3,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 1.3
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0.4
+    }
+   ],
+   "past24": 0,
+   "next72": 1.7,
+   "peakMm": 1.3,
+   "peakDate": "2026-12-20"
+  },
+  {
+   "id": "thanjavur",
+   "name": "Thanjavur",
+   "state": "Tamil Nadu",
+   "lat": 10.79,
+   "lng": 79.14,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 1.2
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0.5
+    }
+   ],
+   "past24": 0,
+   "next72": 1.7,
+   "peakMm": 1.2,
+   "peakDate": "2026-12-20"
+  },
+  {
+   "id": "theni",
+   "name": "Theni",
+   "state": "Tamil Nadu",
+   "lat": 10.01,
+   "lng": 77.48,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "thoothukudi",
+   "name": "Thoothukudi",
+   "state": "Tamil Nadu",
+   "lat": 8.76,
+   "lng": 78.13,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "tiruchirappalli",
+   "name": "Tiruchirappalli",
+   "state": "Tamil Nadu",
+   "lat": 10.79,
+   "lng": 78.7,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0.1,
+   "peakMm": 0.1,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "tirunelveli",
+   "name": "Tirunelveli",
+   "state": "Tamil Nadu",
+   "lat": 8.71,
+   "lng": 77.76,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "tirupathur",
+   "name": "Tirupathur",
+   "state": "Tamil Nadu",
+   "lat": 12.5,
+   "lng": 78.57,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "tiruppur",
+   "name": "Tiruppur",
+   "state": "Tamil Nadu",
+   "lat": 11.11,
+   "lng": 77.34,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "tiruvallur",
+   "name": "Tiruvallur",
+   "state": "Tamil Nadu",
+   "lat": 13.14,
+   "lng": 79.91,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 1
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0.1,
+   "next72": 1.1,
+   "peakMm": 1,
+   "peakDate": "2026-12-20"
+  },
+  {
+   "id": "tiruvannamalai",
+   "name": "Tiruvannamalai",
+   "state": "Tamil Nadu",
+   "lat": 12.23,
+   "lng": 79.07,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0.1
+    }
+   ],
+   "past24": 0,
+   "next72": 0.4,
+   "peakMm": 0.3,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "tiruvarur",
+   "name": "Tiruvarur",
+   "state": "Tamil Nadu",
+   "lat": 10.77,
+   "lng": 79.64,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0.5
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 1.3
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 1.4
+    }
+   ],
+   "past24": 0.5,
+   "next72": 2.7,
+   "peakMm": 1.4,
+   "peakDate": "2026-12-21"
+  },
+  {
+   "id": "vellore",
+   "name": "Vellore",
+   "state": "Tamil Nadu",
+   "lat": 12.92,
+   "lng": 79.13,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0.2
+    }
+   ],
+   "past24": 0,
+   "next72": 0.5,
+   "peakMm": 0.3,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "viluppuram",
+   "name": "Viluppuram",
+   "state": "Tamil Nadu",
+   "lat": 11.94,
+   "lng": 79.49,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0.4
+    }
+   ],
+   "past24": 0,
+   "next72": 0.7,
+   "peakMm": 0.4,
+   "peakDate": "2026-12-21"
+  },
+  {
+   "id": "virudhunagar",
+   "name": "Virudhunagar",
+   "state": "Tamil Nadu",
+   "lat": 9.58,
+   "lng": 77.96,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0.1,
+   "peakMm": 0.1,
+   "peakDate": "2026-12-20"
+  },
+  {
+   "id": "puducherry",
+   "name": "Puducherry",
+   "state": "Puducherry",
+   "lat": 11.94,
+   "lng": 79.81,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0.5
+    }
+   ],
+   "past24": 0,
+   "next72": 0.8,
+   "peakMm": 0.5,
+   "peakDate": "2026-12-21"
+  },
+  {
+   "id": "karaikal",
+   "name": "Karaikal",
+   "state": "Puducherry",
+   "lat": 10.93,
+   "lng": 79.84,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0.8
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0.8
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 1.8
+    }
+   ],
+   "past24": 0.8,
+   "next72": 2.9,
+   "peakMm": 1.8,
+   "peakDate": "2026-12-21"
+  },
+  {
+   "id": "idukki",
+   "name": "Idukki",
+   "state": "Kerala",
+   "lat": 9.85,
+   "lng": 76.97,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "palakkad",
+   "name": "Palakkad",
+   "state": "Kerala",
+   "lat": 10.78,
+   "lng": 76.65,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "thiruvananthapuram",
+   "name": "Thiruvananthapuram",
+   "state": "Kerala",
+   "lat": 8.52,
+   "lng": 76.94,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "kollam",
+   "name": "Kollam",
+   "state": "Kerala",
+   "lat": 8.89,
+   "lng": 76.61,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "pathanamthitta",
+   "name": "Pathanamthitta",
+   "state": "Kerala",
+   "lat": 9.26,
+   "lng": 76.79,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "kottayam",
+   "name": "Kottayam",
+   "state": "Kerala",
+   "lat": 9.59,
+   "lng": 76.52,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "ernakulam",
+   "name": "Ernakulam",
+   "state": "Kerala",
+   "lat": 9.98,
+   "lng": 76.28,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "thrissur",
+   "name": "Thrissur",
+   "state": "Kerala",
+   "lat": 10.53,
+   "lng": 76.21,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "wayanad",
+   "name": "Wayanad",
+   "state": "Kerala",
+   "lat": 11.69,
+   "lng": 76.13,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "chamarajanagar",
+   "name": "Chamarajanagar",
+   "state": "Karnataka",
+   "lat": 11.92,
+   "lng": 76.94,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "mysuru",
+   "name": "Mysuru",
+   "state": "Karnataka",
+   "lat": 12.3,
+   "lng": 76.64,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "bengaluru-urban",
+   "name": "Bengaluru Urban",
+   "state": "Karnataka",
+   "lat": 12.97,
+   "lng": 77.59,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "kolar",
+   "name": "Kolar",
+   "state": "Karnataka",
+   "lat": 13.14,
+   "lng": 78.13,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "chittoor",
+   "name": "Chittoor",
+   "state": "Andhra Pradesh",
+   "lat": 13.22,
+   "lng": 79.1,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-19"
+  },
+  {
+   "id": "tirupati",
+   "name": "Tirupati",
+   "state": "Andhra Pradesh",
+   "lat": 13.63,
+   "lng": 79.42,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0.1,
+   "peakMm": 0.1,
+   "peakDate": "2026-12-20"
+  },
+  {
+   "id": "nellore",
+   "name": "Nellore",
+   "state": "Andhra Pradesh",
+   "lat": 14.44,
+   "lng": 79.99,
+   "days": [
+    {
+     "date": "2026-12-18",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-19",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-20",
+     "mm": 1
+    },
+    {
+     "date": "2026-12-21",
+     "mm": 1.1
+    }
+   ],
+   "past24": 0.2,
+   "next72": 2.2,
+   "peakMm": 1.1,
+   "peakDate": "2026-12-21"
+  }
+ ],
+ "rainFetchedAt": "2026-12-19T12:37:41.044Z",
+ "telegramCommandsVersion": 2,
+ "telegramOffset": 360264234,
+ "tleCatalog": 3,
+ "cycloneCache": {},
+ "cycloneSnapshot": [],
+ "seaSnapshot": [
+  {
+   "id": "pulicat",
+   "name": "Pulicat",
+   "lat": 13.42,
+   "lng": 80.42,
+   "nowM": 0.8,
+   "swellNowM": 0.7,
+   "directionDeg": 93,
+   "periodS": 5.4,
+   "days": [
+    {
+     "date": "2026-12-19",
+     "maxM": 0.9,
+     "swellM": 0.8,
+     "periodS": 5.7
+    },
+    {
+     "date": "2026-12-20",
+     "maxM": 0.9,
+     "swellM": 0.9,
+     "periodS": 5.9
+    },
+    {
+     "date": "2026-12-21",
+     "maxM": 0.9,
+     "swellM": 0.8,
+     "periodS": 6.1
+    }
+   ],
+   "peakM": 0.9,
+   "peakDate": "2026-12-19",
+   "state": "Slight"
+  },
+  {
+   "id": "chennai",
+   "name": "Chennai",
+   "lat": 13.08,
+   "lng": 80.4,
+   "nowM": 0.8,
+   "swellNowM": 0.7,
+   "directionDeg": 93,
+   "periodS": 5.6,
+   "days": [
+    {
+     "date": "2026-12-19",
+     "maxM": 0.9,
+     "swellM": 0.8,
+     "periodS": 6
+    },
+    {
+     "date": "2026-12-20",
+     "maxM": 0.9,
+     "swellM": 0.8,
+     "periodS": 6.4
+    },
+    {
+     "date": "2026-12-21",
+     "maxM": 0.9,
+     "swellM": 0.8,
+     "periodS": 6.4
+    }
+   ],
+   "peakM": 0.9,
+   "peakDate": "2026-12-19",
+   "state": "Slight"
+  },
+  {
+   "id": "mamallapuram",
+   "name": "Mamallapuram",
+   "lat": 12.62,
+   "lng": 80.3,
+   "nowM": 0.7,
+   "swellNowM": 0.4,
+   "directionDeg": 84,
+   "periodS": 5.5,
+   "days": [
+    {
+     "date": "2026-12-19",
+     "maxM": 0.8,
+     "swellM": 0.5,
+     "periodS": 6
+    },
+    {
+     "date": "2026-12-20",
+     "maxM": 0.8,
+     "swellM": 0.7,
+     "periodS": 6.3
+    },
+    {
+     "date": "2026-12-21",
+     "maxM": 0.7,
+     "swellM": 0.6,
+     "periodS": 6.5
+    }
+   ],
+   "peakM": 0.8,
+   "peakDate": "2026-12-19",
+   "state": "Slight"
+  },
+  {
+   "id": "puducherry",
+   "name": "Puducherry",
+   "lat": 11.93,
+   "lng": 79.92,
+   "nowM": 1,
+   "swellNowM": 0.8,
+   "directionDeg": 83,
+   "periodS": 5.5,
+   "days": [
+    {
+     "date": "2026-12-19",
+     "maxM": 1.1,
+     "swellM": 0.9,
+     "periodS": 6
+    },
+    {
+     "date": "2026-12-20",
+     "maxM": 1.1,
+     "swellM": 1,
+     "periodS": 6.3
+    },
+    {
+     "date": "2026-12-21",
+     "maxM": 1.1,
+     "swellM": 1,
+     "periodS": 6.4
+    }
+   ],
+   "peakM": 1.1,
+   "peakDate": "2026-12-19",
+   "state": "Slight"
+  },
+  {
+   "id": "cuddalore",
+   "name": "Cuddalore",
+   "lat": 11.72,
+   "lng": 79.88,
+   "nowM": 0.8,
+   "swellNowM": 0.6,
+   "directionDeg": 74,
+   "periodS": 4.9,
+   "days": [
+    {
+     "date": "2026-12-19",
+     "maxM": 0.9,
+     "swellM": 0.7,
+     "periodS": 5.5
+    },
+    {
+     "date": "2026-12-20",
+     "maxM": 0.9,
+     "swellM": 0.8,
+     "periodS": 5.9
+    },
+    {
+     "date": "2026-12-21",
+     "maxM": 0.8,
+     "swellM": 0.8,
+     "periodS": 5.9
+    }
+   ],
+   "peakM": 0.9,
+   "peakDate": "2026-12-19",
+   "state": "Slight"
+  },
+  {
+   "id": "nagapattinam",
+   "name": "Nagapattinam",
+   "lat": 10.77,
+   "lng": 79.95,
+   "nowM": 0.9,
+   "swellNowM": 0.5,
+   "directionDeg": 54,
+   "periodS": 4.6,
+   "days": [
+    {
+     "date": "2026-12-19",
+     "maxM": 0.9,
+     "swellM": 0.6,
+     "periodS": 4.8
+    },
+    {
+     "date": "2026-12-20",
+     "maxM": 0.8,
+     "swellM": 0.6,
+     "periodS": 5
+    },
+    {
+     "date": "2026-12-21",
+     "maxM": 0.8,
+     "swellM": 0.5,
+     "periodS": 4.9
+    }
+   ],
+   "peakM": 0.9,
+   "peakDate": "2026-12-19",
+   "state": "Slight"
+  },
+  {
+   "id": "point-calimere",
+   "name": "Point Calimere",
+   "lat": 10.22,
+   "lng": 79.95,
+   "nowM": 1,
+   "swellNowM": 0.2,
+   "directionDeg": 44,
+   "periodS": 4.1,
+   "days": [
+    {
+     "date": "2026-12-19",
+     "maxM": 1,
+     "swellM": 0.3,
+     "periodS": 4.2
+    },
+    {
+     "date": "2026-12-20",
+     "maxM": 0.9,
+     "swellM": 0.4,
+     "periodS": 4.2
+    },
+    {
+     "date": "2026-12-21",
+     "maxM": 0.8,
+     "swellM": 0.3,
+     "periodS": 4
+    }
+   ],
+   "peakM": 1,
+   "peakDate": "2026-12-19",
+   "state": "Slight"
+  },
+  {
+   "id": "rameswaram",
+   "name": "Rameswaram (Gulf of Mannar)",
+   "lat": 9.15,
+   "lng": 79.35,
+   "nowM": 1,
+   "swellNowM": 0.5,
+   "directionDeg": 48,
+   "periodS": 6.8,
+   "days": [
+    {
+     "date": "2026-12-19",
+     "maxM": 1,
+     "swellM": 0.6,
+     "periodS": 7.9
+    },
+    {
+     "date": "2026-12-20",
+     "maxM": 0.9,
+     "swellM": 0.5,
+     "periodS": 8.5
+    },
+    {
+     "date": "2026-12-21",
+     "maxM": 1,
+     "swellM": 0.7,
+     "periodS": 9.2
+    }
+   ],
+   "peakM": 1,
+   "peakDate": "2026-12-19",
+   "state": "Slight"
+  },
+  {
+   "id": "thoothukudi",
+   "name": "Thoothukudi",
+   "lat": 8.75,
+   "lng": 78.3,
+   "nowM": 1,
+   "swellNowM": 0.5,
+   "directionDeg": 68,
+   "periodS": 5.9,
+   "days": [
+    {
+     "date": "2026-12-19",
+     "maxM": 1.1,
+     "swellM": 0.7,
+     "periodS": 7.4
+    },
+    {
+     "date": "2026-12-20",
+     "maxM": 1,
+     "swellM": 0.7,
+     "periodS": 7.4
+    },
+    {
+     "date": "2026-12-21",
+     "maxM": 1.2,
+     "swellM": 0.7,
+     "periodS": 8.4
+    }
+   ],
+   "peakM": 1.1,
+   "peakDate": "2026-12-19",
+   "state": "Slight"
+  },
+  {
+   "id": "kanyakumari",
+   "name": "Kanyakumari",
+   "lat": 7.98,
+   "lng": 77.55,
+   "nowM": 1.3,
+   "swellNowM": 0.7,
+   "directionDeg": 78,
+   "periodS": 6.7,
+   "days": [
+    {
+     "date": "2026-12-19",
+     "maxM": 1.7,
+     "swellM": 0.8,
+     "periodS": 10
+    },
+    {
+     "date": "2026-12-20",
+     "maxM": 1.7,
+     "swellM": 0.8,
+     "periodS": 7.6
+    },
+    {
+     "date": "2026-12-21",
+     "maxM": 1.4,
+     "swellM": 0.9,
+     "periodS": 9
+    }
+   ],
+   "peakM": 1.7,
+   "peakDate": "2026-12-19",
+   "state": "Moderate"
+  },
+  {
+   "id": "colachel",
+   "name": "Colachel",
+   "lat": 8.1,
+   "lng": 77.2,
+   "nowM": 0.8,
+   "swellNowM": 0.7,
+   "directionDeg": 161,
+   "periodS": 10.7,
+   "days": [
+    {
+     "date": "2026-12-19",
+     "maxM": 1,
+     "swellM": 0.8,
+     "periodS": 12.2
+    },
+    {
+     "date": "2026-12-20",
+     "maxM": 1,
+     "swellM": 0.8,
+     "periodS": 12.2
+    },
+    {
+     "date": "2026-12-21",
+     "maxM": 1,
+     "swellM": 0.9,
+     "periodS": 12.5
+    }
+   ],
+   "peakM": 1,
+   "peakDate": "2026-12-19",
+   "state": "Slight"
+  }
+ ],
+ "seaFetchedAt": "2026-12-19T12:37:41.044Z",
+ "firesFetchedAt": "2026-12-19T12:37:41.044Z",
+ "newsFetchedAt": "2026-12-19T12:37:41.044Z",
+ "digestDate": "2026-12-19",
+ "digestAt": "2026-12-19T01:36:52.422Z",
+ "feedback": {},
+ "feedbackRefs": {
+  "553b48d36c": {
+   "at": "2026-11-28T18:37:20.535Z",
+   "items": [
+    {
+     "key": "river:pennaiyar-cuddalore:medium",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Thenpennai near Cuddalore"
+    }
+   ]
+  },
+  "51ece42ca5": {
+   "at": "2026-11-30T17:07:23.246Z",
+   "items": [
+    {
+     "key": "river:thamirabarani:medium",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Thamirabarani at Tirunelveli"
+    }
+   ]
+  },
+  "ed3f8c7780": {
+   "at": "2026-11-28T19:07:25.687Z",
+   "items": [
+    {
+     "key": "river:vaigai-madurai:medium",
+     "rule": "river_discharge",
+     "title": "River rise forecast: Vaigai at Madurai"
+    }
+   ]
+  },
+  "2a5210a1c3": {
+   "at": "2026-12-02T16:07:21.727Z",
+   "items": [
+    {
+     "key": "squawk:800cbe:7700",
+     "rule": "flight_squawk",
+     "title": "Squawk 7700 (general emergency): IGO5KP"
+    }
+   ]
+  },
+  "7bd70b5acc": {
+   "at": "2026-12-06T07:22:23.392Z",
+   "items": [
+    {
+     "key": "squawk:8015e3:7700",
+     "rule": "flight_squawk",
+     "title": "Squawk 7700 (general emergency): IGO2456"
+    }
+   ]
+  },
+  "fe8352426e": {
+   "at": "2026-12-09T05:22:24.330Z",
+   "items": [
+    {
+     "key": "squawk:801536:7600",
+     "rule": "flight_squawk",
+     "title": "Squawk 7600 (radio failure): IGO6441"
+    }
+   ]
+  },
+  "f74e933700": {
+   "at": "2026-12-09T11:22:23.249Z",
+   "items": [
+    {
+     "key": "fire:megamalai:medium:2026-12-09",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Megamalai and Theni hills (3 in 24 h)"
+    }
+   ]
+  },
+  "db1a8431c5": {
+   "at": "2026-12-10T00:22:27.158Z",
+   "items": [
+    {
+     "key": "squawk:801672:7600",
+     "rule": "flight_squawk",
+     "title": "Squawk 7600 (radio failure): VTTQW"
+    }
+   ]
+  },
+  "85170c42c0": {
+   "at": "2026-12-11T23:52:25.069Z",
+   "items": [
+    {
+     "key": "fire:sathyamangalam:medium:2026-12-11",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Sathyamangalam (3 in 24 h)"
+    }
+   ]
+  }
+ },
+ "lastBrief": "2026-W50",
+ "weeklyWeek": "2026-W50",
+ "forecastChecks": {
+  "pennaiyar-cuddalore:2026-11-28": {
+   "pointId": "pennaiyar-cuddalore",
+   "name": "Thenpennai near Cuddalore",
+   "severity": "high",
+   "issuedAt": "2026-11-21T19:07:19.820Z",
+   "peakDate": "2026-11-28",
+   "leadDays": 6,
+   "forecastPeak": 99.9,
+   "baseline": 18.1,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 90.4,
+   "checkedAt": "2026-11-29T18:37:21.011Z"
+  },
+  "pennaiyar-krishnagiri:2026-11-27": {
+   "pointId": "pennaiyar-krishnagiri",
+   "name": "Thenpennai near Krishnagiri",
+   "severity": "medium",
+   "issuedAt": "2026-11-21T14:22:24.364Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 21.4,
+   "baseline": 9,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 21.3,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "vaigai-madurai:2026-11-27": {
+   "pointId": "vaigai-madurai",
+   "name": "Vaigai at Madurai",
+   "severity": "high",
+   "issuedAt": "2026-11-21T14:22:24.364Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 58,
+   "baseline": 15.7,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 203.2,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "vaigai-dam:2026-11-27": {
+   "pointId": "vaigai-dam",
+   "name": "Vaigai below Vaigai Dam",
+   "severity": "high",
+   "issuedAt": "2026-11-21T14:22:24.364Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 26.1,
+   "baseline": 6.5,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 77.7,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "pennaiyar-cuddalore:2026-11-27": {
+   "pointId": "pennaiyar-cuddalore",
+   "name": "Thenpennai near Cuddalore",
+   "severity": "medium",
+   "issuedAt": "2026-11-20T19:07:21.435Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 60.8,
+   "baseline": 19.4,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 70.6,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "palar-vellore:2026-11-27": {
+   "pointId": "palar-vellore",
+   "name": "Palar near Vellore",
+   "severity": "high",
+   "issuedAt": "2026-11-20T19:07:21.435Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 35.6,
+   "baseline": 8.6,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 56.9,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "palar-vellore:2026-11-26": {
+   "pointId": "palar-vellore",
+   "name": "Palar near Vellore",
+   "severity": "medium",
+   "issuedAt": "2026-11-20T12:37:25.137Z",
+   "peakDate": "2026-11-26",
+   "leadDays": 6,
+   "forecastPeak": 19.5,
+   "baseline": 9,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 56.9,
+   "checkedAt": "2026-11-27T18:37:23.619Z"
+  },
+  "thamirabarani:2026-11-26": {
+   "pointId": "thamirabarani",
+   "name": "Thamirabarani at Tirunelveli",
+   "severity": "high",
+   "issuedAt": "2026-11-20T12:37:25.137Z",
+   "peakDate": "2026-11-26",
+   "leadDays": 6,
+   "forecastPeak": 114.1,
+   "baseline": 36.8,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 147.6,
+   "checkedAt": "2026-11-27T18:37:23.619Z"
+  },
+  "pennaiyar-krishnagiri:2026-11-29": {
+   "pointId": "pennaiyar-krishnagiri",
+   "name": "Thenpennai near Krishnagiri",
+   "severity": "high",
+   "issuedAt": "2026-11-24T12:37:19.790Z",
+   "peakDate": "2026-11-29",
+   "leadDays": 5,
+   "forecastPeak": 33.7,
+   "baseline": 8.3,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 22.7,
+   "checkedAt": "2026-11-30T18:37:24.291Z"
+  },
+  "adyar-chennai:2026-11-27": {
+   "pointId": "adyar-chennai",
+   "name": "Adyar, Chennai",
+   "severity": "medium",
+   "issuedAt": "2026-11-26T18:37:20.828Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 0,
+   "forecastPeak": 24.8,
+   "baseline": 7.9,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 35.1,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "pennaiyar-cuddalore:2026-11-29": {
+   "pointId": "pennaiyar-cuddalore",
+   "name": "Thenpennai near Cuddalore",
+   "severity": "medium",
+   "issuedAt": "2026-11-28T18:37:20.535Z",
+   "peakDate": "2026-11-29",
+   "leadDays": 0,
+   "forecastPeak": 90.4,
+   "baseline": 26,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 90.4,
+   "checkedAt": "2026-11-30T18:37:24.291Z"
+  },
+  "vaigai-madurai:2026-11-29": {
+   "pointId": "vaigai-madurai",
+   "name": "Vaigai at Madurai",
+   "severity": "medium",
+   "issuedAt": "2026-11-28T19:07:25.687Z",
+   "peakDate": "2026-11-29",
+   "leadDays": 0,
+   "forecastPeak": 203.6,
+   "baseline": 51.3,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 203.6,
+   "checkedAt": "2026-11-30T18:37:24.291Z"
+  },
+  "thamirabarani:2026-12-06": {
+   "pointId": "thamirabarani",
+   "name": "Thamirabarani at Tirunelveli",
+   "severity": "medium",
+   "issuedAt": "2026-11-30T17:07:23.246Z",
+   "peakDate": "2026-12-06",
+   "leadDays": 6,
+   "forecastPeak": 268.8,
+   "baseline": 111.6,
+   "warningLevel": null,
+   "status": "partly",
+   "observedPeak": 199.9,
+   "checkedAt": "2026-12-07T18:37:27.345Z"
+  }
+ },
+ "forecastSeeded": 1
+}
