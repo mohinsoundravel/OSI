@@ -51,7 +51,10 @@ button[aria-pressed=true]{background:#10223a;color:#fff;border-color:#10223a}
 .tag .bubble{background:#fff;color:#10223a;border:2px solid var(--st);border-radius:14px;padding:5px 10px;font-size:12.5px;max-width:230px;white-space:normal;box-shadow:0 3px 12px #10223a33;position:relative;margin-bottom:4px;animation:pop .25s ease-out}
 .tag .bubble::after{content:"";position:absolute;left:50%;bottom:-8px;border:7px solid transparent;border-top-color:var(--st);transform:translateX(-50%)}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
-.mode-off .tag{display:none}
+.mode-off .tag,.mode-off .sign{display:none}
+.sign{position:absolute;left:0;top:0;min-height:0;padding:1px 10px;border:2px solid #fff;background:var(--team);color:#fff;font:700 13px Outfit,sans-serif;text-shadow:0 1px 2px #000a;box-shadow:0 2px 8px #10223a55;pointer-events:auto;white-space:nowrap}
+.sign:hover{border-color:#10223a}
+@media(max-width:760px){.sign{font-size:11px;padding:0 7px}.tag b{font-size:11px}}
 </style>
 <div id="labels"></div>
 
@@ -104,7 +107,7 @@ button[aria-pressed=true]{background:#10223a;color:#fff;border-color:#10223a}
 .load{position:fixed;inset:0;display:grid;place-items:center;background:#0b1726;color:#fff;font:600 18px Outfit,sans-serif;z-index:5}
 .load div{width:min(320px,70vw)}.load p{margin:0 0 10px}.load i{display:block;height:8px;border-radius:4px;background:var(--sky);width:0;transition:width .2s}
 .sample{position:fixed;right:10px;top:72px;background:#ff7a1a;color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600}
-@media(max-width:760px){#ops{top:auto;bottom:62px;height:42%;width:auto;right:10px}#panel{top:auto;bottom:62px;max-height:50%}.phase{max-width:40vw}}
+@media(max-width:760px){#ops{top:auto;bottom:62px;height:42%;width:auto;right:10px}#panel{top:auto;bottom:62px;max-height:50%}.phase{max-width:40vw}.sample{top:auto;bottom:168px;left:10px;right:auto}}
 </style>
 <div class="dock">
   <div class="grp"><button id="opsBtn" aria-pressed="true">Ops panel</button><button id="labelsBtn">Labels: auto</button><button id="timeBtn">Time: auto</button></div>
@@ -147,7 +150,8 @@ const TEAMS = {
   security:  { label: 'Security',  color: '#d64045', at: [9.2, -4.6] },
   platform:  { label: 'Platform',  color: '#8a6bd1', at: [-8.6, 3.4] },
   dashboard: { label: 'Dashboard', color: '#2f9fd8', at: [8.6, 3.4] },
-  lead:      { label: 'Lead',      color: '#e0a800', at: [0, 4.4] }
+  lead:      { label: 'Lead',      color: '#e0a800', at: [0, 4.4] },
+  office:    { label: 'Office',    color: '#d2559a', at: [-4.3, 4.4] }
 };
 /* Models are Kenney's CC0 Mini Characters; head and body come from different models for variety. */
 const CAST = [
@@ -162,7 +166,9 @@ const CAST = [
   { id: 'db2', name: 'Sandhanam', role: 'Performance', team: 'dashboard', body: 'mini_male_b', head: 'mini_male_b' },
   { id: 'ld1', name: 'Prabhanjan', role: 'Product lead', team: 'lead', body: 'mini_male_f', head: 'mini_male_f' },
   { id: 'ld2', name: 'Rolex', role: 'Critic', team: 'lead', body: 'mini_male_d', head: 'mini_male_d' },
-  { id: 'chair', name: 'Vikram', role: 'Orchestrator', team: 'lead', body: 'mini_male_e', head: 'mini_male_e', roams: true }
+  { id: 'chair', name: 'Vikram', role: 'Orchestrator', team: 'lead', body: 'mini_male_e', head: 'mini_male_e', roams: true },
+  { id: 'of1', name: 'Dilli', role: 'Office manager', team: 'office', body: 'mini_male_e', head: 'mini_male_c' },
+  { id: 'of2', name: 'Stephen', role: 'Office designer', team: 'office', body: 'mini_male_b', head: 'mini_male_f' }
 ];
 const STATUS = {
   working:  { label: 'Working',  color: '#2f8fd0' },
@@ -180,7 +186,9 @@ const SAMPLE = {
     ld2: { status: 'debating', doing: 'Arguing against the top four', say: 'Prove the outbox beats the publish fix.' },
     al2: { status: 'voting', doing: 'Spending 10 points' },
     db2: { status: 'working', doing: 'Tracing tag picking at TN zoom', say: '12 to 32 ms, five times a second.' },
-    chair: { status: 'working', doing: 'Running the pipeline', say: 'Security wakes on every run.' }
+    chair: { status: 'working', doing: 'Running the pipeline', say: 'Security wakes on every run.' },
+    of1: { status: 'working', doing: 'Checking the board against the data', say: 'Every number needs a source.' },
+    of2: { status: 'working', doing: 'Laying out the Office pod', say: 'Name the desks and you can read the room.' }
   },
   stats: { findings: { critical: 0, high: 0, medium: 1, low: 4 }, fixes: { merged: 4, total: 4 }, ledger: { open: 25, fixed: 0 }, tests: '80/80' }
 };
@@ -663,10 +671,13 @@ async function buildOffice() {
   table.position.set(0, 0.5, -3.6);
   table.userData.pick = { kind: 'table' };
   scene.add(table);
+  /* Equal steps of angle bunch people at the ends of the oval, so step by equal distance. */
+  const rim = Array.from({ length: 361 }, (_, k) => [Math.cos((k / 360) * Math.PI * 2 + 0.2) * 3.0, Math.sin((k / 360) * Math.PI * 2 + 0.2) * 1.85]);
+  const along = [0];
+  for (let k = 1; k < rim.length; k++) along.push(along[k - 1] + Math.hypot(rim[k][0] - rim[k - 1][0], rim[k][1] - rim[k - 1][1]));
   CAST.forEach((a, i) => {
-    const ang = (i / CAST.length) * Math.PI * 2 + 0.2;
-    const x = Math.cos(ang) * 3.0;
-    const z = -3.6 + Math.sin(ang) * 1.85;
+    const [x, dz] = rim[along.findIndex((d) => d >= (i / CAST.length) * along.at(-1))];
+    const z = -3.6 + dz;
     (seats[a.id] ||= {}).table = { x, z, rot: Math.atan2(-x, -3.6 - z) };
   });
   /* Kitchen corner. */
@@ -700,7 +711,10 @@ async function buildOffice() {
     jobs.push(prop('pottedPlant', x, z, Math.random() * 6, 2.4));
     block(x, z, 0.5, 0.5);
   }
-  for (const [x, z] of [[-8.6, 3.4], [8.6, 3.4], [-8.6, -4.2], [0, 4.4]]) jobs.push(prop('plantSmall1', x + 1.7, z + 0.05, 0, 1.6, 0.845));
+  for (const [team, t] of Object.entries(TEAMS)) {
+    const cols = Math.ceil(CAST.filter((a) => a.team === team && !a.roams).length / 2);
+    jobs.push(prop('plantSmall1', t.at[0] + (cols - 1) * 0.95 + 0.62, t.at[1] + 0.05, 0, 1.6, 0.845));
+  }
   await Promise.all(jobs);
 }
 
@@ -1042,6 +1056,19 @@ class Person {
 const people = {};
 let lifeReady = false;
 
+/* ================= pod signs ================= */
+/* Page elements rather than floor paint: they stay one readable size at any zoom and camera angle. */
+const signs = Object.entries(TEAMS).map(([id, t]) => {
+  const el = document.createElement('button');
+  el.className = 'sign';
+  el.style.setProperty('--team', t.color);
+  el.textContent = t.label;
+  el.onclick = () => setView(id);
+  $('labels').appendChild(el);
+  const halfW = (Math.ceil(CAST.filter((a) => a.team === id && !a.roams).length / 2) * 2.1 + 1.4) / 2;
+  return { el, at: t.at, halfW };
+});
+
 /* ================= camera ================= */
 const VIEWS = [
   { id: 'overview', label: 'Whole office', target: [0, 0, 0.6], dist: 40, polar: 0.8, az: 0 },
@@ -1059,9 +1086,17 @@ function sphericalPos(target, dist, polar, az) {
 function flyTo(pos, target, ms = 1000) {
   fly = { t0: performance.now(), ms, p0: camera.position.clone(), q0: controls.target.clone(), p1: pos, q1: new THREE.Vector3(...target) };
 }
+/* A portrait screen cannot hold the room's 28 m width, so look along it and back off until the 20 m depth fits. */
+function framed(v) {
+  if (v.id !== 'overview' || camera.aspect >= 0.8) return v;
+  const dist = 10.8 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
+  return { ...v, target: [0, 0, 0], dist, polar: 0.46, az: Math.PI / 2 };
+}
 function setView(id) {
-  const v = VIEWS.find((x) => x.id === id);
-  if (!v) return;
+  const found = VIEWS.find((x) => x.id === id);
+  if (!found) return;
+  const v = framed(found);
+  controls.maxDistance = Math.max(48, v.dist);
   flyTo(sphericalPos(v.target, v.dist, v.polar, v.az), v.target);
   for (const b of $('views').children) b.setAttribute('aria-pressed', String(b.dataset.view === id));
 }
@@ -1276,6 +1311,14 @@ function placeLabels() {
   const h = innerHeight;
   const far = labelMode === 'names' || (labelMode === 'auto' && camera.position.distanceTo(controls.target) > 24);
   const now = performance.now();
+  const narrow = w < 760;
+  /* Set towards the camera from its pod, so a sign sits below the desks from every side. */
+  camDir.copy(camera.position).sub(controls.target).setY(0).normalize();
+  for (const s of signs) {
+    v3.set(s.at[0], 0, s.at[1]).addScaledVector(camDir, Math.abs(camDir.x) * s.halfW + Math.abs(camDir.z) * 2.3 + 0.2).project(camera);
+    s.el.style.display = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 ? '' : 'none';
+    s.el.style.transform = `translate(-50%,-50%) translate(${((v3.x + 1) / 2) * w}px,${((1 - v3.y) / 2) * h}px)`;
+  }
   for (const p of Object.values(people)) {
     v3.copy(p.root.position);
     v3.y += p.seated || p.lounging ? 1.62 : 2.0;
@@ -1290,7 +1333,7 @@ function placeLabels() {
     if (small.textContent !== (line || '')) small.textContent = line || '';
     small.hidden = !line || far;
     const bubble = p.tag.querySelector('.bubble');
-    const showBubble = labelMode !== 'names' && p.say && (p.status === 'debating' || now < p.bubbleUntil || p.agent.id === selected);
+    const showBubble = labelMode !== 'names' && !(narrow && far && p.agent.id !== selected) && p.say && (p.status === 'debating' || now < p.bubbleUntil || p.agent.id === selected);
     if (showBubble && bubble.hidden) { bubble.textContent = p.say; bubble.hidden = false; }
     else if (!showBubble && !bubble.hidden) bubble.hidden = true;
     else if (showBubble && bubble.textContent !== p.say) bubble.textContent = p.say;
