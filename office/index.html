@@ -610,12 +610,58 @@ for (let x = 4.9; x <= 6.0; x += 0.2) { const [i, j] = cellOf(x, -0.6); for (let
    0.51 up; the sit pose reaches 0.19 below the person's origin, 0.33 ahead of it and 0.37 behind. */
 const SIT_LIFT = { desk: 0.70, sofa: 0.69 };
 const DESK = { col: 2.2, desk: 0.45, person: 1.24, chair: 1.38 };
+/* The meeting table is as high as a desk, so people sit at it the same way: 0.36 out from the edge, the
+   chair 0.14 further. Six seats 1.2 apart down each side and one at each end. */
+const MEET = { x: -0.6, z: -3.6, halfL: 3.6, halfD: 1.1, gap: 1.2, sit: 0.36, chair: 0.14 };
+/* The orchestrator's desk, clear of the wall screen; its pod centre is where an opposite desk would meet it. */
+const BOSS = { x: -4.7, z: -8.45 };
 const seats = {};
 const monitors = {};
 const POIS = [];
 const rugs = {};
 async function buildOffice() {
   const jobs = [];
+  /* One desk with its screen, keyboard and chair. side -1 faces +z, side 1 faces -z, about the line z = zc. */
+  function deskSet(a, color, x, zc, side) {
+    const dz = zc + side * DESK.desk;
+    const face = side === 1 ? Math.PI : 0;
+    jobs.push(prop('desk', x, dz, side === 1 ? 0 : Math.PI));
+    block(x, dz, 1.62, 0.88, 0.05);
+    jobs.push(prop('computerScreen', x, zc + side * 0.2, face + Math.PI, S, 0.845));
+    jobs.push(prop('computerKeyboard', x, zc + side * 0.66, face + Math.PI, S, 0.845));
+    /* The chair model faces +z like the people do. The person sits forward of its centre, clear of
+       the backrest, and the desk edge is just beyond their feet. */
+    jobs.push(prop('chairDesk', x, zc + side * DESK.chair, face));
+    const seat = { x, z: zc + side * DESK.person, rot: face };
+    (seats[a.id] ||= {}).desk = seat;
+    /* Glowing screen face, drawn by the agent's state. */
+    const tex = canvasTex(256, 192, (ctx, c, d = {}, tick = 0) => {
+      const st = STATUS[d.status] || STATUS.waiting;
+      ctx.fillStyle = d.status === 'working' ? '#0f2236' : '#1a2430';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, c.width, 28);
+      ctx.fillStyle = '#10223a';
+      ctx.font = '600 17px Outfit, sans-serif';
+      ctx.fillText(`${a.name} · ${st.label}`, 10, 20);
+      if (d.status === 'working') {
+        for (let i = 0; i < 9; i++) {
+          const w = 30 + ((i * 53 + tick * 17) % 150);
+          ctx.fillStyle = ['#4fb3e8', '#2ecc71', '#f2c14e', '#c9d6e3'][(i + tick) % 4];
+          ctx.fillRect(14 + (i % 3) * 12, 42 + i * 16, w, 7);
+        }
+      } else {
+        ctx.fillStyle = '#c9d6e3';
+        ctx.font = '15px Inter, sans-serif';
+        wrap(ctx, d.doing || 'Screen locked', 236, 6).forEach((l, i) => ctx.fillText(l, 10, 52 + i * 20));
+      }
+    });
+    const face2 = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.47), new THREE.MeshBasicMaterial({ map: tex.texture, toneMapped: false }));
+    face2.position.set(x, 0.845 + 0.39, zc + side * 0.2 + side * 0.004);
+    face2.rotation.y = face + Math.PI;
+    scene.add(face2);
+    monitors[a.id] = tex;
+  }
   for (const [team, t] of Object.entries(TEAMS)) {
     const members = CAST.filter((a) => a.team === team && !a.roams);
     const cols = Math.ceil(members.length / 2);
@@ -635,65 +681,38 @@ async function buildOffice() {
     rugs[team] = rug;
     members.forEach((a, k) => {
       const col = Math.floor(k / 2);
-      const side = k % 2 ? 1 : -1;
-      const x = t.at[0] + (col - (cols - 1) / 2) * DESK.col;
-      const dz = t.at[1] + side * DESK.desk;
-      const face = side === 1 ? Math.PI : 0;
-      jobs.push(prop('desk', x, dz, side === 1 ? 0 : Math.PI));
-      block(x, dz, 1.62, 0.88, 0.05);
-      jobs.push(prop('computerScreen', x, t.at[1] + side * 0.2, face + Math.PI, S, 0.845));
-      jobs.push(prop('computerKeyboard', x, t.at[1] + side * 0.66, face + Math.PI, S, 0.845));
-      /* The chair model faces +z like the people do. The person sits forward of its centre, clear of
-         the backrest, and the desk edge is just beyond their feet. */
-      jobs.push(prop('chairDesk', x, t.at[1] + side * DESK.chair, face));
-      const seat = { x, z: t.at[1] + side * DESK.person, rot: face };
-      seats[a.id] = { desk: seat };
-      /* Glowing screen face, drawn by the agent's state. */
-      const tex = canvasTex(256, 192, (ctx, c, d = {}, tick = 0) => {
-        const st = STATUS[d.status] || STATUS.waiting;
-        ctx.fillStyle = d.status === 'working' ? '#0f2236' : '#1a2430';
-        ctx.fillRect(0, 0, c.width, c.height);
-        ctx.fillStyle = t.color;
-        ctx.fillRect(0, 0, c.width, 28);
-        ctx.fillStyle = '#10223a';
-        ctx.font = '600 17px Outfit, sans-serif';
-        ctx.fillText(`${a.name} · ${st.label}`, 10, 20);
-        if (d.status === 'working') {
-          for (let i = 0; i < 9; i++) {
-            const w = 30 + ((i * 53 + tick * 17) % 150);
-            ctx.fillStyle = ['#4fb3e8', '#2ecc71', '#f2c14e', '#c9d6e3'][(i + tick) % 4];
-            ctx.fillRect(14 + (i % 3) * 12, 42 + i * 16, w, 7);
-          }
-        } else {
-          ctx.fillStyle = '#c9d6e3';
-          ctx.font = '15px Inter, sans-serif';
-          wrap(ctx, d.doing || 'Screen locked', 236, 6).forEach((l, i) => ctx.fillText(l, 10, 52 + i * 20));
-        }
-      });
-      const face2 = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.47), new THREE.MeshBasicMaterial({ map: tex.texture, toneMapped: false }));
-      face2.position.set(x, 0.845 + 0.39, t.at[1] + side * 0.2 + side * 0.004);
-      face2.rotation.y = face + Math.PI;
-      scene.add(face2);
-      monitors[a.id] = tex;
+      deskSet(a, t.color, t.at[0] + (col - (cols - 1) / 2) * DESK.col, t.at[1], k % 2 ? 1 : -1);
     });
   }
-  /* Meeting table: people stand around it to debate and vote. */
-  jobs.push(prop('table', 0, -3.6, 0, [5.0, 2.6, 4.6]));
-  block(0, -3.6, 4.3, 2.1, 0.1);
+  const boss = CAST.find((a) => a.roams);
+  deskSet(boss, TEAMS[boss.team].color, BOSS.x, BOSS.z, 1);
+  box(2.0, 0.02, 2.3, TEAMS[boss.team].color, BOSS.x, 0.01, BOSS.z + 0.8).castShadow = false;
+  /* Meeting table: people sit round it to debate and vote, the orchestrator at its head. */
+  jobs.push(prop('table', MEET.x, MEET.z, 0, [(2 * MEET.halfL) / 0.8415, 2.6, (2 * MEET.halfD) / 0.4474]));
+  /* The side chairs are inside the table's block; walkers go round them, not through. */
+  block(MEET.x, MEET.z, 2 * MEET.halfL, 2 * (MEET.halfD + 0.8), 0);
   const table = new THREE.Mesh(BOX, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
-  table.scale.set(4.3, 1, 2.1);
-  table.position.set(0, 0.5, -3.6);
+  table.scale.set(2 * MEET.halfL, 1, 2 * MEET.halfD);
+  table.position.set(MEET.x, 0.5, MEET.z);
   table.userData.pick = { kind: 'table' };
   scene.add(table);
-  /* Equal steps of angle bunch people at the ends of the oval, so step by equal distance. */
-  const rim = Array.from({ length: 361 }, (_, k) => [Math.cos((k / 360) * Math.PI * 2 + 0.2) * 3.0, Math.sin((k / 360) * Math.PI * 2 + 0.2) * 1.85]);
-  const along = [0];
-  for (let k = 1; k < rim.length; k++) along.push(along[k - 1] + Math.hypot(rim[k][0] - rim[k - 1][0], rim[k][1] - rim[k - 1][1]));
-  CAST.forEach((a, i) => {
-    const [x, dz] = rim[along.findIndex((d) => d >= (i / CAST.length) * along.at(-1))];
-    const z = -3.6 + dz;
-    (seats[a.id] ||= {}).table = { x, z, rot: Math.atan2(-x, -3.6 - z) };
-  });
+  /* (dx, dz) is the way the sitter faces. `out` is where they stand to get in: behind the chair at the
+     sides, beside it at the ends, where there is no room behind. */
+  const place = (x, z, dx, dz) => {
+    const cx = x - dx * MEET.chair;
+    const cz = z - dz * MEET.chair;
+    const rot = Math.atan2(dx, dz);
+    jobs.push(prop('chairDesk', cx, cz, rot));
+    if (dx) block(cx, cz, 0.7, 0.74, 0);
+    return { x, z, rot, out: dx ? { x: cx, z: cz + 0.8 } : { x, z: z - dz * 0.75 } };
+  };
+  const side = (i, dz) => place(MEET.x + (i - 2.5) * MEET.gap, MEET.z - dz * (MEET.halfD + MEET.sit), 0, dz);
+  const end = (dx) => place(MEET.x - dx * (MEET.halfL + MEET.sit), MEET.z, dx, 0);
+  const spots = [...[0, 1, 2, 3, 4, 5].map((i) => side(i, 1)), end(-1), ...[5, 4, 3, 2, 1, 0].map((i) => side(i, -1))];
+  /* The leads sit either side of the head. */
+  const others = CAST.filter((a) => !a.roams).sort((a, b) => (b.id === 'ld1') - (a.id === 'ld1') || (a.id === 'ld2') - (b.id === 'ld2'));
+  others.forEach((a, i) => { (seats[a.id] ||= {}).table = spots[i]; });
+  seats[boss.id].table = end(1);
   /* Kitchen corner. */
   for (let k = 0; k < 4; k++) jobs.push(prop('kitchenCabinet', -13.0 + k * 0.95, 9.35, Math.PI));
   jobs.push(prop('kitchenFridgeBuiltIn', -9.2, 9.35, Math.PI));
@@ -776,12 +795,12 @@ class Person {
     this.bubbleUntil = 0;
     this.lastSay = '';
     this.activity = '';
-    const start = agent.roams ? { x: 0, z: -8.4, rot: Math.PI * 0 } : seats[agent.id].desk;
+    const start = seats[agent.id].desk;
     this.root.position.set(start.x, 0, start.z);
     this.root.rotation.y = start.rot;
-    this.seated = !agent.roams;
-    this.place = agent.roams ? null : 'desk';
-    this.play(this.seated ? ACT.sit : ACT.idle);
+    this.seated = true;
+    this.place = 'desk';
+    this.play(ACT.sit);
     scene.add(this.root);
     this.tag = document.createElement('div');
     this.tag.className = 'tag';
@@ -793,6 +812,12 @@ class Person {
   }
   play(name, { once = false, fade = 0.25, speed = 1 } = {}) {
     const next = this.actions[name];
+    /* The emote clips are standing poses, so someone in a chair nods instead of dropping through it. */
+    if (this.seated && name !== ACT.sit) {
+      if (name === ACT.idle) return 0;
+      this.nodUntil = performance.now() + 1200;
+      return 1.2;
+    }
     /* Only the sit pose is raised onto the seat; the root stays on the floor for walking and the ring. */
     this.model.position.y = name === ACT.sit ? SIT_LIFT[this.lounging ? 'sofa' : 'desk'] : 0;
     if (!next || (this.current === next && !once)) return 0;
@@ -824,7 +849,7 @@ class Person {
       this.lastSay = this.say;
       this.bubbleUntil = performance.now() + 9000;
     }
-    const goal = this.agent.roams ? (status === 'working' ? 'rounds' : 'stand') : (status === 'debating' || status === 'voting') ? 'table' : status === 'waiting' ? 'life' : 'desk';
+    const goal = (status === 'debating' || status === 'voting') ? 'table' : status !== 'waiting' ? 'desk' : this.agent.roams ? 'rounds' : 'life';
     if (goal !== this.goal || changed) {
       const celebrate = changed && status === 'reported' && prev !== 'waiting' && this.goal !== null;
       this.goal = goal;
@@ -844,13 +869,13 @@ class Person {
     if (celebrate) this.queue.push({ type: 'stand' }, { type: 'anim', name: ACT.jump, times: 2 }, { type: 'anim', name: ACT.yes, times: 1 });
     if (this.goal === 'desk') this.queue.push({ type: 'go', place: 'desk' });
     else if (this.goal === 'table') this.queue.push({ type: 'go', place: 'table' });
-    else if (this.goal === 'stand') this.queue.push({ type: 'walk', to: { x: 0, z: -8.4, rot: 0 } });
   }
   seatFor(place) {
     return place === 'desk' ? seats[this.agent.id].desk : seats[this.agent.id].table;
   }
   approach(s, d = -0.75) {
-    /* Behind the chair: the desk is in front of the seat. */
+    /* Behind the chair: the desk is in front of the seat. Table seats carry their own spot. */
+    if (s.out) return s.out;
     return { x: s.x + Math.sin(s.rot) * d, z: s.z + Math.cos(s.rot) * d };
   }
   nextLife(now) {
@@ -914,6 +939,7 @@ class Person {
   }
   update(dt, now) {
     this.mixer.update(dt);
+    this.model.rotation.x = this.seated && now < this.nodUntil ? Math.sin(now / 90) * 0.12 : 0;
     const t = now / 1000;
     this.plumbob.rotation.y += dt * 1.6;
     this.plumbob.position.y = (this.seated || this.lounging ? 1.42 : 1.78) + this.model.position.y + Math.sin(t * 2 + this.root.id) * 0.05;
@@ -987,7 +1013,7 @@ class Person {
         if (this.seated && this.place === task.place) break;
         this.standUp();
         if (task.place === 'desk') this.activity = '';
-        const a = task.place === 'desk' ? this.approach(s) : { x: s.x, z: s.z };
+        const a = this.approach(s);
         this.path = findPath([this.root.position.x, this.root.position.z], [a.x, a.z]);
         this.play(ACT.walk, { speed: 1.25 });
         this.queue.unshift({ type: 'arrive', place: task.place });
@@ -998,10 +1024,8 @@ class Person {
         this.root.position.set(s.x, 0, s.z);
         this.root.rotation.y = s.rot;
         this.place = task.place;
-        if (task.place === 'desk') {
-          this.seated = true;
-          this.play(ACT.sit);
-        } else this.play(ACT.idle);
+        this.seated = true;
+        this.play(ACT.sit);
         break;
       }
       case 'walk': {
@@ -1091,7 +1115,7 @@ const signs = Object.entries(TEAMS).map(([id, t]) => {
 /* ================= camera ================= */
 const VIEWS = [
   { id: 'overview', label: 'Whole office', target: [0, 0, 0.6], dist: 40, polar: 0.8, az: 0 },
-  { id: 'table', label: 'Meeting table', target: [0, 0.6, -3.6], dist: 15, polar: 0.9, az: 0 },
+  { id: 'table', label: 'Meeting table', target: [MEET.x, 0.6, MEET.z], dist: 15, polar: 0.9, az: 0 },
   { id: 'screen', label: 'Wall screen', target: [0, 1.8, -9.6], dist: 11, polar: 1.1, az: 0 },
   ...Object.entries(TEAMS).map(([id, t]) => ({ id, label: t.label, target: [t.at[0], 0.6, t.at[1]], dist: 13, polar: 0.85, az: t.at[0] > 0 ? 0.35 : -0.35 })),
   { id: 'kitchen', label: 'Kitchen', target: [-11, 0.6, 7.6], dist: 12, polar: 0.95, az: -0.5 },
@@ -1107,9 +1131,10 @@ function flyTo(pos, target, ms = 1000) {
 }
 /* A portrait screen cannot hold the room's 28 m width, so look along it and back off until the 20 m depth fits. */
 function framed(v) {
-  if (v.id !== 'overview' || camera.aspect >= 0.8) return v;
-  const dist = 10.8 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
-  return { ...v, target: [0, 0, 0], dist, polar: 0.46, az: Math.PI / 2 };
+  if (camera.aspect >= 0.8 || (v.id !== 'overview' && v.id !== 'table')) return v;
+  const fit = (half) => half / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
+  if (v.id === 'table') return { ...v, dist: fit(2.7), polar: 0.6, az: Math.PI / 2 };
+  return { ...v, target: [0, 0, 0], dist: fit(10.8), polar: 0.46, az: Math.PI / 2 };
 }
 function setView(id) {
   const found = VIEWS.find((x) => x.id === id);
