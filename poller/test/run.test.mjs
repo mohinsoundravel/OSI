@@ -13,22 +13,28 @@ const CONFIG = path.join(HERE, 'monitor.test-config.json');
 const NOW = '2026-10-23T06:00:00Z';
 const silent = () => {};
 
-async function setup() {
+/* badCap keeps the feed's crafted and off-allowlist documents, which leave SACHET reported as failing. */
+async function setup({ badCap = false } = {}) {
   const dir = await mkdtemp(path.join(tmpdir(), 'osi-poller-'));
   const fixtures = path.join(dir, 'fixtures');
   await cp(FIXTURES, fixtures, { recursive: true });
+  if (!badCap) {
+    const feed = path.join(fixtures, 'sachet.ndma.gov.in_cap_public_website_rss_rss_india.xml');
+    const xml = await readFile(feed, 'utf8');
+    await writeFile(feed, xml.replace(/\s*<item>(?:(?!<\/item>)[\s\S])*?<guid>100[45]<\/guid>[\s\S]*?<\/item>/g, ''));
+  }
   return { dir, dataDir: path.join(dir, 'data'), fixtures };
 }
 
 const base = (env, extra = {}) => ({ dataDir: env.dataDir, fixturesDir: env.fixtures, configPath: CONFIG, now: NOW, log: silent, ...extra });
 
 test('end to end: baseline first, then only new or escalated alerts', async () => {
-  const env = await setup();
+  const env = await setup({ badCap: true });
   try {
     /* Run 1: everything currently active is recorded as baseline; one startup message. */
     const r1 = await run(base(env));
     assert.equal(r1.allFailed, false);
-    assert.deepEqual(r1.failures, []);
+    assert.deepEqual(r1.failures, ['sachet'], 'two CAP documents cannot be read');
     const keys = r1.candidates.map((c) => c.key).sort();
     assert.ok(keys.includes('sachet:IN-1001_6'), 'official heat wave in Madurai, located by district name');
     assert.ok(keys.includes('sachet:IN-1002_43'), 'official dam release in Salem (Mettur Dam)');
@@ -111,11 +117,11 @@ test('end to end: baseline first, then only new or escalated alerts', async () =
     assert.equal(riverAlert.origin, 'derived');
 
     const state = JSON.parse(await readFile(path.join(env.dataDir, 'state.json'), 'utf8'));
-    assert.ok(state.sachetSeen['https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1004'], 'hostile CAP is marked seen, never refetched');
+    assert.ok(state.sachetFailed['https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1004'], 'hostile CAP is kept for retry, not marked seen');
     assert.equal(state.sachetActive['IN-1002_43'].locatedBy, 'district-names');
     assert.ok(state.sachetActive['IN-1002_43'].geocodes.some((g) => g.value === '582'), 'LGD codes retained');
     const latest = JSON.parse(await readFile(path.join(env.dataDir, 'latest.json'), 'utf8'));
-    assert.equal(latest.health.sachet.ok, true);
+    assert.equal(latest.health.sachet.ok, false);
     assert.ok(latest.health.sachet.warnings.some((w) => /DOCTYPE/.test(w)), 'hostile CAP reported as warning');
     assert.ok(latest.health.sachet.warnings.some((w) => /allowlist/.test(w)), 'off-allowlist CAP link blocked');
     const events = JSON.parse(await readFile(path.join(env.dataDir, 'events.json'), 'utf8'));
@@ -133,8 +139,9 @@ test('end to end: baseline first, then only new or escalated alerts', async () =
     await writeFile(gdacsFile, JSON.stringify(gdacs));
     const r3 = await run(base(env, { now: '2026-10-23T07:00:00Z' }));
     assert.deepEqual(r3.fresh.map((c) => c.key), ['gdacs:TC-1000123:Red']);
-    assert.equal(r3.messages.length, 1);
+    assert.equal(r3.messages.length, 2);
     assert.match(r3.messages[0], /^\[CRITICAL\] GDACS Red/);
+    assert.match(r3.messages[1], /degraded: sachet/i, 'third run with unreadable documents');
   } finally {
     await rm(env.dir, { recursive: true, force: true });
   }

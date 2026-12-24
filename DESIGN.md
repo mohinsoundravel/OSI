@@ -55,7 +55,7 @@ This is a personal context and cross-checking tool. It is **not** a primary warn
 
 | Source | Data | Official? | Notes |
 |---|---|---|---|
-| NDMA SACHET | CAP 1.2 alerts via RSS | Official | IMD, state disaster authorities, INCOIS. Each CAP document is fetched once per identifier. Located by district name (see below). |
+| NDMA SACHET | CAP 1.2 alerts via RSS | Official | IMD, state disaster authorities, INCOIS. Each CAP document is read once per identifier; one that cannot be fetched or parsed is retried for 24 h while SACHET shows as failing. Located by district name (see below). |
 | Open-Meteo Flood API | GloFAS river discharge, 7 days back / 7 ahead | Derived | No return-period thresholds, so the default test is relative (peak vs 7-day mean) with an absolute floor. Per-point `warningDischarge` / `dangerDischarge` override it. |
 | Open-Meteo Forecast API | Daily max temperature | Derived | Evaluated against IMD station criteria (below). |
 | Open-Meteo Archive | 1991–2020 daily max | — | One-off monthly normals per heat point (`build-normals` task). |
@@ -110,7 +110,7 @@ IMD also requires the criteria at two stations in a subdivision; a single foreca
 ## Efficiency
 
 - **Conditional requests** (ETag / Last-Modified) for feeds; unchanged feeds are not re-parsed.
-- **CAP documents fetched once**, remembered for 7 days, including rejected ones.
+- **CAP documents read once**, remembered for 7 days; unreadable ones are retried for 24 h first.
 - **Batched coordinates**: one Open-Meteo request per API regardless of point count.
 - **Parallel sources**, no dependencies to install: a run takes seconds; billing is per started minute.
 - **Single-commit data branch**: rewritten each run, so the repository does not grow.

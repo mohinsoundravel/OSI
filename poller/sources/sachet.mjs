@@ -1,6 +1,6 @@
 import { assertSafeXml, rawElements, firstText, allText, clampText, decodeEntities } from '../lib/xml.mjs';
 import { parseCapPolygon, parseCapCircle, ringCentroid } from '../lib/geo.mjs';
-import { mapLimit, HttpError } from '../lib/http.mjs';
+import { mapLimit } from '../lib/http.mjs';
 import { loadGazetteer, matchPlaces, centroidOf } from '../lib/places.mjs';
 
 const DEFAULT_GAZETTEER = loadGazetteer();
@@ -8,12 +8,14 @@ const DEFAULT_GAZETTEER = loadGazetteer();
 /**
  * NDMA SACHET publishes Common Alerting Protocol (CAP 1.2) alerts via RSS.
  * Each RSS item links to a CAP XML document. CAP documents are immutable per
- * identifier, so each one is fetched once and kept in state until it expires.
+ * identifier, so each one is read once and kept in state until it expires. One that cannot be
+ * fetched or parsed is retried on later runs: it may be a warning behind a bad server page.
  */
 
 const MAX_NEW_CAP_PER_RUN = 40;
 const MAX_ITEMS_PER_FEED = 200;
 const SEEN_LINK_TTL_MS = 7 * 24 * 3600 * 1000;
+const CAP_RETRY_MS = 24 * 3600 * 1000;
 
 const KIND_PATTERNS = [
   ['dam', /\b(dams?|reservoirs?|spillways?|shutters?|sluices?|crest gates?|surplus (water|discharge)|water release|releas(e|ed|ing) of water|outflow)\b/i],
@@ -24,12 +26,6 @@ const KIND_PATTERNS = [
   ['thunderstorm', /\b(thunderstorms?|lightning|squall)\b/i],
   ['tsunami', /\btsunami\b/i]
 ];
-
-function isTransient(err) {
-  if (!(err instanceof HttpError)) return false;
-  if (/allowlist|non-https|invalid URL|too large/.test(err.message)) return false;
-  return err.status === undefined || err.status === 429 || err.status >= 500;
-}
 
 export function classifyKinds(text) {
   const kinds = KIND_PATTERNS.filter(([, re]) => re.test(text)).map(([k]) => k);
@@ -159,11 +155,12 @@ export function parseCap(xml, gazetteer = DEFAULT_GAZETTEER) {
 /**
  * Refreshes the set of active SACHET alerts.
  *   prev:      { [identifier]: alert } carried over from the last run.
- *   seenLinks: { [capUrl]: epochMs } of CAP documents already fetched, including
+ *   seenLinks: { [capUrl]: epochMs } of CAP documents already read, including
  *              ones rejected as tests or expired, so nothing is downloaded twice.
- * Returns { active, seenLinks, fetched, errors, feedsOk }.
+ *   failedLinks: { [capUrl]: { since, lastTry, error } } of documents still being retried.
+ * Returns { active, seenLinks, failedLinks, failing, gaveUp, fetched, errors, feedsOk }.
  */
-export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, now = Date.now(), log = () => {} }) {
+export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, failedLinks = {}, now = Date.now(), log = () => {} }) {
   const active = {};
   for (const [id, a] of Object.entries(prev)) {
     if (!a.expires || Date.parse(a.expires) > now) active[id] = a;
@@ -173,6 +170,7 @@ export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, now 
     if (now - ts < SEEN_LINK_TTL_MS) seen[link] = ts;
   }
   for (const a of Object.values(active)) seen[a.link] = seen[a.link] || now;
+  const failed = { ...failedLinks };
 
   const feedResults = await mapLimit(feeds, 3, (url) => http.getText(url, { conditional: true }));
   const errors = [];
@@ -201,8 +199,11 @@ export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, now 
     }
   });
 
-  const fresh = [...new Map(items.filter((i) => !Object.hasOwn(seen, i.link)).map((i) => [i.link, i])).values()]
-    .slice(0, MAX_NEW_CAP_PER_RUN);
+  /* Retries come from state, not the feed (it may be unchanged, or have dropped the item), and
+     go after the untried documents so they cannot crowd those out. */
+  const untried = new Set(items.map((i) => i.link).filter((l) => !Object.hasOwn(seen, l) && !Object.hasOwn(failed, l)));
+  const retries = Object.keys(failed).sort((a, b) => failed[a].lastTry - failed[b].lastTry);
+  const fresh = [...untried, ...retries].slice(0, MAX_NEW_CAP_PER_RUN).map((link) => ({ link }));
   const capResults = await mapLimit(fresh, 4, async (item) => {
     const { text } = await http.getText(item.link);
     return { ...parseCap(text), link: item.link };
@@ -210,14 +211,25 @@ export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, now 
 
   let fetched = 0;
   const superseded = new Set();
+  const gaveUp = [];
   capResults.forEach((r, i) => {
+    const { link } = fresh[i];
     if (!r.ok) {
-      errors.push(`CAP ${fresh[i].link}: ${r.error.message}`);
-      /* Retry only transient failures; a hostile, malformed or blocked document is remembered and skipped. */
-      if (!isTransient(r.error)) seen[fresh[i].link] = now;
+      const since = failed[link]?.since ?? now;
+      const error = String(r.error.message).slice(0, 200);
+      if (now - since < CAP_RETRY_MS) {
+        failed[link] = { since, lastTry: now, error };
+        errors.push(`CAP ${link}: ${error}`);
+      } else {
+        delete failed[link];
+        seen[link] = now;
+        gaveUp.push({ link, error });
+        log(`sachet: gave up on ${link} after 24 h: ${error}`);
+      }
       return;
     }
-    seen[fresh[i].link] = now;
+    delete failed[link];
+    seen[link] = now;
     const a = r.value;
     if (a.status !== 'Actual') return;
     if (a.expires && Date.parse(a.expires) <= now) return;
@@ -235,6 +247,10 @@ export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, now 
 
   for (const id of superseded) delete active[id];
 
-  log(`sachet: ${feedsOk}/${feeds.length} feeds ok (${unchanged} unchanged), ${fresh.length} new items, ${fetched} CAP alerts accepted, ${Object.keys(active).length} active`);
-  return { active, seenLinks: seen, fetched, errors, feedsOk };
+  /* First, so the short warning list in latest.json keeps them. */
+  errors.unshift(...gaveUp.map((g) => `gave up on CAP ${g.link}: ${g.error}`));
+  const failing = Object.keys(failed).length;
+
+  log(`sachet: ${feedsOk}/${feeds.length} feeds ok (${unchanged} unchanged), ${fresh.length} new items, ${fetched} CAP alerts accepted, ${Object.keys(active).length} active, ${failing} unreadable`);
+  return { active, seenLinks: seen, failedLinks: failed, failing, gaveUp, fetched, errors, feedsOk };
 }
