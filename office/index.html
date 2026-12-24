@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSI agent office</title>
+<meta name="claude:search" content="A live, Sims-style 3D office where the OSI monitor's AI review agents work as little people: they sit at team desks, walk to the meeting table to debate and vote, grab coffee and chat when idle. Floating diamonds show each person's status, an ops panel shows findings, fixes and the ledger, and a wall screen shows the agreed build order. Also: agent war room, virtual office, team dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fa,#0b1726);--panel:light-dark(#ffffffee,#13243aee);--solid:light-dark(#fff,#13243a);--ink:light-dark(#10223a,#e8eef5);--soft:light-dark(#5b6b7f,#9fb0c4);--line:light-dark(#dde5ee,#2a3f58);--sky:#4fb3e8;--accent:#ff7a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b1726;color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--solid);border-radius:999px;padding:6px 12px;min-height:36px}
+button:hover{border-color:var(--sky)}button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button[aria-pressed=true]{background:#10223a;color:#fff;border-color:#10223a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.top{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none;flex-wrap:wrap}
+.top>*{pointer-events:auto}
+.brand{background:#10223a;color:#fff;border-radius:14px;padding:8px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 18px #0004}
+.brand h1{font-size:19px;font-weight:600}
+.phase{background:var(--sky);color:#0b1726;border-radius:999px;padding:2px 10px;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.live{display:flex;align-items:center;gap:6px;font-size:12px;color:#c9d6e3}
+.live i{width:8px;height:8px;border-radius:50%;background:#2ecc71;animation:pulse 2s infinite}.live.off i{background:#9aa5b1;animation:none}
+@keyframes pulse{50%{opacity:.35}}
+.views{display:flex;gap:6px;overflow-x:auto;background:var(--panel);border-radius:14px;padding:6px;box-shadow:0 4px 18px #0003;scrollbar-width:none;max-width:100%}
+.views button{flex:none;border:0;background:transparent;font-size:13px;min-height:32px}
+.views button[aria-pressed=true]{background:#10223a;color:#fff}
+</style>
+<div id="stage"></div>
+<div class="top">
+  <div class="brand"><h1>OSI agent office</h1><span class="phase" id="phase">Connecting…</span><span class="live off" id="live"><i></i><span id="liveText">Waiting</span> · <span id="clock"></span></span></div>
+  <nav class="views" id="views" aria-label="Camera views"></nav>
+</div>
+
+<style>
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:auto;cursor:pointer;will-change:transform}
+.tag .card{background:#ffffffeb;color:#10223a;border-radius:10px;padding:3px 9px 3px 7px;box-shadow:0 2px 8px #10223a33;display:flex;gap:6px;align-items:center;white-space:nowrap;border-left:4px solid var(--team)}
+.tag b{font:600 13px Outfit,sans-serif}.tag em{font-style:normal;font-size:11px;color:#fff;border-radius:6px;padding:0 6px;background:var(--st)}
+.tag small{display:block;max-width:190px;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:#41546b;background:#ffffffd9;border-radius:6px;padding:1px 6px}
+.tag.far small,.tag.far em{display:none}.tag.sel .card{outline:3px solid var(--accent)}
+.tag .bubble{background:#fff;color:#10223a;border:2px solid var(--st);border-radius:14px;padding:5px 10px;font-size:12.5px;max-width:230px;white-space:normal;box-shadow:0 3px 12px #10223a33;position:relative;margin-bottom:4px;animation:pop .25s ease-out}
+.tag .bubble::after{content:"";position:absolute;left:50%;bottom:-8px;border:7px solid transparent;border-top-color:var(--st);transform:translateX(-50%)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.mode-off .tag{display:none}
+</style>
+<div id="labels"></div>
+
+<style>
+#ops{position:fixed;left:10px;top:118px;bottom:58px;width:300px;background:var(--panel);backdrop-filter:blur(6px);border-radius:16px;box-shadow:0 8px 28px #0004;padding:14px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+#ops.hide{display:none}
+#ops h2{font-size:17px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:light-dark(#f4f7fa,#0b1726);border-radius:12px;padding:8px 10px}
+.kpi span{display:block;font-size:11.5px;color:var(--soft)}.kpi b{font:600 22px Outfit,sans-serif}
+.kpi small{color:var(--soft);font-size:12px}
+.sev{display:grid;gap:4px}.sev div{display:grid;grid-template-columns:62px 1fr 24px;gap:6px;align-items:center;font-size:12px}
+.sev i{display:block;height:9px;border-radius:5px;background:var(--c);width:var(--w);min-width:2px}
+.teams div{display:grid;grid-template-columns:78px 1fr;gap:6px;align-items:center;font-size:12px;margin:3px 0}
+.stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line)}.stack i{display:block;height:100%}
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.feed li{font-size:12.5px;display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start}
+.feed li i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:600 11px Outfit;color:#fff;margin-top:1px}
+.feed time{display:block;color:var(--soft);font-size:11px}
+.feed li.new{animation:flash 2s}@keyframes flash{0%{background:#ff7a1a33}}
+</style>
+<aside id="ops" aria-label="Ops panel">
+  <h2>Ops panel</h2>
+  <div class="kpis" id="kpis"></div>
+  <section><h3 style="font-size:14px;margin-bottom:6px">Findings by severity</h3><div class="sev" id="sev"></div></section>
+  <section><h3 style="font-size:14px;margin-bottom:6px">Teams right now</h3><div class="teams" id="teamBars"></div></section>
+  <section><h3 style="font-size:14px;margin-bottom:6px">Happening now</h3><ul class="feed" id="feed"></ul></section>
+</aside>
+
+<style>
+.dock{position:fixed;left:10px;right:10px;bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
+.dock>*{pointer-events:auto}
+.dock .grp{display:flex;gap:4px;background:var(--panel);border-radius:14px;padding:5px;box-shadow:0 4px 18px #0003}
+.dock .grp button{border:0;background:transparent;font-size:13px}
+.dock .grp button:hover{background:light-dark(#eef3f8,#1d3350)}
+.dock .grp button[aria-pressed=true]{background:#10223a;color:#fff}
+.ticker{flex:1;min-width:200px;background:#10223aee;color:#e8eef5;border-radius:14px;padding:8px 12px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticker b{color:var(--sky);margin-inline-end:8px}
+#toast{position:fixed;top:120px;left:50%;transform:translateX(-50%);background:#10223a;color:#fff;border-radius:12px;padding:8px 14px;font-size:13px;box-shadow:0 8px 24px #0005;display:none;max-width:min(520px,90vw);border-left:5px solid var(--sky)}
+#toast.show{display:block;animation:pop .3s ease-out}
+#panel{position:fixed;right:10px;top:118px;width:min(340px,calc(100% - 20px));max-height:calc(100% - 180px);overflow:auto;background:var(--solid);border-radius:16px;box-shadow:0 10px 30px #0005;padding:16px;display:none}
+#panel.open{display:block}
+#panel h2{font-size:24px}#panel .role{color:var(--soft);margin:2px 0 10px}
+#panel .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:600;font-size:12.5px;color:#fff}
+#panel dt{font-weight:600;font-size:12px;color:var(--soft);margin-top:10px}#panel dd{margin:2px 0 0}
+#panel .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+#panel .x{position:absolute;top:10px;right:10px}
+#panel ol,#panel ul{padding-inline-start:18px;margin:6px 0}#panel li{margin:3px 0}
+#panel time{color:var(--soft);font-size:11px;margin-inline-end:6px}
+.load{position:fixed;inset:0;display:grid;place-items:center;background:#0b1726;color:#fff;font:600 18px Outfit,sans-serif;z-index:5}
+.load div{width:min(320px,70vw)}.load p{margin:0 0 10px}.load i{display:block;height:8px;border-radius:4px;background:var(--sky);width:0;transition:width .2s}
+.sample{position:fixed;right:10px;top:72px;background:#ff7a1a;color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600}
+@media(max-width:760px){#ops{top:auto;bottom:62px;height:42%;width:auto;right:10px}#panel{top:auto;bottom:62px;max-height:50%}.phase{max-width:40vw}}
+</style>
+<div class="dock">
+  <div class="grp"><button id="opsBtn" aria-pressed="true">Ops panel</button><button id="labelsBtn">Labels: auto</button><button id="timeBtn">Time: auto</button></div>
+  <div class="grp"><button id="rotL" aria-label="Rotate left">Rotate ⟲</button><button id="rotR" aria-label="Rotate right">⟳</button><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="tour" aria-pressed="false">Tour</button></div>
+  <div class="ticker" id="ticker"><b id="tickTime">Live</b><span id="tickText">Minutes appear here as the agents work.</span></div>
+</div>
+<div id="toast" role="status"></div>
+<aside id="panel" aria-live="polite"><button class="x" id="close">Close</button><div id="panelBody"></div></aside>
+<div class="sample" id="sample" hidden>Sample activity: sign in to see the live office</div>
+<style>
+#login{position:fixed;right:10px;top:110px;width:min(320px,calc(100% - 20px));background:var(--solid);border-radius:16px;box-shadow:0 10px 30px #0005;padding:16px;display:none}
+#login.open{display:block}#login h2{font-size:20px;margin-bottom:6px}#login p{margin:0 0 10px;color:var(--soft)}
+#login form{display:flex;gap:8px;flex-wrap:wrap}#login input{flex:1;min-width:180px;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit}
+#login output{display:block;margin-top:8px;font-size:13px}
+</style>
+<section id="login" aria-label="Sign in"><h2>Sign in</h2><p>The live office is private. Get a sign-in link by email.</p><form id="loginForm"><input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com"><button>Send link</button></form><output id="loginMsg"></output></section>
+<div class="load" id="load"><div><p id="loadText">Building the office…</p><i id="loadBar"></i></div></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm';
+
+/* Live data: Supabase, readable only by the signed-in owner (row-level security). The publishable key
+   is public by design; without a session it can read nothing. */
+const SUPABASE_URL = 'https://dyklaljuissqkduwhksf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_gDMzbxZpy7EpORpRmDYtsA_9dGA58Za';
+
+/* ================= cast, teams, statuses ================= */
+const TEAMS = {
+  alerts:    { label: 'Alerts',    color: '#f28c28', at: [-8.6, -4.2] },
+  security:  { label: 'Security',  color: '#d64045', at: [9.2, -4.6] },
+  platform:  { label: 'Platform',  color: '#8a6bd1', at: [-8.6, 3.4] },
+  dashboard: { label: 'Dashboard', color: '#2f9fd8', at: [8.6, 3.4] },
+  lead:      { label: 'Lead',      color: '#e0a800', at: [0, 4.4] }
+};
+/* Models are Kenney's CC0 Mini Characters; head and body come from different models for variety. */
+const CAST = [
+  { id: 'al1', name: 'Lawrence', role: 'Data sources', team: 'alerts', body: 'mini_male_f', head: 'mini_male_b' },
+  { id: 'al2', name: 'Uppiliappan', role: 'Alert rules', team: 'alerts', body: 'mini_male_a', head: 'mini_male_e' },
+  { id: 'alc', name: 'Jose', role: 'Checker', team: 'alerts', body: 'mini_male_c', head: 'mini_male_b' },
+  { id: 'sc1', name: 'Amar', role: 'Security scanner', team: 'security', body: 'mini_male_a', head: 'mini_male_a' },
+  { id: 'sc2', name: 'Tina', role: 'Security fixer', team: 'security', body: 'mini_female_d', head: 'mini_female_d' },
+  { id: 'pf1', name: 'Bejoy', role: 'Reliability', team: 'platform', body: 'mini_male_c', head: 'mini_male_c' },
+  { id: 'pf2', name: 'Anbu', role: 'AI agents', team: 'platform', body: 'mini_male_d', head: 'mini_male_a' },
+  { id: 'db1', name: 'Gayathri', role: 'Design and mobile', team: 'dashboard', body: 'mini_female_f', head: 'mini_female_f' },
+  { id: 'db2', name: 'Sandhanam', role: 'Performance', team: 'dashboard', body: 'mini_male_b', head: 'mini_male_b' },
+  { id: 'ld1', name: 'Prabhanjan', role: 'Product lead', team: 'lead', body: 'mini_male_f', head: 'mini_male_f' },
+  { id: 'ld2', name: 'Rolex', role: 'Critic', team: 'lead', body: 'mini_male_d', head: 'mini_male_d' },
+  { id: 'chair', name: 'Vikram', role: 'Orchestrator', team: 'lead', body: 'mini_male_e', head: 'mini_male_e', roams: true }
+];
+const STATUS = {
+  working:  { label: 'Working',  color: '#2f8fd0' },
+  debating: { label: 'Debating', color: '#ff7a1a' },
+  voting:   { label: 'Voting',   color: '#d9a400' },
+  reported: { label: 'Reported', color: '#2e9e6a' },
+  waiting:  { label: 'Idle',     color: '#8b97a5' }
+};
+const SEV = [['critical', '#8e1b2b'], ['high', '#d64045'], ['medium', '#ff7a1a'], ['low', '#8b97a5']];
+const SAMPLE = {
+  agents: {
+    sc1: { status: 'reported', doing: 'Scan done', finding: 'No leaked secrets, no breach signs.', say: 'All branches clean.' },
+    sc2: { status: 'working', doing: 'Checking every redirect hop', say: 'Last fix: redirects stay on allowed hosts.' },
+    al1: { status: 'debating', doing: 'SACHET CAP stage health', say: 'Zero accepted is normal when alerts expire.' },
+    ld2: { status: 'debating', doing: 'Arguing against the top four', say: 'Prove the outbox beats the publish fix.' },
+    al2: { status: 'voting', doing: 'Spending 10 points' },
+    db2: { status: 'working', doing: 'Tracing tag picking at TN zoom', say: '12 to 32 ms, five times a second.' },
+    chair: { status: 'working', doing: 'Running the pipeline', say: 'Security wakes on every run.' }
+  },
+  stats: { findings: { critical: 0, high: 0, medium: 1, low: 4 }, fixes: { merged: 4, total: 4 }, ledger: { open: 25, fixed: 0 }, tests: '80/80' }
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const ago = (iso) => {
+  const s = (Date.now() - Date.parse(iso)) / 1000;
+  if (!Number.isFinite(s)) return '';
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  return `${Math.round(s / 86400)} d ago`;
+};
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+const state = {};
+let stats = {};
+let board = [];
+let minutes = [];
+let selected = null;
+let follow = false;
+let labelMode = 'auto';
+let timeMode = 'auto';
+
+/* ================= renderer, scene, camera ================= */
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: window.devicePixelRatio < 1.5, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 200);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minPolarAngle = 0.42;
+controls.maxPolarAngle = 1.12;
+controls.minDistance = 8;
+controls.maxDistance = 48;
+controls.screenSpacePanning = false;
+controls.autoRotateSpeed = 0.6;
+controls.target.set(0, 0, 0);
+camera.position.set(0, 26, 24);
+
+const hemi = new THREE.HemisphereLight('#ffffff', '#b9a68e', 1.5);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight('#fff1d6', 2.4);
+sun.position.set(-16, 26, 12);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 13, bottom: -13, near: 2, far: 70 });
+sun.shadow.bias = -0.0006;
+sun.shadow.normalBias = 0.02;
+scene.add(sun);
+const lampLights = [[-8.6, -4.2], [8.6, 3.4], [0, -3.6], [-8.6, 3.4], [9.2, -4.6]].map(([x, z]) => {
+  const l = new THREE.PointLight('#ffd9a0', 0, 9, 1.6);
+  l.position.set(x, 3.0, z);
+  scene.add(l);
+  return l;
+});
+
+/* ================= helpers ================= */
+const mats = new Map();
+const mat = (color, extra = {}) => {
+  const key = color + JSON.stringify(extra);
+  if (!mats.has(key)) mats.set(key, new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...extra }));
+  return mats.get(key);
+};
+const BOX = new THREE.BoxGeometry(1, 1, 1);
+function box(w, h, d, material, x, y, z, parent = scene) {
+  const m = new THREE.Mesh(BOX, typeof material === 'string' ? mat(material) : material);
+  m.scale.set(w, h, d);
+  m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const texture = new THREE.CanvasTexture(c);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  const redraw = (...a) => { draw(c.getContext('2d'), c, ...a); texture.needsUpdate = true; };
+  redraw();
+  return { texture, redraw };
+}
+function wrap(ctx, text, maxW, maxLines) {
+  const out = [];
+  let line = '';
+  for (const word of String(text || '').split(/\s+/)) {
+    const next = line ? `${line} ${word}` : word;
+    if (ctx.measureText(next).width > maxW && line) {
+      out.push(line);
+      line = word;
+      if (out.length === maxLines) return out.map((l, i) => (i === maxLines - 1 ? `${l}…` : l));
+    } else line = next;
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+/* ================= loading ================= */
+const manager = new THREE.LoadingManager();
+manager.onProgress = (_url, done, total) => {
+  $('loadBar').style.width = `${Math.round((done / total) * 100)}%`;
+  $('loadText').textContent = `Building the office… ${done} of ${total} models`;
+};
+const loader = new GLTFLoader(manager);
+const gltfCache = new Map();
+const gltf = (name) => {
+  if (!gltfCache.has(name)) gltfCache.set(name, loader.loadAsync(`assets/${name}.glb`));
+  return gltfCache.get(name);
+};
+/* Kenney furniture has its origin at a corner; centre it on the floor so rotation is about its middle. */
+const S = 2.2;
+async function prop(name, x, z, rot = 0, scale = S, y = 0) {
+  const g = await gltf(name);
+  const inner = g.scene.clone(true);
+  const bb = new THREE.Box3().setFromObject(inner);
+  inner.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
+  inner.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  const holder = new THREE.Group();
+  holder.add(inner);
+  if (Array.isArray(scale)) holder.scale.set(...scale);
+  else holder.scale.setScalar(scale);
+  holder.position.set(x, y, z);
+  holder.rotation.y = rot;
+  scene.add(holder);
+  return holder;
+}
+
+/* ================= navigation grid (A*) ================= */
+const NAV = { x0: -14, z0: -10, cell: 0.4, w: 70, h: 50 };
+NAV.blocked = new Uint8Array(NAV.w * NAV.h);
+const cellOf = (x, z) => [Math.floor((x - NAV.x0) / NAV.cell), Math.floor((z - NAV.z0) / NAV.cell)];
+const centreOf = (i, j) => [NAV.x0 + (i + 0.5) * NAV.cell, NAV.z0 + (j + 0.5) * NAV.cell];
+const inside = (i, j) => i >= 0 && j >= 0 && i < NAV.w && j < NAV.h;
+function block(cx, cz, w, d, pad = 0.15) {
+  const [i0, j0] = cellOf(cx - w / 2 - pad, cz - d / 2 - pad);
+  const [i1, j1] = cellOf(cx + w / 2 + pad, cz + d / 2 + pad);
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) if (inside(i, j)) NAV.blocked[j * NAV.w + i] = 1;
+}
+const free = (i, j) => inside(i, j) && !NAV.blocked[j * NAV.w + i];
+function lineFree(a, b) {
+  const steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (NAV.cell / 2));
+  for (let s = 1; s < steps; s++) {
+    const [i, j] = cellOf(a[0] + ((b[0] - a[0]) * s) / steps, a[1] + ((b[1] - a[1]) * s) / steps);
+    if (!free(i, j)) return false;
+  }
+  return true;
+}
+function nearestFree(i, j) {
+  for (let r = 0; r < 8; r++) for (let di = -r; di <= r; di++) for (let dj = -r; dj <= r; dj++) if (free(i + di, j + dj)) return [i + di, j + dj];
+  return [i, j];
+}
+function findPath(from, to) {
+  const [si, sj] = nearestFree(...cellOf(...from));
+  const [ti, tj] = nearestFree(...cellOf(...to));
+  const N = NAV.w * NAV.h;
+  const g = new Float32Array(N).fill(Infinity);
+  const came = new Int32Array(N).fill(-1);
+  const open = [[0, si, sj]];
+  g[sj * NAV.w + si] = 0;
+  const h = (i, j) => { const dx = Math.abs(i - ti); const dz = Math.abs(j - tj); return dx + dz + (Math.SQRT2 - 2) * Math.min(dx, dz); };
+  let found = false;
+  while (open.length) {
+    let best = 0;
+    for (let k = 1; k < open.length; k++) if (open[k][0] < open[best][0]) best = k;
+    const [, i, j] = open.splice(best, 1)[0];
+    if (i === ti && j === tj) { found = true; break; }
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+      if (!di && !dj) continue;
+      const ni = i + di;
+      const nj = j + dj;
+      if (!free(ni, nj) || (di && dj && (!free(i + di, j) || !free(i, j + dj)))) continue;
+      const cost = g[j * NAV.w + i] + (di && dj ? Math.SQRT2 : 1);
+      const k = nj * NAV.w + ni;
+      if (cost < g[k]) {
+        g[k] = cost;
+        came[k] = j * NAV.w + i;
+        open.push([cost + h(ni, nj), ni, nj]);
+      }
+    }
+  }
+  if (!found) return [to];
+  const cells = [];
+  for (let k = tj * NAV.w + ti; k !== -1; k = came[k]) cells.push(centreOf(k % NAV.w, Math.floor(k / NAV.w)));
+  cells.reverse();
+  /* String-pull: keep only the corners that line of sight needs. */
+  const pts = [from];
+  let anchor = from;
+  for (let k = 1; k < cells.length; k++) {
+    if (!lineFree(anchor, cells[k])) {
+      anchor = cells[k - 1];
+      pts.push(anchor);
+    }
+  }
+  pts.push(to);
+  return pts.slice(1);
+}
+
+/* ================= the room ================= */
+const ROOM = { x0: -14, x1: 14, z0: -10, z1: 10, h: 3.4 };
+const floorTex = canvasTex(512, 512, (ctx) => {
+  for (let i = 0; i < 8; i++) for (let j = -1; j < 4; j++) {
+    const v = 176 + ((i * 37 + j * 53 + 99) % 26);
+    ctx.fillStyle = `rgb(${v + 22},${v - 10},${v - 52})`;
+    ctx.fillRect(j * 128 + (i % 2) * 64, i * 64, 128, 64);
+    ctx.strokeStyle = '#00000020';
+    ctx.strokeRect(j * 128 + (i % 2) * 64 + 0.5, i * 64 + 0.5, 128, 64);
+  }
+}).texture;
+floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
+floorTex.repeat.set(7, 5);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(28, 20), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.75 }));
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), mat('#9fb59a'));
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.03;
+ground.receiveShadow = true;
+scene.add(ground);
+
+/* Walls fold down (Sims style) when they stand between the camera and the room. */
+const walls = [];
+function wall(x, z, w, d, normal) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  const m = box(w, ROOM.h, d, '#eef0f2', 0, ROOM.h / 2, 0, g);
+  const trim = box(w + 0.02, 0.18, d + 0.02, '#c9b79c', 0, 0.09, 0, g);
+  scene.add(g);
+  walls.push({ g, m, trim, normal: new THREE.Vector3(...normal), low: false, extra: [] });
+  return walls.at(-1);
+}
+const wBack = wall(0, ROOM.z0 - 0.1, 28.4, 0.2, [0, 0, -1]);
+const wFront = wall(0, ROOM.z1 + 0.1, 28.4, 0.2, [0, 0, 1]);
+const wLeft = wall(ROOM.x0 - 0.1, 0, 0.2, 20, [-1, 0, 0]);
+const wRight = wall(ROOM.x1 + 0.1, 0, 0.2, 20, [1, 0, 0]);
+for (let i = 0; i < 70; i++) { NAV.blocked[i] = 1; NAV.blocked[(NAV.h - 1) * NAV.w + i] = 1; }
+for (let j = 0; j < 50; j++) { NAV.blocked[j * NAV.w] = 1; NAV.blocked[j * NAV.w + NAV.w - 1] = 1; }
+
+/* Windows on the left wall, with a sky that follows the time of day. */
+const skyTex = canvasTex(1024, 256, (ctx, c, night = false) => {
+  const g = ctx.createLinearGradient(0, 0, 0, c.height);
+  g.addColorStop(0, night ? '#0a1530' : '#7cc4ef');
+  g.addColorStop(1, night ? '#24305a' : '#ffe2b8');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, c.width, c.height);
+  if (night) for (let i = 0; i < 60; i++) { ctx.fillStyle = '#ffffffaa'; ctx.fillRect((i * 173) % c.width, (i * 97) % 120, 2, 2); }
+  for (let x = 0; x < c.width; x += 30) {
+    const h = 50 + ((x * 7919) % 110);
+    ctx.fillStyle = night ? '#1b2440' : '#6f8aa3';
+    ctx.fillRect(x, c.height - h, 26, h);
+    if (night) for (let y = c.height - h + 8; y < c.height - 10; y += 14) for (let wx = x + 4; wx < x + 22; wx += 8) if ((wx * y) % 7 < 3) { ctx.fillStyle = '#ffd37a'; ctx.fillRect(wx, y, 4, 6); }
+  }
+});
+const windowPane = new THREE.Mesh(new THREE.PlaneGeometry(17, 1.7), new THREE.MeshBasicMaterial({ map: skyTex.texture, toneMapped: false }));
+windowPane.rotation.y = Math.PI / 2;
+windowPane.position.set(ROOM.x0 + 0.005, 1.85, 0);
+wLeft.g.parent.add(windowPane);
+wLeft.extra.push(windowPane);
+const mullions = [];
+for (let z = -8.5; z <= 8.5; z += 1.7) mullions.push(box(0.06, 1.75, 0.08, '#c8d0d8', ROOM.x0 + 0.03, 1.85, z));
+wLeft.extra.push(...mullions);
+
+/* Wall screen with rotating pages. */
+const SCREEN_PAGES = ['build', 'security', 'teams'];
+let screenPage = 0;
+const screenTex = canvasTex(1280, 640, (ctx, c) => {
+  ctx.fillStyle = '#0b1726';
+  ctx.fillRect(0, 0, c.width, c.height);
+  const page = SCREEN_PAGES[screenPage];
+  ctx.fillStyle = '#4fb3e8';
+  ctx.font = '600 46px Outfit, sans-serif';
+  ctx.fillText({ build: 'Agreed build order', security: 'Security', teams: 'Who is doing what' }[page], 48, 76);
+  ctx.fillStyle = '#9fb0c4';
+  ctx.font = '26px Inter, sans-serif';
+  ctx.fillText($('phase').textContent.slice(0, 80), 48, 118);
+  SCREEN_PAGES.forEach((_, i) => { ctx.fillStyle = i === screenPage ? '#4fb3e8' : '#2a3f58'; ctx.beginPath(); ctx.arc(c.width - 120 + i * 30, 66, 9, 0, 7); ctx.fill(); });
+  if (page === 'build') {
+    const list = board.filter((b) => b.state === 'agreed').sort((a, b) => (a.rank || 99) - (b.rank || 99));
+    list.slice(0, 8).forEach((it, i) => {
+      const y = 182 + i * 56;
+      ctx.fillStyle = i === 0 ? '#ff7a1a' : '#4fb3e8';
+      ctx.font = '600 32px Outfit, sans-serif';
+      ctx.fillText(String(i + 1), 52, y);
+      ctx.fillStyle = '#e8eef5';
+      ctx.font = '28px Inter, sans-serif';
+      ctx.fillText(wrap(ctx, it.text, 1110, 1)[0] || '', 104, y);
+    });
+    if (!list.length) { ctx.fillStyle = '#9fb0c4'; ctx.fillText('Nothing agreed yet.', 52, 190); }
+  } else if (page === 'security') {
+    const f = stats.findings || {};
+    ctx.font = '28px Inter, sans-serif';
+    SEV.forEach(([k, col], i) => {
+      const y = 190 + i * 64;
+      ctx.fillStyle = '#e8eef5';
+      ctx.fillText(k[0].toUpperCase() + k.slice(1), 52, y);
+      ctx.fillStyle = col;
+      ctx.fillRect(260, y - 28, Math.max(6, (f[k] || 0) * 90), 34);
+      ctx.fillStyle = '#e8eef5';
+      ctx.fillText(String(f[k] || 0), 280 + Math.max(6, (f[k] || 0) * 90), y);
+    });
+    ctx.fillStyle = '#2ecc71';
+    ctx.font = '600 34px Outfit, sans-serif';
+    ctx.fillText(`Fixes merged: ${stats.fixes?.merged ?? 0} of ${stats.fixes?.total ?? 0}   Tests: ${stats.tests || '—'}`, 52, 500);
+    ctx.fillStyle = '#9fb0c4';
+    ctx.font = '26px Inter, sans-serif';
+    ctx.fillText(stats.breach || 'Breach check: no sign of compromise.', 52, 556);
+  } else {
+    Object.entries(TEAMS).forEach(([tid, t], i) => {
+      const y = 186 + i * 82;
+      ctx.fillStyle = t.color;
+      ctx.font = '600 30px Outfit, sans-serif';
+      ctx.fillText(t.label, 52, y);
+      ctx.font = '24px Inter, sans-serif';
+      ctx.fillStyle = '#e8eef5';
+      const line = CAST.filter((a) => a.team === tid).map((a) => `${a.name}: ${(STATUS[state[a.id]?.status] || STATUS.waiting).label}`).join('   ');
+      ctx.fillText(wrap(ctx, line, 1000, 1)[0] || '', 240, y);
+    });
+  }
+});
+wBack.extra.push(box(7.3, 3.2, 0.12, '#1d2733', 0, 1.95, ROOM.z0 + 0.08));
+const screen = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.95), new THREE.MeshBasicMaterial({ map: screenTex.texture, toneMapped: false }));
+screen.position.set(0, 1.95, ROOM.z0 + 0.15);
+screen.userData.pick = { kind: 'screen' };
+scene.add(screen);
+wBack.extra.push(screen);
+
+/* Wall clock showing the viewer's time. */
+const clockTex = canvasTex(256, 256, (ctx, c) => {
+  const d = new Date();
+  ctx.clearRect(0, 0, 256, 256);
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(128, 128, 120, 0, 7); ctx.fill();
+  ctx.lineWidth = 10; ctx.strokeStyle = '#10223a'; ctx.stroke();
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; ctx.fillStyle = '#10223a'; ctx.fillRect(128 + Math.sin(a) * 95 - 4, 128 - Math.cos(a) * 95 - 4, 8, 8); }
+  const hand = (a, l, w) => { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(128, 128); ctx.lineTo(128 + Math.sin(a) * l, 128 - Math.cos(a) * l); ctx.stroke(); };
+  ctx.lineCap = 'round';
+  hand(((d.getHours() % 12) + d.getMinutes() / 60) / 12 * Math.PI * 2, 55, 12);
+  ctx.strokeStyle = '#ff7a1a';
+  hand(d.getMinutes() / 60 * Math.PI * 2, 85, 7);
+});
+const wallClock = new THREE.Mesh(new THREE.CircleGeometry(0.42, 32), new THREE.MeshBasicMaterial({ map: clockTex.texture, transparent: true }));
+wallClock.position.set(5.2, 2.6, ROOM.z0 + 0.13);
+scene.add(wallClock);
+wBack.extra.push(wallClock);
+
+/* Pipeline whiteboard on the back wall. */
+const wbTex = canvasTex(1024, 512, (ctx, c) => {
+  ctx.fillStyle = '#fbfbf8'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = '#10223a'; ctx.font = '600 44px Outfit, sans-serif'; ctx.fillText('How a review runs', 40, 66);
+  ['Wake teams whose files changed', 'Evidence pack (script)', 'Five findings each, max', 'Check citations (script)', 'Debate only if contested', 'Vote: 10 points, 4 slots', 'Critic, then lead decides', 'Ledger: did the fix work?']
+    .forEach((s, i) => { ctx.fillStyle = ['#2f8fd0', '#ff7a1a', '#2e9e6a', '#d64045'][i % 4]; ctx.font = '30px Inter, sans-serif'; ctx.fillText(`${i + 1}. ${s}`, 48, 126 + i * 46); });
+}).texture;
+const wb = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.8), new THREE.MeshBasicMaterial({ map: wbTex }));
+wb.position.set(-7.2, 1.9, ROOM.z0 + 0.13);
+wb.userData.pick = { kind: 'whiteboard' };
+scene.add(wb);
+wBack.extra.push(wb);
+
+/* Evidence desk: the server rack where scripts run. */
+const rack = new THREE.Group();
+rack.position.set(-12.9, 0, -8.9);
+box(1.0, 2.2, 1.0, '#1f2833', 0, 1.1, 0, rack);
+const leds = [];
+for (let i = 0; i < 15; i++) {
+  const led = new THREE.Mesh(BOX, new THREE.MeshStandardMaterial({ color: '#2ecc71', emissive: '#2ecc71', emissiveIntensity: 1 }));
+  led.scale.set(0.09, 0.05, 0.02);
+  led.position.set(-0.3 + (i % 5) * 0.15, 0.45 + Math.floor(i / 5) * 0.6, 0.51);
+  rack.add(led);
+  leds.push(led);
+}
+const rackHit = new THREE.Mesh(BOX, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+rackHit.scale.set(1.2, 2.4, 1.2);
+rackHit.position.y = 1.2;
+rackHit.userData.pick = { kind: 'rack' };
+rack.add(rackHit);
+scene.add(rack);
+block(-12.9, -8.9, 1.0, 1.0);
+
+/* Security's glass room, with a door gap. */
+const glass = new THREE.MeshStandardMaterial({ color: '#cfeaf7', transparent: true, opacity: 0.35, roughness: 0.05, depthWrite: false });
+for (const [x, z, w, d] of [[4.4, -5.3, 0.06, 9.4], [9.8, -0.6, 8.4, 0.06]]) {
+  /* Half-height: a wooden base with glass above, so it reads as a wall without hiding the room. */
+  box(Math.max(w, 0.12), 0.55, Math.max(d, 0.12), '#b9a58a', x, 0.275, z);
+  const p = new THREE.Mesh(BOX, glass);
+  p.scale.set(Math.max(w, 0.04), 0.75, Math.max(d, 0.04));
+  p.position.set(x, 0.55 + 0.375, z);
+  scene.add(p);
+  box(Math.max(w, 0.1), 0.05, Math.max(d, 0.1), '#8d7a62', x, 1.32, z);
+  block(x, z, w, d, 0.1);
+}
+/* Door: clear the gap in the glass wall's nav block. */
+for (let x = 4.9; x <= 6.0; x += 0.2) { const [i, j] = cellOf(x, -0.6); for (let dj = -1; dj <= 1; dj++) if (inside(i, j + dj)) NAV.blocked[(j + dj) * NAV.w + i] = 0; }
+
+/* ================= furniture, pods, places ================= */
+const seats = {};
+const monitors = {};
+const POIS = [];
+const rugs = {};
+async function buildOffice() {
+  const jobs = [];
+  for (const [team, t] of Object.entries(TEAMS)) {
+    const members = CAST.filter((a) => a.team === team && !a.roams);
+    const cols = Math.ceil(members.length / 2);
+    const rugW = cols * 2.1 + 1.4;
+    const rugTex = canvasTex(256, 256, (ctx) => {
+      ctx.fillStyle = t.color; ctx.fillRect(0, 0, 256, 256);
+      ctx.globalAlpha = 0.55; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 256, 256);
+      ctx.globalAlpha = 1; ctx.strokeStyle = t.color; ctx.lineWidth = 14; ctx.strokeRect(7, 7, 242, 242);
+      ctx.globalAlpha = 0.08; ctx.fillStyle = '#000';
+      for (let i = 0; i < 256; i += 8) ctx.fillRect(i, 0, 2, 256);
+    }).texture;
+    const rug = new THREE.Mesh(new THREE.BoxGeometry(rugW, 0.02, 4.6), new THREE.MeshStandardMaterial({ map: rugTex, roughness: 1 }));
+    rug.position.set(t.at[0], 0.011, t.at[1]);
+    rug.receiveShadow = true;
+    rug.userData.pick = { kind: 'team', team };
+    scene.add(rug);
+    rugs[team] = rug;
+    members.forEach((a, k) => {
+      const col = Math.floor(k / 2);
+      const side = k % 2 ? 1 : -1;
+      const x = t.at[0] + (col - (cols - 1) / 2) * 1.9;
+      const dz = t.at[1] + side * 0.45;
+      const face = side === 1 ? Math.PI : 0;
+      jobs.push(prop('desk', x, dz, side === 1 ? 0 : Math.PI));
+      block(x, dz, 1.62, 0.88, 0.05);
+      jobs.push(prop('computerScreen', x, t.at[1] + side * 0.2, face + Math.PI, S, 0.845));
+      jobs.push(prop('computerKeyboard', x, t.at[1] + side * 0.66, face + Math.PI, S, 0.845));
+      /* Kenney's desk chair faces -z, people face +z: turn the chair to match. The person sits
+         a little forward of the chair's centre, on the seat rather than against the back. */
+      jobs.push(prop('chairDesk', x, t.at[1] + side * 1.28, face + Math.PI));
+      const seat = { x, z: t.at[1] + side * 1.08, rot: face };
+      seats[a.id] = { desk: seat };
+      /* Glowing screen face, drawn by the agent's state. */
+      const tex = canvasTex(256, 192, (ctx, c, d = {}, tick = 0) => {
+        const st = STATUS[d.status] || STATUS.waiting;
+        ctx.fillStyle = d.status === 'working' ? '#0f2236' : '#1a2430';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = t.color;
+        ctx.fillRect(0, 0, c.width, 28);
+        ctx.fillStyle = '#10223a';
+        ctx.font = '600 17px Outfit, sans-serif';
+        ctx.fillText(`${a.name} · ${st.label}`, 10, 20);
+        if (d.status === 'working') {
+          for (let i = 0; i < 9; i++) {
+            const w = 30 + ((i * 53 + tick * 17) % 150);
+            ctx.fillStyle = ['#4fb3e8', '#2ecc71', '#f2c14e', '#c9d6e3'][(i + tick) % 4];
+            ctx.fillRect(14 + (i % 3) * 12, 42 + i * 16, w, 7);
+          }
+        } else {
+          ctx.fillStyle = '#c9d6e3';
+          ctx.font = '15px Inter, sans-serif';
+          wrap(ctx, d.doing || 'Screen locked', 236, 6).forEach((l, i) => ctx.fillText(l, 10, 52 + i * 20));
+        }
+      });
+      const face2 = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.47), new THREE.MeshBasicMaterial({ map: tex.texture, toneMapped: false }));
+      face2.position.set(x, 0.845 + 0.39, t.at[1] + side * 0.2 + side * 0.105);
+      face2.rotation.y = face + Math.PI;
+      scene.add(face2);
+      monitors[a.id] = tex;
+    });
+  }
+  /* Meeting table: people stand around it to debate and vote. */
+  jobs.push(prop('table', 0, -3.6, 0, [5.0, 2.6, 4.6]));
+  block(0, -3.6, 4.3, 2.1, 0.1);
+  const table = new THREE.Mesh(BOX, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  table.scale.set(4.3, 1, 2.1);
+  table.position.set(0, 0.5, -3.6);
+  table.userData.pick = { kind: 'table' };
+  scene.add(table);
+  CAST.forEach((a, i) => {
+    const ang = (i / CAST.length) * Math.PI * 2 + 0.2;
+    const x = Math.cos(ang) * 3.0;
+    const z = -3.6 + Math.sin(ang) * 1.85;
+    (seats[a.id] ||= {}).table = { x, z, rot: Math.atan2(-x, -3.6 - z) };
+  });
+  /* Kitchen corner. */
+  for (let k = 0; k < 4; k++) jobs.push(prop('kitchenCabinet', -13.0 + k * 0.95, 9.35, Math.PI));
+  jobs.push(prop('kitchenFridgeBuiltIn', -9.2, 9.35, Math.PI));
+  jobs.push(prop('kitchenCoffeeMachine', -12.05, 9.4, Math.PI, S, 0.99));
+  block(-11.4, 9.35, 4.8, 1.0);
+  jobs.push(prop('tableRound', -11.2, 6.9, 0, 2.0));
+  block(-11.2, 6.9, 1.3, 1.3);
+  POIS.push({ id: 'coffee', x: -12.05, z: 8.35, rot: Math.PI, act: 'interact', label: 'getting coffee' });
+  POIS.push({ id: 'kitchen-table-a', x: -12.4, z: 6.9, rot: Math.PI / 2, act: 'chat', label: 'chatting in the kitchen' });
+  POIS.push({ id: 'kitchen-table-b', x: -10.0, z: 6.9, rot: -Math.PI / 2, act: 'chat', label: 'chatting in the kitchen' });
+  /* Lounge. */
+  jobs.push(prop('rugRound', 11.0, 7.6, 0, 3.2, 0.005));
+  jobs.push(prop('loungeSofa', 11.0, 9.3, Math.PI));
+  block(11.0, 9.3, 2.2, 0.95);
+  jobs.push(prop('tableCoffee', 11.0, 7.4, 0));
+  block(11.0, 7.4, 1.4, 0.9);
+  jobs.push(prop('loungeChairRelax', 13.0, 7.4, -Math.PI / 2));
+  jobs.push(prop('lampRoundFloor', 13.2, 9.3, 0));
+  POIS.push({ id: 'sofa-a', x: 10.5, z: 8.95, rot: 0, act: 'sit', label: 'taking a break' });
+  POIS.push({ id: 'sofa-b', x: 11.5, z: 8.95, rot: 0, act: 'sit', label: 'taking a break' });
+  /* Bookcases and plants. */
+  for (const z of [-2.2, -1.2, -0.2]) jobs.push(prop('bookcaseOpen', 13.6, z, -Math.PI / 2));
+  block(13.6, -1.2, 0.6, 2.9);
+  POIS.push({ id: 'books', x: 12.6, z: -1.2, rot: Math.PI / 2, act: 'interact', label: 'reading the docs' });
+  POIS.push({ id: 'window-a', x: -13.0, z: -0.8, rot: -Math.PI / 2, act: 'idle', label: 'looking outside' });
+  POIS.push({ id: 'window-b', x: -13.0, z: 1.2, rot: -Math.PI / 2, act: 'idle', label: 'looking outside' });
+  POIS.push({ id: 'board', x: -7.2, z: -8.6, rot: Math.PI, act: 'interact', label: 'at the whiteboard' });
+  for (const [x, z] of [[-13.4, -6.6], [13.4, -9.4], [-4.0, -9.4], [4.0, -9.4], [13.4, 4.6], [-6.2, 9.4], [3.2, 9.4], [-3.2, 9.4], [4.0, 1.6], [-4.0, 1.6]]) {
+    jobs.push(prop('pottedPlant', x, z, Math.random() * 6, 2.4));
+    block(x, z, 0.5, 0.5);
+  }
+  for (const [x, z] of [[-8.6, 3.4], [8.6, 3.4], [-8.6, -4.2], [0, 4.4]]) jobs.push(prop('plantSmall1', x + 1.7, z + 0.05, 0, 1.6, 0.845));
+  await Promise.all(jobs);
+}
+
+/* ================= people ================= */
+const plumbobGeo = new THREE.OctahedronGeometry(0.12, 0);
+const ACT = { sit: 'sit', walk: 'walk', idle: 'idle', yes: 'emote-yes', no: 'emote-no', interact: 'interact-right', jump: 'jump', pick: 'pick-up' };
+class Person {
+  constructor(agent, gltfBody, gltfHead) {
+    this.agent = agent;
+    this.root = new THREE.Group();
+    const model = cloneSkinned(gltfBody.scene);
+    /* Same rig in every model, so a head from one model fits another's skeleton. */
+    if (gltfHead !== gltfBody) {
+      let head;
+      gltfHead.scene.traverse((o) => { if (o.isSkinnedMesh && o.name.includes('head')) head = o; });
+      model.traverse((o) => { if (o.isSkinnedMesh && o.name.includes('head') && head) { o.geometry = head.geometry; o.material = head.material; } });
+    }
+    model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+    model.scale.setScalar(1.9);
+    this.model = model;
+    this.root.add(model);
+    this.mixer = new THREE.AnimationMixer(model);
+    this.actions = {};
+    for (const clip of gltfBody.animations) this.actions[clip.name] = this.mixer.clipAction(clip);
+    this.current = null;
+    const ring = this.ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 36), new THREE.MeshBasicMaterial({ color: TEAMS[agent.team].color, transparent: true, opacity: 0.9, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.02;
+    this.root.add(ring);
+    this.plumbob = new THREE.Mesh(plumbobGeo, new THREE.MeshStandardMaterial({ color: '#8b97a5', emissive: '#8b97a5', emissiveIntensity: 0.7, roughness: 0.3 }));
+    this.plumbob.scale.set(1, 1.7, 1);
+    this.root.add(this.plumbob);
+    const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.7, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    hit.position.y = 0.85;
+    hit.userData.pick = { kind: 'agent', id: agent.id };
+    this.root.add(hit);
+    this.queue = [];
+    this.path = [];
+    this.seated = false;
+    this.place = null;
+    this.status = 'waiting';
+    this.goal = null;
+    this.idleUntil = 0;
+    this.gestureAt = 0;
+    this.bubbleUntil = 0;
+    this.lastSay = '';
+    this.activity = '';
+    const start = agent.roams ? { x: 0, z: -8.4, rot: Math.PI * 0 } : seats[agent.id].desk;
+    this.root.position.set(start.x, 0, start.z);
+    this.root.rotation.y = start.rot;
+    this.seated = !agent.roams;
+    this.place = agent.roams ? null : 'desk';
+    this.play(this.seated ? ACT.sit : ACT.idle);
+    scene.add(this.root);
+    this.tag = document.createElement('div');
+    this.tag.className = 'tag';
+    this.tag.style.setProperty('--team', TEAMS[agent.team].color);
+    this.tag.innerHTML = '<div class="bubble" hidden></div><div class="card"><b></b><em></em></div><small></small>';
+    this.tag.querySelector('b').textContent = agent.name;
+    this.tag.addEventListener('click', () => select(agent.id));
+    $('labels').appendChild(this.tag);
+  }
+  play(name, { once = false, fade = 0.25, speed = 1 } = {}) {
+    const next = this.actions[name];
+    if (!next || (this.current === next && !once)) return 0;
+    next.reset();
+    next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
+    next.clampWhenFinished = once;
+    next.timeScale = speed;
+    if (this.current) next.crossFadeFrom(this.current, fade, false);
+    next.play();
+    this.current = next;
+    return next.getClip().duration / speed;
+  }
+  apply(d) {
+    const status = d.status in STATUS ? d.status : 'waiting';
+    const changed = status !== this.status;
+    const prev = this.status;
+    this.status = status;
+    const st = STATUS[status];
+    this.plumbob.material.color.set(st.color);
+    this.plumbob.material.emissive.set(st.color);
+    this.tag.style.setProperty('--st', st.color);
+    this.tag.querySelector('em').textContent = st.label;
+    this.doing = d.doing || '';
+    this.say = d.say || '';
+    monitors[this.agent.id]?.redraw(d);
+    if (this.say && this.say !== this.lastSay) {
+      this.lastSay = this.say;
+      this.bubbleUntil = performance.now() + 9000;
+    }
+    const goal = this.agent.roams ? (status === 'working' ? 'rounds' : 'stand') : (status === 'debating' || status === 'voting') ? 'table' : status === 'waiting' ? 'life' : 'desk';
+    if (goal !== this.goal || changed) {
+      const celebrate = changed && status === 'reported' && prev !== 'waiting' && this.goal !== null;
+      this.goal = goal;
+      this.replan(celebrate);
+    }
+  }
+  replan(celebrate = false) {
+    this.queue = [];
+    this.path = [];
+    this.idleUntil = 0;
+    if (celebrate) this.queue.push({ type: 'stand' }, { type: 'anim', name: ACT.jump, times: 2 }, { type: 'anim', name: ACT.yes, times: 1 });
+    if (this.goal === 'desk') this.queue.push({ type: 'go', place: 'desk' });
+    else if (this.goal === 'table') this.queue.push({ type: 'go', place: 'table' });
+    else if (this.goal === 'stand') this.queue.push({ type: 'walk', to: { x: 0, z: -8.4, rot: 0 } });
+  }
+  seatFor(place) {
+    return place === 'desk' ? seats[this.agent.id].desk : seats[this.agent.id].table;
+  }
+  approach(s, d = 0.75) {
+    return { x: s.x + Math.sin(s.rot) * d, z: s.z + Math.cos(s.rot) * d };
+  }
+  nextLife(now) {
+    /* Idle people do what people in an office do. */
+    const r = Math.random();
+    let poi;
+    if (r < 0.3) poi = null;
+    else if (r < 0.5) {
+      const mate = Object.values(people).find((p) => p !== this && p.status === 'waiting' && !p.agent.roams && !p.chatWith && Math.random() < 0.5);
+      if (mate) {
+        const a = mate.root.position;
+        const ang = Math.random() * Math.PI * 2;
+        poi = { id: `chat-${mate.agent.id}`, x: a.x + Math.cos(ang) * 0.95, z: a.z + Math.sin(ang) * 0.95, act: 'chat', label: `chatting with ${mate.agent.name}`, faceTo: mate };
+      }
+    }
+    if (!poi && r >= 0.3) poi = pick(POIS.filter((p) => !p.taken || p.taken === this));
+    if (!poi) {
+      this.activity = 'at the desk';
+      this.queue.push({ type: 'go', place: 'desk' }, { type: 'wait', dur: rand(8000, 18000) });
+      return;
+    }
+    if (this.reserved) this.reserved.taken = null;
+    poi.taken = this;
+    this.reserved = poi;
+    this.activity = poi.label;
+    this.queue.push({ type: 'walk', to: poi }, { type: 'at', poi }, { type: 'wait', dur: rand(7000, 16000) });
+  }
+  standUp() {
+    if (!this.seated) return;
+    this.seated = false;
+    const s = this.seatFor(this.place);
+    const out = this.approach(s);
+    this.root.position.set(out.x, 0, out.z);
+    this.place = null;
+  }
+  update(dt, now) {
+    this.mixer.update(dt);
+    const t = now / 1000;
+    this.plumbob.rotation.y += dt * 1.6;
+    this.plumbob.position.y = (this.seated ? 1.42 : 1.78) + Math.sin(t * 2 + this.root.id) * 0.05;
+    this.ring.material.opacity = this.status === 'working' ? 0.6 + Math.sin(t * 4) * 0.3 : 0.85;
+    let walking = false;
+    if (this.path.length) {
+      walking = true;
+      const target = this.path[0];
+      const p = this.root.position;
+      const dx = target[0] - p.x;
+      const dz = target[1] - p.z;
+      const dist = Math.hypot(dx, dz);
+      const step = 1.7 * dt;
+      if (dist <= step) {
+        p.x = target[0];
+        p.z = target[1];
+        this.path.shift();
+        if (!this.path.length) this.play(ACT.idle);
+      } else {
+        p.x += (dx / dist) * step;
+        p.z += (dz / dist) * step;
+        this.turnTo(Math.atan2(dx, dz), dt);
+      }
+      return true;
+    }
+    if (this.faceTarget !== undefined) {
+      if (this.turnTo(this.faceTarget, dt)) this.faceTarget = undefined;
+    }
+    if (this.waitUntil && now < this.waitUntil) {
+      if (this.chatWith && now > this.gestureAt) {
+        this.gestureAt = now + rand(1800, 3400);
+        this.play(pick([ACT.yes, ACT.no, ACT.interact]), { once: true });
+      }
+      return walking;
+    }
+    this.waitUntil = 0;
+    const task = this.queue.shift();
+    if (!task) {
+      if (this.goal === 'life' && now > this.idleUntil) this.nextLife(now);
+      else if (this.goal === 'table' && now > this.gestureAt) {
+        this.gestureAt = now + rand(2200, 4200);
+        const name = this.status === 'voting' ? pick([ACT.yes, ACT.interact, ACT.idle]) : pick([ACT.yes, ACT.no, ACT.interact, ACT.idle]);
+        this.waitUntil = now + this.play(name, { once: name !== ACT.idle }) * 1000;
+        this.queue.push({ type: 'anim-idle' });
+      } else if (this.goal === 'rounds' && now > this.idleUntil) {
+        const team = pick(Object.values(TEAMS));
+        this.activity = `checking in with ${team.label}`;
+        this.queue.push({ type: 'walk', to: { x: team.at[0] + rand(-1.2, 1.2), z: team.at[1] + 2.4, rot: Math.PI } }, { type: 'wait', dur: rand(5000, 9000), gesture: true });
+      }
+      return walking;
+    }
+    switch (task.type) {
+      case 'go': {
+        const s = this.seatFor(task.place);
+        if (this.seated && this.place === task.place) break;
+        this.standUp();
+        if (task.place === 'desk') this.activity = '';
+        const a = task.place === 'desk' ? this.approach(s) : { x: s.x, z: s.z };
+        this.path = findPath([this.root.position.x, this.root.position.z], [a.x, a.z]);
+        this.play(ACT.walk, { speed: 1.25 });
+        this.queue.unshift({ type: 'arrive', place: task.place });
+        break;
+      }
+      case 'arrive': {
+        const s = this.seatFor(task.place);
+        this.root.position.set(s.x, 0, s.z);
+        this.root.rotation.y = s.rot;
+        this.place = task.place;
+        if (task.place === 'desk') {
+          this.seated = true;
+          this.play(ACT.sit);
+        } else this.play(ACT.idle);
+        break;
+      }
+      case 'walk': {
+        this.standUp();
+        this.path = findPath([this.root.position.x, this.root.position.z], [task.to.x, task.to.z]);
+        this.play(ACT.walk, { speed: 1.25 });
+        if (task.to.rot !== undefined) this.queue.unshift({ type: 'face', rot: task.to.rot });
+        break;
+      }
+      case 'face':
+        this.faceTarget = task.rot;
+        break;
+      case 'at': {
+        const { poi } = task;
+        if (poi.faceTo) {
+          const m = poi.faceTo.root.position;
+          this.faceTarget = Math.atan2(m.x - this.root.position.x, m.z - this.root.position.z);
+          poi.faceTo.faceTarget = Math.atan2(this.root.position.x - m.x, this.root.position.z - m.z);
+          this.chatWith = poi.faceTo;
+        } else this.faceTarget = poi.rot;
+        if (poi.act === 'sit') {
+          this.root.position.set(poi.x, 0, poi.z);
+          this.root.rotation.y = poi.rot;
+          this.play(ACT.sit);
+        } else if (poi.act === 'interact') this.play(ACT.interact);
+        else this.play(ACT.idle);
+        break;
+      }
+      case 'wait': {
+        this.waitUntil = now + (task.dur || 0);
+        if (task.gesture) this.play(pick([ACT.yes, ACT.interact]));
+        if (this.chatWith) this.queue.push({ type: 'chat-end' });
+        this.queue.push({ type: 'release' });
+        break;
+      }
+      case 'chat-end':
+        this.chatWith = null;
+        break;
+      case 'release':
+        if (this.reserved) this.reserved.taken = null;
+        this.reserved = null;
+        this.idleUntil = now + rand(1500, 5000);
+        if (this.current === this.actions[ACT.sit] && !this.seated) this.play(ACT.idle);
+        break;
+      case 'stand':
+        this.standUp();
+        this.play(ACT.idle);
+        break;
+      case 'anim': {
+        const dur = this.play(task.name, { once: true });
+        this.waitUntil = now + dur * 1000 * (task.times || 1);
+        if ((task.times || 1) > 1) this.actions[task.name].setLoop(THREE.LoopRepeat, task.times);
+        break;
+      }
+      case 'anim-idle':
+        this.play(ACT.idle);
+        break;
+      case 'anim-sit':
+        this.play(ACT.sit);
+        break;
+      default:
+    }
+    return walking;
+  }
+  turnTo(yaw, dt) {
+    let diff = yaw - this.root.rotation.y;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    this.root.rotation.y += diff * Math.min(1, dt * 9);
+    return Math.abs(diff) < 0.02;
+  }
+}
+const people = {};
+
+/* ================= camera ================= */
+const VIEWS = [
+  { id: 'overview', label: 'Whole office', target: [0, 0, 0.6], dist: 40, polar: 0.8, az: 0 },
+  { id: 'table', label: 'Meeting table', target: [0, 0.6, -3.6], dist: 15, polar: 0.9, az: 0 },
+  { id: 'screen', label: 'Wall screen', target: [0, 1.8, -9.6], dist: 11, polar: 1.1, az: 0 },
+  ...Object.entries(TEAMS).map(([id, t]) => ({ id, label: t.label, target: [t.at[0], 0.6, t.at[1]], dist: 13, polar: 0.85, az: t.at[0] > 0 ? 0.35 : -0.35 })),
+  { id: 'kitchen', label: 'Kitchen', target: [-11, 0.6, 7.6], dist: 12, polar: 0.95, az: -0.5 },
+  { id: 'lounge', label: 'Lounge', target: [11.4, 0.6, 7.8], dist: 12, polar: 0.95, az: 0.5 },
+  { id: 'rack', label: 'Evidence desk', target: [-12.6, 1, -8.4], dist: 10, polar: 0.9, az: -0.6 }
+];
+let fly = null;
+function sphericalPos(target, dist, polar, az) {
+  return new THREE.Vector3(target[0] + dist * Math.sin(polar) * Math.sin(az), target[1] + dist * Math.cos(polar), target[2] + dist * Math.sin(polar) * Math.cos(az));
+}
+function flyTo(pos, target, ms = 1000) {
+  fly = { t0: performance.now(), ms, p0: camera.position.clone(), q0: controls.target.clone(), p1: pos, q1: new THREE.Vector3(...target) };
+}
+function setView(id) {
+  const v = VIEWS.find((x) => x.id === id);
+  if (!v) return;
+  flyTo(sphericalPos(v.target, v.dist, v.polar, v.az), v.target);
+  for (const b of $('views').children) b.setAttribute('aria-pressed', String(b.dataset.view === id));
+}
+function rotateBy(delta) {
+  const off = camera.position.clone().sub(controls.target);
+  const sph = new THREE.Spherical().setFromVector3(off);
+  sph.theta += delta;
+  flyTo(controls.target.clone().add(new THREE.Vector3().setFromSpherical(sph)), controls.target.toArray(), 600);
+}
+function zoomBy(f) {
+  const off = camera.position.clone().sub(controls.target).multiplyScalar(f);
+  const len = THREE.MathUtils.clamp(off.length(), controls.minDistance, controls.maxDistance);
+  flyTo(controls.target.clone().add(off.setLength(len)), controls.target.toArray(), 350);
+}
+$('views').innerHTML = VIEWS.map((v, i) => `<button data-view="${v.id}" aria-pressed="${i === 0}">${esc(v.label)}</button>`).join('');
+$('views').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setView(b.dataset.view); });
+$('rotL').onclick = () => rotateBy(Math.PI / 2);
+$('rotR').onclick = () => rotateBy(-Math.PI / 2);
+$('zIn').onclick = () => zoomBy(0.75);
+$('zOut').onclick = () => zoomBy(1.33);
+$('tour').onclick = () => { controls.autoRotate = !controls.autoRotate; $('tour').setAttribute('aria-pressed', String(controls.autoRotate)); };
+$('opsBtn').onclick = () => { const hide = $('ops').classList.toggle('hide'); $('opsBtn').setAttribute('aria-pressed', String(!hide)); resize(); };
+$('labelsBtn').onclick = () => {
+  labelMode = { auto: 'all', all: 'names', names: 'off', off: 'auto' }[labelMode];
+  $('labelsBtn').textContent = `Labels: ${{ auto: 'auto', all: 'full', names: 'names', off: 'off' }[labelMode]}`;
+  $('labels').classList.toggle('mode-off', labelMode === 'off');
+};
+$('timeBtn').onclick = () => {
+  timeMode = { auto: 'day', day: 'night', night: 'auto' }[timeMode];
+  $('timeBtn').textContent = `Time: ${timeMode}`;
+  applyDaylight();
+};
+if (innerWidth < 760) { $('ops').classList.add('hide'); $('opsBtn').setAttribute('aria-pressed', 'false'); }
+
+/* ================= panel ================= */
+function openPanel(html) { $('panelBody').innerHTML = html; $('panel').classList.add('open'); }
+function closePanel() {
+  $('panel').classList.remove('open');
+  if (selected) people[selected]?.tag.classList.remove('sel');
+  selected = null;
+  follow = false;
+}
+$('close').onclick = closePanel;
+function agentPanel(id) {
+  const a = CAST.find((x) => x.id === id);
+  const p = people[id];
+  const d = state[id] || {};
+  const st = STATUS[p?.status] || STATUS.waiting;
+  const order = CAST.map((x) => x.id);
+  const i = order.indexOf(id);
+  const said = minutes.filter((m) => m.agent === id || String(m.text).includes(a.name)).slice(0, 5);
+  openPanel(`<h2>${esc(a.name)}</h2><p class="role">${esc(a.role)} · ${esc(TEAMS[a.team].label)} team</p>
+    <span class="pill" style="background:${st.color}">${st.label}${d.updatedAt ? ` · ${esc(ago(d.updatedAt))}` : ''}</span>
+    <dl>${d.doing ? `<dt>Doing</dt><dd>${esc(d.doing)}</dd>` : ''}${d.say ? `<dt>Saying</dt><dd>“${esc(d.say)}”</dd>` : ''}${d.finding ? `<dt>Key point</dt><dd>${esc(d.finding)}</dd>` : ''}${p?.activity ? `<dt>Right now</dt><dd>${esc(p.activity)}</dd>` : ''}</dl>
+    ${said.length ? `<dt>In the minutes</dt><ul>${said.map((m) => `<li><time>${esc(ago(m.at))}</time>${esc(m.text)}</li>`).join('')}</ul>` : ''}
+    <div class="row"><button id="followBtn" aria-pressed="${follow}">Follow</button><button data-act="yes">Nod</button><button data-act="jump">Cheer</button><button data-go="${order[(i + order.length - 1) % order.length]}">Previous</button><button data-go="${order[(i + 1) % order.length]}">Next</button></div>`);
+}
+$('panelBody').addEventListener('click', (e) => {
+  const go = e.target.closest('[data-go]');
+  if (go) select(go.dataset.go);
+  if (e.target.id === 'followBtn') { follow = !follow; e.target.setAttribute('aria-pressed', String(follow)); }
+  const act = e.target.closest('[data-act]');
+  if (act && selected) {
+    const p = people[selected];
+    const name = act.dataset.act === 'yes' ? ACT.yes : ACT.jump;
+    p.waitUntil = performance.now() + p.play(name, { once: true }) * 1000;
+    p.queue.unshift({ type: p.seated ? 'anim-sit' : 'anim-idle' });
+  }
+});
+function select(id) {
+  if (selected) people[selected]?.tag.classList.remove('sel');
+  selected = id;
+  const p = people[id];
+  p.tag.classList.add('sel');
+  const pos = p.root.position;
+  const narrow = innerWidth < 760;
+  flyTo(sphericalPos([pos.x, narrow ? -1.2 : 0.7, pos.z], 9, 0.9, controls.getAzimuthalAngle()), [pos.x, narrow ? -1.2 : 0.7, pos.z]);
+  agentPanel(id);
+}
+function screenPanel() {
+  const list = board.filter((b) => b.state === 'agreed').sort((a, b) => (a.rank || 99) - (b.rank || 99));
+  openPanel(`<h2>Agreed build order</h2><p class="role">${esc($('phase').textContent)}</p><ol>${list.map((b) => `<li>${esc(b.text)}${b.votes ? ` <small>(${esc(b.votes)}/10)</small>` : ''}</li>`).join('') || '<li>Nothing agreed yet.</li>'}</ol>`);
+}
+addEventListener('keydown', (e) => {
+  if (e.target.closest?.('input,textarea')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'escape') closePanel();
+  else if (k === 'q') rotateBy(Math.PI / 2);
+  else if (k === 'e') rotateBy(-Math.PI / 2);
+  else if (k === '+' || k === '=') zoomBy(0.75);
+  else if (k === '-') zoomBy(1.33);
+  else if (k === 't') $('tour').click();
+  else if (k === 'l') $('labelsBtn').click();
+  else if (k === 'n') $('timeBtn').click();
+  else if (k === 'f' && selected) { follow = !follow; }
+  else if (Number(k) >= 1 && Number(k) <= VIEWS.length) setView(VIEWS[Number(k) - 1].id);
+});
+
+/* ================= picking ================= */
+const ray = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+const pickables = () => { const out = []; scene.traverse((o) => { if (o.userData.pick) out.push(o); }); return out; };
+let pickList = [];
+function pickAt(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  pointer.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(pointer, camera);
+  return ray.intersectObjects(pickList, false)[0]?.object.userData.pick || null;
+}
+let down = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'mouse' && !down) renderer.domElement.style.cursor = pickAt(e) ? 'pointer' : 'grab';
+});
+renderer.domElement.addEventListener('pointerup', (e) => {
+  const moved = !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6;
+  down = null;
+  if (moved) return;
+  const hit = pickAt(e);
+  if (!hit) return;
+  if (hit.kind === 'agent') select(hit.id);
+  else if (hit.kind === 'screen') { setView('screen'); screenPanel(); }
+  else if (hit.kind === 'whiteboard') flyTo(sphericalPos([-7.2, 1.8, -9.6], 9, 1.1, 0), [-7.2, 1.8, -9.6]);
+  else if (hit.kind === 'rack') { setView('rack'); openPanel(`<h2>Evidence desk</h2><p class="role">Scripts, no model tokens</p><p>${esc(state.desk?.doing || 'Idle. The lights race while it builds evidence packs or checks citations.')}</p>`); }
+  else if (hit.kind === 'table') setView('table');
+  else if (hit.kind === 'team') setView(hit.team);
+});
+
+/* ================= ops panel, feed, toasts ================= */
+function paintOps() {
+  const counts = {};
+  for (const p of Object.values(people)) counts[p.status] = (counts[p.status] || 0) + 1;
+  const f = stats.findings || {};
+  const totalF = SEV.reduce((s, [k]) => s + (f[k] || 0), 0);
+  const kpis = [
+    ['Busy now', `${(counts.working || 0) + (counts.debating || 0) + (counts.voting || 0)}`, `of ${CAST.length} agents`],
+    ['Findings', `${totalF}`, stats.scanAt ? `scan ${ago(stats.scanAt)}` : 'latest scan'],
+    ['Fixes merged', `${stats.fixes?.merged ?? 0}/${stats.fixes?.total ?? 0}`, stats.fixes?.commit ? `at ${stats.fixes.commit}` : ''],
+    ['Tests', stats.tests || '—', 'on main'],
+    ['Ledger', `${stats.ledger?.open ?? 0} open`, `${stats.ledger?.fixed ?? 0} fixed`],
+    ['Breach signs', stats.breachSigns ?? 'none', 'last scan']
+  ];
+  $('kpis').innerHTML = kpis.map(([l, v, s]) => `<div class="kpi"><span>${esc(l)}</span><b>${esc(v)}</b> <small>${esc(s)}</small></div>`).join('');
+  const max = Math.max(1, ...SEV.map(([k]) => f[k] || 0));
+  $('sev').innerHTML = SEV.map(([k, c]) => `<div><span>${k[0].toUpperCase() + k.slice(1)}</span><i style="--c:${c};--w:${((f[k] || 0) / max) * 100}%"></i><b>${f[k] || 0}</b></div>`).join('');
+  $('teamBars').innerHTML = Object.entries(TEAMS).map(([tid, t]) => {
+    const ms = CAST.filter((a) => a.team === tid);
+    const segs = Object.entries(STATUS).map(([s, v]) => { const n = ms.filter((a) => people[a.id]?.status === s).length; return n ? `<i style="width:${(n / ms.length) * 100}%;background:${v.color}" title="${v.label}: ${n}"></i>` : ''; }).join('');
+    return `<div><span style="color:${t.color};font-weight:600">${esc(t.label)}</span><span class="stack">${segs}</span></div>`;
+  }).join('');
+}
+let seenLog = null;
+function paintFeed() {
+  minutes.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  const fresh = seenLog ? minutes.filter((m) => !seenLog.has(m.at + m.text)) : [];
+  seenLog = new Set(minutes.map((m) => m.at + m.text));
+  const who = (m) => CAST.find((a) => a.id === m.agent) || CAST.find((a) => String(m.text).startsWith(a.name));
+  $('feed').innerHTML = minutes.slice(0, 14).map((m) => {
+    const a = who(m);
+    const col = a ? TEAMS[a.team].color : '#4fb3e8';
+    return `<li class="${fresh.includes(m) ? 'new' : ''}"><i style="background:${col}">${esc((a?.name || 'OSI')[0])}</i><span>${esc(m.text)}<time>${esc(ago(m.at))}</time></span></li>`;
+  }).join('');
+  const latest = minutes[0];
+  if (latest) { $('tickText').textContent = latest.text; $('tickTime').textContent = `Live · ${ago(latest.at)}`; }
+  if (fresh.length) toast(fresh[0], who(fresh[0]));
+}
+let toastTimer;
+function toast(m, a) {
+  const el = $('toast');
+  el.textContent = m.text;
+  el.style.borderLeftColor = a ? TEAMS[a.team].color : '#4fb3e8';
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 6000);
+  if (a && people[a.id]) people[a.id].bubbleUntil = performance.now() + 7000;
+}
+
+/* ================= daylight ================= */
+function isNight() {
+  if (timeMode !== 'auto') return timeMode === 'night';
+  const h = new Date().getHours() + new Date().getMinutes() / 60;
+  return h < 6 || h >= 18.5;
+}
+function applyDaylight() {
+  const night = isNight();
+  scene.background = new THREE.Color(night ? '#0d1830' : '#cfe3f0');
+  scene.fog = new THREE.Fog(night ? '#0d1830' : '#cfe3f0', 55, 120);
+  hemi.intensity = night ? 0.95 : 1.5;
+  hemi.color.set(night ? '#9fb3d9' : '#ffffff');
+  sun.intensity = night ? 0.6 : 2.4;
+  sun.color.set(night ? '#9fb3ff' : '#fff1d6');
+  lampLights.forEach((l) => { l.intensity = night ? 14 : 0; });
+  skyTex.redraw(night);
+  renderer.shadowMap.needsUpdate = true;
+}
+
+/* ================= live data ================= */
+function applyAll() {
+  for (const p of Object.values(people)) p.apply(state[p.agent.id] || {});
+  paintOps();
+  if (selected) agentPanel(selected);
+}
+function goLive(on) {
+  $('live').classList.toggle('off', !on);
+  $('liveText').textContent = on ? 'Live' : 'Offline';
+}
+
+/* ================= labels ================= */
+const v3 = new THREE.Vector3();
+function placeLabels() {
+  const w = innerWidth;
+  const h = innerHeight;
+  const far = labelMode === 'names' || (labelMode === 'auto' && camera.position.distanceTo(controls.target) > 24);
+  const now = performance.now();
+  for (const p of Object.values(people)) {
+    v3.copy(p.root.position);
+    v3.y += p.seated ? 1.62 : 2.0;
+    v3.project(camera);
+    const vis = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
+    p.tag.style.display = vis ? '' : 'none';
+    if (!vis) continue;
+    p.tag.style.transform = `translate(-50%,-100%) translate(${((v3.x + 1) / 2) * w}px,${((1 - v3.y) / 2) * h}px)`;
+    p.tag.classList.toggle('far', far);
+    const small = p.tag.querySelector('small');
+    const line = p.activity && p.status === 'waiting' ? p.activity : p.doing;
+    if (small.textContent !== (line || '')) small.textContent = line || '';
+    small.hidden = !line || far;
+    const bubble = p.tag.querySelector('.bubble');
+    const showBubble = labelMode !== 'names' && p.say && (p.status === 'debating' || now < p.bubbleUntil || p.agent.id === selected);
+    if (showBubble && bubble.hidden) { bubble.textContent = p.say; bubble.hidden = false; }
+    else if (!showBubble && !bubble.hidden) bubble.hidden = true;
+    else if (showBubble && bubble.textContent !== p.say) bubble.textContent = p.say;
+  }
+}
+
+/* ================= main loop ================= */
+/* Keep the room centred in the space the ops panel leaves free. */
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / Math.max(1, innerHeight);
+  camera.fov = camera.aspect < 0.8 ? 48 : 32;
+  const shift = innerWidth >= 760 && !$('ops').classList.contains('hide') ? 155 : 0;
+  if (shift) camera.setViewOffset(innerWidth, innerHeight, -shift, 0, innerWidth, innerHeight);
+  else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+const camDir = new THREE.Vector3();
+let interacting = false;
+let lastFrame = 0;
+let lastShadow = 0;
+let lastScreen = 0;
+let lastMonitor = 0;
+let tick = 0;
+controls.addEventListener('start', () => { interacting = true; fly = null; });
+controls.addEventListener('end', () => { interacting = false; });
+const clock = new THREE.Clock();
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (document.hidden) return;
+  if (!interacting && !fly && now - lastFrame < 22) return;
+  lastFrame = now;
+  const dt = Math.min(0.05, clock.getDelta());
+  let walking = false;
+  for (const p of Object.values(people)) walking = p.update(dt, now) || walking;
+  if (fly) {
+    const k = Math.min(1, (now - fly.t0) / fly.ms);
+    const e = ease(k);
+    camera.position.lerpVectors(fly.p0, fly.p1, e);
+    controls.target.lerpVectors(fly.q0, fly.q1, e);
+    if (k >= 1) fly = null;
+  } else if (follow && selected) {
+    const pos = people[selected].root.position;
+    const delta = new THREE.Vector3(pos.x, 0.7, pos.z).sub(controls.target).multiplyScalar(0.08);
+    controls.target.add(delta);
+    camera.position.add(delta);
+  }
+  controls.update();
+  /* Fold walls that face the camera. */
+  camDir.copy(camera.position).sub(controls.target).setY(0).normalize();
+  for (const w of walls) {
+    const low = w.normal.dot(camDir) > 0.25;
+    if (low !== w.low) {
+      w.low = low;
+      w.m.scale.y = low ? 0.18 : ROOM.h;
+      w.m.position.y = low ? 0.09 : ROOM.h / 2;
+      w.extra.forEach((o) => { o.visible = !low; });
+      renderer.shadowMap.needsUpdate = true;
+    }
+  }
+  const deskBusy = state.desk?.status === 'working';
+  leds.forEach((l, i) => { l.material.emissiveIntensity = deskBusy ? (Math.sin(now / 70 + i * 2.1) > 0 ? 2 : 0.1) : 0.7 + Math.sin(now / 900 + i) * 0.3; });
+  if (now - lastMonitor > 300) {
+    lastMonitor = now;
+    tick++;
+    for (const p of Object.values(people)) if (p.status === 'working' && monitors[p.agent.id]) monitors[p.agent.id].redraw(state[p.agent.id] || {}, tick);
+  }
+  if (now - lastScreen > 12000) {
+    lastScreen = now;
+    screenPage = (screenPage + 1) % SCREEN_PAGES.length;
+    screenTex.redraw();
+    clockTex.redraw();
+  }
+  if (walking ? now - lastShadow > 120 : now - lastShadow > 1000) { renderer.shadowMap.needsUpdate = true; lastShadow = now; }
+  renderer.render(scene, camera);
+  placeLabels();
+}
+
+/* ================= boot ================= */
+async function boot() {
+  const office = buildOffice();
+  const files = [...new Set(CAST.flatMap((a) => [a.body, a.head]))];
+  const loaded = Object.fromEntries(await Promise.all(files.map(async (f) => [f, await gltf(f)])));
+  await office;
+  for (const a of CAST) people[a.id] = new Person(a, loaded[a.body], loaded[a.head]);
+  pickList = pickables();
+  applyDaylight();
+  setView('overview');
+  camera.position.copy(fly.p1);
+  controls.target.copy(fly.q1);
+  fly = null;
+  /* Test hook: jump the camera to a spot (used by the screenshot checks). */
+  window.__view = (target, dist, polar, az) => { flyTo(sphericalPos(target, dist, polar, az), target, 10); };
+  $('load').remove();
+  requestAnimationFrame(frame);
+  applyAll();
+  const sample = () => {
+    goLive(false);
+    $('sample').hidden = false;
+    $('phase').textContent = 'Sample activity';
+    Object.assign(state, SAMPLE.agents);
+    stats = SAMPLE.stats;
+    applyAll();
+    screenTex.redraw();
+  };
+  const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+  const boardMap = {};
+  const logMap = {};
+  function applyRow(r, gone) {
+    if (!r) return;
+    if (r.collection === 'agents') { if (gone) delete state[r.id]; else state[r.id] = r.data; }
+    else if (r.collection === 'board') { if (gone) delete boardMap[r.id]; else boardMap[r.id] = r.data; board = Object.values(boardMap); }
+    else if (r.collection === 'log') { if (gone) delete logMap[r.id]; else logMap[r.id] = r.data; minutes = Object.values(logMap); }
+    else if (r.collection === 'meta' && r.id === 'phase' && !gone) $('phase').textContent = r.data.text || '';
+    else if (r.collection === 'meta' && r.id === 'stats' && !gone) stats = r.data;
+  }
+  let channel = null;
+  async function connect() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { $('login').classList.add('open'); sample(); return; }
+    $('login').classList.remove('open');
+    const { data, error } = await sb.from('office_docs').select('collection,id,data');
+    if (error) { sample(); $('phase').textContent = 'Could not read the office data'; return; }
+    for (const k of Object.keys(SAMPLE.agents)) delete state[k];
+    for (const r of data) applyRow(r);
+    $('sample').hidden = true;
+    applyAll(); paintFeed(); screenTex.redraw();
+    channel?.unsubscribe();
+    channel = sb.channel('office')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'office_docs' }, (p) => {
+        applyRow(p.eventType === 'DELETE' ? p.old : p.new, p.eventType === 'DELETE');
+        applyAll(); paintFeed(); screenTex.redraw();
+      })
+      .subscribe((status) => goLive(status === 'SUBSCRIBED'));
+  }
+  sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_IN') setTimeout(connect, 0); });
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { error } = await sb.auth.signInWithOtp({ email: $('loginEmail').value.trim(), options: { emailRedirectTo: location.href.split('#')[0] } });
+    $('loginMsg').textContent = error ? `Could not send the link: ${error.message}` : 'Check your email for the sign-in link.';
+  });
+  connect().catch(sample);
+  setInterval(() => {
+    $('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    paintOps();
+    if (minutes.length) $('tickTime').textContent = `Live · ${ago(minutes[0].at)}`;
+    if (timeMode === 'auto') applyDaylight();
+  }, 30000);
+  $('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+boot().catch((err) => { $('loadText').textContent = `The office could not load: ${err.message}`; });
+</script>
+</body>
+</html>

@@ -94,7 +94,7 @@ jobs:
         run: |
           out="$RUNNER_TEMP/site"
           mkdir -p "$out/poller/data" "$out/poller/lib"
-          cp -r index.html manifest.webmanifest sw.js .nojekyll icons src "$out/"
+          cp -r index.html manifest.webmanifest sw.js .nojekyll icons src office "$out/"
           # Shared with the dashboard: gazetteers and the headline module.
           cp poller/data/districts.json poller/data/india-places.json "$out/poller/data/"
           cp poller/lib/news-core.mjs "$out/poller/lib/"
