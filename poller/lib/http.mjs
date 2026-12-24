@@ -4,6 +4,8 @@ import path from 'node:path';
 
 const DEFAULT_TIMEOUT_MS = 20000;
 const MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
+const MAX_REDIRECTS = 3;
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
 export class HttpError extends Error {
   constructor(message, status) {
@@ -42,6 +44,7 @@ async function readCapped(res, maxBytes) {
  * HTTP client used by every source.
  *  - Only https URLs on an explicit host allowlist can be fetched, so a tampered
  *    feed cannot make the runner request arbitrary internal or third-party URLs.
+ *    Redirects are followed by hand and each target is checked before it is requested.
  *  - Conditional requests (ETag / Last-Modified) avoid re-downloading unchanged feeds.
  *  - Responses are size-capped and time-limited.
  *  - In fixture mode, URLs are mapped to local files for deterministic tests.
@@ -49,10 +52,10 @@ async function readCapped(res, maxBytes) {
 export function createHttpClient({ allowedHosts, userAgent, cache = {}, fixturesDir = null, timeoutMs = DEFAULT_TIMEOUT_MS, fetchImpl = globalThis.fetch }) {
   const hosts = new Set(allowedHosts.map((h) => h.toLowerCase()));
 
-  function checkUrl(raw) {
+  function checkUrl(raw, base) {
     let url;
     try {
-      url = new URL(raw);
+      url = new URL(raw, base);
     } catch {
       throw new HttpError(`invalid URL: ${String(raw).slice(0, 120)}`);
     }
@@ -96,8 +99,16 @@ export function createHttpClient({ allowedHosts, userAgent, cache = {}, fixtures
     const timer = setTimeout(() => ctrl.abort(), requestTimeoutMs);
     let res;
     try {
-      res = await fetchImpl(url.href, { headers, signal: ctrl.signal, redirect: 'follow' });
+      for (let target = url, hops = 0; ; hops++) {
+        res = await fetchImpl(target.href, { headers, signal: ctrl.signal, redirect: 'manual' });
+        const location = REDIRECT_STATUSES.has(res.status) && res.headers.get('location');
+        if (!location) break;
+        if (hops === MAX_REDIRECTS) throw new HttpError(`more than ${MAX_REDIRECTS} redirects`);
+        await res.body?.cancel().catch(() => {});
+        target = checkUrl(location, target);
+      }
     } catch (err) {
+      if (err instanceof HttpError) throw err;
       throw new HttpError(err.name === 'AbortError' ? `timeout after ${requestTimeoutMs / 1000}s` : `network error: ${err.message}`);
     } finally {
       clearTimeout(timer);

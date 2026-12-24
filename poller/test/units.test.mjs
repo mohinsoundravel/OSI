@@ -77,6 +77,33 @@ test('http client rejects redirects that leave the allowlist', async () => {
   await assert.rejects(http.getText('https://ok.example/feed'), /allowlist/);
 });
 
+test('http client checks every redirect hop before requesting it', async () => {
+  const client = (routes) => {
+    const requested = [];
+    const fetchImpl = async (url, opts) => {
+      requested.push(url);
+      assert.equal(opts.redirect, 'manual');
+      const [status, location] = routes[url] ?? [200];
+      return new Response(status === 200 ? `body of ${url}` : null, { status, headers: location ? { location } : {} });
+    };
+    return { http: createHttpClient({ allowedHosts: ['ok.example', 'cdn.ok.example'], userAgent: 't', fetchImpl }), requested };
+  };
+
+  const moved = client({ 'https://ok.example/a': [301, '/b'], 'https://ok.example/b': [302, 'https://cdn.ok.example/c'] });
+  assert.equal((await moved.http.getText('https://ok.example/a')).text, 'body of https://cdn.ok.example/c');
+  assert.deepEqual(moved.requested, ['https://ok.example/a', 'https://ok.example/b', 'https://cdn.ok.example/c']);
+
+  for (const [location, error] of [['https://169.254.169.254/latest', /allowlist/], ['http://ok.example/plain', /non-https/]]) {
+    const c = client({ 'https://ok.example/a': [307, location] });
+    await assert.rejects(c.http.getText('https://ok.example/a'), error);
+    assert.deepEqual(c.requested, ['https://ok.example/a'], `${location} is never requested`);
+  }
+
+  const loop = client({ 'https://ok.example/a': [302, '/a'] });
+  await assert.rejects(loop.http.getText('https://ok.example/a'), /more than 3 redirects/);
+  assert.equal(loop.requested.length, 4);
+});
+
 test('conditional requests reuse cache on 304', async () => {
   const cache = {};
   let calls = 0;

@@ -130,7 +130,7 @@ IMD also requires the criteria at two stations in a subdivision; a single foreca
 ### Input handling
 
 - **XML**: no XML library; documents declaring a DOCTYPE or ENTITY are rejected outright, so XXE and entity-expansion attacks are impossible by construction. Only predefined and numeric entities are decoded.
-- **HTTP allowlist**: the poller only fetches `https` URLs on known hosts, including after redirects, so a tampered feed cannot point the runner elsewhere.
+- **HTTP allowlist**: the poller only fetches `https` URLs on known hosts. Redirects are followed by hand, at most 3, and each target is checked before it is requested, so a tampered feed or an open redirect cannot point the runner elsewhere.
 - **Limits**: response size caps, timeouts, string length caps and control-character stripping on all feed text.
 - **Rendering**: the dashboard HTML-escapes all external text; Telegram messages are sent as plain text (no markup parsing).
 
