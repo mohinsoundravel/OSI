@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { createLlm, GEMINI_OPENAI_URL, LlmUnavailable, providersFromEnv } from '../agents/llm.mjs';
 
 const gemini = (apiKey) => ({ name: 'gemini', apiKey, baseUrl: GEMINI_OPENAI_URL, model: 'm' });
-import { runAgent } from '../agents/loop.mjs';
+import { modelText, runAgent } from '../agents/loop.mjs';
 import { acceptBrief, runBriefAgent } from '../agents/brief.mjs';
 import { acceptVerdict, alertsToVerify } from '../agents/verifier.mjs';
 import { buildDataTools } from '../agents/view.mjs';
@@ -188,6 +188,29 @@ test('brief: labels follow the evidence cited, and links are removed', () => {
   assert.deepEqual(b.items.map((i) => i.kind), ['news', 'news', 'official', 'forecast']);
   assert.equal(b.headline, 'See [link removed] now');
   assert.match(b.items[3].text, /details at \[link removed\]$/);
+});
+
+test('model text: every form Telegram could make tappable is removed, numbers are kept', () => {
+  const removed = {
+    'see tn-relief.in/claim for aid': 'see [link removed] for aid',
+    'join t.me/fakeTNrelief now': 'join [link removed] now',
+    'message @fake_ndma_bot today': 'message [link removed] today',
+    'open tg://resolve?domain=x': 'open [link removed]',
+    'Visit HTTPS://evil.example/x now': 'Visit [link removed] now',
+    'ftp://files.example/a and www.evil.example.': '[link removed] and [link removed].',
+    'write to help@relief.example or tel:+911234567890': 'write to [link removed] or [link removed]',
+    'mailto:x@y.example': '[link removed]',
+    'Relief at EVIL.XYZ:8080/form?id=1, hurry': 'Relief at [link removed] hurry',
+    'Unicode домен.рф/x link': 'Unicode [link removed] link'
+  };
+  for (const [input, want] of Object.entries(removed)) assert.equal(modelText(input, 200), want, input);
+  const kept = [
+    'Rain 4.5 mm in Chennai; Mettur at 96.1% of capacity.',
+    'Heavy rain (115.6-204.4 mm) expected; wind 45-55 km/h, gusting 65 km/h.',
+    'Vaigai dam: 69.5 ft of 71 ft, outflow 1,520.75 m3/s at 05:30 IST.',
+    'IMD: e.g. Cuddalore, Villupuram; see /sitrep. Fengal 2024 made landfall near Puducherry.'
+  ];
+  for (const text of kept) assert.equal(modelText(text, 200), text);
 });
 
 test('view: feed text reaches the model only as clipped data fields', () => {
