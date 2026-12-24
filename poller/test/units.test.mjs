@@ -335,6 +335,27 @@ test('request timeout covers a body that trickles after the headers', async (t) 
   await assert.rejects(http.getText('https://ok.example/a'), { name: 'Error', message: 'timeout after 0.3s' });
 });
 
+test('an error response with a slow body does not keep the connection open', async (t) => {
+  const { createServer } = await import('node:http');
+  let closedAt = 0;
+  const server = createServer((req, res) => {
+    res.writeHead(500);
+    const drip = setInterval(() => res.write('a'), 50);
+    res.on('close', () => { clearInterval(drip); closedAt = Date.now(); });
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const fetchImpl = async (url, opts) => {
+    const res = await fetch(`http://127.0.0.1:${server.address().port}/`, opts);
+    return new Response(res.body, { status: res.status, headers: res.headers });
+  };
+  const http = createHttpClient({ allowedHosts: ['ok.example'], userAgent: 't', timeoutMs: 5000, fetchImpl });
+  const start = Date.now();
+  await assert.rejects(http.getText('https://ok.example/a'), /HTTP 500/);
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  assert.ok(closedAt && closedAt - start < 1000, 'the server saw the connection close');
+});
+
 test('http client aborts bodies over the size cap while streaming', async () => {
   const { createHttpClient } = await import('../lib/http.mjs');
   const chunk = new Uint8Array(1024 * 1024).fill(65);
@@ -775,7 +796,7 @@ test('official alerts naming Tamil Nadu or Puducherry but no district are placed
 
   for (const areaDesc of ['Tamil Nadu', 'Tamilnadu', 'Coastal Tamil Nadu', 'North coastal Tamil Nadu',
     'Delta districts of Tamil Nadu', '12 districts of Tamil Nadu', 'Puducherry', 'Pondicherry',
-    'Tamil Nadu and Puducherry', 'Kerala; Tamil Nadu']) {
+    'Tamil Nadu and Puducherry', 'Kerala; Tamil Nadu', 'Tamil-Nadu']) {
     const [a] = evaluateArea(areaDesc);
     assert.ok(a, `${areaDesc}: in region`);
     assert.ok(a.zones.includes('Tamil Nadu & coast'), areaDesc);

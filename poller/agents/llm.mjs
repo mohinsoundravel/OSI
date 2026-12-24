@@ -1,7 +1,7 @@
 /**
  * Chat-completions client over OpenAI-compatible endpoints, with a fallback chain of
- * providers: by default the Claude API (paid, small budget) first, then Google's Gemini free
- * tier. No dependencies.
+ * providers: by default Google's Gemini free tier first, then the Claude API (paid, small
+ * budget). No dependencies.
  *
  * Every call is metered here:
  *   - a per-agent daily request cap, counted in the poller's state (IST days);
