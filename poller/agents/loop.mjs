@@ -105,8 +105,16 @@ export function cleanText(value, max) {
   return s.length > max ? `${s.slice(0, max - 1)}…` : s;
 }
 
+/*
+ * Anything Telegram may turn into a tappable link: URIs (https://, tg://), mailto/tel/tg
+ * without slashes, e-mail addresses, @usernames and bare domains such as t.me/x or
+ * relief.in/claim. A domain must end in a label of two or more letters, so numbers like
+ * "4.5 mm" or "96.1%" are kept.
+ */
+const LINK = /\b[a-z][a-z0-9+.-]*:\/\/\S*|\b(?:mailto|tel|tg|sms):\S+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|@[a-z]\w{2,}|(?<![\p{L}\p{N}.-])(?:[\p{L}\p{N}-]+\.)+\p{L}{2,}(?![\p{L}\p{N}])(?:[/?#:]\S*)?/giu;
+
 /** Model-written text: as cleanText, and without links (a headline could plant one). */
-export const modelText = (value, max) => cleanText(String(value ?? '').replace(/\b(?:https?:\/\/|www\.)\S+/gi, '[link removed]'), max);
+export const modelText = (value, max) => cleanText(String(value ?? '').replace(LINK, '[link removed]'), max);
 
 /* What kind of evidence a record ref is: official warnings, measured or modelled data, news. */
 export const refKind = (ref) => (ref.startsWith('sachet:') ? 'official' : ref.startsWith('news:') ? 'news' : 'data');
