@@ -177,6 +177,15 @@ const STATUS = {
   reported: { label: 'Reported', color: '#2e9e6a' },
   waiting:  { label: 'Idle',     color: '#8b97a5' }
 };
+/* The board keeps the last status posted, so an old one is read as Idle: finished work after
+   20 minutes, unfinished after 3 hours without an update. */
+const seenAs = (d = {}) => {
+  const status = d.status in STATUS ? d.status : 'waiting';
+  const mins = (Date.now() - Date.parse(d.updatedAt)) / 60000;
+  if (status === 'reported' && mins > 20) return { status: 'waiting', note: 'done' };
+  if (status !== 'reported' && status !== 'waiting' && mins > 180) return { status: 'waiting', note: 'stale' };
+  return { status, note: '' };
+};
 const SEV = [['critical', '#8e1b2b'], ['high', '#d64045'], ['medium', '#ff7a1a'], ['low', '#8b97a5']];
 const SAMPLE = {
   agents: {
@@ -517,7 +526,7 @@ const screenTex = canvasTex(1280, 640, (ctx, c) => {
       ctx.fillText(t.label, 52, y);
       ctx.font = '24px Inter, sans-serif';
       ctx.fillStyle = '#e8eef5';
-      const line = CAST.filter((a) => a.team === tid).map((a) => `${a.name}: ${(STATUS[state[a.id]?.status] || STATUS.waiting).label}`).join('   ');
+      const line = CAST.filter((a) => a.team === tid).map((a) => `${a.name}: ${STATUS[seenAs(state[a.id]).status].label}`).join('   ');
       ctx.fillText(wrap(ctx, line, 1000, 1)[0] || '', 240, y);
     });
   }
@@ -791,7 +800,8 @@ class Person {
     return next.getClip().duration / speed;
   }
   apply(d) {
-    const status = d.status in STATUS ? d.status : 'waiting';
+    const { status, note } = seenAs(d);
+    this.note = note;
     const changed = status !== this.status;
     const prev = this.status;
     this.status = status;
@@ -802,7 +812,8 @@ class Person {
     this.tag.querySelector('em').textContent = st.label;
     this.doing = d.doing || '';
     this.say = d.say || '';
-    monitors[this.agent.id]?.redraw(d);
+    const screenText = note === 'done' ? `Done: ${this.doing}` : note === 'stale' ? 'No recent update' : d.doing;
+    monitors[this.agent.id]?.redraw({ ...d, status, doing: screenText });
     if (this.say && this.say !== this.lastSay) {
       this.lastSay = this.say;
       this.bubbleUntil = performance.now() + 9000;
@@ -1149,10 +1160,11 @@ function agentPanel(id) {
   const st = STATUS[p?.status] || STATUS.waiting;
   const order = CAST.map((x) => x.id);
   const i = order.indexOf(id);
+  const doing = p?.note === 'done' ? `Done: ${d.doing || ''}` : p?.note === 'stale' ? `No recent update. Last: ${d.doing || d.status}` : d.doing;
   const said = minutes.filter((m) => m.agent === id || String(m.text).includes(a.name)).slice(0, 5);
   openPanel(`<h2>${esc(a.name)}</h2><p class="role">${esc(a.role)} · ${esc(TEAMS[a.team].label)} team</p>
     <span class="pill" style="background:${st.color}">${st.label}${d.updatedAt ? ` · ${esc(ago(d.updatedAt))}` : ''}</span>
-    <dl>${d.doing ? `<dt>Doing</dt><dd>${esc(d.doing)}</dd>` : ''}${d.say ? `<dt>Saying</dt><dd>“${esc(d.say)}”</dd>` : ''}${d.finding ? `<dt>Key point</dt><dd>${esc(d.finding)}</dd>` : ''}${p?.activity ? `<dt>Right now</dt><dd>${esc(p.activity)}</dd>` : ''}</dl>
+    <dl>${doing ? `<dt>${p?.note ? 'Last task' : 'Doing'}</dt><dd>${esc(doing)}</dd>` : ''}${d.say ? `<dt>Saying</dt><dd>“${esc(d.say)}”</dd>` : ''}${d.finding ? `<dt>Key point</dt><dd>${esc(d.finding)}</dd>` : ''}${p?.activity ? `<dt>Right now</dt><dd>${esc(p.activity)}</dd>` : ''}</dl>
     ${said.length ? `<dt>In the minutes</dt><ul>${said.map((m) => `<li><time>${esc(ago(m.at))}</time>${esc(m.text)}</li>`).join('')}</ul>` : ''}
     <div class="row"><button id="followBtn" aria-pressed="${follow}">Follow</button><button data-act="yes">Nod</button><button data-act="jump">Cheer</button><button data-go="${order[(i + order.length - 1) % order.length]}">Previous</button><button data-go="${order[(i + 1) % order.length]}">Next</button></div>`);
 }
@@ -1332,7 +1344,7 @@ function placeLabels() {
     p.tag.style.transform = `translate(-50%,-100%) translate(${((v3.x + 1) / 2) * w}px,${((1 - v3.y) / 2) * h}px)`;
     p.tag.classList.toggle('far', far);
     const small = p.tag.querySelector('small');
-    const line = p.status === 'waiting' ? p.activity || 'idle' : p.doing;
+    const line = p.status === 'waiting' ? p.activity || (p.note === 'stale' ? 'no recent update' : 'idle') : p.doing;
     if (small.textContent !== (line || '')) small.textContent = line || '';
     small.hidden = !line || far;
     const bubble = p.tag.querySelector('.bubble');
@@ -1400,7 +1412,7 @@ function frame(now) {
       renderer.shadowMap.needsUpdate = true;
     }
   }
-  const deskBusy = state.desk?.status === 'working';
+  const deskBusy = seenAs(state.desk).status === 'working';
   leds.forEach((l, i) => { l.material.emissiveIntensity = deskBusy ? (Math.sin(now / 70 + i * 2.1) > 0 ? 2 : 0.1) : 0.7 + Math.sin(now / 900 + i) * 0.3; });
   if (now - lastMonitor > 300) {
     lastMonitor = now;
@@ -1539,7 +1551,7 @@ async function boot() {
   connect().catch(sample);
   setInterval(() => {
     $('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    paintOps();
+    applyAll();
     if (minutes.length) $('tickTime').textContent = `Live · ${ago(minutes[0].at)}`;
     if (timeMode === 'auto') applyDaylight();
   }, 30000);
