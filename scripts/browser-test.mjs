@@ -442,9 +442,22 @@ async function main() {
       const local = origin.replace('127.0.0.1', 'localhost');
       await browser.send('Browser.grantPermissions', { origin: local, permissions: ['notifications'] });
       await page.evaluate(`localStorage.removeItem('gm.notify')`);
+      /* The app does not await the notification and showing it loads the icons on the page's busy
+         thread, which can take many seconds on a slow runner. So watch the app's own call settle. */
+      await page.evaluate(`(() => {
+        const proto = ServiceWorkerRegistration.prototype;
+        const show = proto.showNotification;
+        proto.showNotification = function (...a) {
+          const p = show.apply(this, a);
+          p.then(() => { window.__notifyResult = 'shown'; }, (e) => { window.__notifyResult = 'rejected: ' + e.message; });
+          return p;
+        };
+      })()`);
       await page.evaluate(click('#btnNotify'));
-      await page.waitFor(`document.getElementById('btnNotify').textContent === 'Notify on'`, 5000, 'Notify on');
-      const shown = await page.waitFor(`navigator.serviceWorker.getRegistration().then((r) => r.getNotifications()).then((n) => n.map((x) => x.title).join('|') || null)`, 5000, 'notification shown by the service worker');
+      await page.waitFor(`document.getElementById('btnNotify').textContent === 'Notify on'`, 30000, 'Notify on');
+      const result = await page.waitFor(`window.__notifyResult`, 60000, 'the app to call showNotification and it to settle');
+      if (result !== 'shown') throw new Error(`showNotification ${result}`);
+      const shown = await page.waitFor(`navigator.serviceWorker.getRegistration().then((r) => r.getNotifications()).then((n) => n.map((x) => x.title).join('|') || null)`, 30000, 'notification listed by the service worker');
       await page.navigate(`${local}/index.html?again=1`);
       await page.waitFor(`location.search === '?again=1' && document.body.classList.contains('booted')`, 20000, 'reloaded');
       const kept = await page.evaluate(`document.getElementById('btnNotify').textContent`);
