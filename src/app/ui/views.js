@@ -2,7 +2,7 @@
 import { appState } from '../app-state.js';
 import { $, RADIUS, store } from '../core.js';
 import { LAYERS } from '../layers.js';
-import { health } from '../state.js';
+import { alertsUnknownReason, health } from '../state.js';
 import { setWeather, weather } from '../weather.js';
 import { alertItems, setLayerVisible } from '../icons.js';
 import { flyTo } from '../camera.js';
@@ -50,12 +50,18 @@ export function updateStatus() {
   const configured = keys.filter((k) => health[k].status !== 'off');
   const failing = configured.filter((k) => health[k].status === 'error');
   const stale = configured.filter((k) => health[k].status === 'stale');
-  const live = configured.length - failing.length - stale.length;
+  const live = configured.filter((k) => health[k].status === 'live');
+  const pending = configured.some((k) => health[k].status === 'idle' || health[k].status === 'loading');
+  const unknown = alertsUnknownReason();
   const alertsNow = alertItems.length;
-  $('statusText').textContent = `${alertsNow ? `${alertsNow} alert${alertsNow === 1 ? '' : 's'}` : 'No new alerts'} \u00b7 ${live}/${configured.length} live`;
+  const headline = alertsNow ? `${alertsNow} alert${alertsNow === 1 ? '' : 's'}` : unknown ? 'Alerts unknown' : 'No new alerts';
+  $('statusText').textContent = `${headline} \u00b7 ${live.length}/${configured.length} live`;
   const led = $('statusLed');
-  led.classList.toggle('bad', failing.length > configured.length / 2);
-  led.classList.toggle('warn', !(failing.length > configured.length / 2) && (failing.length + stale.length) > 0);
+  const bad = failing.length > configured.length / 2;
+  const warn = !bad && (failing.length + stale.length) > 0;
+  led.classList.toggle('bad', bad);
+  led.classList.toggle('warn', warn);
+  led.classList.toggle('idle', !bad && !warn && (pending || Boolean(unknown)));
 }
 
 /** Runs this module's start-up code; index.js calls every module's init in order. */

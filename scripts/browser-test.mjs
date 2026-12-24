@@ -355,6 +355,62 @@ async function main() {
       return null;
     });
 
+    await check('a missing, failed or old alert feed never reads as all clear', async () => {
+      /* latest.json is faked in the page, so the data folder stays untouched. */
+      const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', {
+        source: `(() => {
+          const mode = new URLSearchParams(location.search).get('feed');
+          if (!mode) return;
+          localStorage.setItem('gm.spots', JSON.stringify([{ id: 't', name: 'Testspot', lat: 11, lng: 78, radiusKm: 25 }]));
+          const real = window.fetch.bind(window);
+          window.fetch = (url, opts) => {
+            if (!String(url).includes('/latest.json')) return real(url, opts);
+            if (mode === 'loading') return new Promise(() => {});
+            if (mode === 'failed') return Promise.resolve(new Response('', { status: 500 }));
+            const age = mode === 'old' ? 3 * 3600 * 1000 : 0;
+            const health = mode === 'partial' ? { sachet: { ok: false } } : {};
+            return Promise.resolve(new Response(JSON.stringify({ generatedAt: new Date(Date.now() - age).toISOString(), active: [], layers: {}, health })));
+          };
+        })();`
+      });
+      const settled = {
+        loading: `true`,
+        failed: `/error/.test(${text('[data-src=alerts]')})`,
+        old: `/stale/.test(${text('[data-src=alerts]')})`,
+        partial: `/stale/.test(${text('[data-src=alerts]')})`,
+        quiet: `/live/.test(${text('[data-src=alerts]')})`
+      };
+      const why = { loading: 'still loading', failed: 'HTTP 500', old: 'last ran 3h ago', partial: 'sachet', quiet: null };
+      for (const mode of Object.keys(settled)) {
+        await page.navigate(`${origin}/index.html?feed=${mode}`);
+        await page.waitFor(`location.search === '?feed=${mode}' && document.body.classList.contains('booted')`, 20000, `${mode} page booted`);
+        await page.waitFor(settled[mode], 20000, `${mode} feed state`);
+        /* The brief and the pill redraw on timers of up to 1.5 s. */
+        await new Promise((r) => setTimeout(r, 2500));
+        const s = await page.evaluate(`(() => ({
+          brief: ${text('#brief')},
+          pill: ${text('#statusText')},
+          led: document.getElementById('statusLed').className,
+          live: [...document.querySelectorAll('#sourcesList [data-f=pill]')].filter((p) => p.textContent === 'live').length
+        }))()`);
+        const fail = (msg) => { throw new Error(`${mode}: ${msg}: ${JSON.stringify(s).slice(0, 400)}`); };
+        if (!s.pill.includes(`${s.live}/`)) fail('pill does not count only loaded sources');
+        if (why[mode] === null) {
+          if (!/No active official or derived alerts/.test(s.brief) || !/Testspot: all clear/.test(s.brief)) fail('fresh quiet feed should say all clear');
+          if (!/No new alerts/.test(s.pill)) fail('pill should say no new alerts');
+        } else {
+          if (/all clear|No active/i.test(s.brief) || /No new alerts/.test(s.pill)) fail('reads as all clear');
+          if (!s.brief.includes('Alert status unknown') || !s.brief.includes(why[mode])) fail('brief does not say unknown and why');
+          if (!s.brief.includes('Testspot: alert status unknown')) fail('watch spot is not unknown');
+          if (!/Alerts unknown/.test(s.pill)) fail('pill does not say alerts unknown');
+          if (!/\b(idle|warn|bad)\b/.test(s.led)) fail('pill light stays green');
+        }
+      }
+      await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+      await page.evaluate(`localStorage.removeItem('gm.spots')`);
+      return null;
+    });
+
     await check('demo mode loads synthetic events', async () => {
       await page.navigate(`${origin}/index.html?demo=1`);
       await page.waitFor(`location.search === '?demo=1' && document.body.classList.contains('booted')`, 20000, 'demo page booted');

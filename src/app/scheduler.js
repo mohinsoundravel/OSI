@@ -38,6 +38,7 @@ export async function runSource(key) {
     evaluate(key, items);
     schedule(key, interval);
   } catch (err) {
+    if (key === 'alerts') appState.briefDirty = true;
     /* A source waiting for a key or URL is not broken: show it as needing setup, without backoff. */
     if (/no API key|no poller data URL/.test(err.message)) {
       h.status = 'off';
