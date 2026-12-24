@@ -355,8 +355,9 @@
     ]
   },
   "cyclones": {
-    "_note": "North Indian Ocean cyclones from GDACS. An alert when the forecast track passes within withinKm of any sea point.",
-    "withinKm": 400
+    "_note": "North Indian Ocean cyclones from GDACS. An alert when the forecast track passes within withinKm of any sea point. A maximum wind of severeKmh or more (IMD severe cyclonic storm) raises the severity one step within 300 km: critical within 150 km.",
+    "withinKm": 400,
+    "severeKmh": 89
   },
   "fires": {
     "_note": "Watched forest areas for NASA FIRMS hotspots (VIIRS, 24 h). An alert when an area has at least minDetections; three times that is high severity.",

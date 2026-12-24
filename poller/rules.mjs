@@ -30,9 +30,18 @@ const zoneNames = (zs) => zs.map((z) => z.name);
  */
 const ROUTINE_KINDS = new Set(['rain', 'thunderstorm', 'other']);
 
+/* Coast and hill hazards have no kind of their own, so they are recognised by wording. */
+const CONSEQUENTIAL = /\b(high[\s-]*waves?|swells?|kallakkadal|gale|(land|mud)[\s-]*(slides?|slips?))\b/i;
+const RED_ALERT = /\bred[\s-]+(alert|warning)\b/i;
+
 export function sachetSeverity(a, kind) {
   const base = CAP_SEVERITY[a.severity] || 'medium';
   if (!ROUTINE_KINDS.has(kind)) return base;
+  /* A nowcast's description often mentions possible landslides as an impact, so it is read
+     only when the alert is not a rain or thunderstorm one. */
+  const wording = `${a.event} ${a.headline}${kind === 'other' ? ` ${a.description}` : ''}`;
+  if ((a.severity === 'Severe' || a.severity === 'Extreme') && CONSEQUENTIAL.test(wording)) return base;
+  if (a.severity !== 'Moderate' && a.severity !== 'Minor' && RED_ALERT.test(wording)) return 'high';
   if (a.severity === 'Extreme' || /extremely heavy/i.test(`${a.event} ${a.headline}`)) return 'high';
   if (/very heavy/i.test(`${a.event} ${a.headline}`)) return 'medium';
   return 'low';
@@ -208,14 +217,17 @@ export function evaluate({ config, data, normals, now = Date.now() }) {
     if (!near || near.km > withinKm) continue;
     /* Once the closest approach is more than 6 hours past, the storm is no longer approaching. */
     if (Date.parse(near.at) < now - 6 * 3600 * 1000) continue;
-    /* Distance decides severity; GDACS level changes are already alerted by the GDACS rule. */
+    /* Distance and wind decide severity; GDACS level changes are already alerted by the GDACS rule. */
     const tier = near.km <= 150 ? 150 : near.km <= 300 ? 300 : withinKm;
-    const severity = tier === 150 ? 'high' : 'medium';
+    const severe = c.maxWindKmh >= (config.cyclones?.severeKmh ?? 89);
+    const raised = severe && tier <= 300;
+    const severity = tier === 150 ? (raised ? 'critical' : 'high') : raised ? 'high' : 'medium';
     const landfall = c.landfall ? ` Estimated landfall near ${c.landfall.near} around ${istText(c.landfall.at)}.` : '';
     out.push({
-      key: `cyclone:${c.eventId}:${tier}`,
+      /* Marked only when wind raises the severity, so the upgrade is sent once. */
+      key: `cyclone:${c.eventId}:${tier}${raised ? ':severe' : ''}`,
       rule: 'cyclone_track', origin: 'derived', kind: 'cyclone', severity,
-      title: `Cyclone ${c.name}: forecast within ${near.km} km of ${near.place}`,
+      title: `${severe ? 'Severe cyclone' : 'Cyclone'} ${c.name}: forecast within ${near.km} km of ${near.place}`,
       summary: `${c.severityText || 'Tropical cyclone'} (GDACS ${c.alertLevel}). Closest approach about ${istText(near.at)}.${landfall} ${c.source} forecast track via GDACS; follow IMD/RSMC New Delhi bulletins for official warnings.`,
       source: `GDACS (${c.source} track)`, sourceUrl: c.url || 'https://www.gdacs.org',
       lat: c.lat, lng: c.lng, zones: zoneNames(zonesForPoint(c.lat, c.lng, zones))
