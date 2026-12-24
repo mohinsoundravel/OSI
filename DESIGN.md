@@ -155,7 +155,7 @@ Public-repo safeguards: the Monitor workflow only runs on schedule or manual dis
 
 ## Agents
 
-Three optional agents run on model APIs through their OpenAI-compatible endpoints, in fallback order: Claude Haiku 5.5 (`ANTHROPIC_API_KEY`; $0.10 / $0.50 per million input / output tokens, so a brief costs well under a cent; the estimated spend is kept in state and Claude is skipped once it reaches `CLAUDE_BUDGET_USD`, default $4.50 of a $5 prepaid credit), then Google's Gemini free tier (`GEMINI_API_KEY`), then any other provider (`LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`). Each request goes to the first provider that answers. GitHub's free models were the first choice, but GitHub retired that service on 30 July 2026. The rule-based monitor stays the system of record: agents add text to what it sends and never decide whether an alert goes out.
+Three optional agents run on model APIs through their OpenAI-compatible endpoints, in fallback order: Claude Haiku 5.5 (`ANTHROPIC_API_KEY`, or a `CLAUDE_API_KEY` secret; $0.10 / $0.50 per million input / output tokens, so a brief costs well under a cent; the estimated spend is kept in state and Claude is skipped once it reaches `CLAUDE_BUDGET_USD`, default $4.50 of a $5 prepaid credit), then Google's Gemini free tier (`GEMINI_API_KEY`), then any other provider (`LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`). Each request goes to the first provider that answers. GitHub's free models were the first choice, but GitHub retired that service on 30 July 2026. The rule-based monitor stays the system of record: agents add text to what it sends and never decide whether an alert goes out.
 
 | Agent | When | Model (default) | Tools | Output |
 |---|---|---|---|---|
