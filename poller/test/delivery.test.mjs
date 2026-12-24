@@ -18,21 +18,23 @@ async function scenario(t, body) {
   const dataDir = path.join(dir, 'data');
   await cp(path.join(HERE, 'fixtures'), fixtures, { recursive: true });
 
-  const telegram = { reply: null, alerts: [], pings: [] };
+  const telegram = { reply: null, down: false, accepted: [], alerts: [], pings: [] };
   const fakeTelegram = async (url, init) => {
     if (!String(url).endsWith('/sendMessage')) return new Response('{"ok":true,"result":[]}');
     const { text } = JSON.parse(init.body);
-    if (!text.includes('[CRITICAL] GDACS Red')) return new Response('{"ok":true}');
+    if (telegram.down) return new Response('', { status: 502 });
+    if (!text.includes('[CRITICAL] GDACS Red')) { telegram.accepted.push(text); return new Response('{"ok":true}'); }
     telegram.alerts.push(text);
     return telegram.reply ? telegram.reply() : new Response('{"ok":true}');
   };
   /* Also covers any request that bypasses the injected fetch: tests never reach the network. */
   t.mock.method(globalThis, 'fetch', fakeTelegram);
-  const poll = (minutes) => run({
+  const poll = (minutes, options) => run({
     dataDir, fixturesDir: fixtures, configPath: path.join(HERE, 'monitor.test-config.json'), now: at(minutes), log: () => {},
     telegramToken: 'test-token', telegramChatId: '1', telegramFetch: fakeTelegram,
     healthcheckUrl: 'https://hc.example/ping',
-    heartbeatFetch: async (url, init) => { telegram.pings.push({ url: String(url), body: init.body }); return { status: 200 }; }
+    heartbeatFetch: async (url, init) => { telegram.pings.push({ url: String(url), body: init.body }); return { status: 200 }; },
+    ...options
   });
   const read = async (name) => JSON.parse(await readFile(path.join(dataDir, name), 'utf8'));
   try {
@@ -41,7 +43,12 @@ async function scenario(t, body) {
     const gdacs = JSON.parse(await readFile(gdacsFile, 'utf8'));
     gdacs.features[0].properties.alertlevel = 'Red';
     await writeFile(gdacsFile, JSON.stringify(gdacs));
-    await body({ telegram, poll, read });
+    const refire = async (keys) => {
+      const state = await read('state.json');
+      for (const k of keys) delete state.notified[k];
+      await writeFile(path.join(dataDir, 'state.json'), JSON.stringify(state));
+    };
+    await body({ telegram, poll, read, refire });
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -91,4 +98,72 @@ test('retries stop after a bounded number of attempts and the loss stays visible
   const state = await read('state.json');
   assert.equal(Object.hasOwn(state.notified, KEY), false);
   assert.ok(Object.hasOwn(state.undelivered, KEY));
+
+  for (let i = 16; i <= 19; i++) {
+    await poll(15 * i);
+    assert.match(telegram.pings.at(-1).url, /\/fail$/, `run ${i}, after give-up`);
+  }
 }));
+
+for (const [name, options] of [['a dry run', { dryRun: true }], ['a run without Telegram secrets', { telegramToken: '', telegramChatId: '' }]]) {
+  test(`${name} neither sends nor discards the outbox`, (t) => scenario(t, async ({ telegram, poll, read }) => {
+    telegram.reply = () => new Response('', { status: 502 });
+    await poll(15);
+    telegram.reply = null;
+    await poll(30, options);
+    assert.equal(telegram.alerts.length, 1);
+    const state = await read('state.json');
+    assert.equal(Object.hasOwn(state.notified, KEY), false);
+    assert.equal(state.outbox.filter((e) => e.keys.includes(KEY)).length, 1);
+
+    await poll(45);
+    assert.equal(telegram.alerts.length, 2);
+    assert.ok(Object.hasOwn((await read('state.json')).notified, KEY));
+  }));
+}
+
+test('a given-up critical alert that is still active is queued again once a send succeeds, a limited number of times', (t) => scenario(t, async ({ telegram, poll, read }) => {
+  const down = () => new Response('', { status: 502 });
+  telegram.reply = down;
+  for (let i = 1; i <= 13; i++) await poll(15 * i);
+  assert.equal(telegram.alerts.length, 12);
+
+  /* 07:00 IST the next day: the morning digest gets through. */
+  const nextMorning = 1170;
+  telegram.reply = null;
+  await poll(nextMorning);
+  await poll(nextMorning + 15);
+  assert.equal(telegram.alerts.length, 13);
+  assert.ok(Object.hasOwn((await read('state.json')).notified, KEY));
+  assert.equal((await read('events.json')).filter((e) => e.id === KEY).length, 1);
+  assert.doesNotMatch(telegram.pings.at(-1).url, /\/fail$/);
+}));
+
+test('a message that Telegram never accepts is not queued again for ever', (t) => scenario(t, async ({ telegram, poll, read }) => {
+  telegram.reply = () => new Response('', { status: 500 });
+  /* Every morning digest succeeds, so Telegram is reachable while this one message keeps failing. */
+  for (let day = 0; day < 6; day++) for (let i = 0; i <= 13; i++) await poll(day * 1440 + 1170 + 15 * i);
+  assert.equal(telegram.alerts.length, 4 * 12);
+  assert.ok(Object.hasOwn((await read('state.json')).undelivered, KEY));
+}));
+
+
+const HIGH_KEYS = ['sachet:IN-1001_6', 'sachet:IN-1002_43', 'river:vaigai-dam:high'];
+
+for (const polls of [13, 60]) {
+  test(`an outage of ${polls} polls loses neither the critical alert nor the high ones`, (t) => scenario(t, async ({ telegram, poll, read, refire }) => {
+    await refire(HIGH_KEYS);
+    telegram.down = true;
+    const first = await poll(15);
+    assert.equal(first.latest.notifications.undelivered.waiting, 4);
+    for (let i = 2; i <= polls; i++) await poll(15 * i);
+
+    telegram.down = false;
+    /* 07:00 IST the next day, so the morning digest shows Telegram is back even with an empty queue. */
+    for (let i = 0; i <= 3; i++) await poll(1170 + 15 * i);
+    const state = await read('state.json');
+    for (const key of [KEY, ...HIGH_KEYS]) assert.ok(Object.hasOwn(state.notified, key), key);
+    assert.equal(telegram.accepted.filter((m) => /^(\(delayed\) )?\[HIGH\]/.test(m)).length, 3);
+    assert.doesNotMatch(telegram.pings.at(-1).url, /\/fail$/);
+  }));
+}
