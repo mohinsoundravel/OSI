@@ -1,0 +1,240 @@
+
+===== SACHET RSS
+GET https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml
+HTTP 200 | text/html;charset=UTF-8 | 32882 chars | last-modified - | etag - | cors -
+<html>
+<head>
+<META http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<link href="feed.css" rel="stylesheet" type="text/css">
+<style type="text/css">
+         body {
+            font-size:1em;
+         }
+      </style>
+</head>
+<body>
+<div id="logo">
+<a href="https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml">All India: CAP Disaster Alert Feeds</a>
+</div>
+<div class="Snippet" style="border-width:0; background-color:#FFF; margin:1em">
+<div class="titleWithLine">CAP Integrated Alert System Warning Updates</div>
+<dl style="padding-right:1em">
+<dd>
+<a href="https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798111349521026">Very High Forest Fire Risk is likely to occur over forest area near you, in next 7 days.</a>
+</dd>
+<dt>
+<br>
+<span class="comments">Thu, 24 Dec 2026 11:51:49 GMT</span>
+</dt>
+<dd>
+<a href="https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798111349619020">Very High Forest Fire Risk is likely to occur over forest area near you, in next 7 days.</a>
+</dd>
+<dt>
+<br>
+<span class="comments">Thu, 24 Dec 2026 11:22:32 GMT</span>
+</dt>
+<dd>
+<a href="https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798111349685029">Very High Forest Fire Risk is likely to occur over forest area near you, in next 7 days.</a>
+</dd>
+<dt>
+<br>
+<span class="comments">Thu, 24 Dec 2026 11:22:31 GMT</span>
+</dt>
+<dd>
+<a href="https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=17981064305060
+
+===== Open-Meteo forecast (rain, heat)
+GET https://api.open-meteo.com/v1/forecast?latitude=11.94&longitude=77.65&daily=precipitation_sum,temperature_2m_max&forecast_days=3&timezone=Asia%2FKolkata&models=ecmwf_ifs
+HTTP 200 | application/json; charset=utf-8 | 406 chars | last-modified - | etag - | cors *
+{"latitude":11.915642,"longitude":77.65022,"generationtime_ms":0.13184547424316406,"utc_offset_seconds":19800,"timezone":"Asia/Kolkata","timezone_abbreviation":"GMT+5:30","elevation":365.0,"daily_units":{"time":"iso8601","precipitation_sum":"mm","temperature_2m_max":"°C"},"daily":{"time":["2026-12-24","2026-12-25","2026-12-26"],"precipitation_sum":[0.10,0.00,0.00],"temperature_2m_max":[28.1,28.6,29.2]}}
+
+===== Open-Meteo forecast (heat)
+GET https://api.open-meteo.com/v1/forecast?latitude=11.94&longitude=77.65&daily=temperature_2m_max&forecast_days=5&timezone=Asia%2FKolkata
+HTTP 200 | application/json; charset=utf-8 | 380 chars | last-modified - | etag - | cors *
+{"latitude":11.915642,"longitude":77.65022,"generationtime_ms":0.07390975952148438,"utc_offset_seconds":19800,"timezone":"Asia/Kolkata","timezone_abbreviation":"GMT+5:30","elevation":365.0,"daily_units":{"time":"iso8601","temperature_2m_max":"°C"},"daily":{"time":["2026-12-24","2026-12-25","2026-12-26","2026-12-27","2026-12-28"],"temperature_2m_max":[28.1,28.6,29.2,29.4,30.4]}}
+
+===== Open-Meteo flood
+GET https://flood-api.open-meteo.com/v1/flood?latitude=11.94&longitude=77.65&daily=river_discharge&past_days=7&forecast_days=7
+HTTP 200 | application/json; charset=utf-8 | 531 chars | last-modified - | etag - | cors *
+{"latitude":11.925003,"longitude":77.625,"generationtime_ms":0.2015829086303711,"utc_offset_seconds":0,"timezone":"GMT","timezone_abbreviation":"GMT","elevation":365.0,"daily_units":{"time":"iso8601","river_discharge":"m³/s"},"daily":{"time":["2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27","2026-12-28","2026-12-29","2026-12-30"],"river_discharge":[63.27,61.66,60.09,58.43,56.81,54.98,53.45,51.84,50.40,48.89,47.42,45.99,44.60,43.26]}}
+
+===== Open-Meteo marine
+GET https://marine-api.open-meteo.com/v1/marine?latitude=13.08&longitude=80.35&daily=wave_height_max&forecast_days=3
+HTTP 200 | application/json; charset=utf-8 | 318 chars | last-modified - | etag - | cors *
+{"latitude":13.041664,"longitude":80.375015,"generationtime_ms":0.09131431579589844,"utc_offset_seconds":0,"timezone":"GMT","timezone_abbreviation":"GMT","elevation":0.0,"daily_units":{"time":"iso8601","wave_height_max":"m"},"daily":{"time":["2026-12-24","2026-12-25","2026-12-26"],"wave_height_max":[0.64,0.66,0.66]}}
+
+===== GDACS events
+GET https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=EQ;TC;FL;VO;DR;WF&alertlevel=Orange;Red&pageSize=100
+HTTP 200 | application/json; charset=utf-8 | 108674 chars | last-modified - | etag - | cors *
+{"type":"FeatureCollection","features":[{"type":"Feature","bbox":[107.999,13.746,107.999,13.746],"geometry":{"type":"Point","coordinates":[107.999,13.746]},"properties":{"eventtype":"DR","eventid":1018545,"episodeid":25,"eventname":"South-East Asia-2026","glide":"DR-2026-000219-BRN","name":"Drought in Brunei, Indonesia, Cambodia, Laos, Malaysia, Papua New Guinea, Philippines, Vietnam","description":"Drought in Brunei, Indonesia, Cambodia, Laos, Malaysia, Papua New Guinea, Philippines, Vietnam","htmldescription":"Orange Drought in Brunei, Indonesia, Cambodia, Laos, Malaysia, Papua New Guinea, Philippines, Vietnam from: 21 Mar 2026  to: 22 Dec 2026 .","icon":"https://www.gdacs.org/images/gdacs_icons/maps/Orange/DR.png","iconoverall":"https://www.gdacs.org/images/gdacs_icons/maps/Orange/DR.png","url":{"geometry":"https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=DR&eventid=1018545&episodeid=25","report":"https://www.gdacs.org/report.aspx?eventid=1018545&episodeid=25&eventtype=DR","details":"https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=DR&eventid=1018545"},"alertlevel":"Orange","alertscore":2,"episodealertlevel":"Orange","episodealertscore":1.25,"istemporary":"false","iscurrent":"false","country":"Brunei, Indonesia, Cambodia, Laos, Malaysia, Papua New Guinea, Philippines, Vietnam","fromdate":"2026-03-21T00:00:00","todate":"2026-12-22T00:00:00","datemodified":"2026-12-24T05:57:11","iso3":"BRN","source":"GDO","sourceid":"","polygonlabel":"Centroi
+
+===== GDACS cyclones
+GET https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=TC&fromdate=2026-12-14&todate=2026-12-24&alertlevel=Green;Orange;Red&pageSize=50
+HTTP 200 | application/json; charset=utf-8 | 4185 chars | last-modified - | etag - | cors *
+{"type":"FeatureCollection","features":[{"type":"Feature","bbox":[-149.0,-14.6,-149.0,-14.6],"geometry":{"type":"Point","coordinates":[-149.0,-14.6]},"properties":{"eventtype":"TC","eventid":1001357,"episodeid":5,"eventname":"ZITA-26","glide":"","name":"Tropical Cyclone ZITA-26","description":"Tropical Cyclone ZITA-26","htmldescription":"Green Tropical Cyclone ZITA-26 in French Polynesia from: 22 Dec 2026  to: 24 Dec 2026 .","icon":"https://www.gdacs.org/images/gdacs_icons/maps/Green/TC.png","iconoverall":"https://www.gdacs.org/images/gdacs_icons/maps/Green/TC.png","url":{"geometry":"https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=TC&eventid=1001357&episodeid=5","report":"https://www.gdacs.org/report.aspx?eventid=1001357&episodeid=5&eventtype=TC","details":"https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=TC&eventid=1001357"},"alertlevel":"Green","alertscore":1,"episodealertlevel":"Green","episodealertscore":1.0,"istemporary":"false","iscurrent":"true","country":"French Polynesia","fromdate":"2026-12-22T06:00:00","todate":"2026-12-24T06:00:00","datemodified":"2026-12-24T11:05:01","iso3":"PYF","source":"JTWC","sourceid":"","polygonlabel":"Centroid","Class":"Point_Centroid","countryonland":"","affectedcountries":[{"iso2":"PF","iso3":"PYF","countryname":"French Polynesia"}],"severitydata":{"severity":120.3696,"severitytext":"Tropical Storm (maximum wind speed of 120 km/h)","severityunit":"km/h"}}},{"type":"Feature","bbox":[-165.7,-10.5,-165.7,-1
+
+===== USGS earthquakes
+GET https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson
+HTTP 200 | application/json; charset=utf-8 | 32793 chars | last-modified Thu, 24 Dec 2026 12:46:52 GMT | etag - | cors *
+{"type":"FeatureCollection","metadata":{"generated":1798116412000,"url":"https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson","title":"USGS Magnitude 2.5+ Earthquakes, Past Day","status":200,"api":"2.8.2","count":46},"features":[{"type":"Feature","properties":{"mag":2.6,"place":"44 km WSW of Cantwell, Alaska","time":1798102295971,"updated":1798102772985,"tz":null,"url":"https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zkbnmy","detail":"https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/aka2026zkbnmy.geojson","felt":null,"cdi":null,"mmi":null,"alert":null,"status":"automatic","tsunami":0,"sig":104,"net":"ak","code":"a2026zkbnmy","ids":",aka2026zkbnmy,","sources":",ak,","types":",origin,phase-data,","nst":58,"dmin":0.4,"rms":0.6,"gap":55,"magType":"ml","type":"earthquake","title":"M 2.6 - 44 km WSW of Cantwell, Alaska"},"geometry":{"type":"Point","coordinates":[-149.792,63.264,92.5]},"id":"aka2026zkbnmy"},
+{"type":"Feature","properties":{"mag":2.6,"place":"59 km E of Egegik, Alaska","time":1798100015473,"updated":1798100082915,"tz":null,"url":"https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zkagwh","detail":"https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/aka2026zkagwh.geojson","felt":null,"cdi":null,"mmi":null,"alert":null,"status":"automatic","tsunami":0,"sig":104,"net":"ak","code":"a2026zkagwh","ids":",aka2026zkagwh,","sources":",ak,","types":",origin,phase-data,","nst":41,"dmin":0.3,"rms":0.5,"gap":74,"magType":"ml","typ
+
+===== TN reservoirs
+GET https://tnagriculture.in/people_app/more/reservoir/en/
+HTTP 200 | text/html; charset=UTF-8 | 19401 chars | last-modified - | etag - | cors -
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
+    <link rel="stylesheet" type="text/css" href="https://tnagriculture.in/people_app/assets/css/new.css">
+    <link rel="stylesheet" type="text/css" href="https://tnagriculture.in/people_app/assets/css/responsive.css">
+    <script>
+
+
+  function getSearch()
+  {
+  	var date_id = document.getElementById("dateSelect").value;
+   // $("#datepicker").val(date_id);
+  	window.location.href="https://tnagriculture.in/people_app/more/reservoir/en/"+date_id;
+  }
+
+  document.getElementById("dateSelect").value="";
+
+  </script>
+  </head>
+  <body>
+
+
+   <div class="app-bg"></div>
+
+   <div class="container-fluid head-tt" style="height:40px ;">
+      <h2>Storage and Flow Data on Major Reservoirs</h2>
+    </div>
+   <div class="container p-t scheme-app" style="background: url(https://tnagriculture.in/people_app/assets/img/appback/weather.png);">
+     <div class="row cenweb en">
+       <div class="col-12">
+          <form>
+            <div class="text-center">
+            	<div>
+            		<label class="tt">Date</label>
+            	</div>
+
+            	<input type="date" id="dateSelect" name="select-date"  value="" cl
+
+===== OpenSky states
+GET https://opensky-network.org/api/states/all?lamin=5&lomin=65&lamax=37&lomax=98
+HTTP 200 | application/json | 36727 chars | last-modified - | etag - | cors https://opensky-network.org
+{"time":1798116448,"states":[["80162d","AXB1513 ","India",1798116448,1798116448,79.1198,28.0124,9243.06,false,215.12,297.18,-5.2,null,9585.96,"2610",false,0],["801640","AIC8NV  ","India",1798116446,1798116447,75.5888,25.8274,11582.4,false,188.65,206.57,0,null,12016.74,"0562",false,0],["80163c","IGO1161 ","India",1798116448,1798116448,78.7954,27.4848,9928.86,false,262.14,112.14,7.48,null,10302.24,"0506",false,0],["801657","AIC2GM  ","India",1798116448,1798116448,77.2035,26.9029,8534.4,false,232.8,2.79,-4.55,null,8862.06,"2760",false,0],["801616","IGO112  ","India",1798116448,1798116448,75.6967,26.7134,9753.6,false,183.78,214.05,0,null,10126.98,"6352",false,0],["801615","AXB1100 ","India",1798116424,1798116444,77.0898,28.5694,null,true,0,348.75,null,null,null,"0542",false,0],["801619","IGO944Y ","India",1798116447,1798116447,77.7709,13.6977,5181.6,false,197.63,358.36,11.05,null,5410.2,"7247",false,0],["80160f","IGO78Y  ","India",1798116448,1798116448,71.213,23.5711,10363.2,false,187.51,243.79,0,null,10759.44,"0517",false,0],["80160d","AXB1532 ","India",1798116447,1798116448,88.2562,22.6556,2849.88,false,159.08,165.96,-7.8,null,2979.42,"1464",false,0],["80161a","IGO1156 ","India",1798116447,1798116448,76.6654,28.6633,1455.42,false,100.08,104.89,-3.58,null,1478.28,"2511",false,0],["801627","AXB1087 ","India",1798116447,1798116447,87.1374,26.2211,11590.02,false,197.77,280.49,0,null,12123.42,"2607",false,0],["801685","AXB1547 ","India",1798116448,1798116448,86.4884,25.4249,10485.12
+
+===== adsb.lol regional
+GET https://api.adsb.lol/v2/point/10.8/78.3/250
+HTTP 200 | application/json | 33259 chars | last-modified - | etag - | cors -
+{"ac":[
+{"hex":"801495","type":"adsb_icao","r":"VT-TQG","t":"A20N","alt_baro":33975,"calc_track":326,"category":"A3","lat":12.934982,"lon":75.676149,"nic":8,"rc":186,"seen_pos":51.206,"version":0,"nac_p":8,"sil":2,"sil_type":"perhour","alert":0,"spi":0,"mlat":[],"tisb":[],"messages":10617,"seen":51.2,"rssi":-30.2,"dst":200.326,"dir":310.0},
+{"hex":"801650","type":"adsb_icao","flight":"AXB494  ","r":"VT-BXS","t":"B38M","alt_baro":19225,"alt_geom":20175,"gs":382.7,"ias":281,"tas":396,"mach":0.624,"oat":-8,"tat":13,"track":170.07,"track_rate":0.00,"roll":-0.35,"mag_heading":171.56,"true_heading":170.25,"baro_rate":-2112,"geom_rate":-2080,"squawk":"2145","emergency":"none","category":"A3","nav_qnh":1013.6,"nav_altitude_mcp":12992,"nav_altitude_fms":13008,"nav_heading":172.27,"lat":11.112950,"lon":76.373291,"nic":8,"rc":186,"seen_pos":0.633,"version":2,"nic_baro":1,"nac_p":10,"nac_v":2,"sil":3,"sil_type":"perhour","gva":2,"sda":2,"alert":0,"spi":0,"mlat":[],"tisb":[],"messages":4526,"seen":0.6,"rssi":-28.1,"dst":114.869,"dir":279.6},
+{"hex":"8014b0","type":"adsb_icao","flight":"IGO5183 ","r":"VT-IIN","t":"A20N","alt_baro":5700,"alt_geom":5650,"gs":209.1,"ias":194,"tas":216,"mach":0.324,"wd":134,"ws":5,"track":160.44,"track_rate":0.03,"roll":0.18,"mag_heading":161.19,"true_heading":159.74,"baro_rate":-512,"geom_rate":-544,"squawk":"2546","emergency":"none","category":"A3","nav_qnh":1010.4,"nav_altitude_mcp":4704,"lat":10.319374,"lon":76.524558,"nic":8,"rc":186,"seen_pos":0.147,"ver
+
+===== CelesTrak visual
+GET https://celestrak.org/NORAD/elements/gp.php?GROUP=visual&FORMAT=tle
+HTTP 200 | text/plain; charset=UTF-8 | 25872 chars | last-modified - | etag - | cors *
+ATLAS CENTAUR 2         
+1 00694U 63047A   26358.14963723  .00000478  00000+0  46538-4 0  9996
+2 00694  30.3543  16.6637 0543958 113.4309 252.4424 14.13002819172588
+THOR AGENA D R/B        
+1 00733U 64002A   26357.79098711  .00000057  00000+0  37566-4 0  9992
+2 00733  99.1014  26.6281 0033519 135.4319 224.9569 14.34126701279735
+SL-3 R/B                
+1 00877U 64053B   26358.01664127 -.00000031  00000+0  18229-4 0  9991
+2 00877  65.0752 202.8888 0067455 198.5712 161.2926 14.61507964309074
+SL-8 R/B                
+1 02802U 67045B   26357.75681900  .00000142  00000+0  46699-4 0  9997
+2 02802  74.0093 168.1644 0063001 106.1162 254.6944 14.45757044130799
+SL-8 R/B                
+1 03230U 68040B   26357.53021188  .00001083  00000+0  79743-4 0  9992
+2 03230  74.0295  82.8041 0023625 188.5884 171.4905 15.04638653133432
+OAO 2                   
+1 03597U 68110A   26357.96753493  .00000053  00000+0  19347-4 0  9994
+2 03597  34.9936  89.9582 0005698 351.4956   8.5638 14.47411515 61035
+ISIS 1                  
+1 03669U 69009A   26358.03422279  .00000069  00000+0  47400-4 0  9994
+2 03669  88.4332 123.4712 1707096 224.8835 120.1105 11.30466320381228
+SERT 2                  
+1 04327U 70009A   26357.59511416 -.00000032  00000+0  13392-4 0  9994
+2 04327  99.3017 285.2500 0005271 139.8902  33.4366 13.58753916819120
+SL-3 R/B                
+1 05118U 71028B   26358.18212748  .01419969 -96980-6  48838-3 0  9992
+2 05118  81.2134  45.2634 0004364 276.5227  83.5563 16.2544
+
+===== FIRMS NOAA-20
+GET https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_South_Asia_24h.csv
+HTTP 200 | text/csv | 254316 chars | last-modified Thu, 24 Dec 2026 12:41:55 GMT | etag "834c302f0ee9c858e0db2824867383f1" | cors -
+latitude,longitude,bright_ti4,scan,track,acq_date,acq_time,satellite,confidence,version,bright_ti5,frp,daynight
+16.73054,100.27389,332.47,0.53,0.5,2026-12-23,0612,N20,nominal,2.0NRT,295.06,3.11,D
+16.73072,100.27563,333.84,0.53,0.5,2026-12-23,0612,N20,nominal,2.0NRT,294.84,2.47,D
+16.28313,97.68756,352.42,0.4,0.6,2026-12-23,0612,N20,nominal,2.0NRT,296.53,5.22,D
+16.80699,99.88432,329.01,0.56,0.52,2026-12-23,0612,N20,nominal,2.0NRT,292.84,3.86,D
+16.72439,98.39157,330.69,0.36,0.57,2026-12-23,0612,N20,nominal,2.0NRT,296.15,3.17,D
+16.17812,94.91283,332.69,0.62,0.71,2026-12-23,0612,N20,nominal,2.0NRT,293.17,4.98,D
+16.17829,94.91356,334.72,0.62,0.71,2026-12-23,0612,N20,nominal,2.0NRT,293.24,6.09,D
+17.30243,100.11885,331.54,0.53,0.5,2026-12-23,0612,N20,nominal,2.0NRT,293.49,4.66,D
+16.34685,95.2871,345.49,0.58,0.7,2026-12-23,0612,N20,nominal,2.0NRT,294.31,7.47,D
+16.36732,95.32114,328.31,0.58,0.69,2026-12-23,0612,N20,nominal,2.0NRT,293.51,4.09,D
+16.40391,95.40043,329.63,0.57,0.69,2026-12-23,0612,N20,nominal,2.0NRT,293.75,3.77,D
+16.34331,95.28667,338.92,0.58,0.7,2026-12-23,0612,N20,nominal,2.0NRT,293.97,8.5,D
+16.36403,95.32067,333.38,0.58,0.69,2026-12-23,0612,N20,nominal,2.0NRT,294.12,4.52,D
+16.45321,95.15479,328.51,0.59,0.7,2026-12-23,0612,N20,nominal,2.0NRT,293.22,4.42,D
+17.51844,100.05898,325.24,0.53,0.5,2026-12-23,0612,N20,nominal,2.0NRT,289.38,3.21,D
+17.54809,100.16487,347.72,0.52,0.5,2026-12-23,0612,N20,nominal,2.0NRT,291.17,15.71,D
+17.80013,101.27872,349.25,0.44,0.46,2026-12-23,061
+
+===== FIRMS NOAA-21
+GET https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-21-viirs-c2/csv/J2_VIIRS_C2_South_Asia_24h.csv
+HTTP 200 | text/csv | 224910 chars | last-modified Thu, 24 Dec 2026 12:44:02 GMT | etag "3f9089fd6e384ead72c2d2d8022a64a2" | cors -
+latitude,longitude,bright_ti4,scan,track,acq_date,acq_time,satellite,confidence,version,bright_ti5,frp,daynight
+31.16477,78.10154,327.99,0.5,0.66,2026-12-23,0701,N21,nominal,2.0NRT,295.08,6.75,D
+32.00917,77.0051,343.06,0.55,0.68,2026-12-23,0701,N21,nominal,2.0NRT,285.14,8.42,D
+13.80674,99.83433,333.17,0.53,0.42,2026-12-23,0654,N21,nominal,2.0NRT,302.07,5.35,D
+14.19186,100.46128,339.07,0.39,0.44,2026-12-23,0654,N21,nominal,2.0NRT,299.17,2.39,D
+14.25424,99.37518,341.7,0.51,0.41,2026-12-23,0654,N21,nominal,2.0NRT,304.19,6.13,D
+14.14655,98.41238,330.43,0.45,0.39,2026-12-23,0654,N21,nominal,2.0NRT,299.65,3.1,D
+14.34288,99.42795,330.32,0.51,0.41,2026-12-23,0654,N21,nominal,2.0NRT,301.95,3.57,D
+8.04577,99.17386,336.72,0.43,0.38,2026-12-23,0652,N21,nominal,2.0NRT,297.57,3.54,D
+8.11139,99.09785,330.05,0.43,0.38,2026-12-23,0652,N21,nominal,2.0NRT,293.79,2.09,D
+8.81342,99.17428,332.99,0.44,0.38,2026-12-23,0652,N21,nominal,2.0NRT,298.07,4.64,D
+9.46037,99.04411,329.38,0.44,0.38,2026-12-23,0652,N21,nominal,2.0NRT,298.06,2.34,D
+14.96255,100.89768,341.2,0.43,0.46,2026-12-23,0654,N21,nominal,2.0NRT,300.55,8.65,D
+14.96669,100.8969,342.66,0.43,0.46,2026-12-23,0654,N21,nominal,2.0NRT,301.25,8.65,D
+15.00309,100.78573,335.37,0.42,0.45,2026-12-23,0654,N21,nominal,2.0NRT,305.81,2.69,D
+14.97311,100.1685,339.6,0.38,0.43,2026-12-23,0654,N21,nominal,2.0NRT,299.42,6.41,D
+12.38646,98.67752,329.51,0.45,0.39,2026-12-23,0654,N21,nominal,2.0NRT,300.79,2.22,D
+12.74397,101.16638,333.08,0.41,0.45,2026-12-23,0654
+
+===== FIRMS S-NPP
+GET https://firms.modaps.eosdis.nasa.gov/data/active_fire/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_South_Asia_24h.csv
+HTTP 200 | text/csv | 112 chars | last-modified Thu, 12 Nov 2026 15:50:25 GMT | etag "cb29b22195c2bf4c59156adbc524a594" | cors -
+latitude,longitude,bright_ti4,scan,track,acq_date,acq_time,satellite,confidence,version,bright_ti5,frp,daynight
+
+
+===== GDELT headlines
+GET https://api.gdeltproject.org/api/v2/doc/doc?query=%28flood+OR+floods+OR+cyclone+OR+landslide+OR+%22heavy+rain%22+OR+earthquake+OR+cloudburst+OR+%22dam+gates%22%29+sourcecountry%3AIN+sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=100&timespan=6h&sort=datedesc
+HTTP 429 | - | 444 chars | last-modified - | etag - | cors -
+Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset: https://blog.gdeltproject.org/using-the-new-web-ngrams-dataset-to-find-relevant-coverage/. For trend analysis, please see our daily newsletter briefings: https://blog.gdeltproject.org/announcing-our-new-daily-todays-trends-on-capitol-hill-todays-media-trends-newsletter-briefings/.
+
+
+
+===== RainViewer frames
+GET https://api.rainviewer.com/public/weather-maps.json
+HTTP 200 | application/json | 818 chars | last-modified - | etag W/"W/"4076415617"" | cors *
+{"version":"2.0","generated":1798116339,"host":"https://tilecache.rainviewer.com","radar":{"past":[{"time":1798108800,"path":"/v2/radar/67cf7e551b3d"},{"time":1798109400,"path":"/v2/radar/84de3686f480"},{"time":1798110000,"path":"/v2/radar/ddf78ae3d914"},{"time":1798110600,"path":"/v2/radar/242216e4700b"},{"time":1798111200,"path":"/v2/radar/82fa8f8cc4ae"},{"time":1798111800,"path":"/v2/radar/1d4e916c299b"},{"time":1798112400,"path":"/v2/radar/70781eac4a26"},{"time":1798113000,"path":"/v2/radar/80c7abd53b43"},{"time":1798113600,"path":"/v2/radar/6b668772be89"},{"time":1798114200,"path":"/v2/radar/cda247a55d73"},{"time":1798114800,"path":"/v2/radar/166023b04e9e"},{"time":1798115400,"path":"/v2/radar/ab651b7d449e"},{"time":1798116000,"path":"/v2/radar/33f136f23775"}],"nowcast":[]},"satellite":{"infrared":[]}}
+
+===== NASA GIBS capabilities
+GET https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/1.0.0/WMTSCapabilities.xml
+HTTP 200 | text/xml; charset=UTF-8 | 6476170 chars | last-modified - | etag - | cors *
+<Capabilities xmlns='http://www.opengis.net/wmts/1.0' xsi:schemaLocation='http://www.opengis.net/wmts/1.0
+    http://schemas.opengis.net/wmts/1.0/wmtsGetCapabilities_response.xsd' version='1.0.0' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xmlns:xlink='http://www.w3.org/1999/xlink' xmlns:ows='http://www.opengis.net/ows/1.1' xmlns:gml='http://www.opengis.net/gml'><ows:ServiceIdentification><ows:Title xml:lang='en'>NASA Global Imagery Browse Services for EOSDIS</ows:Title><ows:Abstract xml:lang='en'>
+            Near real time imagery from multiple NASA instruments
+        </ows:Abstract><ows:Keywords><ows:Keyword>World</ows:Keyword><ows:Keyword>Global</ows:Keyword></ows:Keywords><ows:ServiceType>OGC WMTS</ows:ServiceType><ows:ServiceTypeVersion>1.0.0</ows:ServiceTypeVersion><ows:Fees>none</ows:Fees><ows:AccessConstraints>none</ows:AccessConstraints></ows:ServiceIdentification><ows:ServiceProvider><ows:ProviderName>National Aeronautics and Space Administration</ows:ProviderName><ows:ProviderSite xlink:href='https://earthdata.nasa.gov/gibs/'/><ows:ServiceContact><ows:IndividualName/><ows:PositionName/><ows:ContactInfo><ows:Address><ows:DeliveryPoint/><ows:City/><ows:AdministrativeArea/><ows:PostalCode/><ows:Country/><ows:ElectronicMailAddress/></ows:Address></ows:ContactInfo></ows:ServiceContact></ows:ServiceProvider><ows:OperationsMetadata><ows:Operation name='GetCapabilities'><ows:DCP><ows:HTTP><ows:Get xlink:href='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/1
