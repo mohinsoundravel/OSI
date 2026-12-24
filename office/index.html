@@ -115,6 +115,13 @@ button[aria-pressed=true]{background:#10223a;color:#fff;border-color:#10223a}
   <div class="ticker" id="ticker"><b id="tickTime">Live</b><span id="tickText">Minutes appear here as the agents work.</span></div>
 </div>
 <div id="toast" role="status"></div>
+<style>
+#meet{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100% - 20px));background:var(--solid);border-radius:14px;padding:8px 12px;box-shadow:0 8px 24px #0005;text-align:center;font-size:13px}
+#meet p{margin:0 0 6px}#meet .row{display:flex;gap:6px;justify-content:center}
+.sign.meeting{--team:#10223a;max-width:min(440px,80vw);overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){#meet{bottom:170px;width:calc(100% - 20px)}}
+</style>
+<div id="meet" hidden><p id="meetLine" aria-live="polite"></p><div class="row"><button id="meetPlay">Replay meeting</button><button id="meetNext">Next</button><button id="meetStop">Stop</button></div></div>
 <aside id="panel" aria-live="polite"><button class="x" id="close">Close</button><div id="panelBody"></div></aside>
 <div class="sample" id="sample" hidden>Sample activity: sign in to see the live office</div>
 <style>
@@ -824,9 +831,9 @@ class Person {
       this.lastSay = this.say;
       this.bubbleUntil = performance.now() + 9000;
     }
-    const goal = this.agent.roams ? (status === 'working' ? 'rounds' : 'stand') : (status === 'debating' || status === 'voting') ? 'table' : status === 'waiting' ? 'life' : 'desk';
+    const goal = this.replaying ? 'table' : this.agent.roams ? (status === 'working' ? 'rounds' : 'stand') : (status === 'debating' || status === 'voting') ? 'table' : status === 'waiting' ? 'life' : 'desk';
     if (goal !== this.goal || changed) {
-      const celebrate = changed && status === 'reported' && prev !== 'waiting' && this.goal !== null;
+      const celebrate = !this.replaying && changed && status === 'reported' && prev !== 'waiting' && this.goal !== null;
       this.goal = goal;
       this.replan(celebrate);
     }
@@ -1088,6 +1095,83 @@ const signs = Object.entries(TEAMS).map(([id, t]) => {
   return { el, at: t.at, halfW };
 });
 
+/* ================= meeting replay ================= */
+/* The real debates run while the owner sleeps, so the last recorded one can be played back. It only
+   ever plays what the meeting row holds, and a live debate always takes the table. */
+const KINDS = { present: 'Presents', argue: 'Argues', vote: 'Votes', decide: 'Decides' };
+const meetingRows = {};
+let replay = null;
+function readMeeting(d) {
+  if (!d || typeof d.title !== 'string' || !Number.isFinite(Date.parse(d.at)) || !Array.isArray(d.turns)) return null;
+  const turns = d.turns.filter((t) => t && CAST.some((a) => a.id === t.agent) && Object.hasOwn(KINDS, t.kind) && typeof t.text === 'string' && t.text.trim())
+    .slice(0, 60).map((t) => ({ agent: t.agent, kind: t.kind, text: t.text.slice(0, 200) }));
+  return turns.length ? { title: d.title.slice(0, 80), at: d.at, turns } : null;
+}
+let latest;
+const findLatest = () => Object.values(meetingRows).map(readMeeting).filter(Boolean).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
+/* By position: `place` still says table after someone has wandered off from an earlier meeting. */
+const atSeat = (p) => Math.hypot(p.root.position.x - p.seatFor('table').x, p.root.position.z - p.seatFor('table').z) < 0.05;
+const liveDebate = () => Object.values(people).some((p) => p.status === 'debating' || p.status === 'voting');
+function startReplay() {
+  const m = latest;
+  if (!m || replay || liveDebate()) return;
+  replay = { m, ids: [...new Set(m.turns.map((t) => t.agent))], i: -1, until: 0, giveUp: performance.now() + 25000 };
+  for (const id of replay.ids) {
+    people[id].replaying = true;
+    people[id].apply(state[id] || {});
+  }
+  setView('table');
+  /* Further back than the table view, so nobody at the rim sits behind the ops panel or off a phone. */
+  flyTo(sphericalPos([0, 0.6, -3.2], camera.aspect < 0.8 ? 22 : 19, 0.75, 0), [0, 0.6, -3.2]);
+  paintMeet();
+}
+function stopReplay() {
+  if (!replay) return;
+  const { ids } = replay;
+  replay = null;
+  for (const id of ids) {
+    people[id].replaying = false;
+    people[id].apply(state[id] || {});
+  }
+  paintMeet();
+}
+function nextTurn() {
+  if (!replay) return;
+  replay.i += 1;
+  const turn = replay.m.turns[replay.i];
+  if (!turn) { stopReplay(); return; }
+  replay.until = performance.now() + Math.min(9000, 3000 + turn.text.length * 45);
+  paintMeet();
+}
+function stepReplay(now) {
+  if (!replay) return;
+  /* Start once everyone has reached the table; a blocked walker must not hold the meeting forever. */
+  if (replay.i < 0) {
+    if (now > replay.giveUp || replay.ids.every((id) => atSeat(people[id]))) nextTurn();
+  } else if (now > replay.until) nextTurn();
+}
+function paintMeet() {
+  const m = replay?.m || latest;
+  const atTable = $('views').querySelector('[data-view=table]')?.getAttribute('aria-pressed') === 'true';
+  $('meet').hidden = !replay && !(m && atTable && !liveDebate());
+  if ($('meet').hidden) return;
+  const turn = replay?.m.turns[replay.i];
+  const who = turn && CAST.find((a) => a.id === turn.agent);
+  $('meetLine').textContent = turn ? `${who.name} · ${KINDS[turn.kind]} (${replay.i + 1}/${replay.m.turns.length}): ${turn.text}`
+    : replay ? `Replaying “${m.title}”: walking to the table…` : `Last meeting: ${m.title}, ${ago(m.at)}`;
+  $('meetPlay').hidden = !!replay;
+  $('meetNext').hidden = !turn;
+  $('meetStop').hidden = !replay;
+}
+const meetSign = document.createElement('button');
+meetSign.className = 'sign meeting';
+meetSign.hidden = true;
+meetSign.onclick = startReplay;
+$('labels').appendChild(meetSign);
+$('meetPlay').onclick = startReplay;
+$('meetNext').onclick = nextTurn;
+$('meetStop').onclick = stopReplay;
+
 /* ================= camera ================= */
 const VIEWS = [
   { id: 'overview', label: 'Whole office', target: [0, 0, 0.6], dist: 40, polar: 0.8, az: 0 },
@@ -1118,6 +1202,7 @@ function setView(id) {
   controls.maxDistance = Math.max(48, v.dist);
   flyTo(sphericalPos(v.target, v.dist, v.polar, v.az), v.target);
   for (const b of $('views').children) b.setAttribute('aria-pressed', String(b.dataset.view === id));
+  paintMeet();
 }
 function rotateBy(delta) {
   const off = camera.position.clone().sub(controls.target);
@@ -1317,6 +1402,9 @@ function applyDaylight() {
 /* ================= live data ================= */
 function applyAll() {
   for (const p of Object.values(people)) p.apply(state[p.agent.id] || {});
+  latest = findLatest();
+  if (replay && liveDebate()) stopReplay();
+  paintMeet();
   paintOps();
   if (selected) agentPanel(selected);
 }
@@ -1340,6 +1428,16 @@ function placeLabels() {
     s.el.style.display = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 ? '' : 'none';
     s.el.style.transform = `translate(-50%,-50%) translate(${((v3.x + 1) / 2) * w}px,${((1 - v3.y) / 2) * h}px)`;
   }
+  const meeting = !replay && !liveDebate() && latest;
+  meetSign.hidden = !meeting;
+  if (meeting) {
+    const text = `Last meeting: ${meeting.title}, ${ago(meeting.at)}`;
+    if (meetSign.textContent !== text) meetSign.textContent = text;
+    v3.set(0, 2.1, -3.6).project(camera);
+    meetSign.style.display = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 ? '' : 'none';
+    meetSign.style.transform = `translate(-50%,-50%) translate(${((v3.x + 1) / 2) * w}px,${((1 - v3.y) / 2) * h}px)`;
+  } else meetSign.style.display = 'none';
+  const turn = replay?.m.turns[replay.i];
   for (const p of Object.values(people)) {
     v3.copy(p.root.position);
     v3.y += (p.seated || p.lounging ? 1.62 : 2.0) + p.model.position.y;
@@ -1350,14 +1448,18 @@ function placeLabels() {
     p.tag.style.transform = `translate(-50%,-100%) translate(${((v3.x + 1) / 2) * w}px,${((1 - v3.y) / 2) * h}px)`;
     p.tag.classList.toggle('far', far);
     const small = p.tag.querySelector('small');
-    const line = p.status === 'waiting' ? p.activity || (p.note === 'stale' ? 'no recent update' : 'idle') : p.doing;
+    const line = p.replaying ? 'in the meeting replay' : p.status === 'waiting' ? p.activity || (p.note === 'stale' ? 'no recent update' : 'idle') : p.doing;
     if (small.textContent !== (line || '')) small.textContent = line || '';
     small.hidden = !line || far;
     const bubble = p.tag.querySelector('.bubble');
-    const showBubble = labelMode !== 'names' && !(narrow && far && p.agent.id !== selected) && p.say && (p.status === 'debating' || now < p.bubbleUntil || p.agent.id === selected);
-    if (showBubble && bubble.hidden) { bubble.textContent = p.say; bubble.hidden = false; }
+    /* During a replay only the current speaker talks, so old status lines cannot pass as minutes. */
+    const speaking = turn?.agent === p.agent.id;
+    const words = speaking ? turn.text : p.say;
+    p.tag.style.zIndex = speaking ? 1 : '';
+    const showBubble = replay ? speaking && labelMode !== 'names' : labelMode !== 'names' && !(narrow && far && p.agent.id !== selected) && p.say && (p.status === 'debating' || now < p.bubbleUntil || p.agent.id === selected);
+    if (showBubble && bubble.hidden) { bubble.textContent = words; bubble.hidden = false; }
     else if (!showBubble && !bubble.hidden) bubble.hidden = true;
-    else if (showBubble && bubble.textContent !== p.say) bubble.textContent = p.say;
+    else if (showBubble && bubble.textContent !== words) bubble.textContent = words;
   }
 }
 
@@ -1392,6 +1494,7 @@ function frame(now) {
   lastFrame = now;
   const dt = Math.min(0.05, clock.getDelta());
   let walking = false;
+  stepReplay(now);
   for (const p of Object.values(people)) walking = p.update(dt, now) || walking;
   if (fly) {
     const k = Math.min(1, (now - fly.t0) / fly.ms);
@@ -1475,13 +1578,14 @@ async function boot() {
     else if (r.collection === 'log') { if (gone) delete logMap[r.id]; else logMap[r.id] = r.data; minutes = Object.values(logMap); }
     else if (r.collection === 'meta' && r.id === 'phase' && !gone) $('phase').textContent = r.data.text || '';
     else if (r.collection === 'meta' && r.id === 'stats' && !gone) stats = r.data;
+    else if (r.collection === 'meta' && r.id.startsWith('meeting-')) { if (gone) delete meetingRows[r.id]; else meetingRows[r.id] = r.data; }
   }
   let channel = null;
   let changes = 0;
   let statusSeq = 0;
   const idleTick = $('tickText').textContent;
   function clearBoard() {
-    for (const o of [state, boardMap, logMap]) for (const k of Object.keys(o)) delete o[k];
+    for (const o of [state, boardMap, logMap, meetingRows]) for (const k of Object.keys(o)) delete o[k];
     board = [];
     minutes = [];
     stats = {};
@@ -1539,6 +1643,7 @@ async function boot() {
   function signedOut() {
     channel?.unsubscribe();
     channel = null;
+    stopReplay();
     closePanel();
     clearBoard();
     paintFeed();
