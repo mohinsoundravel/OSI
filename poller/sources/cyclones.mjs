@@ -13,6 +13,8 @@ const GEOMETRY_URL = 'https://www.gdacs.org/gdacsapi/api/polygons/getgeometry';
 /* North Indian Ocean (Bay of Bengal and Arabian Sea) plus a margin. */
 export const NIO = { minLat: -5, maxLat: 32, minLng: 45, maxLng: 100 };
 const MAX_RING_VERTICES = 200;
+/* Short because a failed fetch is retried on every poll, and the run waits for all sources. */
+const GEOMETRY_TIMEOUT_MS = 30000;
 /* GDACS can keep a storm "current" for days after its last advisory (MURASU-26 stayed Red
    two days after dissipating inland); a storm with no advisory for this long is dropped. */
 export const STALE_ADVISORY_MS = 30 * 3600 * 1000;
@@ -156,8 +158,9 @@ export function closestApproach(track, places) {
 }
 
 /**
- * Current North Indian Ocean cyclones with geometry. Geometry is fetched only when the
- * episode changes (GDACS issues a new episode with each advisory).
+ * Current North Indian Ocean cyclones with geometry. Geometry is fetched when the episode
+ * changes (GDACS issues a new episode with each advisory) and cached only if it has a track.
+ * Until then the previous episode's geometry stands in and the fetch is retried next run.
  */
 export async function fetchCyclones({ http, cache = {}, now = Date.now(), log = () => {} }) {
   const from = new Date(now - 10 * 86400000).toISOString().slice(0, 10);
@@ -175,17 +178,19 @@ export async function fetchCyclones({ http, cache = {}, now = Date.now(), log = 
     const p = f.properties || {};
     const id = String(p.eventid);
     const episode = String(p.episodeid);
-    let geom = cache[id]?.episode === episode ? cache[id].geom : null;
-    if (!geom) {
+    let entry = cache[id];
+    if (entry?.episode !== episode || !entry.geom.track.length) {
       try {
-        const { json: g } = await http.getJson(`${GEOMETRY_URL}?eventtype=TC&eventid=${encodeURIComponent(id)}&episodeid=${encodeURIComponent(episode)}`, { timeoutMs: 90000 });
-        geom = parseCycloneGeometry(g, { issuedAt: p.todate ? `${p.todate}Z` : new Date(now).toISOString() });
+        const { json: g } = await http.getJson(`${GEOMETRY_URL}?eventtype=TC&eventid=${encodeURIComponent(id)}&episodeid=${encodeURIComponent(episode)}`, { timeoutMs: GEOMETRY_TIMEOUT_MS });
+        const geom = parseCycloneGeometry(g, { issuedAt: p.todate ? `${p.todate}Z` : new Date(now).toISOString() });
+        if (!geom.track.length) throw new Error('no track points');
+        entry = { episode, geom };
       } catch (err) {
         log(`cyclones: geometry for ${id} unavailable (${err.message})`);
-        geom = cache[id]?.geom || { track: [], cone: null, swaths: {} };
       }
     }
-    nextCache[id] = { episode, geom };
+    if (entry) nextCache[id] = entry;
+    const geom = entry?.geom || { track: [], cone: null, swaths: {} };
     const [lng, lat] = f.geometry.coordinates;
     const wind = Number(p.severitydata?.severity);
     out.push({
