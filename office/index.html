@@ -190,7 +190,7 @@ const SAMPLE = {
     of1: { status: 'working', doing: 'Checking the board against the data', say: 'Every number needs a source.' },
     of2: { status: 'working', doing: 'Laying out the Office pod', say: 'Name the desks and you can read the room.' }
   },
-  stats: { findings: { critical: 0, high: 0, medium: 1, low: 4 }, fixes: { merged: 4, total: 4 }, ledger: { open: 25, fixed: 0 }, tests: '80/80' }
+  stats: { findings: { critical: 0, high: 0, medium: 1, low: 4 }, fixes: { merged: 4, total: 4 }, ledger: { open: 25, fixed: 0 }, tests: '80/80', breachSigns: 'none', breach: 'Breach check: no sign of compromise.' }
 };
 
 const $ = (id) => document.getElementById(id);
@@ -491,12 +491,13 @@ const screenTex = canvasTex(1280, 640, (ctx, c) => {
     });
     if (!list.length) { ctx.fillStyle = '#9fb0c4'; ctx.fillText('Nothing agreed yet.', 52, 190); }
   } else if (page === 'security') {
-    const f = stats.findings || {};
+    const f = stats.findings;
     ctx.font = '28px Inter, sans-serif';
     SEV.forEach(([k, col], i) => {
       const y = 190 + i * 64;
       ctx.fillStyle = '#e8eef5';
       ctx.fillText(k[0].toUpperCase() + k.slice(1), 52, y);
+      if (!f) { ctx.fillText('no data', 260, y); return; }
       ctx.fillStyle = col;
       ctx.fillRect(260, y - 28, Math.max(6, (f[k] || 0) * 90), 34);
       ctx.fillStyle = '#e8eef5';
@@ -504,10 +505,10 @@ const screenTex = canvasTex(1280, 640, (ctx, c) => {
     });
     ctx.fillStyle = '#2ecc71';
     ctx.font = '600 34px Outfit, sans-serif';
-    ctx.fillText(`Fixes merged: ${stats.fixes?.merged ?? 0} of ${stats.fixes?.total ?? 0}   Tests: ${stats.tests || '—'}`, 52, 500);
+    ctx.fillText(`Fixes merged: ${stats.fixes ? `${stats.fixes.merged ?? '—'} of ${stats.fixes.total ?? '—'}` : 'no data'}   Tests: ${stats.tests || 'no data'}`, 52, 500);
     ctx.fillStyle = '#9fb0c4';
     ctx.font = '26px Inter, sans-serif';
-    ctx.fillText(stats.breach || 'Breach check: no sign of compromise.', 52, 556);
+    ctx.fillText(stats.breach || 'Breach check: no data.', 52, 556);
   } else {
     Object.entries(TEAMS).forEach(([tid, t], i) => {
       const y = 186 + i * 82;
@@ -1230,19 +1231,20 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 function paintOps() {
   const counts = {};
   for (const p of Object.values(people)) counts[p.status] = (counts[p.status] || 0) + 1;
-  const f = stats.findings || {};
-  const totalF = SEV.reduce((s, [k]) => s + (f[k] || 0), 0);
+  const f = stats.findings;
+  /* A number that was not read must never look like an all clear. */
+  const none = ['—', 'no data'];
   const kpis = [
     ['Busy now', `${(counts.working || 0) + (counts.debating || 0) + (counts.voting || 0)}`, `of ${CAST.length} agents`],
-    ['Findings', `${totalF}`, stats.scanAt ? `scan ${ago(stats.scanAt)}` : 'latest scan'],
-    ['Fixes merged', `${stats.fixes?.merged ?? 0}/${stats.fixes?.total ?? 0}`, stats.fixes?.commit ? `at ${stats.fixes.commit}` : ''],
-    ['Tests', stats.tests || '—', 'on main'],
-    ['Ledger', `${stats.ledger?.open ?? 0} open`, `${stats.ledger?.fixed ?? 0} fixed`],
-    ['Breach signs', stats.breachSigns ?? 'none', 'last scan']
+    ['Findings', ...(f ? [`${SEV.reduce((s, [k]) => s + (f[k] || 0), 0)}`, stats.scanAt ? `scan ${ago(stats.scanAt)}` : 'latest scan'] : none)],
+    ['Fixes merged', ...(stats.fixes ? [`${stats.fixes.merged ?? '—'}/${stats.fixes.total ?? '—'}`, stats.fixes.commit ? `at ${stats.fixes.commit}` : ''] : none)],
+    ['Tests', ...(stats.tests ? [stats.tests, 'on main'] : none)],
+    ['Ledger', ...(stats.ledger ? [`${stats.ledger.open ?? '—'} open`, `${stats.ledger.fixed ?? '—'} fixed`] : none)],
+    ['Breach signs', ...(stats.breachSigns ? [stats.breachSigns, 'last scan'] : none)]
   ];
   $('kpis').innerHTML = kpis.map(([l, v, s]) => `<div class="kpi"><span>${esc(l)}</span><b>${esc(v)}</b> <small>${esc(s)}</small></div>`).join('');
-  const max = Math.max(1, ...SEV.map(([k]) => f[k] || 0));
-  $('sev').innerHTML = SEV.map(([k, c]) => `<div><span>${k[0].toUpperCase() + k.slice(1)}</span><i style="--c:${c};--w:${((f[k] || 0) / max) * 100}%"></i><b>${f[k] || 0}</b></div>`).join('');
+  const max = Math.max(1, ...SEV.map(([k]) => f?.[k] || 0));
+  $('sev').innerHTML = SEV.map(([k, c]) => `<div><span>${k[0].toUpperCase() + k.slice(1)}</span><i style="--c:${c};--w:${((f?.[k] || 0) / max) * 100}%"></i><b>${f ? f[k] || 0 : '—'}</b></div>`).join('');
   $('teamBars').innerHTML = Object.entries(TEAMS).map(([tid, t]) => {
     const ms = CAST.filter((a) => a.team === tid);
     const segs = Object.entries(STATUS).map(([s, v]) => { const n = ms.filter((a) => people[a.id]?.status === s).length; return n ? `<i style="width:${(n / ms.length) * 100}%;background:${v.color}" title="${v.label}: ${n}"></i>` : ''; }).join('');
