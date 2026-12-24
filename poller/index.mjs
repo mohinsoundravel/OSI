@@ -126,6 +126,7 @@ export async function run(options = {}) {
     if (state.schema !== undefined || state.initialized) log(`state schema ${state.schema ?? 1} -> ${STATE_SCHEMA}: re-parsing SACHET and re-baselining`);
     delete state.sachetActive;
     delete state.sachetSeen;
+    delete state.sachetFailed;
     state.httpCache = {};
     state.initialized = false;
     state.schema = STATE_SCHEMA;
@@ -143,7 +144,7 @@ export async function run(options = {}) {
 
   const today = istDate(now);
   const tasks = {
-    sachet: () => fetchSachet({ http, feeds: config.sachet?.feeds || [], prev: state.sachetActive || {}, seenLinks: state.sachetSeen || {}, now, log }),
+    sachet: () => fetchSachet({ http, feeds: config.sachet?.feeds || [], prev: state.sachetActive || {}, seenLinks: state.sachetSeen || {}, failedLinks: state.sachetFailed || {}, now, log }),
     rivers: () => fetchRiverDischarge({ http, points: config.flood?.points || [], today }),
     heat: () => fetchTemperatures({ http, points: config.heat?.points || [] }),
     ...(config.rain?.enabled === false ? {} : {
@@ -205,6 +206,11 @@ export async function run(options = {}) {
     const h = (state.health[name] ||= { failures: 0 });
     /* SACHET resolves even when every feed failed (so active alerts carry over); count that as a failure. */
     const sachetDown = name === 'sachet' && r.status === 'fulfilled' && r.value.feedsOk === 0 && (config.sachet?.feeds || []).length > 0;
+    /* Feeds answering but alert documents unreadable: warnings are being missed, so not ok. */
+    const unreadable = name === 'sachet' && r.status === 'fulfilled' && !sachetDown ? r.value.failing : 0;
+    /* A total outage after a partial notice gets its own notice. */
+    if (sachetDown && h.partial) h.degradedNotified = false;
+    h.partial = unreadable > 0 || undefined;
     if (sachetDown) {
       h.failures += 1;
       h.error = String(r.value.errors[0] || 'all feeds failed').slice(0, 300);
@@ -212,6 +218,13 @@ export async function run(options = {}) {
       failures.push(name);
       data[name] = r.value;
       log(`source ${name} failed: ${h.error}`);
+    } else if (unreadable) {
+      h.failures += 1;
+      h.error = `${unreadable} alert document(s) cannot be read: ${Object.values(r.value.failedLinks)[0].error}`.slice(0, 300);
+      h.lastError = new Date(now).toISOString();
+      failures.push(name);
+      data[name] = r.value;
+      log(`source ${name} partly failed: ${h.error}`);
     } else if (r.status === 'fulfilled') {
       h.failures = 0;
       h.lastOk = new Date(now).toISOString();
@@ -230,6 +243,7 @@ export async function run(options = {}) {
   if (data.sachet) {
     state.sachetActive = data.sachet.active;
     state.sachetSeen = data.sachet.seenLinks;
+    state.sachetFailed = data.sachet.failedLinks;
     if (data.sachet.errors.length) state.health.sachet.warnings = data.sachet.errors.slice(0, 10);
     else delete state.health.sachet.warnings;
   }
@@ -453,13 +467,17 @@ export async function run(options = {}) {
     const h = state.health[name];
     if (!h || AUXILIARY.has(name)) continue;
     if (h.failures >= DEGRADED_AFTER_FAILURES && !h.degradedNotified) {
-      messages.push(`Monitor degraded: ${name} has failed ${h.failures} runs in a row.\nLast error: ${h.error}\nAlerts from this source are paused until it recovers.`);
+      const effect = h.partial ? 'Those warnings are missing; other alerts from this source still arrive.' : 'Alerts from this source are paused until it recovers.';
+      messages.push(`Monitor degraded: ${name} has failed ${h.failures} runs in a row.\nLast error: ${h.error}\n${effect}`);
       h.degradedNotified = true;
     } else if (h.failures === 0 && h.degradedNotified) {
       messages.push(`Monitor recovered: ${name} is responding again.`);
       h.degradedNotified = false;
     }
   }
+
+  const lost = data.sachet?.gaveUp.length;
+  if (lost) messages.push(`SACHET: gave up on ${lost} alert document(s) that could not be read for 24 hours. Those warnings were never processed; check the SACHET app.`);
 
   let sent = 0;
   for (const m of messages) if (typeof m === 'string' ? await notifier.send(m) : await notifier.send(m.text, { keyboard: m.keyboard })) sent++;
