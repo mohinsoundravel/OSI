@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OSI agent office</title>
 <meta name="claude:search" content="A live, Sims-style 3D office where the OSI monitor's AI review agents work as little people: they sit at team desks, walk to the meeting table to debate and vote, grab coffee and chat when idle. Floating diamonds show each person's status, an ops panel shows findings, fixes and the ledger, and a wall screen shows the agreed build order. Also: agent war room, virtual office, team dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,7 +23,7 @@ button[aria-pressed=true]{background:#10223a;color:#fff;border-color:#10223a}
 <body>
 <style>
 #stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%;touch-action:none}
-.top{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none;flex-wrap:wrap}
+.top{position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:flex;gap:8px;align-items:center;pointer-events:none;flex-wrap:wrap}
 .top>*{pointer-events:auto}
 .brand{background:#10223a;color:#fff;border-radius:14px;padding:8px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 18px #0004}
 .brand h1{font-size:19px;font-weight:600}
@@ -37,19 +37,19 @@ button[aria-pressed=true]{background:#10223a;color:#fff;border-color:#10223a}
 </style>
 <div id="stage"></div>
 <div class="top">
-  <div class="brand"><h1>OSI agent office</h1><span class="phase" id="phase">Connecting…</span><span class="live off" id="live"><i></i><span id="liveText">Waiting</span> · <span id="clock"></span></span></div>
+  <div class="brand"><h1>OSI <span class="wide">agent </span>office</h1><span class="phase" id="phase">Connecting…</span><span class="live off" id="live"><i></i><span id="liveText">Waiting</span><span class="wide"> · <span id="clock"></span></span></span></div>
   <nav class="views" id="views" aria-label="Camera views"></nav>
 </div>
 
 <style>
-#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#labels{position:fixed;z-index:1;inset:0;pointer-events:none;overflow:hidden}
 .tag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:auto;cursor:pointer;will-change:transform}
 .tag .card{background:#ffffffeb;color:#10223a;border-radius:10px;padding:3px 9px 3px 7px;box-shadow:0 2px 8px #10223a33;display:flex;gap:6px;align-items:center;white-space:nowrap;border-left:4px solid var(--team)}
 .tag b{font:600 13px Outfit,sans-serif}.tag em{font-style:normal;font-size:11px;color:#fff;border-radius:6px;padding:0 6px;background:var(--st)}
 .tag small{display:block;max-width:190px;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:#41546b;background:#ffffffd9;border-radius:6px;padding:1px 6px}
 .tag.far small,.tag.far em{display:none}.tag.sel .card{outline:3px solid var(--accent)}
 .tag .bubble{background:#fff;color:#10223a;border:2px solid var(--st);border-radius:14px;padding:5px 10px;font-size:12.5px;max-width:230px;white-space:normal;box-shadow:0 3px 12px #10223a33;position:relative;margin-bottom:4px;animation:pop .25s ease-out}
-.tag .bubble::after{content:"";position:absolute;left:50%;bottom:-8px;border:7px solid transparent;border-top-color:var(--st);transform:translateX(-50%)}
+.tag .bubble::after{content:"";position:absolute;left:var(--nub,50%);bottom:-8px;border:7px solid transparent;border-top-color:var(--st);transform:translateX(-50%)}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .mode-off .tag,.mode-off .sign{display:none}
 .sign{position:absolute;left:0;top:0;min-height:0;padding:1px 10px;border:2px solid #fff;background:var(--team);color:#fff;font:700 13px Outfit,sans-serif;text-shadow:0 1px 2px #000a;box-shadow:0 2px 8px #10223a55;pointer-events:auto;white-space:nowrap}
@@ -59,7 +59,7 @@ button[aria-pressed=true]{background:#10223a;color:#fff;border-color:#10223a}
 <div id="labels"></div>
 
 <style>
-#ops{position:fixed;left:10px;top:118px;bottom:58px;width:300px;background:var(--panel);backdrop-filter:blur(6px);border-radius:16px;box-shadow:0 8px 28px #0004;padding:14px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+#ops{position:fixed;z-index:2;left:10px;top:118px;bottom:58px;width:300px;background:var(--panel);backdrop-filter:blur(6px);border-radius:16px;box-shadow:0 8px 28px #0004;padding:14px;overflow:auto;display:flex;flex-direction:column;gap:12px}
 #ops.hide{display:none}
 #ops h2{font-size:17px}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -85,7 +85,7 @@ button[aria-pressed=true]{background:#10223a;color:#fff;border-color:#10223a}
 </aside>
 
 <style>
-.dock{position:fixed;left:10px;right:10px;bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
+.dock{position:fixed;z-index:2;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
 .dock>*{pointer-events:auto}
 .dock .grp{display:flex;gap:4px;background:var(--panel);border-radius:14px;padding:5px;box-shadow:0 4px 18px #0003}
 .dock .grp button{border:0;background:transparent;font-size:13px}
@@ -93,9 +93,9 @@ button[aria-pressed=true]{background:#10223a;color:#fff;border-color:#10223a}
 .dock .grp button[aria-pressed=true]{background:#10223a;color:#fff}
 .ticker{flex:1;min-width:200px;background:#10223aee;color:#e8eef5;border-radius:14px;padding:8px 12px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ticker b{color:var(--sky);margin-inline-end:8px}
-#toast{position:fixed;top:120px;left:50%;transform:translateX(-50%);background:#10223a;color:#fff;border-radius:12px;padding:8px 14px;font-size:13px;box-shadow:0 8px 24px #0005;display:none;max-width:min(520px,90vw);border-left:5px solid var(--sky)}
+#toast{position:fixed;z-index:4;top:calc(var(--top-h,110px) + 10px);left:50%;transform:translateX(-50%);background:#10223a;color:#fff;border-radius:12px;padding:8px 14px;font-size:13px;box-shadow:0 8px 24px #0005;display:none;max-width:min(520px,90vw);border-left:5px solid var(--sky)}
 #toast.show{display:block;animation:pop .3s ease-out}
-#panel{position:fixed;right:10px;top:118px;width:min(340px,calc(100% - 20px));max-height:calc(100% - 180px);overflow:auto;background:var(--solid);border-radius:16px;box-shadow:0 10px 30px #0005;padding:16px;display:none}
+#panel{position:fixed;z-index:3;right:10px;top:118px;width:min(340px,calc(100% - 20px));max-height:calc(100% - 180px);overflow:auto;background:var(--solid);border-radius:16px;box-shadow:0 10px 30px #0005;padding:16px;display:none}
 #panel.open{display:block}
 #panel h2{font-size:24px}#panel .role{color:var(--soft);margin:2px 0 10px}
 #panel .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:600;font-size:12.5px;color:#fff}
@@ -106,29 +106,52 @@ button[aria-pressed=true]{background:#10223a;color:#fff;border-color:#10223a}
 #panel time{color:var(--soft);font-size:11px;margin-inline-end:6px}
 .load{position:fixed;inset:0;display:grid;place-items:center;background:#0b1726;color:#fff;font:600 18px Outfit,sans-serif;z-index:5}
 .load div{width:min(320px,70vw)}.load p{margin:0 0 10px}.load i{display:block;height:8px;border-radius:4px;background:var(--sky);width:0;transition:width .2s}
-.sample{position:fixed;right:10px;top:72px;background:#ff7a1a;color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600}
-@media(max-width:760px){#ops{top:auto;bottom:62px;height:42%;width:auto;right:10px}#panel{top:auto;bottom:62px;max-height:50%}.phase{max-width:40vw}.sample{top:auto;bottom:168px;left:10px;right:auto}}
+.sample{position:fixed;z-index:2;right:10px;top:72px;background:#ff7a1a;color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600}
+/* Phones: panels open as sheets just above the toolbar, whatever height it wraps to (--dock-h, --top-h set by measureChrome). */
+.ctl{display:contents}
+@media(max-width:760px),(max-height:500px){
+.wide{display:none}
+.brand{padding:6px 10px;gap:8px;border-radius:12px;max-width:100%;width:100%}.brand h1{font-size:15px;white-space:nowrap;flex:none}
+.live{white-space:nowrap}.phase{max-width:none;flex:1 1 auto;font-size:12px}
+.views{padding:4px;gap:2px;border-radius:12px}.views button{font-size:12.5px;min-height:34px;padding:4px 10px}
+.dock{gap:6px}.ctl{display:flex;gap:6px;flex:1 1 100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.ctl::-webkit-scrollbar{display:none}
+.dock .grp{flex:none;padding:3px;border-radius:12px}.dock .grp button{padding:4px 10px;font-size:12.5px;min-height:38px}
+.ticker{flex:1 1 100%;min-width:0;padding:6px 10px;font-size:12px;border-radius:12px}
+#ops{top:auto;bottom:calc(var(--dock-h,110px) + 18px);height:auto;max-height:min(60%,calc(100% - var(--top-h,110px) - var(--dock-h,110px) - 36px));width:auto;right:10px}
+#panel{top:auto;left:10px;right:10px;width:auto;bottom:calc(var(--dock-h,110px) + 18px);max-height:calc(100% - var(--top-h,110px) - var(--dock-h,110px) - 36px);padding:14px}
+#panel h2{font-size:20px}#panel .row button{min-height:40px;padding:6px 12px}
+#ops{z-index:3}
+.sample{top:calc(var(--top-h,110px) + 16px);bottom:auto;left:10px;right:auto;font-size:11px;padding:2px 8px}
+.tag .bubble{max-width:min(230px,70vw)}
+}
+/* The rows scroll sideways on portrait phones; fade the edge so the cut-off buttons read as more. */
+@media(max-width:760px){.ctl,.views{-webkit-mask-image:linear-gradient(to right,#000 88%,#0000);mask-image:linear-gradient(to right,#000 88%,#0000)}}
+@media(max-height:500px) and (min-width:500px){
+.top{flex-wrap:nowrap}.brand{width:auto;flex:0 1 auto;max-width:45%}.brand h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#liveText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.phase{min-width:6em}.views{flex:1 1 auto}
+.dock{flex-wrap:nowrap}.ctl{flex:0 1 auto}.ticker{flex:1 1 0;min-width:120px}
+}
 </style>
 <div class="dock">
-  <div class="grp"><button id="opsBtn" aria-pressed="true">Ops panel</button><button id="labelsBtn">Labels: auto</button><button id="timeBtn">Time: auto</button></div>
-  <div class="grp"><button id="rotL" aria-label="Rotate left">Rotate ⟲</button><button id="rotR" aria-label="Rotate right">⟳</button><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="tour" aria-pressed="false">Tour</button></div>
+  <div class="ctl"><div class="grp"><button id="opsBtn" aria-pressed="true">Ops panel</button><button id="labelsBtn">Labels: auto</button><button id="timeBtn">Time: auto</button></div>
+  <div class="grp"><button id="rotL" aria-label="Rotate left"><span class="wide">Rotate </span>⟲</button><button id="rotR" aria-label="Rotate right">⟳</button><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="tour" aria-pressed="false">Tour</button></div></div>
   <div class="ticker" id="ticker"><b id="tickTime">Live</b><span id="tickText">Minutes appear here as the agents work.</span></div>
 </div>
 <div id="toast" role="status"></div>
 <style>
-#meet{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100% - 20px));background:var(--solid);border-radius:14px;padding:8px 12px;box-shadow:0 8px 24px #0005;text-align:center;font-size:13px}
+#meet{position:fixed;z-index:2;left:50%;bottom:66px;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100% - 20px));background:var(--solid);border-radius:14px;padding:8px 12px;box-shadow:0 8px 24px #0005;text-align:center;font-size:13px}
 #meet p{margin:0 0 6px}#meet .row{display:flex;gap:6px;justify-content:center}
 .sign.meeting{--team:#10223a;max-width:min(440px,80vw);overflow:hidden;text-overflow:ellipsis}
-@media(max-width:760px){#meet{bottom:170px;width:calc(100% - 20px)}}
+@media(max-width:760px),(max-height:500px){#meet{width:calc(100% - 20px);bottom:calc(var(--dock-h,110px) + 18px)}}
 </style>
 <div id="meet" hidden><p id="meetLine" aria-live="polite"></p><div class="row"><button id="meetPlay">Replay meeting</button><button id="meetNext">Next</button><button id="meetStop">Stop</button></div></div>
 <aside id="panel" aria-live="polite"><button class="x" id="close">Close</button><div id="panelBody"></div></aside>
 <div class="sample" id="sample" hidden>Sample activity: sign in to see the live office</div>
 <style>
-#login{position:fixed;right:10px;top:110px;width:min(320px,calc(100% - 20px));background:var(--solid);border-radius:16px;box-shadow:0 10px 30px #0005;padding:16px;display:none}
+#login{position:fixed;z-index:3;right:10px;top:110px;width:min(320px,calc(100% - 20px));background:var(--solid);border-radius:16px;box-shadow:0 10px 30px #0005;padding:16px;display:none}
 #login.open{display:block}#login h2{font-size:20px;margin-bottom:6px}#login p{margin:0 0 10px;color:var(--soft)}
 #login form{display:flex;gap:8px;flex-wrap:wrap}#login input{flex:1;min-width:180px;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit}
 #login output{display:block;margin-top:8px;font-size:13px}
+@media(max-width:760px),(max-height:500px){#login{top:calc(var(--top-h,110px) + 16px);max-height:calc(100% - var(--top-h,110px) - var(--dock-h,110px) - 36px);overflow:auto}}
 </style>
 <section id="login" aria-label="Sign in"><h2>Sign in</h2><p>The live office is private. Get a sign-in link by email.</p><form id="loginForm"><input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com"><button>Send link</button></form><output id="loginMsg"></output></section>
 <div class="load" id="load"><div><p id="loadText">Building the office…</p><i id="loadBar"></i></div></div>
@@ -1208,6 +1231,7 @@ const VIEWS = [
   { id: 'rack', label: 'Evidence desk', target: [-12.6, 1, -8.4], dist: 10, polar: 0.9, az: -0.6 }
 ];
 let fly = null;
+let currentView = VIEWS[0].id;
 function sphericalPos(target, dist, polar, az) {
   return new THREE.Vector3(target[0] + dist * Math.sin(polar) * Math.sin(az), target[1] + dist * Math.cos(polar), target[2] + dist * Math.sin(polar) * Math.cos(az));
 }
@@ -1224,6 +1248,7 @@ function framed(v) {
 function setView(id) {
   const found = VIEWS.find((x) => x.id === id);
   if (!found) return;
+  currentView = id;
   const v = framed(found);
   controls.maxDistance = Math.max(48, v.dist);
   flyTo(sphericalPos(v.target, v.dist, v.polar, v.az), v.target);
@@ -1259,7 +1284,9 @@ $('timeBtn').onclick = () => {
   $('timeBtn').textContent = `Time: ${timeMode}`;
   applyDaylight();
 };
-if (innerWidth < 760) { $('ops').classList.add('hide'); $('opsBtn').setAttribute('aria-pressed', 'false'); }
+/* Same test as the phone CSS: narrow screens and phones held sideways. */
+const PHONE = matchMedia('(max-width:760px),(max-height:500px)');
+if (PHONE.matches) { $('ops').classList.add('hide'); $('opsBtn').setAttribute('aria-pressed', 'false'); }
 
 /* ================= panel ================= */
 function openPanel(html) { $('panelBody').innerHTML = html; $('panel').classList.add('open'); }
@@ -1303,7 +1330,7 @@ function select(id) {
   const p = people[id];
   p.tag.classList.add('sel');
   const pos = p.root.position;
-  const narrow = innerWidth < 760;
+  const narrow = PHONE.matches;
   flyTo(sphericalPos([pos.x, narrow ? -1.2 : 0.7, pos.z], 9, 0.9, controls.getAzimuthalAngle()), [pos.x, narrow ? -1.2 : 0.7, pos.z]);
   agentPanel(id);
 }
@@ -1446,7 +1473,7 @@ function placeLabels() {
   const h = innerHeight;
   const far = labelMode === 'names' || (labelMode === 'auto' && camera.position.distanceTo(controls.target) > 24);
   const now = performance.now();
-  const narrow = w < 760;
+  const narrow = PHONE.matches;
   /* Set towards the camera from its pod, so a sign sits below the desks from every side. */
   camDir.copy(camera.position).sub(controls.target).setY(0).normalize();
   for (const s of signs) {
@@ -1461,7 +1488,10 @@ function placeLabels() {
     if (meetSign.textContent !== text) meetSign.textContent = text;
     v3.set(MEET.x, 2.1, MEET.z).project(camera);
     meetSign.style.display = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 ? '' : 'none';
-    meetSign.style.transform = `translate(-50%,-50%) translate(${((v3.x + 1) / 2) * w}px,${((1 - v3.y) / 2) * h}px)`;
+    if (meetSign.style.display === '' && (meetSign.wFor !== text || !meetSign.w)) { meetSign.w = meetSign.offsetWidth; meetSign.wFor = text; }
+    const half = (meetSign.w || 0) / 2;
+    const mx = THREE.MathUtils.clamp(((v3.x + 1) / 2) * w, Math.min(w / 2, half + 6), Math.max(w / 2, w - half - 6));
+    meetSign.style.transform = `translate(-50%,-50%) translate(${mx}px,${((1 - v3.y) / 2) * h}px)`;
   } else meetSign.style.display = 'none';
   const turn = replay?.m.turns[replay.i];
   /* Seats are too close for everyone to be labelled in full or to talk at once: the table has one
@@ -1476,7 +1506,8 @@ function placeLabels() {
     const vis = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
     p.tag.style.display = vis ? '' : 'none';
     if (!vis) continue;
-    p.tag.style.transform = `translate(-50%,-100%) translate(${((v3.x + 1) / 2) * w}px,${((1 - v3.y) / 2) * h}px)`;
+    const tx = ((v3.x + 1) / 2) * w;
+    const ty = ((1 - v3.y) / 2) * h;
     const compact = far || (sitting.length > 6 && p.goal === 'table' && p !== floor && p.agent.id !== selected);
     p.tag.classList.toggle('far', compact);
     const small = p.tag.querySelector('small');
@@ -1493,21 +1524,53 @@ function placeLabels() {
     if (showBubble && bubble.hidden) { bubble.textContent = words; bubble.hidden = false; }
     else if (!showBubble && !bubble.hidden) bubble.hidden = true;
     else if (showBubble && bubble.textContent !== words) bubble.textContent = words;
+    /* A speech bubble is wider than the name: keep it on screen and point its nub back at the speaker. */
+    let x = tx;
+    if (showBubble) {
+      const key = `${compact}|${words}`;
+      if (p.tagWFor !== key || !p.tagW) { p.tagW = p.tag.offsetWidth; p.tagWFor = key; }
+      const half = p.tagW / 2;
+      x = THREE.MathUtils.clamp(tx, Math.min(w / 2, half + 6), Math.max(w / 2, w - half - 6));
+    }
+    bubble.style.setProperty('--nub', x === tx ? '50%' : `calc(50% + ${Math.round(tx - x)}px)`);
+    p.tag.style.transform = `translate(-50%,-100%) translate(${x}px,${ty}px)`;
   }
 }
 
 /* ================= main loop ================= */
 /* Keep the room centred in the space the ops panel leaves free. */
+/* How much of the screen the header and toolbar cover; phone sheets and the room's centre use it. */
+const chrome = { top: 0, bottom: 0 };
+function measureChrome() {
+  const top = Math.round(document.querySelector('.top').getBoundingClientRect().bottom);
+  const bottom = Math.round(innerHeight - document.querySelector('.dock').getBoundingClientRect().top);
+  if (top === chrome.top && bottom === chrome.bottom) return false;
+  Object.assign(chrome, { top, bottom });
+  document.documentElement.style.setProperty('--top-h', `${top}px`);
+  document.documentElement.style.setProperty('--dock-h', `${bottom}px`);
+  return true;
+}
+let wasPortrait = null;
 function resize() {
+  measureChrome();
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / Math.max(1, innerHeight);
-  camera.fov = camera.aspect < 0.8 ? 48 : 32;
-  const shift = innerWidth >= 760 && !$('ops').classList.contains('hide') ? 155 : 0;
-  if (shift) camera.setViewOffset(innerWidth, innerHeight, -shift, 0, innerWidth, innerHeight);
+  const portrait = camera.aspect < 0.8;
+  camera.fov = portrait ? 48 : 32;
+  const phone = PHONE.matches;
+  const shiftX = !phone && !$('ops').classList.contains('hide') ? 155 : 0;
+  /* On phones the header and toolbar take a large share of the screen: centre the room in the band between them. */
+  const shiftY = phone ? Math.round((chrome.top - chrome.bottom) / 2) : 0;
+  if (shiftX || shiftY) camera.setViewOffset(innerWidth, innerHeight, -shiftX, -shiftY, innerWidth, innerHeight);
   else camera.clearViewOffset();
   camera.updateProjectionMatrix();
+  /* Turning a phone needs the other framing, or the old one crops the room. */
+  if (phone && wasPortrait !== null && portrait !== wasPortrait && !selected) setView(currentView);
+  wasPortrait = portrait;
 }
 addEventListener('resize', resize);
+new ResizeObserver(() => { if (measureChrome()) resize(); }).observe(document.querySelector('.dock'));
+new ResizeObserver(() => { if (measureChrome()) resize(); }).observe(document.querySelector('.top'));
 resize();
 const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 const camDir = new THREE.Vector3();
