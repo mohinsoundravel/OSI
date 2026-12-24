@@ -1,0 +1,21 @@
+name: Agent live check
+on:
+  push:
+    branches: [agent-live]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out
+        run: |
+          git clone -q --depth 1 --branch agent-live "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/data"
+      - name: Run each agent once
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node live/live.mjs "$RUNNER_TEMP/data"
+      - name: Leave the tree unchanged
+        run: git status --porcelain
