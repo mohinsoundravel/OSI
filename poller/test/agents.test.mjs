@@ -115,6 +115,21 @@ test('loop: the last step forces finish; no answer at all is an error', async ()
   assert.deepEqual(calls[2].body.tool_choice, { type: 'function', function: { name: 'finish' } });
 });
 
+test('loop: a reply cut off at the token limit gets a short-answer nudge, not echoed flags', async () => {
+  const seen = [];
+  const fetchImpl = async (url, init) => {
+    const body = JSON.parse(init.body);
+    seen.push(body);
+    const message = seen.length === 1 ? { role: 'assistant', content: 'long reasoning...' } : toolCall('finish', { ok: true });
+    return new Response(JSON.stringify({ choices: [{ message, finish_reason: seen.length === 1 ? 'length' : 'tool_calls' }] }), { status: 200 });
+  };
+  const llm = createLlm({ providers: [gemini('k')], dailyCaps: { t: 5 }, minGapMs: 0, fetchImpl });
+  const r = await runAgent({ llm, agent: 't', system: 's', task: 'go', tools: [], finish: { description: 'd', parameters: { type: 'object' } }, log: silent });
+  assert.deepEqual(r.answer, { ok: true });
+  assert.match(seen[1].messages.at(-1).content, /cut off/);
+  assert.equal('truncated' in seen[1].messages.at(-2), false, 'the flag is not sent back to the API');
+});
+
 test('brief: lines citing records the model never saw are dropped', () => {
   const refs = new Set(['rain:theni', 'sachet:IN-1']);
   const ok = acceptBrief({ headline: 'Very heavy rain in Theni tomorrow', quiet: false, items: [

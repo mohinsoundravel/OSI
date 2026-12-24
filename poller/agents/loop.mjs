@@ -51,7 +51,12 @@ export async function runAgent({ llm, agent, system, task, tools, finish, maxSte
     messages.push(message);
     const calls = Array.isArray(message.tool_calls) ? message.tool_calls : [];
     if (!calls.length) {
-      messages.push({ role: 'user', content: 'Answer only by calling the finish tool.' });
+      messages.push({
+        role: 'user',
+        content: message.truncated
+          ? 'Your reply was cut off. Do not explain; call the finish tool now with a short answer.'
+          : 'Answer only by calling the finish tool.'
+      });
       continue;
     }
     for (const call of calls) {

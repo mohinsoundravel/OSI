@@ -83,7 +83,7 @@ export async function verifyAlert({ llm, view, alert, now, log }) {
       summary: cleanText(alert.summary, 400), position: [alert.lat, alert.lng], zones: alert.zones
     })
   ].join('\n');
-  const { answer, refs } = await runAgent({ llm, agent: 'verify', system: SYSTEM, task, tools: buildDataTools(view), finish: FINISH, maxSteps: 5, maxTokens: 600, log });
+  const { answer, refs } = await runAgent({ llm, agent: 'verify', system: SYSTEM, task, tools: buildDataTools(view), finish: FINISH, maxSteps: 5, maxTokens: 1200, log });
   const check = acceptVerdict(answer, refs, alert.key);
   if (!check) throw new LlmUnavailable('verifier: unusable verdict');
   return check;
