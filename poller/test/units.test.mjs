@@ -316,6 +316,25 @@ test('per-request timeout overrides the client default', async () => {
   assert.equal((await http.getText('https://ok.example/a', { timeoutMs: 500 })).text, 'ok');
 });
 
+test('request timeout covers a body that trickles after the headers', async (t) => {
+  const { createServer } = await import('node:http');
+  const server = createServer((req, res) => {
+    res.writeHead(200);
+    let sent = 0;
+    const drip = setInterval(() => (++sent < 40 ? res.write('a') : res.end()), 50);
+    res.on('close', () => clearInterval(drip));
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  /* Real fetch so abort behaves as in production; re-wrapped to hide the plain-http loopback URL from the allowlist. */
+  const fetchImpl = async (url, opts) => {
+    const res = await fetch(`http://127.0.0.1:${server.address().port}/`, opts);
+    return new Response(res.body, { status: res.status, headers: res.headers });
+  };
+  const http = createHttpClient({ allowedHosts: ['ok.example'], userAgent: 't', timeoutMs: 300, fetchImpl });
+  await assert.rejects(http.getText('https://ok.example/a'), { name: 'Error', message: 'timeout after 0.3s' });
+});
+
 test('http client aborts bodies over the size cap while streaming', async () => {
   const { createHttpClient } = await import('../lib/http.mjs');
   const chunk = new Uint8Array(1024 * 1024).fill(65);

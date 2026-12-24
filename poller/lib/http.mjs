@@ -98,6 +98,7 @@ export function createHttpClient({ allowedHosts, userAgent, cache = {}, fixtures
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), requestTimeoutMs);
     let res;
+    let text;
     try {
       for (let target = url, hops = 0; ; hops++) {
         res = await fetchImpl(target.href, { headers, signal: ctrl.signal, redirect: 'manual' });
@@ -107,20 +108,21 @@ export function createHttpClient({ allowedHosts, userAgent, cache = {}, fixtures
         await res.body?.cancel().catch(() => {});
         target = checkUrl(location, target);
       }
+
+      if (res.url) checkUrl(res.url);
+      if (res.status === 304 && prior) return { text: null, notModified: true, hash: prior.hash };
+      if (!res.ok) throw new HttpError(`HTTP ${res.status}`, res.status);
+
+      const declared = Number(res.headers.get('content-length'));
+      if (Number.isFinite(declared) && declared > MAX_RESPONSE_BYTES) throw new HttpError(`response too large (${declared} bytes)`);
+      text = await readCapped(res, MAX_RESPONSE_BYTES);
     } catch (err) {
       if (err instanceof HttpError) throw err;
       throw new HttpError(err.name === 'AbortError' ? `timeout after ${requestTimeoutMs / 1000}s` : `network error: ${err.message}`);
     } finally {
+      /* Stays armed until the body is read: a trickling response must not outlive the timeout. */
       clearTimeout(timer);
     }
-
-    if (res.url) checkUrl(res.url);
-    if (res.status === 304 && prior) return { text: null, notModified: true, hash: prior.hash };
-    if (!res.ok) throw new HttpError(`HTTP ${res.status}`, res.status);
-
-    const declared = Number(res.headers.get('content-length'));
-    if (Number.isFinite(declared) && declared > MAX_RESPONSE_BYTES) throw new HttpError(`response too large (${declared} bytes)`);
-    const text = await readCapped(res, MAX_RESPONSE_BYTES);
 
     const hash = sha256(text);
     if (conditional) {
