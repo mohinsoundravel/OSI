@@ -157,6 +157,8 @@ export function parseCap(xml, gazetteer = DEFAULT_GAZETTEER) {
  *   prev:      { [identifier]: alert } carried over from the last run.
  *   seenLinks: { [capUrl]: epochMs } of CAP documents already read, including
  *              ones rejected as tests or expired, so nothing is downloaded twice.
+ *              Also holds { ['superseded:' + identifier]: epochMs } for cancelled or replaced
+ *              alerts, so one that could only be read after its Cancel/Update is not revived.
  *   failedLinks: { [capUrl]: { since, lastTry, error } } of documents still being retried.
  * Returns { active, seenLinks, failedLinks, failing, gaveUp, fetched, errors, feedsOk }.
  */
@@ -198,6 +200,7 @@ export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, fail
       errors.push(`${feeds[i]}: ${err.message}`);
     }
   });
+  const feedErrors = errors.length;
 
   /* Retries come from state, not the feed (it may be unchanged, or have dropped the item), and
      go after the untried documents so they cannot crowd those out. */
@@ -210,7 +213,6 @@ export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, fail
   });
 
   let fetched = 0;
-  const superseded = new Set();
   const gaveUp = [];
   capResults.forEach((r, i) => {
     const { link } = fresh[i];
@@ -232,23 +234,28 @@ export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, fail
     seen[link] = now;
     const a = r.value;
     if (a.status !== 'Actual') return;
-    if (a.expires && Date.parse(a.expires) <= now) return;
-    fetched++;
-    /* CAP references are "sender,identifier,sent" triples. Updates and cancels supersede them. */
+    /* CAP references are "sender,identifier,sent" triples. Updates and cancels supersede them,
+       also when they have themselves expired by the time they are read. */
     if (a.msgType === 'Update' || a.msgType === 'Cancel') {
       for (const ref of a.references.split(/\s+/)) {
         const refId = ref.split(',')[1];
-        if (refId && refId !== a.identifier) superseded.add(refId);
+        if (refId && refId !== a.identifier) seen[`superseded:${refId}`] = now;
       }
     }
+    if (a.expires && Date.parse(a.expires) <= now) return;
+    fetched++;
     if (a.msgType === 'Cancel') return;
     active[a.identifier] = a;
   });
 
-  for (const id of superseded) delete active[id];
+  /* After the whole batch: a reference may have been read before or after its target. */
+  for (const id of Object.keys(active)) {
+    if (Object.hasOwn(seen, `superseded:${id}`)) delete active[id];
+  }
 
-  /* First, so the short warning list in latest.json keeps them. */
-  errors.unshift(...gaveUp.map((g) => `gave up on CAP ${g.link}: ${g.error}`));
+  /* Ahead of single-document errors, so the short warning list in latest.json keeps them; behind
+     feed errors, because the first entry is what a total outage reports. */
+  errors.splice(feedErrors, 0, ...gaveUp.map((g) => `gave up on CAP ${g.link}: ${g.error}`));
   const failing = Object.keys(failed).length;
 
   log(`sachet: ${feedsOk}/${feeds.length} feeds ok (${unchanged} unchanged), ${fresh.length} new items, ${fetched} CAP alerts accepted, ${Object.keys(active).length} active, ${failing} unreadable`);
