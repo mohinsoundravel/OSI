@@ -6,7 +6,7 @@
  *  - Map tiles: cache first, capped, so revisited areas load instantly.
  * Nothing else is intercepted.
  */
-const VERSION = 'osi-v7';
+const VERSION = 'osi-v8';
 const SHELL = `${VERSION}-shell`;
 const DATA = `${VERSION}-data`;
 const TILES = `${VERSION}-tiles`;
@@ -43,17 +43,22 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
-async function networkFirst(request, cacheName, timeoutMs) {
+async function networkFirst(event, cacheName, timeoutMs) {
   const cache = await caches.open(cacheName);
+  /* One entry per file: the dashboard's ?t= cache busters would otherwise pile up copies,
+     and an offline match would return the oldest of them. */
+  const url = new URL(event.request.url);
+  const key = url.origin + url.pathname;
+  const fetched = fetch(event.request);
+  /* Saved even when it arrives after the timeout, so a slow link still refreshes the copy. */
+  event.waitUntil(fetched.then((res) => res.ok && cache.put(key, res.clone())).catch(() => {}));
   try {
-    const res = await Promise.race([
-      fetch(request),
+    return await Promise.race([
+      fetched,
       new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), timeoutMs))
     ]);
-    if (res.ok) cache.put(request, res.clone());
-    return res;
   } catch (err) {
-    const hit = await cache.match(request, { ignoreSearch: true });
+    const hit = await cache.match(key);
     if (hit) return hit;
     throw err;
   }
@@ -79,9 +84,9 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
-    event.respondWith(networkFirst(req, SHELL, 5000));
+    event.respondWith(networkFirst(event, SHELL, 5000));
   } else if (url.hostname === 'raw.githubusercontent.com') {
-    event.respondWith(networkFirst(req, DATA, 12000));
+    event.respondWith(networkFirst(event, DATA, 12000));
   } else if (url.hostname === 'server.arcgisonline.com' && url.pathname.includes('/tile/')) {
     event.respondWith(cacheFirst(req, TILES, MAX_TILES));
   }
