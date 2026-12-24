@@ -831,7 +831,8 @@ class Person {
   seatFor(place) {
     return place === 'desk' ? seats[this.agent.id].desk : seats[this.agent.id].table;
   }
-  approach(s, d = 0.75) {
+  approach(s, d = -0.75) {
+    /* Behind the chair: the desk is in front of the seat. */
     return { x: s.x + Math.sin(s.rot) * d, z: s.z + Math.cos(s.rot) * d };
   }
   nextLife(now) {
