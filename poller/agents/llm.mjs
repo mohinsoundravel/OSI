@@ -131,6 +131,8 @@ export function createLlm({
       usage.spendUsd[p.name] = Math.round(((usage.spendUsd[p.name] || 0) + cost) * 1e6) / 1e6;
     }
     log(`llm ${agent}: ${p.name} ${p.model}, ${inTok || '?'} in / ${outTok || '?'} out tokens`);
+    /* Non-enumerable, so it is not sent back to the API with the conversation. */
+    Object.defineProperty(message, 'truncated', { value: json.choices[0].finish_reason === 'length' });
     return message;
   }
 
