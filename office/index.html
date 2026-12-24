@@ -177,6 +177,15 @@ const STATUS = {
   reported: { label: 'Reported', color: '#2e9e6a' },
   waiting:  { label: 'Idle',     color: '#8b97a5' }
 };
+/* The board keeps the last status posted, so an old one is read as Idle: finished work after
+   20 minutes, unfinished after 3 hours without an update. */
+const seenAs = (d = {}) => {
+  const status = d.status in STATUS ? d.status : 'waiting';
+  const mins = (Date.now() - Date.parse(d.updatedAt)) / 60000;
+  if (status === 'reported' && mins > 20) return { status: 'waiting', note: 'done' };
+  if (status !== 'reported' && status !== 'waiting' && mins > 180) return { status: 'waiting', note: 'stale' };
+  return { status, note: '' };
+};
 const SEV = [['critical', '#8e1b2b'], ['high', '#d64045'], ['medium', '#ff7a1a'], ['low', '#8b97a5']];
 const SAMPLE = {
   agents: {
@@ -190,7 +199,7 @@ const SAMPLE = {
     of1: { status: 'working', doing: 'Checking the board against the data', say: 'Every number needs a source.' },
     of2: { status: 'working', doing: 'Laying out the Office pod', say: 'Name the desks and you can read the room.' }
   },
-  stats: { findings: { critical: 0, high: 0, medium: 1, low: 4 }, fixes: { merged: 4, total: 4 }, ledger: { open: 25, fixed: 0 }, tests: '80/80' }
+  stats: { findings: { critical: 0, high: 0, medium: 1, low: 4 }, fixes: { merged: 4, total: 4 }, ledger: { open: 25, fixed: 0 }, tests: '80/80', breachSigns: 'none', breach: 'Breach check: no sign of compromise.' }
 };
 
 const $ = (id) => document.getElementById(id);
@@ -491,12 +500,13 @@ const screenTex = canvasTex(1280, 640, (ctx, c) => {
     });
     if (!list.length) { ctx.fillStyle = '#9fb0c4'; ctx.fillText('Nothing agreed yet.', 52, 190); }
   } else if (page === 'security') {
-    const f = stats.findings || {};
+    const f = stats.findings;
     ctx.font = '28px Inter, sans-serif';
     SEV.forEach(([k, col], i) => {
       const y = 190 + i * 64;
       ctx.fillStyle = '#e8eef5';
       ctx.fillText(k[0].toUpperCase() + k.slice(1), 52, y);
+      if (!f) { ctx.fillText('no data', 260, y); return; }
       ctx.fillStyle = col;
       ctx.fillRect(260, y - 28, Math.max(6, (f[k] || 0) * 90), 34);
       ctx.fillStyle = '#e8eef5';
@@ -504,10 +514,10 @@ const screenTex = canvasTex(1280, 640, (ctx, c) => {
     });
     ctx.fillStyle = '#2ecc71';
     ctx.font = '600 34px Outfit, sans-serif';
-    ctx.fillText(`Fixes merged: ${stats.fixes?.merged ?? 0} of ${stats.fixes?.total ?? 0}   Tests: ${stats.tests || '—'}`, 52, 500);
+    ctx.fillText(`Fixes merged: ${stats.fixes ? `${stats.fixes.merged ?? '—'} of ${stats.fixes.total ?? '—'}` : 'no data'}   Tests: ${stats.tests || 'no data'}`, 52, 500);
     ctx.fillStyle = '#9fb0c4';
     ctx.font = '26px Inter, sans-serif';
-    ctx.fillText(stats.breach || 'Breach check: no sign of compromise.', 52, 556);
+    ctx.fillText(stats.breach || 'Breach check: no data.', 52, 556);
   } else {
     Object.entries(TEAMS).forEach(([tid, t], i) => {
       const y = 186 + i * 82;
@@ -516,7 +526,7 @@ const screenTex = canvasTex(1280, 640, (ctx, c) => {
       ctx.fillText(t.label, 52, y);
       ctx.font = '24px Inter, sans-serif';
       ctx.fillStyle = '#e8eef5';
-      const line = CAST.filter((a) => a.team === tid).map((a) => `${a.name}: ${(STATUS[state[a.id]?.status] || STATUS.waiting).label}`).join('   ');
+      const line = CAST.filter((a) => a.team === tid).map((a) => `${a.name}: ${STATUS[seenAs(state[a.id]).status].label}`).join('   ');
       ctx.fillText(wrap(ctx, line, 1000, 1)[0] || '', 240, y);
     });
   }
@@ -796,7 +806,8 @@ class Person {
     return next.getClip().duration / speed;
   }
   apply(d) {
-    const status = d.status in STATUS ? d.status : 'waiting';
+    const { status, note } = seenAs(d);
+    this.note = note;
     const changed = status !== this.status;
     const prev = this.status;
     this.status = status;
@@ -807,7 +818,8 @@ class Person {
     this.tag.querySelector('em').textContent = st.label;
     this.doing = d.doing || '';
     this.say = d.say || '';
-    monitors[this.agent.id]?.redraw(d);
+    const screenText = note === 'done' ? `Done: ${this.doing}` : note === 'stale' ? 'No recent update' : d.doing;
+    monitors[this.agent.id]?.redraw({ ...d, status, doing: screenText });
     if (this.say && this.say !== this.lastSay) {
       this.lastSay = this.say;
       this.bubbleUntil = performance.now() + 9000;
@@ -837,7 +849,8 @@ class Person {
   seatFor(place) {
     return place === 'desk' ? seats[this.agent.id].desk : seats[this.agent.id].table;
   }
-  approach(s, d = 0.75) {
+  approach(s, d = -0.75) {
+    /* Behind the chair: the desk is in front of the seat. */
     return { x: s.x + Math.sin(s.rot) * d, z: s.z + Math.cos(s.rot) * d };
   }
   nextLife(now) {
@@ -1153,10 +1166,11 @@ function agentPanel(id) {
   const st = STATUS[p?.status] || STATUS.waiting;
   const order = CAST.map((x) => x.id);
   const i = order.indexOf(id);
+  const doing = p?.note === 'done' ? `Done: ${d.doing || ''}` : p?.note === 'stale' ? `No recent update. Last: ${d.doing || d.status}` : d.doing;
   const said = minutes.filter((m) => m.agent === id || String(m.text).includes(a.name)).slice(0, 5);
   openPanel(`<h2>${esc(a.name)}</h2><p class="role">${esc(a.role)} · ${esc(TEAMS[a.team].label)} team</p>
     <span class="pill" style="background:${st.color}">${st.label}${d.updatedAt ? ` · ${esc(ago(d.updatedAt))}` : ''}</span>
-    <dl>${d.doing ? `<dt>Doing</dt><dd>${esc(d.doing)}</dd>` : ''}${d.say ? `<dt>Saying</dt><dd>“${esc(d.say)}”</dd>` : ''}${d.finding ? `<dt>Key point</dt><dd>${esc(d.finding)}</dd>` : ''}${p?.activity ? `<dt>Right now</dt><dd>${esc(p.activity)}</dd>` : ''}</dl>
+    <dl>${doing ? `<dt>${p?.note ? 'Last task' : 'Doing'}</dt><dd>${esc(doing)}</dd>` : ''}${d.say ? `<dt>Saying</dt><dd>“${esc(d.say)}”</dd>` : ''}${d.finding ? `<dt>Key point</dt><dd>${esc(d.finding)}</dd>` : ''}${p?.activity ? `<dt>Right now</dt><dd>${esc(p.activity)}</dd>` : ''}</dl>
     ${said.length ? `<dt>In the minutes</dt><ul>${said.map((m) => `<li><time>${esc(ago(m.at))}</time>${esc(m.text)}</li>`).join('')}</ul>` : ''}
     <div class="row"><button id="followBtn" aria-pressed="${follow}">Follow</button><button data-act="yes">Nod</button><button data-act="jump">Cheer</button><button data-go="${order[(i + order.length - 1) % order.length]}">Previous</button><button data-go="${order[(i + 1) % order.length]}">Next</button></div>`);
 }
@@ -1235,19 +1249,20 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 function paintOps() {
   const counts = {};
   for (const p of Object.values(people)) counts[p.status] = (counts[p.status] || 0) + 1;
-  const f = stats.findings || {};
-  const totalF = SEV.reduce((s, [k]) => s + (f[k] || 0), 0);
+  const f = stats.findings;
+  /* A number that was not read must never look like an all clear. */
+  const none = ['—', 'no data'];
   const kpis = [
     ['Busy now', `${(counts.working || 0) + (counts.debating || 0) + (counts.voting || 0)}`, `of ${CAST.length} agents`],
-    ['Findings', `${totalF}`, stats.scanAt ? `scan ${ago(stats.scanAt)}` : 'latest scan'],
-    ['Fixes merged', `${stats.fixes?.merged ?? 0}/${stats.fixes?.total ?? 0}`, stats.fixes?.commit ? `at ${stats.fixes.commit}` : ''],
-    ['Tests', stats.tests || '—', 'on main'],
-    ['Ledger', `${stats.ledger?.open ?? 0} open`, `${stats.ledger?.fixed ?? 0} fixed`],
-    ['Breach signs', stats.breachSigns ?? 'none', 'last scan']
+    ['Findings', ...(f ? [`${SEV.reduce((s, [k]) => s + (f[k] || 0), 0)}`, stats.scanAt ? `scan ${ago(stats.scanAt)}` : 'latest scan'] : none)],
+    ['Fixes merged', ...(stats.fixes ? [`${stats.fixes.merged ?? '—'}/${stats.fixes.total ?? '—'}`, stats.fixes.commit ? `at ${stats.fixes.commit}` : ''] : none)],
+    ['Tests', ...(stats.tests ? [stats.tests, 'on main'] : none)],
+    ['Ledger', ...(stats.ledger ? [`${stats.ledger.open ?? '—'} open`, `${stats.ledger.fixed ?? '—'} fixed`] : none)],
+    ['Breach signs', ...(stats.breachSigns ? [stats.breachSigns, 'last scan'] : none)]
   ];
   $('kpis').innerHTML = kpis.map(([l, v, s]) => `<div class="kpi"><span>${esc(l)}</span><b>${esc(v)}</b> <small>${esc(s)}</small></div>`).join('');
-  const max = Math.max(1, ...SEV.map(([k]) => f[k] || 0));
-  $('sev').innerHTML = SEV.map(([k, c]) => `<div><span>${k[0].toUpperCase() + k.slice(1)}</span><i style="--c:${c};--w:${((f[k] || 0) / max) * 100}%"></i><b>${f[k] || 0}</b></div>`).join('');
+  const max = Math.max(1, ...SEV.map(([k]) => f?.[k] || 0));
+  $('sev').innerHTML = SEV.map(([k, c]) => `<div><span>${k[0].toUpperCase() + k.slice(1)}</span><i style="--c:${c};--w:${((f?.[k] || 0) / max) * 100}%"></i><b>${f ? f[k] || 0 : '—'}</b></div>`).join('');
   $('teamBars').innerHTML = Object.entries(TEAMS).map(([tid, t]) => {
     const ms = CAST.filter((a) => a.team === tid);
     const segs = Object.entries(STATUS).map(([s, v]) => { const n = ms.filter((a) => people[a.id]?.status === s).length; return n ? `<i style="width:${(n / ms.length) * 100}%;background:${v.color}" title="${v.label}: ${n}"></i>` : ''; }).join('');
@@ -1335,7 +1350,7 @@ function placeLabels() {
     p.tag.style.transform = `translate(-50%,-100%) translate(${((v3.x + 1) / 2) * w}px,${((1 - v3.y) / 2) * h}px)`;
     p.tag.classList.toggle('far', far);
     const small = p.tag.querySelector('small');
-    const line = p.status === 'waiting' ? p.activity || 'idle' : p.doing;
+    const line = p.status === 'waiting' ? p.activity || (p.note === 'stale' ? 'no recent update' : 'idle') : p.doing;
     if (small.textContent !== (line || '')) small.textContent = line || '';
     small.hidden = !line || far;
     const bubble = p.tag.querySelector('.bubble');
@@ -1403,7 +1418,7 @@ function frame(now) {
       renderer.shadowMap.needsUpdate = true;
     }
   }
-  const deskBusy = state.desk?.status === 'working';
+  const deskBusy = seenAs(state.desk).status === 'working';
   leds.forEach((l, i) => { l.material.emissiveIntensity = deskBusy ? (Math.sin(now / 70 + i * 2.1) > 0 ? 2 : 0.1) : 0.7 + Math.sin(now / 900 + i) * 0.3; });
   if (now - lastMonitor > 300) {
     lastMonitor = now;
@@ -1462,26 +1477,78 @@ async function boot() {
     else if (r.collection === 'meta' && r.id === 'stats' && !gone) stats = r.data;
   }
   let channel = null;
-  async function connect() {
-    const { data: { session } } = await sb.auth.getSession();
-    if (!session) { $('login').classList.add('open'); sample(); return; }
-    $('login').classList.remove('open');
-    const { data, error } = await sb.from('office_docs').select('collection,id,data');
-    if (error) { sample(); $('phase').textContent = 'Could not read the office data'; return; }
-    for (const k of Object.keys(SAMPLE.agents)) delete state[k];
+  let changes = 0;
+  let statusSeq = 0;
+  const idleTick = $('tickText').textContent;
+  function clearBoard() {
+    for (const o of [state, boardMap, logMap]) for (const k of Object.keys(o)) delete o[k];
+    board = [];
+    minutes = [];
+    stats = {};
+    seenLog = null;
+    $('phase').textContent = '';
+    $('tickText').textContent = idleTick;
+    $('tickTime').textContent = 'Live';
+    $('toast').classList.remove('show');
+  }
+  /* Rebuilds from a full read: realtime never replays what changed or was deleted while disconnected. */
+  async function load(current) {
+    let data;
+    let error;
+    let seen;
+    do {
+      seen = changes;
+      ({ data, error } = await sb.from('office_docs').select('collection,id,data'));
+    } while (!error && seen !== changes && current());
+    if (error || !current()) return false;
+    const fresh = seenLog;
+    clearBoard();
+    seenLog = fresh;
     for (const r of data) applyRow(r);
     $('sample').hidden = true;
     lifeReady = true;
     applyAll(); paintFeed(); screenTex.redraw();
+    return true;
+  }
+  async function connect() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { $('login').classList.add('open'); sample(); return; }
+    $('login').classList.remove('open');
+    if (!await load(() => true)) { sample(); $('phase').textContent = 'Could not read the office data'; return; }
     channel?.unsubscribe();
-    channel = sb.channel('office')
+    const ch = channel = sb.channel('office')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'office_docs' }, (p) => {
+        changes++;
         applyRow(p.eventType === 'DELETE' ? p.old : p.new, p.eventType === 'DELETE');
         applyAll(); paintFeed(); screenTex.redraw();
-      })
-      .subscribe((status) => goLive(status === 'SUBSCRIBED'));
+      });
+    ch.subscribe((status) => {
+      if (ch !== channel) return;
+      const seq = ++statusSeq;
+      const current = () => ch === channel && seq === statusSeq;
+      if (status !== 'SUBSCRIBED') { goLive(false); return; }
+      /* Not Live until the re-read lands; retry, because the channel will not report SUBSCRIBED again. */
+      const catchUp = async () => {
+        if (await load(current)) goLive(true);
+        else if (current()) { goLive(false); setTimeout(catchUp, 10000); }
+      };
+      catchUp();
+    });
   }
-  sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_IN') setTimeout(connect, 0); });
+  /* The board is private: nothing read while signed in may stay on the page. */
+  function signedOut() {
+    channel?.unsubscribe();
+    channel = null;
+    closePanel();
+    clearBoard();
+    paintFeed();
+    $('login').classList.add('open');
+    sample();
+  }
+  sb.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_IN') setTimeout(connect, 0);
+    else if (event === 'SIGNED_OUT') setTimeout(signedOut, 0);
+  });
   $('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const { error } = await sb.auth.signInWithOtp({ email: $('loginEmail').value.trim(), options: { emailRedirectTo: location.href.split('#')[0] } });
@@ -1490,7 +1557,7 @@ async function boot() {
   connect().catch(sample);
   setInterval(() => {
     $('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    paintOps();
+    applyAll();
     if (minutes.length) $('tickTime').textContent = `Live · ${ago(minutes[0].at)}`;
     if (timeMode === 'auto') applyDaylight();
   }, 30000);
