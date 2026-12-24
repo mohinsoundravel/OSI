@@ -52,7 +52,7 @@ const MAX_EVENTS = 500;
 const MAX_RING_VERTICES = 160;
 /* Bump when the shape of persisted alerts changes. A mismatch re-parses SACHET and
    re-baselines, so a migration never replays old alerts as new notifications. */
-const STATE_SCHEMA = 4;
+const STATE_SCHEMA = 5; /* 5: SACHET's feed became HTML; re-read it from scratch */
 /* Agents are optional extras on a free tier: small daily caps and a per-run time budget. */
 const AGENT_DEFAULTS = {
   enabled: true, model: 'gemini-flash-lite-latest', verifyMinSeverity: 'high', maxVerifyPerRun: 3,

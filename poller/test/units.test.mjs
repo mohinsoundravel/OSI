@@ -132,6 +132,23 @@ test('classifyKinds recognizes dam, heat and fallbacks', () => {
   assert.ok(!classifyKinds('random fundamentals').includes('dam'), 'whole words only');
 });
 
+test('parseRss reads the HTML rendering SACHET has served since December 2026', () => {
+  const html = `<html><head><link href="feed.css" rel="stylesheet"></head><body>
+    <div id="logo"><a href="https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml">All India</a></div>
+    <dl><dd><a href="https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798111349521026">Heavy rain &amp; thunderstorm</a></dd>
+    <dt><br><span class="comments">Thu, 24 Dec 2026 11:51:49 GMT</span></dt>
+    <dd><a href="https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798111349619020">No date on this one</a></dd>
+    <dd><a href="https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798111349685029">Third</a></dd>
+    <dt><span class="comments">Thu, 24 Dec 2026 11:22:31 GMT</span></dt></dl></body></html>`;
+  const items = parseRss(html);
+  assert.deepEqual(items.map((i) => i.link.split('=')[1]), ['1798111349521026', '1798111349619020', '1798111349685029']);
+  assert.equal(items[0].title, 'Heavy rain & thunderstorm');
+  assert.equal(items[0].pubDate, 'Thu, 24 Dec 2026 11:51:49 GMT');
+  assert.equal(items[1].pubDate, '', 'a missing date does not swallow the next item');
+  assert.equal(items[2].pubDate, 'Thu, 24 Dec 2026 11:22:31 GMT');
+  assert.deepEqual(parseRss('<html><body>maintenance</body></html>'), []);
+});
+
 test('parseRss extracts items and unwraps CDATA titles', () => {
   const items = parseRss('<rss><channel><item><title><![CDATA[A & B]]></title><link>https://x/1</link></item><item><title>no link</title></item></channel></rss>');
   assert.equal(items.length, 1);

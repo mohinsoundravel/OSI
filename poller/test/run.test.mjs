@@ -215,7 +215,7 @@ test('a state schema change re-parses SACHET and re-baselines without notifying'
     assert.equal(r.messages.length, 1);
     assert.match(r.messages[0], /monitor reconfigured/i, 'treated as a fresh baseline, not a burst of alerts');
     const after = JSON.parse(await readFile(statePath, 'utf8'));
-    assert.equal(after.schema, 4);
+    assert.equal(after.schema, 5);
     assert.deepEqual(after.sachetActive['IN-1002_43'].places.map((p) => p.name), ['Salem'], 'alerts re-parsed with locations');
   } finally {
     await rm(env.dir, { recursive: true, force: true });
