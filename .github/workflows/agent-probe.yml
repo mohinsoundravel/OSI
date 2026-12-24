@@ -19,4 +19,5 @@ jobs:
         run: node probe/run.mjs | tee probe-out.txt
       - name: Save output as a job summary
         if: always()
-        run: { echo '```'; cat probe-out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          cat probe-out.txt >> "$GITHUB_STEP_SUMMARY"
