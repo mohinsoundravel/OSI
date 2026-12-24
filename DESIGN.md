@@ -102,8 +102,8 @@ IMD also requires the criteria at two stations in a subdivision; a single foreca
 1. **Candidates**: every rule emits alerts with a stable `key`.
 2. **Baseline**: on the very first run, everything already active is recorded but not sent; a single "monitor started" summary is sent instead.
 3. **De-duplication**: a key notifies once per 3-day window. Escalations (GDACS Orange→Red, river medium→high) produce a new key and notify again.
-4. **Filter**: `ruleOverrides` (per-rule `minSeverity` or `enabled: false`) and `/mute <group> [days]` (at most 30) hold alerts back from Telegram; they are still recorded as events and shown on the dashboard.
-5. **Delivery**: critical/high as individual messages; medium as one digest; hard cap of 8 messages per run. Each message carries Useful / Noise buttons (callback data `fb:<u|n>:<10-hex id>`; the id maps to the alert keys in state for 21 days).
+4. **Filter**: `ruleOverrides` (per-rule `minSeverity` or `enabled: false`) and `/mute <group> [days]` (at most 30) hold alerts back from Telegram; they are still recorded as events and shown on the dashboard. A mute never holds back a critical alert.
+5. **Delivery**: critical/high as individual messages; medium as one digest; hard cap of 8 messages per run. A key counts as notified only once Telegram accepts its message. A failed send stays in `state.outbox` and is retried on later runs (after `retry_after` on a 429), prefixed "(delayed)", at most 12 times; while anything is undelivered the heartbeat pings `/fail`. Each message carries Useful / Noise buttons (callback data `fb:<u|n>:<10-hex id>`; the id maps to the alert keys in state for 21 days).
 6. **Labelling**: every message states *Official* or *Derived (not an official warning)* and links its source.
 7. **Review**: on Sunday, alerts fired in the last 7 days are counted per rule group with their ratings; a group with at least 3 ratings, half or more noise, gets a suggested config change or mute.
 

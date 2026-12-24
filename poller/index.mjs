@@ -29,7 +29,7 @@ import { fetchMarine } from './sources/marine.mjs';
 import { fetchFires, assessFires, FIRE_FIELDS } from './sources/fires.mjs';
 import { fetchNews } from './sources/news.mjs';
 import { evaluate, SEVERITY_RANK } from './rules.mjs';
-import { buildAlertMessages, createNotifier, feedbackId, feedbackKeyboard, heartbeat } from './notify.mjs';
+import { buildAlertMessages, createNotifier, feedbackId, feedbackKeyboard, flushOutbox, heartbeat } from './notify.mjs';
 import { handleCommands, registerCommands } from './commands.mjs';
 import { filterForNotify, rememberRefs, recordFeedback, pruneFeedback, muteCommand, buildWeeklyReview } from './feedback.mjs';
 import { buildMorningDigest, buildWeeklyBrief, digestDue, weeklyDue, updateDailyLog, isoWeek } from './digest.mjs';
@@ -134,6 +134,9 @@ export async function run(options = {}) {
   state.httpCache ||= {};
   state.health ||= {};
   state.notified ||= {};
+  /* Messages Telegram has not accepted yet, and alert keys whose retries ran out. */
+  state.outbox ||= [];
+  state.undelivered ||= {};
 
   const http = createHttpClient({
     allowedHosts: [...BASE_HOSTS, ...(config.extraAllowedHosts || [])],
@@ -400,15 +403,18 @@ export async function run(options = {}) {
     }
   };
 
-  /* De-duplicate: each key notifies once per window; escalations carry a new key. */
+  /* De-duplicate: each key notifies once per window; escalations carry a new key. A key is
+     "notified" once Telegram accepts it; until then the outbox (or undelivered) holds it. */
   const dedupeMs = (config.notify?.dedupeDays ?? 3) * DAY_MS;
   /* An alert that is still active keeps its key alive, so it is sent once per episode rather
      than again every few days; the window only starts counting once it stops being active. */
-  for (const c of candidates) if (Object.hasOwn(state.notified, c.key)) state.notified[c.key] = now;
-  for (const [k, ts] of Object.entries(state.notified)) if (now - ts > dedupeMs) delete state.notified[k];
-  const fresh = candidates.filter((c) => !Object.hasOwn(state.notified, c.key));
+  for (const seen of [state.notified, state.undelivered]) {
+    for (const c of candidates) if (Object.hasOwn(seen, c.key)) seen[c.key] = now;
+    for (const [k, ts] of Object.entries(seen)) if (now - ts > dedupeMs) delete seen[k];
+  }
+  const queued = new Set(state.outbox.flatMap((e) => e.keys));
+  const fresh = candidates.filter((c) => !Object.hasOwn(state.notified, c.key) && !Object.hasOwn(state.undelivered, c.key) && !queued.has(c.key));
   const firstRun = !state.initialized;
-  for (const c of fresh) state.notified[c.key] = now;
 
   const detectedAt = new Date(now).toISOString();
   for (const c of fresh) {
@@ -432,7 +438,7 @@ export async function run(options = {}) {
   }
 
   /* Notifications. Config overrides and /mute hold some back; they are still recorded. */
-  const notifier = createNotifier({ token: options.telegramToken, chatId: options.telegramChatId, dryRun: options.dryRun, log });
+  const notifier = createNotifier({ token: options.telegramToken, chatId: options.telegramChatId, dryRun: options.dryRun, log, fetchImpl: options.telegramFetch });
   pruneFeedback(state, now);
   const messages = [];
   if (firstRun) {
@@ -459,7 +465,7 @@ export async function run(options = {}) {
     for (const m of buildAlertMessages(notify, config.notify)) {
       const id = feedbackId(m.alerts.map((a) => a.key));
       rememberRefs(state, id, m.alerts, now);
-      messages.push({ text: m.text, keyboard: feedbackKeyboard(id) });
+      messages.push({ text: m.text, keyboard: feedbackKeyboard(id), keys: m.alerts.map((a) => a.key), rank: SEVERITY_RANK[m.alerts[0].severity] });
     }
   }
 
@@ -479,8 +485,21 @@ export async function run(options = {}) {
   const lost = data.sachet?.gaveUp.length;
   if (lost) messages.push(`SACHET: gave up on ${lost} alert document(s) that could not be read for 24 hours. Those warnings were never processed; check the SACHET app.`);
 
-  let sent = 0;
-  for (const m of messages) if (typeof m === 'string' ? await notifier.send(m) : await notifier.send(m.text, { keyboard: m.keyboard })) sent++;
+  /* Fresh alerts that no message carries (baseline, held back, below the floor) are settled now. */
+  const carried = new Set(messages.flatMap((m) => m.keys || []));
+  for (const c of fresh) if (!carried.has(c.key)) state.notified[c.key] = now;
+  for (const m of messages) {
+    const entry = typeof m === 'string' ? { text: m, keys: [], rank: SEVERITY_RANK.medium } : m;
+    state.outbox.push({ ...entry, queuedAt: now, attempts: 0 });
+  }
+  const outcome = await flushOutbox(state, notifier, { now, log });
+  for (const e of outcome.delivered) for (const k of e.keys) state.notified[k] = now;
+  for (const e of outcome.gaveUp) for (const k of e.keys) state.undelivered[k] = now;
+  let sent = outcome.delivered.length;
+  const undelivered = {
+    waiting: state.outbox.filter((e) => e.attempts > 0).reduce((n, e) => n + Math.max(1, e.keys.length), 0),
+    gaveUp: Object.keys(state.undelivered).length
+  };
 
   /* Outputs for the dashboard. */
   const failedSet = new Set(failures);
@@ -533,11 +552,12 @@ export async function run(options = {}) {
   /* Ping before writing outputs so the heartbeat result is published with them. */
   const critical = names.filter((n) => !AUXILIARY.has(n));
   const allFailed = critical.every((n) => failedSet.has(n));
-  const summary = `sources ok ${names.length - failedSet.size}/${names.length}; ${candidates.length} active, ${fresh.length} new; ${sent}/${messages.length} messages sent`;
+  const summary = `sources ok ${names.length - failedSet.size}/${names.length}; ${candidates.length} active, ${fresh.length} new; ${sent} message(s) sent${undelivered.waiting + undelivered.gaveUp ? `; ${undelivered.waiting + undelivered.gaveUp} undelivered` : ''}`;
   log(summary);
-  const beat = await heartbeat(options.healthcheckUrl, { failed: allFailed, body: summary, log, fetchImpl: options.heartbeatFetch });
+  /* A failing ping reaches the owner through the heartbeat service when Telegram cannot. */
+  const beat = await heartbeat(options.healthcheckUrl, { failed: allFailed || undelivered.waiting > 0 || outcome.gaveUp.length > 0, body: summary, log, fetchImpl: options.heartbeatFetch });
   latest.heartbeat = beat;
-  latest.notifications = { telegramConfigured: notifier.enabled, attempted: messages.length, sent };
+  latest.notifications = { telegramConfigured: notifier.enabled, attempted: messages.length, sent, undelivered };
 
   /* Daily log (input to the weekly brief), updated every run. */
   const logFile = path.join(dataDir, 'weekly-log.json');

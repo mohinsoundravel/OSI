@@ -553,6 +553,13 @@ test('notification filter: config overrides and mutes hold alerts back without d
   assert.deepEqual(held.map((a) => [a.key, a.heldBy]), [['a', 'below high'], ['c', 'disabled in config'], ['d', 'muted until 2026-10-25']]);
 });
 
+test('a mute never holds back a critical alert', async () => {
+  const { filterForNotify } = await import('../feedback.mjs');
+  const alerts = [{ key: 'a', rule: 'sachet_official', severity: 'critical' }, { key: 'b', rule: 'sachet_official', severity: 'high' }];
+  const { notify } = filterForNotify(alerts, { mutes: { sachet: '2026-10-30T00:00:00Z' }, now: Date.parse('2026-10-24T00:00:00Z') });
+  assert.deepEqual(notify.map((a) => a.key), ['a']);
+});
+
 test('mute commands: bounded duration, listing and unmute', async () => {
   const { muteCommand } = await import('../feedback.mjs');
   const state = {};

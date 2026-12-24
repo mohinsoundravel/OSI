@@ -4,6 +4,8 @@ import { formatCheck } from './agents/verifier.mjs';
 
 const TELEGRAM_LIMIT = 3900;
 const MAX_MESSAGES_PER_RUN = 8;
+/* About three hours of 15-minute polls; after that a warning is too stale to keep retrying. */
+const MAX_SEND_ATTEMPTS = 12;
 const ICON = { critical: '[CRITICAL]', high: '[HIGH]', medium: '[MEDIUM]', low: '[LOW]' };
 
 /**
@@ -59,15 +61,15 @@ export const feedbackKeyboard = (id) => ({
   inline_keyboard: [[{ text: 'Useful', callback_data: `fb:u:${id}` }, { text: 'Noise', callback_data: `fb:n:${id}` }]]
 });
 
-export function createNotifier({ token, chatId, dryRun = false, log = () => {} }) {
+export function createNotifier({ token, chatId, dryRun = false, log = () => {}, fetchImpl = globalThis.fetch }) {
   const enabled = Boolean(token && chatId);
-  async function send(text, { keyboard = null } = {}) {
+  async function deliver(text, { keyboard = null } = {}) {
     if (dryRun || !enabled) {
       log(`notify (${enabled ? 'dry-run' : 'disabled'}): ${text.split('\n')[0]}`);
-      return true;
+      return { ok: true };
     }
     try {
-      const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      const res = await fetchImpl(`https://api.telegram.org/bot${token}/sendMessage`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true, ...(keyboard ? { reply_markup: keyboard } : {}) }),
@@ -75,16 +77,49 @@ export function createNotifier({ token, chatId, dryRun = false, log = () => {} }
       });
       if (!res.ok) {
         log(`notify: Telegram returned HTTP ${res.status}`);
-        return false;
+        const body = res.status === 429 ? await res.json().catch(() => null) : null;
+        return { ok: false, status: res.status, retryAfter: Number(body?.parameters?.retry_after) || 0 };
       }
-      return true;
+      return { ok: true };
     } catch (err) {
       /* Never log the request URL: it contains the bot token. */
       log(`notify: Telegram request failed (${err.name})`);
-      return false;
+      return { ok: false };
     }
   }
-  return { enabled, send };
+  const send = async (text, options) => (await deliver(text, options)).ok;
+  return { enabled, send, deliver };
+}
+
+/**
+ * Sends the queued messages in state.outbox, most severe first. An entry leaves the
+ * queue only when Telegram accepts it or after MAX_SEND_ATTEMPTS. A network error,
+ * 429 or 5xx affects the whole chat, so it ends this run's sending; any other refusal
+ * is about that one message. Returns the accepted and the abandoned entries.
+ */
+export async function flushOutbox(state, notifier, { now, log = () => {} }) {
+  const delivered = [];
+  const gaveUp = [];
+  if (now < (state.telegramRetryAt || 0)) return { delivered, gaveUp };
+  delete state.telegramRetryAt;
+  const queue = [...state.outbox].sort((a, b) => b.rank - a.rank || a.queuedAt - b.queuedAt);
+  for (const entry of queue.slice(0, MAX_MESSAGES_PER_RUN)) {
+    const late = entry.attempts > 0 || entry.queuedAt < now;
+    const res = await notifier.deliver(late ? `(delayed) ${entry.text}` : entry.text, { keyboard: entry.keyboard });
+    if (res.ok) {
+      delivered.push(entry);
+    } else {
+      entry.attempts += 1;
+      if (entry.attempts >= MAX_SEND_ATTEMPTS) {
+        gaveUp.push(entry);
+        log(`notify: gave up after ${entry.attempts} attempts: ${entry.text.split('\n')[0]}`);
+      }
+      if (res.retryAfter) state.telegramRetryAt = now + res.retryAfter * 1000;
+      if (!res.status || res.status === 429 || res.status >= 500) break;
+    }
+  }
+  state.outbox = state.outbox.filter((e) => !delivered.includes(e) && !gaveUp.includes(e));
+  return { delivered, gaveUp };
 }
 
 /**

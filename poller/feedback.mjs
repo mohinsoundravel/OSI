@@ -3,7 +3,8 @@
  *
  * - Alert messages carry "Useful" / "Noise" buttons; the next poll records taps.
  * - /mute <group> [days] silences a rule group's notifications for a while (alerts are
- *   still recorded and shown on the dashboard); /unmute lifts it.
+ *   still recorded and shown on the dashboard); /unmute lifts it. Critical alerts
+ *   are sent regardless.
  * - A weekly review counts what fired per rule, how it was rated, and suggests the
  *   config change (or /mute) for rules the owner keeps marking as noise.
  */
@@ -33,7 +34,7 @@ const SEVERITY_RANK = { low: 0, medium: 1, high: 2, critical: 3 };
 
 /**
  * Splits fresh alerts into those to notify and those held back by config overrides or an
- * active mute. Held-back alerts are still recorded as events.
+ * active mute. A mute never holds back a critical alert. Held-back alerts are still recorded as events.
  */
 export function filterForNotify(alerts, { overrides = {}, mutes = {}, now }) {
   const notify = [];
@@ -44,7 +45,7 @@ export function filterForNotify(alerts, { overrides = {}, mutes = {}, now }) {
     const mutedUntil = group ? Date.parse(mutes[group] || '') : NaN;
     if (o.enabled === false) held.push({ ...a, heldBy: 'disabled in config' });
     else if (o.minSeverity && SEVERITY_RANK[a.severity] < (SEVERITY_RANK[o.minSeverity] ?? 0)) held.push({ ...a, heldBy: `below ${o.minSeverity}` });
-    else if (Number.isFinite(mutedUntil) && mutedUntil > now) held.push({ ...a, heldBy: `muted until ${new Date(mutedUntil).toISOString().slice(0, 10)}` });
+    else if (a.severity !== 'critical' && Number.isFinite(mutedUntil) && mutedUntil > now) held.push({ ...a, heldBy: `muted until ${new Date(mutedUntil).toISOString().slice(0, 10)}` });
     else notify.push(a);
   }
   return { notify, held };
@@ -100,7 +101,7 @@ export function muteCommand(state, text, now) {
   }
   const days = Math.min(MAX_MUTE_DAYS, Math.max(1, Math.round(Number(rawDays) || 7)));
   state.mutes[group] = new Date(now + days * DAY_MS).toISOString();
-  return `Muted for ${days} day(s): ${RULE_GROUPS[group].label}. Alerts are still recorded and shown on the dashboard. /unmute ${group} to undo.`;
+  return `Muted for ${days} day(s): ${RULE_GROUPS[group].label}. Critical alerts are still sent; the rest are recorded and shown on the dashboard. /unmute ${group} to undo.`;
 }
 
 /**
