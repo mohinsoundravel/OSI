@@ -507,7 +507,7 @@ export async function run(options = {}) {
   let sent = outcome.delivered.length;
   let reachable = notifier.live && sent > 0;
   const undelivered = {
-    waiting: state.outbox.filter((e) => e.failed).reduce((n, e) => n + Math.max(1, e.keys.length), 0),
+    waiting: state.outbox.filter((e) => e.failed || e.attempts > 0).reduce((n, e) => n + Math.max(1, e.keys.length), 0),
     gaveUp: Object.keys(state.undelivered).length
   };
 
