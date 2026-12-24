@@ -120,8 +120,10 @@ export function createHttpClient({ allowedHosts, userAgent, cache = {}, fixtures
       if (err instanceof HttpError) throw err;
       throw new HttpError(err.name === 'AbortError' ? `timeout after ${requestTimeoutMs / 1000}s` : `network error: ${err.message}`);
     } finally {
-      /* Stays armed until the body is read: a trickling response must not outlive the timeout. */
+      /* Stays armed until the body is read: a trickling response must not outlive the timeout.
+         Aborting afterwards also closes bodies left unread (errors, redirect limit, too large). */
       clearTimeout(timer);
+      ctrl.abort();
     }
 
     const hash = sha256(text);

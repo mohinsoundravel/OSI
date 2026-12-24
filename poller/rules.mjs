@@ -50,7 +50,7 @@ function sachetZones(a, zones) {
 /* State-wide wordings ("Coastal Tamil Nadu", "12 districts of Tamil Nadu") name no district,
    so such an alert is placed at a point inside the covered state its area text names. */
 const COVERED_STATES = [
-  { pattern: /\btamil ?nadu\b/i, lat: 11.0, lng: 78.6 },
+  { pattern: /\btamil[\s-]*nadu\b/i, lat: 11.0, lng: 78.6 },
   { pattern: /\b(puducherry|pondicherry)\b/i, lat: 11.94, lng: 79.83 }
 ];
 
