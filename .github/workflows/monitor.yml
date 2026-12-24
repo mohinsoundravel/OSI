@@ -22,23 +22,26 @@ on:
         type: boolean
         default: false
 
-permissions:
-  contents: write   # needed only to push the data branch
+# The poll job parses untrusted feed data, so it gets a read-only token. Only the publish
+# job can write, on a fresh runner that never runs repository code: it receives the
+# poll output as an artifact, checks it as data and pushes it.
+permissions: {}
 
 concurrency:
   group: monitor
   cancel-in-progress: false
 
 jobs:
-  run:
+  poll:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    permissions:
+      contents: read
     env:
       DATA_BRANCH: data
+    outputs:
+      ready: ${{ steps.stage.outputs.ready }}
     steps:
-      # The write-capable job token is passed only to the steps that clone or push, and
-      # only per git command (never stored in git config), so the polling step, which
-      # parses untrusted feed data, has no credential to read.
       - name: Check out code and data branch
         env:
           TOKEN: ${{ github.token }}
@@ -72,7 +75,7 @@ jobs:
         run: node poller/build-heat-normals.mjs --data-dir data
 
       # Sends one Telegram message. The result (never the token) is published to the
-      # diagnostics branch by the next step, so it can be read without Actions logs.
+      # diagnostics branch, so it can be read without Actions logs.
       - name: Send a Telegram test message
         if: inputs.task == 'test-telegram'
         env:
@@ -91,47 +94,98 @@ jobs:
           set -o pipefail
           node "$SCRIPT" | tee "$RUNNER_TEMP/diagnostics.txt"
 
-      # Single-commit "diagnostics" branch, readable via the contents API from
-      # environments that cannot download Actions logs. Runs even if the test failed.
-      - name: Publish diagnostics branch
-        if: always() && (inputs.task == 'diagnose' || inputs.task == 'calibrate-rivers' || inputs.task == 'test-telegram')
+      # Runs even if polling failed, so failure counters persist and degraded notices fire.
+      - name: Stage the output for publishing
+        id: stage
+        if: always()
+        env:
+          DIAGNOSTICS: ${{ (inputs.task == 'diagnose' || inputs.task == 'calibrate-rivers' || inputs.task == 'test-telegram') && 'yes' || '' }}
+        run: |
+          out="$RUNNER_TEMP/out"
+          mkdir -p "$out"
+          if [ -n "$DIAGNOSTICS" ]; then
+            if [ -f "$RUNNER_TEMP/diagnostics.txt" ]; then cp "$RUNNER_TEMP/diagnostics.txt" "$out/"; fi
+          else
+            mkdir -p "$out/data"
+            find data -maxdepth 1 -name '*.json' -type f -exec cp -t "$out/data" {} +
+            # Weekly disaster briefs (Markdown) and their index.
+            if [ -d data/briefs ]; then cp -R data/briefs "$out/data/"; fi
+          fi
+          if [ -n "$(find "$out" -type f -print -quit)" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "Nothing to publish."; fi
+
+      - name: Upload the output
+        if: always() && steps.stage.outputs.ready == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: poll-output
+          path: ${{ runner.temp }}/out
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true   # a re-run replaces the earlier attempt's output
+
+  # Fresh runner, no checkout: the artifact is untrusted (code in the poll job could have
+  # replaced it), so only expected file names, sizes and valid JSON are pushed, with a fixed
+  # PATH and git hooks and fsmonitor off. The data branch is rewritten as a single commit
+  # each run, so the repository does not grow with every poll.
+  publish:
+    needs: poll
+    if: always() && needs.poll.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # only to push the data and diagnostics branches
+    env:
+      BRANCH: ${{ (inputs.task == 'diagnose' || inputs.task == 'calibrate-rivers' || inputs.task == 'test-telegram') && 'diagnostics' || 'data' }}
+    defaults:
+      run:
+        shell: /usr/bin/bash --noprofile --norc -euo pipefail {0}
+    steps:
+      - name: Download the output
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: poll-output
+          path: ${{ runner.temp }}/in
+
+      - name: Validate the poll output
+        run: |
+          export PATH=/usr/bin:/bin
+          in="$RUNNER_TEMP/in" out="$RUNNER_TEMP/out"
+          fail() { echo "refused: $*" >&2; exit 1; }
+          if [ "$BRANCH" = diagnostics ]; then
+            allow='^diagnostics\.txt$' src="$in"
+          else
+            allow='^data/[a-z0-9-]+\.json$|^data/briefs/([0-9]{4}-W[0-9]{2}\.md|index\.json)$' src="$in/data"
+          fi
+          [ -z "$(find "$in" -mindepth 1 ! -type f ! -type d -print -quit)" ] || fail "a link or special file"
+          total=0 count=0
+          while IFS= read -r -d '' f; do
+            rel=${f#"$in"/}
+            [[ $rel =~ $allow ]] || fail "unexpected file: $rel"
+            size=$(stat -c %s "$f")
+            [ "$size" -le $((20 * 1024 * 1024)) ] || fail "$rel is $size bytes"
+            total=$((total + size)) count=$((count + 1))
+            if [[ $rel == *.json ]]; then jq empty "$f" 2>/dev/null || fail "$rel is not valid JSON"; fi
+          done < <(find "$in" -type f -print0)
+          [ "$count" -gt 0 ] || fail "nothing to publish"
+          [ "$total" -le $((64 * 1024 * 1024)) ] || fail "$total bytes in all"
+          mkdir -p "$out"
+          cp -R "$src/." "$out/"
+          echo "$count files ($total bytes) passed."
+
+      - name: Push the branch
         env:
           TOKEN: ${{ github.token }}
           TASK: ${{ inputs.task }}
         run: |
-          [ -f "$RUNNER_TEMP/diagnostics.txt" ] || { echo "No diagnostics output."; exit 0; }
-          mkdir -p "$RUNNER_TEMP/diag" && cp "$RUNNER_TEMP/diagnostics.txt" "$RUNNER_TEMP/diag/"
-          cd "$RUNNER_TEMP/diag"
-          git init -q -b diagnostics
-          git add diagnostics.txt
-          git -c user.name='github-actions[bot]' \
+          export PATH=/usr/bin:/bin
+          gitsafe() { git -c core.hooksPath=/dev/null -c core.fsmonitor=false "$@"; }
+          if [ "$BRANCH" = diagnostics ]; then msg="${TASK}: run ${GITHUB_RUN_ID}"; else msg="data: $(date -u +%Y-%m-%dT%H:%M:%SZ) (run ${GITHUB_RUN_ID})"; fi
+          cd "$RUNNER_TEMP/out"
+          gitsafe init -q -b "$BRANCH"
+          gitsafe add -A
+          gitsafe -c user.name='github-actions[bot]' \
               -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit -q -m "${TASK}: run ${GITHUB_RUN_ID}"
-          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
-              push -q -f "https://github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/diagnostics
-
-      # The data branch is rewritten as a single commit each run, so the
-      # repository does not grow with every poll. Runs even if polling failed,
-      # so failure counters persist and degraded notices fire correctly.
-      - name: Publish data branch
-        if: always() && inputs.task != 'diagnose' && inputs.task != 'test-telegram' && inputs.task != 'calibrate-rivers'
-        env:
-          TOKEN: ${{ github.token }}
-        run: |
-          cd data
-          count=$(find . -maxdepth 1 -name '*.json' -type f | wc -l)
-          if [ "$count" -eq 0 ]; then
-            echo "No data files to publish."
-            exit 0
-          fi
-          rm -rf .git
-          git init -q -b "$DATA_BRANCH"
-          git add -- *.json
-          # Weekly disaster briefs (Markdown) and their index.
-          if [ -d briefs ]; then git add -- briefs; fi
-          git -c user.name='github-actions[bot]' \
-              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit -q -m "data: $(date -u +%Y-%m-%dT%H:%M:%SZ) (run ${GITHUB_RUN_ID})"
-          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
-              push -q -f "https://github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${DATA_BRANCH}"
-          echo "Published ${count} files to ${DATA_BRANCH}."
+              commit -q -m "$msg"
+          gitsafe -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+              push -q -f "https://github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
+          echo "Published $(gitsafe ls-files | wc -l) files to ${BRANCH}."
