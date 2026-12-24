@@ -150,7 +150,7 @@ config/monitor.json        Zones, points, thresholds, digest time, rule override
 ## Known limits
 
 - **15-minute polling** plus possible GitHub delays: suited to hazards that develop over hours, not minutes.
-- **SACHET locations are district-level.** SACHET's polygon files are blocked to automated clients, so alerts are placed by district name. See [DESIGN.md](DESIGN.md#locating-sachet-alerts).
+- **SACHET locations are district-level.** SACHET's polygon files are blocked to automated clients, so alerts are placed by district name, or state-wide when only Tamil Nadu or Puducherry is named. See [DESIGN.md](DESIGN.md#locating-sachet-alerts).
 - **Diagnosing a broken source:** run the Monitor workflow with task `diagnose`; raw responses land on the `diagnostics` branch.
 - **Actions minutes** are free on public repositories. If the repo is made private again, switch the schedule back to every 30 minutes (see the comment in `monitor.yml`) to stay within GitHub Free's 2,000 minutes.
 - **Heat-wave baselines** build gradually (Open-Meteo's free limit allows about a dozen 30-year downloads a day); stations without one use IMD's absolute 45 °C rule until it arrives. A daily job fills them in.

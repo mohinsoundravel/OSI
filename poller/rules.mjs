@@ -47,6 +47,13 @@ function sachetZones(a, zones) {
   return [...hit.values()];
 }
 
+/* State-wide wordings ("Coastal Tamil Nadu", "12 districts of Tamil Nadu") name no district,
+   so such an alert is placed at a point inside the covered state its area text names. */
+const COVERED_STATES = [
+  { pattern: /\btamil ?nadu\b/i, lat: 11.0, lng: 78.6 },
+  { pattern: /\b(puducherry|pondicherry)\b/i, lat: 11.94, lng: 79.83 }
+];
+
 /**
  * Every rule returns candidate alerts with a stable `key`. A key is notified at
  * most once per de-duplication window; escalations get a new key because the
@@ -60,7 +67,9 @@ export function evaluate({ config, data, normals, now = Date.now() }) {
   const sachetScope = config.sachet?.scope || 'zones';
   for (const a of Object.values(data.sachet || {})) {
     if (a.urgency === 'Past') continue;
-    const hit = sachetZones(a, zones);
+    let hit = sachetZones(a, zones);
+    const statewide = hit.length ? null : COVERED_STATES.find((s) => s.pattern.test(a.areaDesc));
+    if (statewide) hit = zonesForPoint(statewide.lat, statewide.lng, zones);
     if (sachetScope === 'zones' && !hit.length) continue;
     const kind = primaryKind(a.kinds);
     const severity = sachetSeverity(a, kind);
@@ -72,7 +81,7 @@ export function evaluate({ config, data, normals, now = Date.now() }) {
       instruction: a.instruction || null,
       source: a.senderName || a.sender || 'SACHET',
       sourceUrl: a.link,
-      lat: a.lat, lng: a.lng, polygons: a.polygons, circles: a.circles, places: a.places || [],
+      lat: a.lat ?? statewide?.lat ?? null, lng: a.lng ?? statewide?.lng ?? null, polygons: a.polygons, circles: a.circles, places: a.places || [],
       zones: zoneNames(hit), effective: a.effective, expires: a.expires,
       capSeverity: a.severity, urgency: a.urgency, certainty: a.certainty
     });
