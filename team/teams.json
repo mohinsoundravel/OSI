@@ -1,0 +1,162 @@
+{
+  "capacity": 4,
+  "pointsPerAgent": 10,
+  "earlyStopShare": 0.7,
+  "maxFindings": 5,
+  "maxExtraReads": 5,
+  "teams": {
+    "alerts": {
+      "label": "Alerts",
+      "paths": [
+        "poller/sources/",
+        "poller/rules.mjs",
+        "poller/notify.mjs",
+        "poller/verify.mjs",
+        "poller/index.mjs",
+        "poller/commands.mjs",
+        "poller/digest.mjs",
+        "poller/data/",
+        "config/"
+      ],
+      "evidence": [
+        "health",
+        "active",
+        "notifications",
+        "pollRuns"
+      ],
+      "members": [
+        "al1",
+        "al2",
+        "alc"
+      ]
+    },
+    "dashboard": {
+      "label": "Dashboard",
+      "paths": [
+        "src/",
+        "index.html",
+        "sw.js",
+        "scripts/browser-test.mjs"
+      ],
+      "evidence": [
+        "frontendFiles",
+        "browserTest"
+      ],
+      "members": [
+        "db1",
+        "db2"
+      ]
+    },
+    "platform": {
+      "label": "Platform",
+      "paths": [
+        ".github/",
+        "poller/agents/",
+        "poller/lib/",
+        "scripts/",
+        "package.json"
+      ],
+      "evidence": [
+        "workflows",
+        "ciRuns",
+        "agentUsage"
+      ],
+      "members": [
+        "pf1",
+        "pf2"
+      ]
+    },
+    "security": {
+      "label": "Security",
+      "paths": [
+        "*"
+      ],
+      "evidence": [
+        "workflows",
+        "secretsScan",
+        "publicData",
+        "repoAccess"
+      ],
+      "members": [
+        "sc1",
+        "sc2"
+      ],
+      "always": true
+    },
+    "lead": {
+      "label": "Lead",
+      "paths": [],
+      "evidence": [],
+      "members": [
+        "ld1",
+        "ld2"
+      ],
+      "wakeWhenTeams": 3
+    }
+  },
+  "agents": {
+    "al1": {
+      "name": "Lawrence",
+      "role": "Data sources",
+      "team": "alerts"
+    },
+    "al2": {
+      "name": "Uppiliappan",
+      "role": "Alert rules",
+      "team": "alerts"
+    },
+    "alc": {
+      "name": "Jose",
+      "role": "Checker",
+      "team": "alerts",
+      "checker": true
+    },
+    "db1": {
+      "name": "Gayathri",
+      "role": "Design and mobile",
+      "team": "dashboard"
+    },
+    "db2": {
+      "name": "Sandhanam",
+      "role": "Performance",
+      "team": "dashboard"
+    },
+    "pf1": {
+      "name": "Bejoy",
+      "role": "Reliability",
+      "team": "platform"
+    },
+    "pf2": {
+      "name": "Anbu",
+      "role": "AI agents",
+      "team": "platform"
+    },
+    "ld1": {
+      "name": "Prabhanjan",
+      "role": "Product lead",
+      "team": "lead"
+    },
+    "ld2": {
+      "name": "Rolex",
+      "role": "Critic",
+      "team": "lead",
+      "critic": true
+    },
+    "sc1": {
+      "name": "Amar",
+      "role": "Security scanner",
+      "team": "security"
+    },
+    "sc2": {
+      "name": "Tina",
+      "role": "Security fixer",
+      "team": "security",
+      "fixer": true
+    },
+    "chair": {
+      "name": "Vikram",
+      "role": "Orchestrator",
+      "team": "lead"
+    }
+  }
+}
