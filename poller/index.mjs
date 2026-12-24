@@ -211,9 +211,8 @@ export async function run(options = {}) {
     const sachetDown = name === 'sachet' && r.status === 'fulfilled' && r.value.feedsOk === 0 && (config.sachet?.feeds || []).length > 0;
     /* Feeds answering but alert documents unreadable: warnings are being missed, so not ok. */
     const unreadable = name === 'sachet' && r.status === 'fulfilled' && !sachetDown ? r.value.failing : 0;
-    /* A total outage after a partial notice gets its own notice. */
-    if (sachetDown && h.partial) h.degradedNotified = false;
-    h.partial = unreadable > 0 || undefined;
+    h.partial = unreadable || undefined;
+    h.downRuns = sachetDown ? (h.downRuns || 0) + 1 : undefined;
     if (sachetDown) {
       h.failures += 1;
       h.error = String(r.value.errors[0] || 'all feeds failed').slice(0, 300);
@@ -472,10 +471,16 @@ export async function run(options = {}) {
   for (const name of names) {
     const h = state.health[name];
     if (!h || AUXILIARY.has(name)) continue;
-    if (h.failures >= DEGRADED_AFTER_FAILURES && !h.degradedNotified) {
+    /* One notice per episode, re-armed only by full recovery. The one escalation: a lasting total
+       outage after a notice that said other alerts still arrive. */
+    const escalate = h.partialNotified && h.downRuns >= DEGRADED_AFTER_FAILURES;
+    if (h.failures >= DEGRADED_AFTER_FAILURES && (!h.degradedNotified || escalate)) {
       const effect = h.partial ? 'Those warnings are missing; other alerts from this source still arrive.' : 'Alerts from this source are paused until it recovers.';
-      messages.push(`Monitor degraded: ${name} has failed ${h.failures} runs in a row.\nLast error: ${h.error}\n${effect}`);
+      /* A failed document's error can quote the feed (links included), so it stays out of Telegram. */
+      const reason = h.partial ? `${h.partial} alert document(s) could not be read` : h.error;
+      messages.push(`Monitor degraded: ${name} has failed ${h.failures} runs in a row.\nLast error: ${reason}\n${effect}`);
       h.degradedNotified = true;
+      h.partialNotified = h.partial !== undefined;
     } else if (h.failures === 0 && h.degradedNotified) {
       messages.push(`Monitor recovered: ${name} is responding again.`);
       h.degradedNotified = false;
