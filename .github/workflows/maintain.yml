@@ -1,0 +1,156 @@
+name: Maintenance agent
+
+# Once a day: if a data source has been failing for 90 minutes or more, an AI agent probes
+# its upstream endpoint, reads the parser and, when the cause is in our code, edits it. The
+# tests then run without any secret, and a pull request (tests pass) or an issue (no fix,
+# or tests fail) is opened for the owner to review. Nothing is merged automatically.
+#
+# Credentials are split so code the agent edited never runs next to a secret:
+#   agent step:   model key only, never executes the edited code (it only parses it);
+#   test step:    no secrets;
+#   publish step: GitHub and Telegram tokens, runs only git, gh and jq (no repository code).
+on:
+  schedule:
+    - cron: '23 3 * * *'   # 08:53 IST
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 'Investigate this source even if it is healthy (e.g. news), or leave empty'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: maintain
+  cancel-in-progress: false
+
+jobs:
+  maintain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      LABEL: agent-maintenance
+    steps:
+      - name: Check out code and the latest poll (no credentials stored)
+        run: |
+          git clone -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/data"
+
+      - name: List open agent issues and pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue list --repo "$GITHUB_REPOSITORY" --label "$LABEL" --state open --json title > "$RUNNER_TEMP/issues.json" || echo '[]' > "$RUNNER_TEMP/issues.json"
+          gh pr list --repo "$GITHUB_REPOSITORY" --label "$LABEL" --state open --json title > "$RUNNER_TEMP/prs.json" || echo '[]' > "$RUNNER_TEMP/prs.json"
+          jq -s 'add' "$RUNNER_TEMP/issues.json" "$RUNNER_TEMP/prs.json" > "$RUNNER_TEMP/open.json"
+
+      - name: Pick a failing source
+        id: pick
+        env:
+          FORCE: ${{ inputs.source }}
+        run: |
+          src=$(node poller/agents/maintain.mjs pick --data "$RUNNER_TEMP/data" --open "$RUNNER_TEMP/open.json" ${FORCE:+--source "$FORCE"})
+          echo "source=$src" >> "$GITHUB_OUTPUT"
+          if [ -z "$src" ]; then echo "No source has been failing long enough; nothing to do." >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Investigate (AI agent)
+        id: agent
+        if: steps.pick.outputs.source != ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SOURCE: ${{ steps.pick.outputs.source }}
+        run: node poller/agents/maintain.mjs investigate --data "$RUNNER_TEMP/data" --source "$SOURCE" --out "$RUNNER_TEMP/work"
+
+      - name: Run the tests on the edited code (no secrets)
+        id: tests
+        if: steps.agent.outputs.report != ''
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tail -n 60 > "$RUNNER_TEMP/tests.txt"
+
+      - name: Open a pull request or an issue
+        if: steps.pick.outputs.source != '' && steps.agent.outputs.report != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          REPORT_B64: ${{ steps.agent.outputs.report }}
+          TESTS: ${{ steps.tests.outcome }}
+          SOURCE: ${{ steps.pick.outputs.source }}
+        run: |
+          report=$(printf '%s' "$REPORT_B64" | base64 -d)
+          field() { printf '%s' "$report" | jq -r "$1"; }
+          fixed=$(field '.fixed // false')
+          cause=$(field '.cause // "unknown"')
+          diagnosis=$(field '.diagnosis // .error // "No diagnosis."')
+          change=$(field '.changeSummary // ""')
+          failures=$(jq -r --arg s "$SOURCE" '.health[$s].failures // 0' "$RUNNER_TEMP/data/latest.json")
+
+          # Only the files the agent may edit; anything else means the edit or the test run
+          # touched files it should not have, and no pull request is opened.
+          changed=$(git status --porcelain | cut -c4-)
+          clean=true
+          for f in $changed; do
+            [[ "$f" =~ ^poller/(sources|lib)/[A-Za-z0-9_-]+\.mjs$ || "$f" =~ ^poller/test/fixtures/[A-Za-z0-9._-]+$ ]] || clean=false
+          done
+          diff=$(git diff --stat; echo; git diff | head -c 30000)
+
+          {
+            echo "## Maintenance agent: $SOURCE"
+            echo "Cause: $cause. Fixed: $fixed. Tests: ${TESTS:-not run}. Changed files clean: $clean."
+            echo
+            echo "$diagnosis"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          body_file="$RUNNER_TEMP/body.md"
+          {
+            echo "Opened by the maintenance agent (an AI model on the Gemini free tier). Review every line before merging."
+            echo
+            echo "**Source:** \`$SOURCE\` (failed $failures polls in a row)  "
+            echo "**Cause (agent's view):** $cause  "
+            echo "**Tests in the agent workflow:** ${TESTS:-not run}"
+            echo
+            echo "### Diagnosis"
+            echo "$diagnosis"
+            if [ -n "$change" ]; then echo; echo "### Change"; echo "$change"; fi
+            if [ "$clean" != "true" ]; then echo; echo "**Files outside the editable set changed during the run, so no pull request was opened. Inspect the diff with care.**"; fi
+            if [ -n "$changed" ]; then echo; echo '### Diff'; echo '```diff'; echo "$diff"; echo '```'; fi
+            if [ -f "$RUNNER_TEMP/tests.txt" ] && [ "$TESTS" != "success" ]; then echo; echo '### Test output (last lines)'; echo '```'; tail -n 40 "$RUNNER_TEMP/tests.txt"; echo '```'; fi
+            echo
+            echo "Pull requests opened by GitHub Actions do not trigger CI; close and reopen this one to run it."
+          } > "$body_file"
+
+          gh label create "$LABEL" --repo "$GITHUB_REPOSITORY" --color BFD4F2 --description "Opened by the maintenance agent" 2>/dev/null || true
+          url=""
+          if [ "$fixed" = "true" ] && [ "$TESTS" = "success" ] && [ "$clean" = "true" ] && [ -n "$changed" ]; then
+            branch="agent/fix-${SOURCE}-${GITHUB_RUN_ID}"
+            git checkout -q -b "$branch"
+            git add -- $changed
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                commit -q -m "Fix ${SOURCE} source (maintenance agent)"
+            git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+                push -q "https://github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$branch"
+            url=$(gh pr create --repo "$GITHUB_REPOSITORY" --head "$branch" --base main --label "$LABEL" \
+                  --title "[agent] Fix ${SOURCE} source [${SOURCE}]" --body-file "$body_file") || url=""
+            if [ -z "$url" ]; then
+              echo "Could not open a pull request (Settings > Actions > General > 'Allow GitHub Actions to create and approve pull requests' may be off); the branch $branch holds the fix." >> "$body_file"
+            fi
+          fi
+          # Upstream outages and rate limits are not ours to fix; they get an issue only once they last 6 hours.
+          if [ -z "$url" ] && { [ "$cause" != "upstream-outage" ] && [ "$cause" != "rate-limited" ] || [ "$failures" -ge 24 ]; }; then
+            url=$(gh issue create --repo "$GITHUB_REPOSITORY" --label "$LABEL" \
+                  --title "[agent] ${SOURCE} source failing: ${cause} [${SOURCE}]" --body-file "$body_file") || url=""
+          fi
+          echo "Result: ${url:-no issue or pull request (transient upstream problem)}" >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -n "$url" ] && [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            text="Maintenance agent: ${SOURCE} (${cause}). $( [ "$fixed" = "true" ] && echo "Proposed fix" || echo "Diagnosis" ): ${url}"
+            curl -s -o /dev/null -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${text}" --data-urlencode "disable_web_page_preview=true" || true
+          fi

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { SEVERITY_RANK } from './rules.mjs';
+import { formatCheck } from './agents/verifier.mjs';
 
 const TELEGRAM_LIMIT = 3900;
 const MAX_MESSAGES_PER_RUN = 8;
@@ -15,6 +16,7 @@ export function formatAlert(a) {
     `${a.origin === 'official' ? 'Official' : 'Derived (not an official warning)'} - ${a.source}`
   ];
   if (a.summary) lines.push(a.summary);
+  if (a.check) lines.push(formatCheck(a.check));
   if (a.instruction) lines.push(`Advice: ${a.instruction}`);
   if (a.zones?.length) lines.push(`Zones: ${a.zones.join(', ')}`);
   if (a.expires) lines.push(`Valid until: ${new Date(a.expires).toISOString().slice(0, 16).replace('T', ' ')} UTC`);

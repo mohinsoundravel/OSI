@@ -138,8 +138,8 @@ IMD also requires the criteria at two stations in a subdivision; a single foreca
 
 - **Zero runtime dependencies** in the poller; Node built-ins only.
 - **No third-party GitHub Actions**; checkout is a plain `git clone` with the job token.
-- **Least privilege**: CI has `contents: read`; only the monitor job has `contents: write`, used solely to push the data and diagnostics branches. The token is passed per git command to the clone and publish steps only, never stored in git config, so the steps that parse untrusted feed data cannot read it.
-- **Secrets** (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `HEALTHCHECK_URL`, optional `MONITOR_CONFIG_JSON`) are passed only to the steps that need them and never logged.
+- **Least privilege**: CI has `contents: read`; only the monitor job has `contents: write`, used solely to push the data and diagnostics branches. The token is passed per git command to the clone and publish steps only, never stored in git config, so the steps that parse untrusted feed data cannot read it. The maintenance workflow also has `pull-requests: write` and `issues: write`, used only by its final step (see Agents).
+- **Secrets** (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `HEALTHCHECK_URL`, optional `MONITOR_CONFIG_JSON` and `GEMINI_API_KEY`) are passed only to the steps that need them and never logged; model API error text is stripped of the key before it is logged.
 - **Dashboard**: Content Security Policy allows scripts from this site only; three.js, satellite.js, topojson-client and the world-atlas outlines are vendored in `src/vendor` with their integrity hashes, so the page loads no third-party code.
 - **Release gate**: the site is published to the `site` branch by CI only after syntax, import, poller and browser tests pass. The browser test blocks every non-local host inside Chrome, so it tests the code, not the availability of outside services.
 
@@ -152,6 +152,28 @@ IMD also requires the criteria at two stations in a subdivision; a single foreca
 The repository is public. Coverage is deliberately state-wide (all of Tamil Nadu: 20 heat stations, 12 river points, every district in the gazetteer) so the configuration does not single out any one place. The `MONITOR_CONFIG_JSON` secret overrides `config/monitor.json` and keeps a configuration out of the repository files, but it does **not** make monitored places private: the poller's outputs (`latest.json` on the public data branch, the dashboard, diagnostics) still show every river point, heat station and zone. Truly private points need a private repository and a private data source for the dashboard.
 
 Public-repo safeguards: the Monitor workflow only runs on schedule or manual dispatch (which requires write access), never on pull requests; CI runs on pull requests without secrets and with a read-only token; published data contains no secrets, and the heartbeat URL is recorded only as its host.
+
+## Agents
+
+Three optional agents run on a model API, by default Google's Gemini free tier through its OpenAI-compatible endpoint (`GEMINI_API_KEY`; `LLM_API_KEY`, `LLM_BASE_URL` and `LLM_MODEL` point them elsewhere). GitHub's free models were the first choice, but GitHub retired that service on 30 July 2026. The rule-based monitor stays the system of record: agents add text to what it sends and never decide whether an alert goes out.
+
+| Agent | When | Model (default) | Tools | Output |
+|---|---|---|---|---|
+| Situation brief | 07:00 IST digest and `/sitrep` | `gemini-flash-lite-latest` | Read-only views of this poll's data: active alerts, SACHET warnings, district rain, river flow, cyclones, sea and dams, news, quakes | Headline and up to six lines, each tagged official / forecast / observed / news and citing record refs |
+| Alert verifier | Each new high or critical derived alert (up to 3 a poll) | `gemini-flash-lite-latest` | The same read-only views | Corroborated, unconfirmed or contradicted, a one-line reason and the refs behind it, appended to the Telegram alert and stored on the event |
+| Maintenance | Daily at 08:53 IST, only if a source has failed 6 polls (90 min) in a row | `gemini-flash-latest` | Failure record, a fresh probe of the upstream endpoint, read and list poller files, edit source parsers / libraries / fixtures, parse-only syntax check | Pull request with the fix (tests pass) or issue with the diagnosis; Telegram note with the link |
+
+**Guards against made-up content.** Every data record a tool returns carries a `ref` (`rain:cuddalore`, `sachet:<id>`). The loop collects the refs the model was actually shown; a brief line or a verdict citing any other ref is dropped, a corroborated or contradicted verdict with no independent ref (the alert itself does not count) becomes unconfirmed, and a brief with nothing left is discarded. Output is plain text with fixed lengths and enumerated labels.
+
+**Untrusted input.** Feed text (SACHET headlines, news, upstream responses) reaches the model only as tool data, clipped, and the prompts say to ignore instructions inside it. The brief and verifier tools are read-only and make no requests, so the worst an injected instruction can do is distort one labelled line of text. The maintenance agent can edit code, so it is fenced more tightly:
+
+- it may edit only `poller/sources/*.mjs`, `poller/lib/*.mjs` and test fixtures, one exact replacement at a time; it cannot create files or touch workflows, tests or itself;
+- the agent step holds the model key but no GitHub token, and never runs the code it edits (`node --check` only parses);
+- the tests then run in a step with no secrets at all;
+- the step holding the GitHub and Telegram tokens runs only git, gh, jq and curl, reads the agent's report from a step output (which the test step cannot overwrite), and refuses to open a pull request if any file outside the editable set changed;
+- nothing is merged automatically. Pull requests opened by GitHub Actions do not trigger CI, so CI runs when the owner closes and reopens one.
+
+**Budgets.** Free tiers allow a handful of requests a minute and change their daily limits without notice. The client keeps at least 4.5 s between requests, caps each agent per IST day (brief 12, verifier 40; maintenance 16 per run), and stops starting requests 150 s into a poll. Any refusal, timeout, HTTP error or rate limit throws one error type that callers catch and log, then carry on without the agent. Usage is published in `latest.json` under `agents`; prompts, data and the key are not. On the free tier Google may use requests to improve its models; everything sent is already public (alerts, news and this repository's code).
 
 ## Backtest (November 2026)
 

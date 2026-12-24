@@ -5,7 +5,9 @@
  *
  * Usage: node poller/index.mjs [--data-dir data] [--config config/monitor.json]
  *                              [--fixtures dir] [--dry-run] [--now ISO]
- * Env:   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, HEALTHCHECK_URL, MONITOR_CONFIG_JSON (optional)
+ * Env:   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, HEALTHCHECK_URL, MONITOR_CONFIG_JSON (optional),
+ *        GEMINI_API_KEY (optional: enables the brief and verifier agents; LLM_API_KEY,
+ *        LLM_BASE_URL and LLM_MODEL point them at another OpenAI-compatible provider)
  */
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -32,6 +34,9 @@ import { handleCommands, registerCommands } from './commands.mjs';
 import { filterForNotify, rememberRefs, recordFeedback, pruneFeedback, muteCommand, buildWeeklyReview } from './feedback.mjs';
 import { buildMorningDigest, buildWeeklyBrief, digestDue, weeklyDue, updateDailyLog, isoWeek } from './digest.mjs';
 import { recordForecast, seedFromEvents, verifyForecasts, forecastSkill, forecastReviewLines } from './verify.mjs';
+import { createLlm, GEMINI_OPENAI_URL } from './agents/llm.mjs';
+import { runBriefAgent } from './agents/brief.mjs';
+import { verifyAlerts } from './agents/verifier.mjs';
 
 const DAY_MS = 24 * 3600 * 1000;
 const BASE_HOSTS = [
@@ -48,6 +53,11 @@ const MAX_RING_VERTICES = 160;
 /* Bump when the shape of persisted alerts changes. A mismatch re-parses SACHET and
    re-baselines, so a migration never replays old alerts as new notifications. */
 const STATE_SCHEMA = 4;
+/* Agents are optional extras on a free tier: small daily caps and a per-run time budget. */
+const AGENT_DEFAULTS = {
+  enabled: true, model: 'gemini-flash-lite-latest', verifyMinSeverity: 'high', maxVerifyPerRun: 3,
+  runBudgetSeconds: 150, minGapMs: 4500, dailyRequests: { brief: 12, verify: 40 }
+};
 
 async function readJson(file, fallback) {
   try {
@@ -349,6 +359,34 @@ export async function run(options = {}) {
 
   const candidates = evaluate({ config, data: layerData, normals, now });
 
+  /* Agents read this run's data through read-only tools (agents/view.mjs). */
+  const agentCfg = { ...AGENT_DEFAULTS, ...config.agents, dailyRequests: { ...AGENT_DEFAULTS.dailyRequests, ...config.agents?.dailyRequests } };
+  state.agentUsage ||= {};
+  const llm = createLlm({
+    apiKey: agentCfg.enabled === false ? null : options.llmApiKey, baseUrl: options.llmBaseUrl || GEMINI_OPENAI_URL,
+    usage: state.agentUsage, dailyCaps: agentCfg.dailyRequests, minGapMs: options.llmMinGapMs ?? agentCfg.minGapMs,
+    deadlineMs: Date.now() + agentCfg.runBudgetSeconds * 1000, fetchImpl: options.llmFetch, log
+  });
+  const agentModel = options.llmModel || agentCfg.model;
+  const agentView = {
+    active: candidates, sachet: Object.values(layerData.sachet), rain: layerData.rain, rivers: layerData.rivers,
+    cyclones: layerData.cyclones, sea: layerData.sea, reservoirs: layerData.reservoirs, quakes: layerData.quakes,
+    gdacs: layerData.gdacs, news: newsItems
+  };
+  const agentReport = { configured: llm.enabled, model: llm.enabled ? agentModel : null, verified: 0, brief: null, errors: [] };
+  const sitrep = async () => {
+    try {
+      const r = await runBriefAgent({ llm, model: agentModel, view: agentView, now, log });
+      agentReport.brief = `ok in ${r.steps} step(s)`;
+      return r.text;
+    } catch (err) {
+      agentReport.brief = 'failed';
+      agentReport.errors.push(`brief: ${err.message}`.slice(0, 200));
+      log(`brief agent: ${err.message}`);
+      return null;
+    }
+  };
+
   /* De-duplicate: each key notifies once per window; escalations carry a new key. */
   const dedupeMs = (config.notify?.dedupeDays ?? 3) * DAY_MS;
   /* An alert that is still active keeps its key alive, so it is sent once per episode rather
@@ -395,6 +433,16 @@ export async function run(options = {}) {
   } else {
     const { notify, held } = filterForNotify(fresh, { overrides: config.ruleOverrides || {}, mutes: state.mutes || {}, now });
     if (held.length) log(`held back ${held.length} alert(s): ${[...new Set(held.map((h) => h.heldBy))].join('; ')}`);
+    if (llm.enabled && notify.length) {
+      agentReport.verified = await verifyAlerts({
+        llm, model: agentModel, view: agentView, alerts: notify, now, log,
+        minSeverity: agentCfg.verifyMinSeverity, max: agentCfg.maxVerifyPerRun
+      });
+      for (const a of notify) {
+        const ev = a.check && events.find((e) => e.id === a.key);
+        if (ev) ev.check = a.check;
+      }
+    }
     for (const m of buildAlertMessages(notify, config.notify)) {
       const id = feedbackId(m.alerts.map((a) => a.key));
       rememberRefs(state, id, m.alerts, now);
@@ -500,7 +548,8 @@ export async function run(options = {}) {
     scheduled.weekly = true;
   }
   if (digestDue(state, now, config.notify) && !firstRun) {
-    if (await notifier.send(digestText())) sent++;
+    const brief = llm.enabled ? await sitrep() : null;
+    if (await notifier.send(brief ? `${digestText()}\n\n${brief}`.slice(0, 3900) : digestText())) sent++;
     state.digestDate = latest.generatedAt ? new Date(now + 5.5 * 3600 * 1000).toISOString().slice(0, 10) : state.digestDate;
     state.digestAt = new Date(now).toISOString();
     scheduled.digest = true;
@@ -510,19 +559,22 @@ export async function run(options = {}) {
 
   /* Telegram commands and feedback buttons from the owner's chat, answered with this run's data. */
   if (notifier.enabled && !options.dryRun) {
-    if (state.telegramCommandsVersion !== 2 && await registerCommands({ token: options.telegramToken, fetchImpl: options.telegramFetch })) state.telegramCommandsVersion = 2;
+    if (state.telegramCommandsVersion !== 3 && await registerCommands({ token: options.telegramToken, fetchImpl: options.telegramFetch })) state.telegramCommandsVersion = 3;
     const cmd = await handleCommands({
       token: options.telegramToken, chatId: options.telegramChatId, offset: state.telegramOffset || 0,
       latest, send: notifier.send, fetchImpl: options.telegramFetch, log,
       ctx: {
         digest: digestText, review: reviewText, briefUrl: state.lastBrief ? briefUrl(state.lastBrief) : null,
-        mute: (text) => muteCommand(state, text, now)
+        mute: (text) => muteCommand(state, text, now),
+        sitrep: llm.enabled ? sitrep : null
       }
     });
     state.telegramOffset = cmd.offset;
     latest.notifications.commandsAnswered = cmd.handled;
     latest.notifications.feedbackRecorded = recordFeedback(state, cmd.feedback, now);
   }
+  agentReport.usage = state.agentUsage;
+  latest.agents = agentReport;
   latest.mutes = Object.fromEntries(Object.entries(state.mutes || {}).filter(([, u]) => Date.parse(u) > now));
 
   await writeJsonAtomic(path.join(dataDir, 'latest.json'), latest);
@@ -553,7 +605,10 @@ if (isMain) {
     telegramChatId: process.env.TELEGRAM_CHAT_ID,
     healthcheckUrl: process.env.HEALTHCHECK_URL,
     aisKey: process.env.AISSTREAM_API_KEY || null,
-    repository: process.env.GITHUB_REPOSITORY || null
+    repository: process.env.GITHUB_REPOSITORY || null,
+    llmApiKey: process.env.LLM_API_KEY || process.env.GEMINI_API_KEY || null,
+    llmBaseUrl: process.env.LLM_BASE_URL || null,
+    llmModel: process.env.LLM_MODEL || null
   }).then((r) => {
     process.exitCode = r.allFailed ? 1 : 0;
   }).catch(async (err) => {
