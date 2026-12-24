@@ -5,12 +5,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { createLlm, LlmUnavailable } from '../agents/llm.mjs';
+import { createLlm, GEMINI_OPENAI_URL, LlmUnavailable, providersFromEnv } from '../agents/llm.mjs';
+
+const gemini = (apiKey) => ({ name: 'gemini', apiKey, baseUrl: GEMINI_OPENAI_URL, model: 'm' });
 import { runAgent } from '../agents/loop.mjs';
 import { acceptBrief, runBriefAgent } from '../agents/brief.mjs';
 import { acceptVerdict, alertsToVerify } from '../agents/verifier.mjs';
 import { buildDataTools } from '../agents/view.mjs';
-import { disallowedChanges, investigate, pickSource } from '../agents/maintain.mjs';
+import { editable, investigate, pickSource } from '../agents/maintain.mjs';
 import { answerCommand } from '../commands.mjs';
 import { run } from '../index.mjs';
 
@@ -44,31 +46,60 @@ test('llm: daily cap per agent, reset on a new IST day; disabled without a key',
   let t = Date.parse('2026-12-24T10:00:00Z');
   const { fetchImpl, calls } = fakeModel(() => ({ role: 'assistant', content: 'hi' }));
   const usage = {};
-  const llm = createLlm({ apiKey: 'k', usage, dailyCaps: { brief: 2 }, minGapMs: 0, fetchImpl, now: () => t });
-  await llm.chat({ agent: 'brief', model: 'm', messages: [] });
-  await llm.chat({ agent: 'brief', model: 'm', messages: [] });
-  await assert.rejects(llm.chat({ agent: 'brief', model: 'm', messages: [] }), /daily cap/);
-  await assert.rejects(llm.chat({ agent: 'verify', model: 'm', messages: [] }), /daily cap of 0/, 'agents without a cap get none');
+  const llm = createLlm({ providers: [gemini('k')], usage, dailyCaps: { brief: 2 }, minGapMs: 0, fetchImpl, now: () => t });
+  await llm.chat({ agent: 'brief', messages: [] });
+  await llm.chat({ agent: 'brief', messages: [] });
+  await assert.rejects(llm.chat({ agent: 'brief', messages: [] }), /daily cap/);
+  await assert.rejects(llm.chat({ agent: 'verify', messages: [] }), /daily cap of 0/, 'agents without a cap get none');
   assert.equal(calls.length, 2);
   t = Date.parse('2026-12-24T18:31:00Z'); /* past midnight IST */
-  await llm.chat({ agent: 'brief', model: 'm', messages: [] });
+  await llm.chat({ agent: 'brief', messages: [] });
   assert.equal(usage.date, '2026-12-25');
   assert.equal(calls[0].auth, 'Bearer k');
-  assert.equal(createLlm({ apiKey: null }).enabled, false);
+  assert.equal(createLlm({ providers: [] }).enabled, false);
 });
 
 test('llm: HTTP errors become LlmUnavailable without the key; the time budget is respected', async () => {
   const { fetchImpl } = fakeModel(() => new Response('{"error":"quota for key SECRETKEY exceeded"}', { status: 429 }));
-  const llm = createLlm({ apiKey: 'SECRETKEY', dailyCaps: { brief: 5 }, minGapMs: 0, fetchImpl });
-  await assert.rejects(llm.chat({ agent: 'brief', model: 'm', messages: [] }), (err) => err instanceof LlmUnavailable && /rate limited/.test(err.message) && !err.message.includes('SECRETKEY'));
-  const late = createLlm({ apiKey: 'k', dailyCaps: { brief: 5 }, deadlineMs: Date.now() - 1, fetchImpl });
-  await assert.rejects(late.chat({ agent: 'brief', model: 'm', messages: [] }), /time budget/);
+  const llm = createLlm({ providers: [gemini('SECRETKEY')], dailyCaps: { brief: 5 }, minGapMs: 0, fetchImpl });
+  await assert.rejects(llm.chat({ agent: 'brief', messages: [] }), (err) => err instanceof LlmUnavailable && /rate limited/.test(err.message) && !err.message.includes('SECRETKEY'));
+  const late = createLlm({ providers: [gemini('k')], dailyCaps: { brief: 5 }, deadlineMs: Date.now() - 1, fetchImpl });
+  await assert.rejects(late.chat({ agent: 'brief', messages: [] }), /time budget/);
+});
+
+test('llm: Claude first, Gemini when Claude fails; Claude quirks and budget respected', async () => {
+  const providers = providersFromEnv({ ANTHROPIC_API_KEY: 'ak', GEMINI_API_KEY: 'gk', CLAUDE_BUDGET_USD: '0.0004' });
+  assert.deepEqual(providers.map((p) => p.name), ['claude', 'gemini']);
+  const seen = [];
+  const fetchImpl = async (url, init) => {
+    const body = JSON.parse(init.body);
+    seen.push({ host: new URL(url).host, body });
+    if (seen.length === 2) return new Response('{"error":"overloaded"}', { status: 529 });
+    return new Response(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'ok' } }], usage: { prompt_tokens: 2000, completion_tokens: 100 } }), { status: 200 });
+  };
+  const usage = {};
+  const llm = createLlm({ providers, usage, dailyCaps: { t: 9 }, minGapMs: 0, fetchImpl });
+  const finish = { type: 'function', function: { name: 'finish' } };
+  await llm.chat({ agent: 't', messages: [{ role: 'user', content: 'hi' }], tools: [{ type: 'function', function: { name: 'finish', parameters: {} } }], toolChoice: finish });
+  assert.equal(seen[0].host, 'api.anthropic.com');
+  assert.equal(seen[0].body.model, 'claude-haiku-5-5');
+  assert.equal('temperature' in seen[0].body, false, 'recent Claude models reject temperature below 1');
+  assert.equal(seen[0].body.tool_choice, 'auto', 'a named tool_choice becomes a request in words');
+  assert.match(seen[0].body.messages.at(-1).content, /Call the finish tool now/);
+  assert.ok(usage.spendUsd.claude > 0);
+  await llm.chat({ agent: 't', messages: [] });
+  assert.equal(seen[1].host, 'api.anthropic.com');
+  assert.equal(seen[2].host, 'generativelanguage.googleapis.com', 'Claude overloaded, so Gemini answered');
+  await llm.chat({ agent: 't', messages: [] });
+  assert.equal(seen.at(-1).host, 'api.anthropic.com', 'Claude back for the next request');
+  await llm.chat({ agent: 't', messages: [] });
+  assert.equal(seen.at(-1).host, 'generativelanguage.googleapis.com', 'Claude budget ($0.0004) spent: Gemini only');
 });
 
 test('loop: tools run, refs the model was shown are collected, finish returns the answer', async () => {
   const { fetchImpl, calls } = fakeModel((body, n) => (n === 1 ? toolCall('district_rain', { district: 'Theni' }) : toolCall('finish', { ok: true })));
-  const llm = createLlm({ apiKey: 'k', dailyCaps: { t: 5 }, minGapMs: 0, fetchImpl });
-  const r = await runAgent({ llm, agent: 't', model: 'm', system: 's', task: 'go', tools: buildDataTools(VIEW), finish: { description: 'd', parameters: { type: 'object' } }, log: silent });
+  const llm = createLlm({ providers: [gemini('k')], dailyCaps: { t: 5 }, minGapMs: 0, fetchImpl });
+  const r = await runAgent({ llm, agent: 't', system: 's', task: 'go', tools: buildDataTools(VIEW), finish: { description: 'd', parameters: { type: 'object' } }, log: silent });
   assert.deepEqual(r.answer, { ok: true });
   assert.deepEqual([...r.refs], ['rain:theni']);
   const second = calls[1].body.messages;
@@ -79,8 +110,8 @@ test('loop: tools run, refs the model was shown are collected, finish returns th
 
 test('loop: the last step forces finish; no answer at all is an error', async () => {
   const { fetchImpl, calls } = fakeModel(() => ({ role: 'assistant', content: 'thinking' }));
-  const llm = createLlm({ apiKey: 'k', dailyCaps: { t: 9 }, minGapMs: 0, fetchImpl });
-  await assert.rejects(runAgent({ llm, agent: 't', model: 'm', system: 's', task: 'go', tools: [], finish: { description: 'd', parameters: { type: 'object' } }, maxSteps: 3, log: silent }), /no answer/);
+  const llm = createLlm({ providers: [gemini('k')], dailyCaps: { t: 9 }, minGapMs: 0, fetchImpl });
+  await assert.rejects(runAgent({ llm, agent: 't', system: 's', task: 'go', tools: [], finish: { description: 'd', parameters: { type: 'object' } }, maxSteps: 3, log: silent }), /no answer/);
   assert.deepEqual(calls[2].body.tool_choice, { type: 'function', function: { name: 'finish' } });
 });
 
@@ -105,8 +136,8 @@ test('brief agent end to end with a scripted model', async () => {
       { text: 'ECMWF forecasts 140 mm in Theni tomorrow (very heavy).', kind: 'forecast', refs: ['rain:theni'] }
     ] });
   });
-  const llm = createLlm({ apiKey: 'k', dailyCaps: { brief: 9 }, minGapMs: 0, fetchImpl });
-  const r = await runBriefAgent({ llm, model: 'm', view: VIEW, now: Date.parse('2026-12-24T01:30:00Z'), log: silent });
+  const llm = createLlm({ providers: [gemini('k')], dailyCaps: { brief: 9 }, minGapMs: 0, fetchImpl });
+  const r = await runBriefAgent({ llm, view: VIEW, now: Date.parse('2026-12-24T01:30:00Z'), log: silent });
   assert.match(r.text, /^Situation brief \(07:00 IST\), written by an AI model/);
   assert.match(r.text, /- \[forecast\] ECMWF forecasts 140 mm/);
   assert.equal(r.steps, 3);
@@ -120,11 +151,30 @@ test('verifier: picks derived high alerts; the alert itself is not evidence', ()
     { key: 'd', origin: 'derived', rule: 'cyclone_track', severity: 'critical' }
   ]);
   assert.deepEqual(picked.map((a) => a.key), ['d', 'c']);
-  const refs = new Set(['alert:c', 'river:vaigai-dam']);
-  assert.deepEqual(acceptVerdict({ verdict: 'corroborated', note: 'The alert says so.', refs: ['alert:c'] }, refs, 'c').verdict, 'unconfirmed');
-  assert.deepEqual(acceptVerdict({ verdict: 'corroborated', note: 'Flow already doubled.', refs: ['river:vaigai-dam'] }, refs, 'c'),
-    { verdict: 'corroborated', note: 'Flow already doubled.', refs: ['river:vaigai-dam'] });
+  const refs = new Set(['alert:river:vaigai-dam:high', 'river:vaigai-dam', 'sachet:IN-1']);
+  const key = 'river:vaigai-dam:high';
+  assert.equal(acceptVerdict({ verdict: 'corroborated', note: 'The alert says so.', refs: [`alert:${key}`] }, refs, key).verdict, 'unconfirmed');
+  assert.equal(acceptVerdict({ verdict: 'corroborated', note: 'Its own forecast rises.', refs: ['river:vaigai-dam'] }, refs, key).verdict, 'unconfirmed',
+    'the river record the rule was computed from is not independent');
+  assert.deepEqual(acceptVerdict({ verdict: 'corroborated', note: 'IMD warns of very heavy rain upstream.', refs: ['sachet:IN-1'] }, refs, key),
+    { verdict: 'corroborated', note: 'IMD warns of very heavy rain upstream.', refs: ['sachet:IN-1'] });
   assert.equal(acceptVerdict({ verdict: 'maybe', note: 'x', refs: [] }, refs, 'c'), null);
+  const withNews = new Set(['alert:c', 'news:n1']);
+  assert.equal(acceptVerdict({ verdict: 'contradicted', note: 'Collector says all clear.', refs: ['news:n1'] }, withNews, 'c').verdict, 'unconfirmed',
+    'a headline alone cannot overrule an alert');
+});
+
+test('brief: labels follow the evidence cited, and links are removed', () => {
+  const refs = new Set(['news:n1', 'rain:theni', 'sachet:IN-1']);
+  const b = acceptBrief({ headline: 'See https://evil.example now', quiet: false, items: [
+    { text: 'Officials confirm flooding.', kind: 'official', refs: ['news:n1'] },
+    { text: 'Heavy rain observed.', kind: 'observed', refs: ['news:n1'] },
+    { text: 'IMD warning.', kind: 'forecast', refs: ['sachet:IN-1'] },
+    { text: 'Rain forecast, details at www.evil.example/x', kind: 'forecast', refs: ['rain:theni'] }
+  ] }, refs);
+  assert.deepEqual(b.items.map((i) => i.kind), ['news', 'news', 'official', 'forecast']);
+  assert.equal(b.headline, 'See [link removed] now');
+  assert.match(b.items[3].text, /details at \[link removed\]$/);
 });
 
 test('view: feed text reaches the model only as clipped data fields', () => {
@@ -166,12 +216,12 @@ test('poller: a fresh high derived alert carries the verifier verdict; events re
     await refire(env, 'river:vaigai-dam:high');
     const { fetchImpl, calls } = fakeModel((body) => {
       const last = body.messages.at(-1);
-      if (last.role === 'user') return toolCall('river_flow', { place: 'vaigai' });
-      return toolCall('finish', { verdict: 'contradicted', note: 'Estimated flow over the past days is flat, not rising.', refs: ['river:vaigai-dam'] });
+      if (last.role === 'user') return toolCall('official_warnings', {});
+      return toolCall('finish', { verdict: 'contradicted', note: 'No official warning mentions the Vaigai; the only dam warning is for Mettur.', refs: ['sachet:IN-1002_43'] });
     });
-    const r = await run(pollerOpts(env, { now: '2026-10-23T06:30:00Z', llmApiKey: 'k', llmFetch: fetchImpl, llmMinGapMs: 0 }));
+    const r = await run(pollerOpts(env, { now: '2026-10-23T06:30:00Z', llmProviders: [gemini('k')], llmFetch: fetchImpl, llmMinGapMs: 0 }));
     const msg = r.messages.find((m) => m.includes('Vaigai'));
-    assert.match(msg, /AI check: Contradicted\. Estimated flow over the past days is flat/);
+    assert.match(msg, /AI check: Contradicted\. No official warning mentions the Vaigai/);
     const verifierCalls = calls.filter((c) => c.body.messages[0].content.startsWith('You check alerts'));
     assert.equal(verifierCalls.length, 2, 'one tool call, then the verdict');
     assert.match(calls[0].url, /generativelanguage\.googleapis\.com\/v1beta\/openai\/chat\/completions$/);
@@ -193,7 +243,7 @@ test('poller: a model outage sends the alert unchanged', async () => {
     await run(pollerOpts(env, { now: '2026-10-23T06:00:00Z' }));
     await refire(env, 'river:vaigai-dam:high');
     const { fetchImpl } = fakeModel(() => new Response('busy', { status: 503 }));
-    const r = await run(pollerOpts(env, { now: '2026-10-23T06:30:00Z', llmApiKey: 'k', llmFetch: fetchImpl, llmMinGapMs: 0 }));
+    const r = await run(pollerOpts(env, { now: '2026-10-23T06:30:00Z', llmProviders: [gemini('k')], llmFetch: fetchImpl, llmMinGapMs: 0 }));
     const msg = r.messages.find((m) => m.includes('Vaigai'));
     assert.ok(msg && !msg.includes('AI check'));
     const latest = JSON.parse(await readFile(path.join(env.dataDir, 'latest.json'), 'utf8'));
@@ -213,10 +263,14 @@ test('maintain: picks the longest-failing source without an open issue; ignores 
   assert.equal(pickSource(health, { force: 'sea' }).source, 'sea');
 });
 
-test('maintain: only parsers, shared libraries and fixtures may change', () => {
-  const porcelain = [' M poller/sources/news.mjs', ' M poller/test/fixtures/api.gdeltproject.org_x', ' M .github/workflows/monitor.yml',
-    ' M poller/agents/maintain.mjs', '?? poller/sources/new.mjs', ' M poller/test/run.test.mjs'].join('\n');
-  assert.deepEqual(disallowedChanges(porcelain), ['.github/workflows/monitor.yml', 'poller/agents/maintain.mjs', 'poller/test/run.test.mjs']);
+test('maintain: only the failing source\'s own parser and fixtures may change', () => {
+  assert.equal(editable('poller/sources/news.mjs', 'news'), true);
+  assert.equal(editable('poller/test/fixtures/api.gdeltproject.org_x', 'news'), true);
+  assert.equal(editable('poller/sources/sachet.mjs', 'news'), false, 'another source\'s parser');
+  assert.equal(editable('poller/lib/news-core.mjs', 'news'), false, 'shared libraries hold the allowlist and XML guard');
+  assert.equal(editable('poller/lib/http.mjs', 'sachet'), false);
+  assert.equal(editable('.github/workflows/monitor.yml', 'news'), false);
+  assert.equal(editable('poller/test/fixtures/../../agents/maintain.mjs', 'news'), false);
 });
 
 test('maintain: the agent reads code, is refused outside its files, and reports its diagnosis', async () => {
@@ -227,8 +281,8 @@ test('maintain: the agent reads code, is refused outside its files, and reports 
     if (n === 4) return toolCall('read_file', { path: '../../etc/passwd' });
     return toolCall('finish', { cause: 'upstream-outage', diagnosis: 'GDELT returns HTTP 429 to every runner.', fixed: false });
   });
-  const llm = createLlm({ apiKey: 'k', dailyCaps: { maintain: 20 }, minGapMs: 0, fetchImpl });
-  const report = await investigate({ source: 'news', health: { news: { failures: 8, error: 'HTTP 429' } }, config: {}, llm, model: 'm', log: silent });
+  const llm = createLlm({ providers: [gemini('k')], dailyCaps: { maintain: 20 }, minGapMs: 0, fetchImpl });
+  const report = await investigate({ source: 'news', health: { news: { failures: 8, error: 'HTTP 429' } }, config: {}, llm, log: silent });
   assert.equal(report.cause, 'upstream-outage');
   assert.equal(report.fixed, false);
   assert.deepEqual(report.edits, []);

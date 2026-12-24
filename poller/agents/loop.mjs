@@ -26,7 +26,6 @@ const asTool = (t) => ({ type: 'function', function: { name: t.name, description
  * @param {object} o
  * @param {object} o.llm        From createLlm.
  * @param {string} o.agent      Budget name (brief, verify, maintain).
- * @param {string} o.model
  * @param {string} o.system
  * @param {string} o.task       The user turn: what to do, with any fixed inputs.
  * @param {Array}  o.tools      [{ name, description, parameters, run(args) }]; run may be async.
@@ -34,7 +33,7 @@ const asTool = (t) => ({ type: 'function', function: { name: t.name, description
  * @param {number} [o.maxSteps] Model turns before the answer is forced.
  * @returns {Promise<{ answer: object, refs: Set<string>, steps: number, toolCalls: Array }>}
  */
-export async function runAgent({ llm, agent, model, system, task, tools, finish, maxSteps = 6, maxTokens = 1200, log = () => {} }) {
+export async function runAgent({ llm, agent, system, task, tools, finish, maxSteps = 6, maxTokens = 1200, log = () => {} }) {
   const byName = new Map(tools.map((t) => [t.name, t]));
   const finishTool = { name: 'finish', description: finish.description, parameters: finish.parameters };
   const toolDefs = [...tools, finishTool].map(asTool);
@@ -45,7 +44,7 @@ export async function runAgent({ llm, agent, model, system, task, tools, finish,
   for (let step = 1; step <= maxSteps; step++) {
     const last = step === maxSteps;
     const message = await llm.chat({
-      agent, model, messages, maxTokens,
+      agent, messages, maxTokens,
       tools: toolDefs,
       toolChoice: last ? { type: 'function', function: { name: 'finish' } } : 'auto'
     });
@@ -100,3 +99,9 @@ export function cleanText(value, max) {
   const s = String(value ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
   return s.length > max ? `${s.slice(0, max - 1)}…` : s;
 }
+
+/** Model-written text: as cleanText, and without links (a headline could plant one). */
+export const modelText = (value, max) => cleanText(String(value ?? '').replace(/\b(?:https?:\/\/|www\.)\S+/gi, '[link removed]'), max);
+
+/* What kind of evidence a record ref is: official warnings, measured or modelled data, news. */
+export const refKind = (ref) => (ref.startsWith('sachet:') ? 'official' : ref.startsWith('news:') ? 'news' : 'data');

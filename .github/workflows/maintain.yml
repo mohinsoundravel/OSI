@@ -5,10 +5,12 @@ name: Maintenance agent
 # tests then run without any secret, and a pull request (tests pass) or an issue (no fix,
 # or tests fail) is opened for the owner to review. Nothing is merged automatically.
 #
-# Credentials are split so code the agent edited never runs next to a secret:
-#   agent step:   model key only, never executes the edited code (it only parses it);
-#   test step:    no secrets;
-#   publish step: GitHub and Telegram tokens, runs only git, gh and jq (no repository code).
+# Three jobs on three fresh runners pass only a patch and a report between them, so code
+# the agent edited never runs where a secret or a writable .git is:
+#   agent:   model key only; edits files but never executes them (parse-only syntax check);
+#   test:    no secrets, no token permissions; applies the patch and runs the tests;
+#   publish: GitHub and Telegram tokens; clones main afresh and applies the patch as data
+#            (scripts/apply-agent-patch.sh, git hooks and fsmonitor off); runs no edited code.
 on:
   schedule:
     - cron: '23 3 * * *'   # 08:53 IST
@@ -19,34 +21,35 @@ on:
         type: string
         default: ''
 
-permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+permissions: {}
 
 concurrency:
   group: maintain
   cancel-in-progress: false
 
+env:
+  LABEL: agent-maintenance
+
 jobs:
-  maintain:
+  agent:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    env:
-      LABEL: agent-maintenance
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      source: ${{ steps.pick.outputs.source }}
+      report: ${{ steps.agent.outputs.report }}
+      patch: ${{ steps.diff.outputs.patch }}
     steps:
-      - name: Check out code and the latest poll (no credentials stored)
+      - name: Check out code and the latest poll (public, no credentials)
         run: |
           git clone -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" .
           git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/data"
 
-      - name: List open agent issues and pull requests
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: List open agent issues and pull requests (public API, no token)
         run: |
-          gh issue list --repo "$GITHUB_REPOSITORY" --label "$LABEL" --state open --json title > "$RUNNER_TEMP/issues.json" || echo '[]' > "$RUNNER_TEMP/issues.json"
-          gh pr list --repo "$GITHUB_REPOSITORY" --label "$LABEL" --state open --json title > "$RUNNER_TEMP/prs.json" || echo '[]' > "$RUNNER_TEMP/prs.json"
-          jq -s 'add' "$RUNNER_TEMP/issues.json" "$RUNNER_TEMP/prs.json" > "$RUNNER_TEMP/open.json"
+          curl -sf "https://api.github.com/repos/${GITHUB_REPOSITORY}/issues?labels=${LABEL}&state=open&per_page=100" \
+            | jq '[.[] | {title}]' > "$RUNNER_TEMP/open.json" || echo '[]' > "$RUNNER_TEMP/open.json"
 
       - name: Pick a failing source
         id: pick
@@ -61,91 +64,122 @@ jobs:
         id: agent
         if: steps.pick.outputs.source != ''
         env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SOURCE: ${{ steps.pick.outputs.source }}
         run: node poller/agents/maintain.mjs investigate --data "$RUNNER_TEMP/data" --source "$SOURCE" --out "$RUNNER_TEMP/work"
 
-      - name: Run the tests on the edited code (no secrets)
-        id: tests
-        if: steps.agent.outputs.report != ''
-        continue-on-error: true
+      - name: Export the edit as a patch
+        id: diff
+        if: steps.pick.outputs.source != ''
         run: |
-          set -o pipefail
-          npm test 2>&1 | tail -n 60 > "$RUNNER_TEMP/tests.txt"
+          git -c core.hooksPath=/dev/null -c core.fsmonitor=false diff > "$RUNNER_TEMP/agent.patch"
+          echo "patch=$(head -c 200000 "$RUNNER_TEMP/agent.patch" | base64 -w0)" >> "$GITHUB_OUTPUT"
 
+  test:
+    needs: agent
+    if: needs.agent.outputs.patch != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: Check out main
+        run: git clone -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" .
+      - name: Apply the patch
+        env:
+          PATCH_B64: ${{ needs.agent.outputs.patch }}
+        run: |
+          printf '%s' "$PATCH_B64" | base64 -d > "$RUNNER_TEMP/agent.patch"
+          bash scripts/apply-agent-patch.sh "$RUNNER_TEMP/agent.patch"
+      - name: Run the tests
+        run: npm test
+
+  publish:
+    needs: [agent, test]
+    if: always() && needs.agent.outputs.report != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
       - name: Open a pull request or an issue
-        if: steps.pick.outputs.source != '' && steps.agent.outputs.report != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          TOKEN: ${{ github.token }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          REPORT_B64: ${{ steps.agent.outputs.report }}
-          TESTS: ${{ steps.tests.outcome }}
-          SOURCE: ${{ steps.pick.outputs.source }}
+          REPORT_B64: ${{ needs.agent.outputs.report }}
+          PATCH_B64: ${{ needs.agent.outputs.patch }}
+          TESTS: ${{ needs.test.result }}
+          SOURCE: ${{ needs.agent.outputs.source }}
         run: |
+          git clone -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" repo
+          git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" data
+          cd repo
+          gitsafe() { git -c core.hooksPath=/dev/null -c core.fsmonitor=false "$@"; }
           report=$(printf '%s' "$REPORT_B64" | base64 -d)
           field() { printf '%s' "$report" | jq -r "$1"; }
           fixed=$(field '.fixed // false')
           cause=$(field '.cause // "unknown"')
           diagnosis=$(field '.diagnosis // .error // "No diagnosis."')
           change=$(field '.changeSummary // ""')
-          failures=$(jq -r --arg s "$SOURCE" '.health[$s].failures // 0' "$RUNNER_TEMP/data/latest.json")
+          failures=$(jq -r --arg s "$SOURCE" '.health[$s].failures // 0' ../data/latest.json)
 
-          # Only the files the agent may edit; anything else means the edit or the test run
-          # touched files it should not have, and no pull request is opened.
-          changed=$(git status --porcelain | cut -c4-)
-          clean=true
-          for f in $changed; do
-            [[ "$f" =~ ^poller/(sources|lib)/[A-Za-z0-9_-]+\.mjs$ || "$f" =~ ^poller/test/fixtures/[A-Za-z0-9._-]+$ ]] || clean=false
-          done
-          diff=$(git diff --stat; echo; git diff | head -c 30000)
+          applied=false
+          if [ -n "$PATCH_B64" ]; then
+            printf '%s' "$PATCH_B64" | base64 -d > "$RUNNER_TEMP/agent.patch"
+            if bash scripts/apply-agent-patch.sh "$RUNNER_TEMP/agent.patch"; then applied=true; fi
+          fi
+          diff=$(gitsafe diff --stat; echo; gitsafe diff | head -c 30000)
+          # A fence longer than any run of backticks in the diff, so the diff cannot close it.
+          ticks=$(printf '%s' "$diff" | grep -o '`\+' | awk '{ if (length($0) > m) m = length($0) } END { print m + 0 }')
+          fence=$(printf '%*s' "$(( ticks < 3 ? 3 : ticks + 1 ))" '' | tr ' ' '`')
 
           {
             echo "## Maintenance agent: $SOURCE"
-            echo "Cause: $cause. Fixed: $fixed. Tests: ${TESTS:-not run}. Changed files clean: $clean."
+            echo "Cause: $cause. Fixed: $fixed. Patch applied: $applied. Tests: ${TESTS}."
             echo
             echo "$diagnosis"
           } >> "$GITHUB_STEP_SUMMARY"
 
-          body_file="$RUNNER_TEMP/body.md"
+          body="$RUNNER_TEMP/body.md"
           {
             echo "Opened by the maintenance agent (an AI model on the Gemini free tier). Review every line before merging."
             echo
             echo "**Source:** \`$SOURCE\` (failed $failures polls in a row)  "
             echo "**Cause (agent's view):** $cause  "
-            echo "**Tests in the agent workflow:** ${TESTS:-not run}"
+            echo "**Tests (separate runner, no secrets):** $TESTS"
             echo
             echo "### Diagnosis"
             echo "$diagnosis"
             if [ -n "$change" ]; then echo; echo "### Change"; echo "$change"; fi
-            if [ "$clean" != "true" ]; then echo; echo "**Files outside the editable set changed during the run, so no pull request was opened. Inspect the diff with care.**"; fi
-            if [ -n "$changed" ]; then echo; echo '### Diff'; echo '```diff'; echo "$diff"; echo '```'; fi
-            if [ -f "$RUNNER_TEMP/tests.txt" ] && [ "$TESTS" != "success" ]; then echo; echo '### Test output (last lines)'; echo '```'; tail -n 40 "$RUNNER_TEMP/tests.txt"; echo '```'; fi
+            if [ -n "$PATCH_B64" ] && [ "$applied" != "true" ]; then echo; echo "**The agent's patch was refused: it touched files outside the source parsers and fixtures, or created, deleted or renamed files.**"; fi
+            if [ "$applied" = "true" ]; then echo; echo '### Diff'; echo "${fence}diff"; echo "$diff"; echo "$fence"; fi
             echo
             echo "Pull requests opened by GitHub Actions do not trigger CI; close and reopen this one to run it."
-          } > "$body_file"
+          } > "$body"
 
           gh label create "$LABEL" --repo "$GITHUB_REPOSITORY" --color BFD4F2 --description "Opened by the maintenance agent" 2>/dev/null || true
           url=""
-          if [ "$fixed" = "true" ] && [ "$TESTS" = "success" ] && [ "$clean" = "true" ] && [ -n "$changed" ]; then
+          if [ "$fixed" = "true" ] && [ "$applied" = "true" ] && [ "$TESTS" = "success" ]; then
             branch="agent/fix-${SOURCE}-${GITHUB_RUN_ID}"
-            git checkout -q -b "$branch"
-            git add -- $changed
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            gitsafe checkout -q -b "$branch"
+            gitsafe add -u -- poller
+            gitsafe -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
                 commit -q -m "Fix ${SOURCE} source (maintenance agent)"
-            git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+            gitsafe -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" \
                 push -q "https://github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$branch"
             url=$(gh pr create --repo "$GITHUB_REPOSITORY" --head "$branch" --base main --label "$LABEL" \
-                  --title "[agent] Fix ${SOURCE} source [${SOURCE}]" --body-file "$body_file") || url=""
+                  --title "[agent] Fix ${SOURCE} source [${SOURCE}]" --body-file "$body") || url=""
             if [ -z "$url" ]; then
-              echo "Could not open a pull request (Settings > Actions > General > 'Allow GitHub Actions to create and approve pull requests' may be off); the branch $branch holds the fix." >> "$body_file"
+              echo "Could not open a pull request (Settings > Actions > General > 'Allow GitHub Actions to create and approve pull requests' may be off); branch $branch holds the fix." >> "$body"
             fi
           fi
           # Upstream outages and rate limits are not ours to fix; they get an issue only once they last 6 hours.
           if [ -z "$url" ] && { [ "$cause" != "upstream-outage" ] && [ "$cause" != "rate-limited" ] || [ "$failures" -ge 24 ]; }; then
             url=$(gh issue create --repo "$GITHUB_REPOSITORY" --label "$LABEL" \
-                  --title "[agent] ${SOURCE} source failing: ${cause} [${SOURCE}]" --body-file "$body_file") || url=""
+                  --title "[agent] ${SOURCE} source failing: ${cause} [${SOURCE}]" --body-file "$body") || url=""
           fi
           echo "Result: ${url:-no issue or pull request (transient upstream problem)}" >> "$GITHUB_STEP_SUMMARY"
 

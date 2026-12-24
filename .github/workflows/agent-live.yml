@@ -15,6 +15,7 @@ jobs:
           git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/data"
       - name: Run each agent once
         env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node live/live.mjs "$RUNNER_TEMP/data"
       - name: Leave the tree unchanged

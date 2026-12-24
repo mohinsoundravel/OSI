@@ -1,4 +1,4 @@
-import { assertSafeXml, rawElements, firstText, allText, clampText } from '../lib/xml.mjs';
+import { assertSafeXml, rawElements, firstText, allText, clampText, decodeEntities } from '../lib/xml.mjs';
 import { parseCapPolygon, parseCapCircle, ringCentroid } from '../lib/geo.mjs';
 import { mapLimit, HttpError } from '../lib/http.mjs';
 import { loadGazetteer, matchPlaces, centroidOf } from '../lib/places.mjs';
@@ -36,14 +36,28 @@ export function classifyKinds(text) {
   return kinds.length ? kinds : ['other'];
 }
 
-export function parseRss(xml) {
-  assertSafeXml(xml);
-  return rawElements(xml, 'item').slice(0, MAX_ITEMS_PER_FEED).map((item) => ({
-    title: clampText(firstText(item, 'title'), 300),
-    link: firstText(item, 'link'),
-    guid: firstText(item, 'guid') || firstText(item, 'link'),
-    pubDate: firstText(item, 'pubDate')
-  })).filter((i) => i.link);
+/*
+ * Since early December 2026 the feed URL serves the feed rendered as HTML (a list of links to
+ * FetchXMLFile, each followed by its date) instead of RSS XML; both are accepted. The date is
+ * looked for only before the next link, so an item without one cannot swallow its neighbour.
+ */
+const HTML_ITEM = /<a\s+href="([^"]*FetchXMLFile\?identifier=[\w.-]+)"[^>]*>([\s\S]*?)<\/a>(?:(?:(?!<a\s)[\s\S])*?<span class="comments">([^<]*)<\/span>)?/gi;
+
+export function parseRss(text) {
+  assertSafeXml(text);
+  const items = rawElements(text, 'item');
+  if (items.length) {
+    return items.slice(0, MAX_ITEMS_PER_FEED).map((item) => ({
+      title: clampText(firstText(item, 'title'), 300),
+      link: firstText(item, 'link'),
+      guid: firstText(item, 'guid') || firstText(item, 'link'),
+      pubDate: firstText(item, 'pubDate')
+    })).filter((i) => i.link);
+  }
+  return [...text.matchAll(HTML_ITEM)].slice(0, MAX_ITEMS_PER_FEED).map(([, href, title, date]) => {
+    const link = decodeEntities(href).trim();
+    return { title: clampText(decodeEntities(title.replace(/<[^>]*>/g, '')), 300), link, guid: link, pubDate: (date || '').trim() };
+  });
 }
 
 function pickInfo(infos) {
@@ -170,13 +184,18 @@ export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, now 
       errors.push(`${feeds[i]}: ${r.error.message}`);
       return;
     }
-    feedsOk++;
     if (r.value.notModified) {
+      feedsOk++;
       unchanged++;
       return;
     }
     try {
-      items.push(...parseRss(r.value.text));
+      /* A national feed is never empty: zero items means the format changed, and counts as a
+         failure so the degraded notice fires instead of a silent "all quiet". */
+      const parsed = parseRss(r.value.text);
+      if (!parsed.length) throw new Error('feed answered but no alert items could be parsed (format change?)');
+      items.push(...parsed);
+      feedsOk++;
     } catch (err) {
       errors.push(`${feeds[i]}: ${err.message}`);
     }

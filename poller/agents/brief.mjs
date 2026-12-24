@@ -7,7 +7,7 @@
  * answer with nothing left is rejected, so the digest falls back to the rule-based text.
  */
 import { buildDataTools } from './view.mjs';
-import { cleanText, knownRefs, runAgent } from './loop.mjs';
+import { knownRefs, modelText, refKind, runAgent } from './loop.mjs';
 import { LlmUnavailable } from './llm.mjs';
 
 const KINDS = ['official', 'forecast', 'observed', 'news'];
@@ -49,13 +49,26 @@ const FINISH = {
   }
 };
 
+/**
+ * The label an item may carry given what it cites: "official" only with a SACHET record,
+ * "forecast"/"observed" only with a data record; otherwise it is news, whatever the model said.
+ */
+function honestKind(kind, cited) {
+  const kinds = new Set(cited.map(refKind));
+  if (kind === 'official' && kinds.has('official')) return 'official';
+  if ((kind === 'forecast' || kind === 'observed') && kinds.has('data')) return kind;
+  if (kinds.has('news') && kinds.size === 1) return 'news';
+  return kinds.has('official') ? 'official' : kinds.has('data') ? 'forecast' : 'news';
+}
+
 /** Validates the model's answer against the refs it was shown. Returns null if unusable. */
 export function acceptBrief(answer, refs) {
   if (!answer || typeof answer !== 'object') return null;
   const items = (Array.isArray(answer.items) ? answer.items : []).slice(0, 6)
-    .map((it) => ({ text: cleanText(it?.text, 220), kind: KINDS.includes(it?.kind) ? it.kind : null, refs: knownRefs(it?.refs, refs) }))
-    .filter((it) => it.text && it.kind && it.refs);
-  const headline = cleanText(answer.headline, 120);
+    .map((it) => ({ text: modelText(it?.text, 220), kind: KINDS.includes(it?.kind) ? it.kind : null, refs: knownRefs(it?.refs, refs) }))
+    .filter((it) => it.text && it.kind && it.refs)
+    .map((it) => ({ ...it, kind: honestKind(it.kind, it.refs) }));
+  const headline = modelText(answer.headline, 120);
   if (!items.length || !headline) return null;
   return { headline, quiet: answer.quiet === true, items };
 }
@@ -73,9 +86,9 @@ export function formatBrief(brief, { at } = {}) {
  * Runs the agent. Returns { text, brief, steps } or throws LlmUnavailable.
  * `view` is the run's data (see buildDataTools).
  */
-export async function runBriefAgent({ llm, model, view, now, log }) {
+export async function runBriefAgent({ llm, view, now, log }) {
   const task = `Time now: ${new Date(now).toISOString()} (IST is UTC+5:30). Write the situation brief.`;
-  const { answer, refs, steps } = await runAgent({ llm, agent: 'brief', model, system: SYSTEM, task, tools: buildDataTools(view), finish: FINISH, maxSteps: 7, log });
+  const { answer, refs, steps } = await runAgent({ llm, agent: 'brief', system: SYSTEM, task, tools: buildDataTools(view), finish: FINISH, maxSteps: 7, log });
   const brief = acceptBrief(answer, refs);
   if (!brief) throw new LlmUnavailable('brief: no item cited data the model was shown');
   return { text: formatBrief(brief, { at: new Date(now).toISOString() }), brief, steps };
