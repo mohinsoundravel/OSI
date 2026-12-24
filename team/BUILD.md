@@ -1,0 +1,10 @@
+# Building a fix
+
+- Work only in your own worktree and branch (`fix/<agent>-<run>`). Never push; the orchestrator ships.
+- Smallest change that fully removes the problem. Zero-dependency Node ES modules, the repo's style, comments only for why.
+- Write the test first and see it fail on the old code, then fix. `npm test` and `node scripts/check-syntax.mjs` must pass.
+- Update README.md or DESIGN.md only where your change makes a sentence untrue.
+- One commit: short imperative subject, blank line, two or three lines on why, then
+  `Co-Authored-By: Claude <noreply@anthropic.com>`
+- Write notes to `$TEAM_WORK/runs/<run>/build-<agent>.md`: what changed, the test, how it failed first, what is unverified.
+- Post your status to the board as you go (statement in RUNBOOK.md).
