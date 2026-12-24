@@ -31,8 +31,8 @@ const zoneNames = (zs) => zs.map((z) => z.name);
 const ROUTINE_KINDS = new Set(['rain', 'thunderstorm', 'other']);
 
 /* Coast and hill hazards have no kind of their own, so they are recognised by wording. */
-const CONSEQUENTIAL = /\b(high[\s-]*waves?|swells?|kallakkadal|gale|(land|mud)[\s-]*(slides?|slips?))\b/i;
-const RED_ALERT = /\bred[\s-]+(alert|warning)\b/i;
+const CONSEQUENTIAL = /\b(high[\s-]*waves?|swells?|kallakkadal|gales?|cloud[\s-]?bursts?|(ocean|storm)[\s-]+surge|(land|mud)[\s-]*(slides?|slips?))\b/i;
+const RED_ALERT = /\bred[\s-]+(colou?r[\s-]+)?(alert|warning)\b/i;
 
 export function sachetSeverity(a, kind) {
   const base = CAP_SEVERITY[a.severity] || 'medium';
