@@ -677,8 +677,8 @@ async function buildOffice() {
   jobs.push(prop('tableRound', -11.2, 6.9, 0, 2.0));
   block(-11.2, 6.9, 1.3, 1.3);
   POIS.push({ id: 'coffee', x: -12.05, z: 8.35, rot: Math.PI, act: 'interact', label: 'getting coffee' });
-  POIS.push({ id: 'kitchen-table-a', x: -12.4, z: 6.9, rot: Math.PI / 2, act: 'chat', label: 'chatting in the kitchen' });
-  POIS.push({ id: 'kitchen-table-b', x: -10.0, z: 6.9, rot: -Math.PI / 2, act: 'chat', label: 'chatting in the kitchen' });
+  POIS.push({ id: 'kitchen-table-a', x: -12.4, z: 6.9, rot: Math.PI / 2, act: 'idle', label: 'having tea in the kitchen' });
+  POIS.push({ id: 'kitchen-table-b', x: -10.0, z: 6.9, rot: -Math.PI / 2, act: 'idle', label: 'having tea in the kitchen' });
   /* Lounge. */
   jobs.push(prop('rugRound', 11.0, 7.6, 0, 3.2, 0.005));
   jobs.push(prop('loungeSofa', 11.0, 9.3, Math.PI));
@@ -800,9 +800,15 @@ class Person {
     }
   }
   replan(celebrate = false) {
+    this.endChat(performance.now());
     this.queue = [];
     this.path = [];
     this.idleUntil = 0;
+    this.waitUntil = 0;
+    this.faceTarget = undefined;
+    this.activity = '';
+    if (this.reserved) this.reserved.taken = null;
+    this.reserved = null;
     if (celebrate) this.queue.push({ type: 'stand' }, { type: 'anim', name: ACT.jump, times: 2 }, { type: 'anim', name: ACT.yes, times: 1 });
     if (this.goal === 'desk') this.queue.push({ type: 'go', place: 'desk' });
     else if (this.goal === 'table') this.queue.push({ type: 'go', place: 'table' });
@@ -820,12 +826,8 @@ class Person {
     let poi;
     if (r < 0.3) poi = null;
     else if (r < 0.5) {
-      const mate = Object.values(people).find((p) => p !== this && p.status === 'waiting' && !p.agent.roams && !p.chatWith && Math.random() < 0.5);
-      if (mate) {
-        const a = mate.root.position;
-        const ang = Math.random() * Math.PI * 2;
-        poi = { id: `chat-${mate.agent.id}`, x: a.x + Math.cos(ang) * 0.95, z: a.z + Math.sin(ang) * 0.95, act: 'chat', label: `chatting with ${mate.agent.name}`, faceTo: mate };
-      }
+      const mates = Object.values(people).filter((p) => p !== this && p.goal === 'life' && !p.agent.roams && !p.chat && !p.path.length && !p.reserved);
+      if (mates.length) return this.startChat(pick(mates), now);
     }
     if (!poi && r >= 0.3) poi = pick(POIS.filter((p) => !p.taken || p.taken === this));
     if (!poi) {
@@ -839,7 +841,37 @@ class Person {
     this.activity = poi.label;
     this.queue.push({ type: 'walk', to: poi }, { type: 'at', poi }, { type: 'wait', dur: rand(7000, 16000) });
   }
+  /* Both people know about the chat: the one invited stays put and turns to face the other. */
+  startChat(mate, now) {
+    const chat = { a: this, b: mate, until: 0, started: now };
+    this.chat = chat;
+    mate.chat = chat;
+    mate.queue = [];
+    mate.path = [];
+    mate.waitUntil = 0;
+    mate.standUp();
+    mate.play(ACT.idle);
+    this.activity = `chatting with ${mate.agent.name}`;
+    mate.activity = `chatting with ${this.agent.name}`;
+    const m = mate.root.position;
+    const ang = Math.atan2(this.root.position.x - m.x, this.root.position.z - m.z);
+    this.queue.push({ type: 'walk', to: { x: m.x + Math.sin(ang) * 0.9, z: m.z + Math.cos(ang) * 0.9 } }, { type: 'chat-start' });
+  }
+  endChat(now) {
+    const chat = this.chat;
+    if (!chat) return;
+    for (const p of [chat.a, chat.b]) {
+      if (p.chat !== chat) continue;
+      p.chat = null;
+      p.activity = '';
+      p.waitUntil = 0;
+      p.idleUntil = now + rand(1500, 5000);
+      p.queue = p.queue.filter((t) => t.type !== 'chat-start');
+      if (!p.path.length && !p.seated) p.play(ACT.idle);
+    }
+  }
   standUp() {
+    this.lounging = false;
     if (!this.seated) return;
     this.seated = false;
     const s = this.seatFor(this.place);
@@ -851,7 +883,7 @@ class Person {
     this.mixer.update(dt);
     const t = now / 1000;
     this.plumbob.rotation.y += dt * 1.6;
-    this.plumbob.position.y = (this.seated ? 1.42 : 1.78) + Math.sin(t * 2 + this.root.id) * 0.05;
+    this.plumbob.position.y = (this.seated || this.lounging ? 1.42 : 1.78) + Math.sin(t * 2 + this.root.id) * 0.05;
     this.ring.material.opacity = this.status === 'working' ? 0.6 + Math.sin(t * 4) * 0.3 : 0.85;
     let walking = false;
     if (this.path.length) {
@@ -877,17 +909,33 @@ class Person {
     if (this.faceTarget !== undefined) {
       if (this.turnTo(this.faceTarget, dt)) this.faceTarget = undefined;
     }
-    if (this.waitUntil && now < this.waitUntil) {
-      if (this.chatWith && now > this.gestureAt) {
-        this.gestureAt = now + rand(1800, 3400);
-        this.play(pick([ACT.yes, ACT.no, ACT.interact]), { once: true });
+    if (this.chat) {
+      const chat = this.chat;
+      const other = chat.a === this ? chat.b : chat.a;
+      if (chat.until === 0) {
+        /* Waiting for the other person to walk over; give up if they never arrive. */
+        if (now - chat.started > 30000) this.endChat(now);
+        else if (chat.b === this) {
+          this.turnTo(Math.atan2(other.root.position.x - this.root.position.x, other.root.position.z - this.root.position.z), dt);
+          return walking;
+        }
+      } else if (now < chat.until) {
+        this.turnTo(Math.atan2(other.root.position.x - this.root.position.x, other.root.position.z - this.root.position.z), dt);
+        if (now > this.gestureAt) {
+          this.gestureAt = now + rand(1800, 3400);
+          this.play(pick([ACT.yes, ACT.no, ACT.interact, ACT.idle]), { once: true });
+        }
+        return walking;
+      } else {
+        this.endChat(now);
+        return walking;
       }
-      return walking;
     }
+    if (this.waitUntil && now < this.waitUntil) return walking;
     this.waitUntil = 0;
     const task = this.queue.shift();
     if (!task) {
-      if (this.goal === 'life' && now > this.idleUntil) this.nextLife(now);
+      if (this.goal === 'life' && lifeReady && !this.chat && now > this.idleUntil) this.nextLife(now);
       else if (this.goal === 'table' && now > this.gestureAt) {
         this.gestureAt = now + rand(2200, 4200);
         const name = this.status === 'voting' ? pick([ACT.yes, ACT.interact, ACT.idle]) : pick([ACT.yes, ACT.no, ACT.interact, ACT.idle]);
@@ -935,15 +983,11 @@ class Person {
         break;
       case 'at': {
         const { poi } = task;
-        if (poi.faceTo) {
-          const m = poi.faceTo.root.position;
-          this.faceTarget = Math.atan2(m.x - this.root.position.x, m.z - this.root.position.z);
-          poi.faceTo.faceTarget = Math.atan2(this.root.position.x - m.x, this.root.position.z - m.z);
-          this.chatWith = poi.faceTo;
-        } else this.faceTarget = poi.rot;
+        this.faceTarget = poi.rot;
         if (poi.act === 'sit') {
           this.root.position.set(poi.x, 0, poi.z);
           this.root.rotation.y = poi.rot;
+          this.lounging = true;
           this.play(ACT.sit);
         } else if (poi.act === 'interact') this.play(ACT.interact);
         else this.play(ACT.idle);
@@ -952,18 +996,21 @@ class Person {
       case 'wait': {
         this.waitUntil = now + (task.dur || 0);
         if (task.gesture) this.play(pick([ACT.yes, ACT.interact]));
-        if (this.chatWith) this.queue.push({ type: 'chat-end' });
         this.queue.push({ type: 'release' });
         break;
       }
-      case 'chat-end':
-        this.chatWith = null;
+      case 'chat-start': {
+        const chat = this.chat;
+        if (!chat || chat.b.chat !== chat) break;
+        chat.until = now + rand(8000, 15000);
         break;
+      }
       case 'release':
         if (this.reserved) this.reserved.taken = null;
         this.reserved = null;
+        this.activity = '';
         this.idleUntil = now + rand(1500, 5000);
-        if (this.current === this.actions[ACT.sit] && !this.seated) this.play(ACT.idle);
+        if (this.current === this.actions[ACT.sit] && !this.seated) { this.lounging = false; this.play(ACT.idle); }
         break;
       case 'stand':
         this.standUp();
@@ -993,6 +1040,7 @@ class Person {
   }
 }
 const people = {};
+let lifeReady = false;
 
 /* ================= camera ================= */
 const VIEWS = [
@@ -1230,7 +1278,7 @@ function placeLabels() {
   const now = performance.now();
   for (const p of Object.values(people)) {
     v3.copy(p.root.position);
-    v3.y += p.seated ? 1.62 : 2.0;
+    v3.y += p.seated || p.lounging ? 1.62 : 2.0;
     v3.project(camera);
     const vis = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
     p.tag.style.display = vis ? '' : 'none';
@@ -1238,7 +1286,7 @@ function placeLabels() {
     p.tag.style.transform = `translate(-50%,-100%) translate(${((v3.x + 1) / 2) * w}px,${((1 - v3.y) / 2) * h}px)`;
     p.tag.classList.toggle('far', far);
     const small = p.tag.querySelector('small');
-    const line = p.activity && p.status === 'waiting' ? p.activity : p.doing;
+    const line = p.status === 'waiting' ? p.activity || 'idle' : p.doing;
     if (small.textContent !== (line || '')) small.textContent = line || '';
     small.hidden = !line || far;
     const bubble = p.tag.querySelector('.bubble');
@@ -1339,6 +1387,7 @@ async function boot() {
   fly = null;
   /* Test hook: jump the camera to a spot (used by the screenshot checks). */
   window.__view = (target, dist, polar, az) => { flyTo(sphericalPos(target, dist, polar, az), target, 10); };
+  window.__people = people;
   $('load').remove();
   requestAnimationFrame(frame);
   applyAll();
@@ -1348,6 +1397,7 @@ async function boot() {
     $('phase').textContent = 'Sample activity';
     Object.assign(state, SAMPLE.agents);
     stats = SAMPLE.stats;
+    lifeReady = true;
     applyAll();
     screenTex.redraw();
   };
@@ -1372,6 +1422,7 @@ async function boot() {
     for (const k of Object.keys(SAMPLE.agents)) delete state[k];
     for (const r of data) applyRow(r);
     $('sample').hidden = true;
+    lifeReady = true;
     applyAll(); paintFeed(); screenTex.redraw();
     channel?.unsubscribe();
     channel = sb.channel('office')
