@@ -104,6 +104,7 @@ const SLICES = {
   pollRuns: () => `Last 30 poll runs (conclusion event):\n${gh('run', 'list', '-w', 'monitor.yml', '-L', '30', '--json', 'conclusion,event,createdAt', '-q', '.[]|"\\(.createdAt) \\(.event) \\(.conclusion)"')}`,
   frontendFiles: () => `Largest dashboard modules (lines):\n${sh('sh', ['-c', 'wc -l src/app/*.js src/app/ui/*.js | sort -rn | head -12'])}`,
   browserTest: () => `Last CI runs on main (browser test is the "browser" job of CI):\n${gh('run', 'list', '-w', 'ci.yml', '-b', 'main', '-L', '5', '--json', 'conclusion,headSha', '-q', '.[]|"\\(.headSha[0:7]) \\(.conclusion)"')}`,
+  officeBoard: () => `Office page: ${sh('sh', ['-c', 'wc -l office/index.html; ls office/assets | wc -l'])}\nCast in the page: ${sh('sh', ['-c', "grep -oE \"id: '[a-z0-9]+', name: '[A-Za-z]+'\" office/index.html | tr '\\n' ' '"])}\nRoster: ${Object.entries(CONFIG.agents).map(([id, a]) => `${id}=${a.name}`).join(' ')}\nBoard rows (live statuses, minutes, stats) are in office_docs in Supabase: read them with the connector, not from here.`,
   workflows: () => readdirSync(path.join(REPO, '.github/workflows')).map((f) => {
     const text = readFileSync(path.join(REPO, '.github/workflows', f), 'utf8');
     const keep = text.split('\n').filter((l) => /^\s*(on:|permissions:|\w[\w-]*: (read|write|none)|- uses:|uses:|workflow_dispatch|schedule|pull_request|push:|secrets\.)/.test(l));

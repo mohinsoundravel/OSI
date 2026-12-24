@@ -83,6 +83,20 @@
       ],
       "always": true
     },
+    "office": {
+      "label": "Office",
+      "paths": [
+        "office/",
+        "supabase/office.sql"
+      ],
+      "evidence": [
+        "officeBoard"
+      ],
+      "members": [
+        "of1",
+        "of2"
+      ]
+    },
     "lead": {
       "label": "Lead",
       "paths": [],
@@ -157,6 +171,16 @@
       "name": "Vikram",
       "role": "Orchestrator",
       "team": "lead"
+    },
+    "of1": {
+      "name": "Dilli",
+      "role": "Office manager",
+      "team": "office"
+    },
+    "of2": {
+      "name": "Stephen",
+      "role": "Office designer",
+      "team": "office"
     }
   }
 }
