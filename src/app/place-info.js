@@ -2,7 +2,7 @@
 import { appState } from './app-state.js';
 import { $, RADIUS, esc, getJson, haversineKm, num } from './core.js';
 import { lastBackend, str } from './layers.js';
-import { data } from './state.js';
+import { alertsUnknownReason, data } from './state.js';
 import { camera, earthMesh, globeGroup, vector3ToLatLng } from './globe.js';
 import { placeSelector } from './spots.js';
 import { cam, flyTo, groundAt, pickAt, pointer, raycaster } from './camera.js';
@@ -39,7 +39,8 @@ function placeFields(lat, lng, weatherRows) {
   const rainD = nearest(Array.isArray(L.rain) ? L.rain : [], lat, lng);
   if (rainD && rainD.d < 80) rows.push(['District rain forecast', `${rainD.p.name}: ${num(rainD.p.next72, 0)} mm over 3 days, wettest ${num(rainD.p.peakMm, 0)} mm`]);
   const alerts = (data.alerts || []).filter((a) => a.isAlert && haversineKm(lat, lng, a.lat, a.lng) < 75);
-  rows.push(['Alerts within 75 km', alerts.length ? alerts.slice(0, 4).map((a) => `[${a.alertSeverity}] ${a.title}`).join('; ') : 'none']);
+  const unknown = alertsUnknownReason();
+  rows.push(['Alerts within 75 km', alerts.length ? alerts.slice(0, 4).map((a) => `[${a.alertSeverity}] ${a.title}`).join('; ') : unknown ? `unknown: ${unknown}` : 'none']);
   const storms = (data.gdacs || []).filter((g) => haversineKm(lat, lng, g.lat, g.lng) < 500);
   if (storms.length) rows.push(['GDACS within 500 km', storms.slice(0, 3).map((g) => `${g.alertLevel} ${g.name}`).join('; ')]);
   return rows.concat(weatherRows);

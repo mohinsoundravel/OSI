@@ -3,7 +3,7 @@ import { appState } from '../app-state.js';
 import { $, DEMO, GDACS_COLOR, RADIUS, SEV_COLOR, esc, haversineKm, num, relTime } from '../core.js';
 import { BACKEND_STALE_MS, lastBackend, rainColor, str } from '../layers.js';
 import { AIS_STATUS } from '../snapshots.js';
-import { data } from '../state.js';
+import { alertsUnknownReason, data } from '../state.js';
 import { spotAlerts } from '../spots.js';
 import { flyTo } from '../camera.js';
 import { nearest } from '../place-info.js';
@@ -25,7 +25,9 @@ function briefRows() {
   const add = (color, text, target, sub = '') => rows.push({ color, text, sub, target });
   const alerts = (data.alerts || []).filter((it) => it.isAlert)
     .sort((a, b) => (SEV_RANK_N[b.alertSeverity] || 0) - (SEV_RANK_N[a.alertSeverity] || 0));
-  if (!alerts.length) add('#30d158', 'No active official or derived alerts in your zones', null);
+  const unknown = alertsUnknownReason();
+  if (unknown) add('#8b93a1', `Alert status unknown: ${unknown}`, null);
+  else if (!alerts.length) add('#30d158', 'No active official or derived alerts in your zones', null);
   for (const a of alerts.slice(0, 3)) add(SEV_COLOR[a.alertSeverity], a.title, { key: 'alerts', id: a.id }, a.origin === 'official' ? 'Official' : 'Derived');
   if (alerts.length > 3) add('#8b93a1', `${alerts.length - 3} more alert${alerts.length - 3 === 1 ? '' : 's'} in the feed`, null);
 
@@ -34,8 +36,8 @@ function briefRows() {
     const near = spotAlerts(sp).sort((a, b) => (SEV_RANK_N[b.alertSeverity] || 0) - (SEV_RANK_N[a.alertSeverity] || 0));
     const rain = nearest(rainAll, sp.lat, sp.lng);
     const rainText = rain && rain.d < 80 ? ` \u00b7 rain ${num(rain.p.next72, 0)} mm / 3 days` : '';
-    add(near.length ? SEV_COLOR[near[0].alertSeverity] : '#c58af7',
-      near.length ? `${sp.name}: ${near.length} alert${near.length === 1 ? '' : 's'}, ${near[0].title}${rainText}` : `${sp.name}: all clear${rainText}`,
+    add(near.length ? SEV_COLOR[near[0].alertSeverity] : unknown ? '#8b93a1' : '#c58af7',
+      near.length ? `${sp.name}: ${near.length} alert${near.length === 1 ? '' : 's'}, ${near[0].title}${rainText}` : `${sp.name}: ${unknown ? 'alert status unknown' : 'all clear'}${rainText}`,
       near.length ? { key: 'alerts', id: near[0].id } : { lat: sp.lat, lng: sp.lng }, `Your watch spot \u00b7 ${sp.radiusKm} km`);
   }
 
