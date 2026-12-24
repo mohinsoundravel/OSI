@@ -728,6 +728,59 @@ test('cyclones: a storm GDACS still marks current but with no advisory for 30 ho
   assert.deepEqual(storms.map((s) => s.name), ['S2']);
 });
 
+test('cyclones: failed or empty geometry is refetched next run and never cached under the new advisory', async () => {
+  const { fetchCyclones } = await import('../sources/cyclones.mjs');
+  const now = Date.parse('2026-11-06T10:00:00Z');
+  const ring = (lng, lat) => [[lng + 0.1, lat], [lng, lat + 0.1], [lng - 0.1, lat], [lng, lat - 0.1], [lng + 0.1, lat]];
+  const point = (lng, lat, key) => ({ geometry: { type: 'Polygon', coordinates: [ring(lng, lat)] }, properties: { Class: 'Point_Polygon_Point_0', key } });
+  const track = { features: [point(84, 13, '11061200'), point(80.5, 13, '11071200')] };
+  let episode;
+  let reply;
+  const calls = [];
+  const http = {
+    getJson: async (url, opts) => {
+      if (url.includes('geteventlist')) {
+        return { json: { features: [{
+          geometry: { coordinates: [84, 13] },
+          properties: { eventtype: 'TC', eventid: 7, episodeid: episode, iscurrent: 'true', alertlevel: 'Orange', eventname: 'TEST', todate: '2026-11-06T06:00:00' }
+        }] } };
+      }
+      calls.push(opts.timeoutMs);
+      if (reply instanceof Error) throw reply;
+      return { json: reply };
+    }
+  };
+  const config = { zones: [], cyclones: { places: [{ name: 'Chennai', lat: 13.08, lng: 80.3 }] } };
+  let cache = {};
+  const run = async (ep, answer) => {
+    episode = ep;
+    reply = answer;
+    const res = await fetchCyclones({ http, cache, now });
+    cache = res.cache;
+    const keys = evaluate({ config, data: { cyclones: res.storms }, now }).filter((a) => a.rule === 'cyclone_track').map((a) => a.key);
+    return { points: res.storms[0].track.length, keys };
+  };
+
+  assert.deepEqual(await run(1, new Error('timeout after 30s')), { points: 0, keys: [] });
+  const first = await run(1, track);
+  assert.equal(first.points, 2, 'the same advisory is fetched again after a failure');
+  assert.equal(first.keys.length, 1);
+  assert.deepEqual(await run(1, new Error('not called')), first);
+  assert.equal(calls.length, 2, 'a good track is served from the cache');
+
+  for (const answer of [new Error('timeout after 30s'), { features: [] }]) {
+    assert.deepEqual(await run(2, answer), first, 'the previous track stands in, under the same alert key');
+    assert.equal(cache['7'].episode, '1');
+  }
+  assert.deepEqual(await run(2, track), first);
+  assert.equal(cache['7'].episode, '2');
+  assert.equal(calls.length, 5);
+  assert.ok(calls.every((ms) => ms <= 30000), 'retries on every poll need a short timeout');
+
+  cache = { 7: { episode: '2', geom: { track: [], cone: null, swaths: {} } } };
+  assert.equal((await run(2, track)).points, 2, 'an empty cached track is not a hit');
+});
+
 test('GDACS: a cyclone with no update for 30 hours is over; other event types are kept', async () => {
   const { gdacsLive } = await import('../sources/hazards.mjs');
   const now = Date.parse('2026-11-06T10:00:00Z');
