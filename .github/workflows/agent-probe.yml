@@ -1,0 +1,22 @@
+name: Agent probe
+on:
+  push:
+    branches: [agent-probe]
+permissions:
+  contents: read
+  models: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        run: git clone -q --depth 1 --branch agent-probe "https://github.com/${GITHUB_REPOSITORY}.git" .
+      - name: Probe
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MODELS: openai/gpt-4.1-mini,openai/gpt-4.1,openai/gpt-5-mini,openai/gpt-5
+        run: node probe/run.mjs | tee probe-out.txt
+      - name: Save output as a job summary
+        if: always()
+        run: { echo '```'; cat probe-out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
