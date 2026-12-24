@@ -64,6 +64,7 @@ jobs:
         id: agent
         if: steps.pick.outputs.source != ''
         env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SOURCE: ${{ steps.pick.outputs.source }}
         run: node poller/agents/maintain.mjs investigate --data "$RUNNER_TEMP/data" --source "$SOURCE" --out "$RUNNER_TEMP/work"

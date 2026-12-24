@@ -6,8 +6,8 @@
  * Usage: node poller/index.mjs [--data-dir data] [--config config/monitor.json]
  *                              [--fixtures dir] [--dry-run] [--now ISO]
  * Env:   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, HEALTHCHECK_URL, MONITOR_CONFIG_JSON (optional),
- *        GEMINI_API_KEY (optional: enables the brief and verifier agents; LLM_API_KEY,
- *        LLM_BASE_URL and LLM_MODEL point them at another OpenAI-compatible provider)
+ *        ANTHROPIC_API_KEY and/or GEMINI_API_KEY (optional: enable the brief and verifier
+ *        agents; see providersFromEnv in agents/llm.mjs)
  */
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -34,7 +34,7 @@ import { handleCommands, registerCommands } from './commands.mjs';
 import { filterForNotify, rememberRefs, recordFeedback, pruneFeedback, muteCommand, buildWeeklyReview } from './feedback.mjs';
 import { buildMorningDigest, buildWeeklyBrief, digestDue, weeklyDue, updateDailyLog, isoWeek } from './digest.mjs';
 import { recordForecast, seedFromEvents, verifyForecasts, forecastSkill, forecastReviewLines } from './verify.mjs';
-import { createLlm, GEMINI_OPENAI_URL } from './agents/llm.mjs';
+import { createLlm, providersFromEnv } from './agents/llm.mjs';
 import { runBriefAgent } from './agents/brief.mjs';
 import { verifyAlerts } from './agents/verifier.mjs';
 
@@ -55,7 +55,7 @@ const MAX_RING_VERTICES = 160;
 const STATE_SCHEMA = 5; /* 5: SACHET's feed became HTML; re-read it from scratch */
 /* Agents are optional extras on a free tier: small daily caps and a per-run time budget. */
 const AGENT_DEFAULTS = {
-  enabled: true, model: 'gemini-flash-lite-latest', verifyMinSeverity: 'high', maxVerifyPerRun: 3,
+  enabled: true, verifyMinSeverity: 'high', maxVerifyPerRun: 3,
   runBudgetSeconds: 150, minGapMs: 4500, dailyRequests: { brief: 12, verify: 40 }
 };
 
@@ -363,20 +363,19 @@ export async function run(options = {}) {
   const agentCfg = { ...AGENT_DEFAULTS, ...config.agents, dailyRequests: { ...AGENT_DEFAULTS.dailyRequests, ...config.agents?.dailyRequests } };
   state.agentUsage ||= {};
   const llm = createLlm({
-    apiKey: agentCfg.enabled === false ? null : options.llmApiKey, baseUrl: options.llmBaseUrl || GEMINI_OPENAI_URL,
+    providers: agentCfg.enabled === false ? [] : options.llmProviders || [],
     usage: state.agentUsage, dailyCaps: agentCfg.dailyRequests, minGapMs: options.llmMinGapMs ?? agentCfg.minGapMs,
     deadlineMs: Date.now() + agentCfg.runBudgetSeconds * 1000, fetchImpl: options.llmFetch, log
   });
-  const agentModel = options.llmModel || agentCfg.model;
   const agentView = {
     active: candidates, sachet: Object.values(layerData.sachet), rain: layerData.rain, rivers: layerData.rivers,
     cyclones: layerData.cyclones, sea: layerData.sea, reservoirs: layerData.reservoirs, quakes: layerData.quakes,
     gdacs: layerData.gdacs, news: newsItems
   };
-  const agentReport = { configured: llm.enabled, model: llm.enabled ? agentModel : null, verified: 0, brief: null, errors: [] };
+  const agentReport = { configured: llm.enabled, providers: llm.providers, verified: 0, brief: null, errors: [] };
   const sitrep = async () => {
     try {
-      const r = await runBriefAgent({ llm, model: agentModel, view: agentView, now, log });
+      const r = await runBriefAgent({ llm, view: agentView, now, log });
       agentReport.brief = `ok in ${r.steps} step(s)`;
       return r.text;
     } catch (err) {
@@ -435,7 +434,7 @@ export async function run(options = {}) {
     if (held.length) log(`held back ${held.length} alert(s): ${[...new Set(held.map((h) => h.heldBy))].join('; ')}`);
     if (llm.enabled && notify.length) {
       agentReport.verified = await verifyAlerts({
-        llm, model: agentModel, view: agentView, alerts: notify, now, log,
+        llm, view: agentView, alerts: notify, now, log,
         minSeverity: agentCfg.verifyMinSeverity, max: agentCfg.maxVerifyPerRun
       });
       for (const a of notify) {
@@ -606,9 +605,7 @@ if (isMain) {
     healthcheckUrl: process.env.HEALTHCHECK_URL,
     aisKey: process.env.AISSTREAM_API_KEY || null,
     repository: process.env.GITHUB_REPOSITORY || null,
-    llmApiKey: process.env.LLM_API_KEY || process.env.GEMINI_API_KEY || null,
-    llmBaseUrl: process.env.LLM_BASE_URL || null,
-    llmModel: process.env.LLM_MODEL || null
+    llmProviders: providersFromEnv(process.env, 'fast')
   }).then((r) => {
     process.exitCode = r.allFailed ? 1 : 0;
   }).catch(async (err) => {

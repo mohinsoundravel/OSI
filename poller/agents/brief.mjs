@@ -86,9 +86,9 @@ export function formatBrief(brief, { at } = {}) {
  * Runs the agent. Returns { text, brief, steps } or throws LlmUnavailable.
  * `view` is the run's data (see buildDataTools).
  */
-export async function runBriefAgent({ llm, model, view, now, log }) {
+export async function runBriefAgent({ llm, view, now, log }) {
   const task = `Time now: ${new Date(now).toISOString()} (IST is UTC+5:30). Write the situation brief.`;
-  const { answer, refs, steps } = await runAgent({ llm, agent: 'brief', model, system: SYSTEM, task, tools: buildDataTools(view), finish: FINISH, maxSteps: 7, log });
+  const { answer, refs, steps } = await runAgent({ llm, agent: 'brief', system: SYSTEM, task, tools: buildDataTools(view), finish: FINISH, maxSteps: 7, log });
   const brief = acceptBrief(answer, refs);
   if (!brief) throw new LlmUnavailable('brief: no item cited data the model was shown');
   return { text: formatBrief(brief, { at: new Date(now).toISOString() }), brief, steps };

@@ -23,7 +23,7 @@ import path from 'node:path';
 import { parseArgs, promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
-import { createLlm, GEMINI_OPENAI_URL, LlmUnavailable } from './llm.mjs';
+import { createLlm, LlmUnavailable, providersFromEnv } from './llm.mjs';
 import { cleanText, runAgent } from './loop.mjs';
 import { probe, probeTargets } from '../diagnose.mjs';
 
@@ -158,11 +158,11 @@ function agentTools({ source, health, config, edits }) {
   ];
 }
 
-export async function investigate({ source, health, config, llm, model, log = console.log }) {
+export async function investigate({ source, health, config, llm, log = console.log }) {
   const edits = [];
   const task = `Source "${source}" has failed ${health[source]?.failures} polls in a row. Last error: ${cleanText(health[source]?.error, 300)}. Investigate.`;
   const { answer, steps, toolCalls } = await runAgent({
-    llm, agent: 'maintain', model, system: SYSTEM, task, tools: agentTools({ source, health, config, edits }), finish: FINISH, maxSteps: 14, maxTokens: 2500, log
+    llm, agent: 'maintain', system: SYSTEM, task, tools: agentTools({ source, health, config, edits }), finish: FINISH, maxSteps: 14, maxTokens: 2500, log
   });
   return {
     source, steps, tools: toolCalls.map((c) => c.name), edits: [...new Set(edits)],
@@ -188,13 +188,13 @@ if (isMain) {
   } else if (command === 'investigate') {
     const config = JSON.parse(await readFile(path.join(ROOT, 'config/monitor.json'), 'utf8'));
     const llm = createLlm({
-      apiKey: process.env.LLM_API_KEY || process.env.GEMINI_API_KEY, baseUrl: process.env.LLM_BASE_URL || GEMINI_OPENAI_URL,
+      providers: providersFromEnv(process.env, 'strong'),
       usage: {}, dailyCaps: { maintain: 16 }, minGapMs: 13000, deadlineMs: Date.now() + 12 * 60 * 1000, log: console.log
     });
     await mkdir(values.out, { recursive: true });
     let report;
     try {
-      report = await investigate({ source: values.source, health: latest.health || {}, config, llm, model: process.env.LLM_MODEL || 'gemini-flash-latest' });
+      report = await investigate({ source: values.source, health: latest.health || {}, config, llm });
     } catch (err) {
       report = { source: values.source, error: err instanceof LlmUnavailable ? err.message : String(err.stack || err), fixed: false, edits: [] };
     }

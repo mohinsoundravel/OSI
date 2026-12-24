@@ -74,7 +74,7 @@ export function formatCheck(check) {
   return `AI check: ${label}. ${check.note}`;
 }
 
-export async function verifyAlert({ llm, model, view, alert, now, log }) {
+export async function verifyAlert({ llm, view, alert, now, log }) {
   const task = [
     `Time now: ${new Date(now).toISOString()} (IST is UTC+5:30).`,
     'Alert to check (from an automatic rule, not an official warning):',
@@ -83,7 +83,7 @@ export async function verifyAlert({ llm, model, view, alert, now, log }) {
       summary: cleanText(alert.summary, 400), position: [alert.lat, alert.lng], zones: alert.zones
     })
   ].join('\n');
-  const { answer, refs } = await runAgent({ llm, agent: 'verify', model, system: SYSTEM, task, tools: buildDataTools(view), finish: FINISH, maxSteps: 5, maxTokens: 600, log });
+  const { answer, refs } = await runAgent({ llm, agent: 'verify', system: SYSTEM, task, tools: buildDataTools(view), finish: FINISH, maxSteps: 5, maxTokens: 600, log });
   const check = acceptVerdict(answer, refs, alert.key);
   if (!check) throw new LlmUnavailable('verifier: unusable verdict');
   return check;
@@ -93,11 +93,11 @@ export async function verifyAlert({ llm, model, view, alert, now, log }) {
  * Checks up to `max` alerts in place (sets alert.check). Stops at the first failure that
  * means the API is unavailable for this run. Returns how many were checked.
  */
-export async function verifyAlerts({ llm, model, view, alerts, now, log, minSeverity, max }) {
+export async function verifyAlerts({ llm, view, alerts, now, log, minSeverity, max }) {
   let checked = 0;
   for (const alert of alertsToVerify(alerts, { minSeverity, max })) {
     try {
-      alert.check = await verifyAlert({ llm, model, view, alert, now, log });
+      alert.check = await verifyAlert({ llm, view, alert, now, log });
       checked++;
     } catch (err) {
       log(`verifier: ${alert.key} not checked (${err.message})`);
