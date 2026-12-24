@@ -49,11 +49,13 @@ export function answerCommand(command, latest, ctx = {}) {
       const health = Object.entries(latest.health || {});
       const failing = health.filter(([, h]) => !h.ok).map(([k]) => k);
       const bySev = ['critical', 'high', 'medium', 'low'].map((s) => [s, active.filter((a) => a.severity === s).length]).filter(([, n]) => n);
+      const lost = latest.notifications?.undelivered;
       return [
         `OSI monitor, updated ${istTime(latest.generatedAt)}`,
         `Sources ok ${health.length - failing.length}/${health.length}${failing.length ? ` (failing: ${failing.join(', ')})` : ''}`,
         `Active alerts: ${active.length}${bySev.length ? ` (${bySev.map(([s, n]) => `${n} ${s}`).join(', ')})` : ''}`,
-        `Heartbeat: ${latest.heartbeat?.ok ? 'ok' : latest.heartbeat?.configured ? 'failing' : 'not configured'}`
+        `Heartbeat: ${latest.heartbeat?.ok ? 'ok' : latest.heartbeat?.configured ? 'failing' : 'not configured'}`,
+        ...(lost?.waiting || lost?.gaveUp ? [`Undelivered alerts: ${lost.waiting} waiting to retry, ${lost.gaveUp} given up`] : [])
       ].join('\n');
     }
     case '/alerts': {

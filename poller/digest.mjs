@@ -67,6 +67,9 @@ export function buildMorningDigest({ latest, events = [], state = {}, config = {
   for (const e of fresh.slice(0, 6)) lines.push(`- [${e.severity}] ${e.title}`);
   if (fresh.length > 6) lines.push(`- and ${fresh.length - 6} more (/alerts)`);
 
+  const lost = latest.notifications?.undelivered;
+  if (lost?.waiting || lost?.gaveUp) lines.push(`Undelivered alerts: ${lost.waiting} waiting to retry, ${lost.gaveUp} given up (see the dashboard).`);
+
   const layers = latest.layers || {};
   const coast = config.sea?.points || [];
   const cyclones = layers.cyclones || [];
