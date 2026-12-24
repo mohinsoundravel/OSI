@@ -596,6 +596,10 @@ for (const [x, z, w, d] of [[4.4, -5.3, 0.06, 9.4], [9.8, -0.6, 8.4, 0.06]]) {
 for (let x = 4.9; x <= 6.0; x += 0.2) { const [i, j] = cellOf(x, -0.6); for (let dj = -1; dj <= 1; dj++) if (inside(i, j + dj)) NAV.blocked[(j + dj) * NAV.w + i] = 0; }
 
 /* ================= furniture, pods, places ================= */
+/* Measured from the models at scale S, so re-measure if a model or a scale changes. Seat surfaces are
+   0.51 up; the sit pose reaches 0.19 below the person's origin, 0.33 ahead of it and 0.37 behind. */
+const SIT_LIFT = { desk: 0.70, sofa: 0.69 };
+const DESK = { col: 2.2, desk: 0.45, person: 1.24, chair: 1.38 };
 const seats = {};
 const monitors = {};
 const POIS = [];
@@ -605,7 +609,7 @@ async function buildOffice() {
   for (const [team, t] of Object.entries(TEAMS)) {
     const members = CAST.filter((a) => a.team === team && !a.roams);
     const cols = Math.ceil(members.length / 2);
-    const rugW = cols * 2.1 + 1.4;
+    const rugW = cols * DESK.col + 1.4;
     const rugTex = canvasTex(256, 256, (ctx) => {
       ctx.fillStyle = t.color; ctx.fillRect(0, 0, 256, 256);
       ctx.globalAlpha = 0.55; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 256, 256);
@@ -622,17 +626,17 @@ async function buildOffice() {
     members.forEach((a, k) => {
       const col = Math.floor(k / 2);
       const side = k % 2 ? 1 : -1;
-      const x = t.at[0] + (col - (cols - 1) / 2) * 1.9;
-      const dz = t.at[1] + side * 0.45;
+      const x = t.at[0] + (col - (cols - 1) / 2) * DESK.col;
+      const dz = t.at[1] + side * DESK.desk;
       const face = side === 1 ? Math.PI : 0;
       jobs.push(prop('desk', x, dz, side === 1 ? 0 : Math.PI));
       block(x, dz, 1.62, 0.88, 0.05);
       jobs.push(prop('computerScreen', x, t.at[1] + side * 0.2, face + Math.PI, S, 0.845));
       jobs.push(prop('computerKeyboard', x, t.at[1] + side * 0.66, face + Math.PI, S, 0.845));
-      /* Kenney's desk chair faces -z, people face +z: turn the chair to match. The person sits
-         a little forward of the chair's centre, on the seat rather than against the back. */
-      jobs.push(prop('chairDesk', x, t.at[1] + side * 1.28, face + Math.PI));
-      const seat = { x, z: t.at[1] + side * 1.08, rot: face };
+      /* The chair model faces +z like the people do. The person sits forward of its centre, clear of
+         the backrest, and the desk edge is just beyond their feet. */
+      jobs.push(prop('chairDesk', x, t.at[1] + side * DESK.chair, face));
+      const seat = { x, z: t.at[1] + side * DESK.person, rot: face };
       seats[a.id] = { desk: seat };
       /* Glowing screen face, drawn by the agent's state. */
       const tex = canvasTex(256, 192, (ctx, c, d = {}, tick = 0) => {
@@ -657,7 +661,7 @@ async function buildOffice() {
         }
       });
       const face2 = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.47), new THREE.MeshBasicMaterial({ map: tex.texture, toneMapped: false }));
-      face2.position.set(x, 0.845 + 0.39, t.at[1] + side * 0.2 + side * 0.105);
+      face2.position.set(x, 0.845 + 0.39, t.at[1] + side * 0.2 + side * 0.004);
       face2.rotation.y = face + Math.PI;
       scene.add(face2);
       monitors[a.id] = tex;
@@ -698,8 +702,8 @@ async function buildOffice() {
   block(11.0, 7.4, 1.4, 0.9);
   jobs.push(prop('loungeChairRelax', 13.0, 7.4, -Math.PI / 2));
   jobs.push(prop('lampRoundFloor', 13.2, 9.3, 0));
-  POIS.push({ id: 'sofa-a', x: 10.5, z: 8.95, rot: 0, act: 'sit', label: 'taking a break' });
-  POIS.push({ id: 'sofa-b', x: 11.5, z: 8.95, rot: 0, act: 'sit', label: 'taking a break' });
+  POIS.push({ id: 'sofa-a', x: 10.5, z: 9.15, rot: Math.PI, act: 'sit', label: 'taking a break' });
+  POIS.push({ id: 'sofa-b', x: 11.5, z: 9.15, rot: Math.PI, act: 'sit', label: 'taking a break' });
   /* Bookcases and plants. */
   for (const z of [-2.2, -1.2, -0.2]) jobs.push(prop('bookcaseOpen', 13.6, z, -Math.PI / 2));
   block(13.6, -1.2, 0.6, 2.9);
@@ -713,7 +717,7 @@ async function buildOffice() {
   }
   for (const [team, t] of Object.entries(TEAMS)) {
     const cols = Math.ceil(CAST.filter((a) => a.team === team && !a.roams).length / 2);
-    jobs.push(prop('plantSmall1', t.at[0] + (cols - 1) * 0.95 + 0.62, t.at[1] + 0.05, 0, 1.6, 0.845));
+    jobs.push(prop('plantSmall1', t.at[0] + ((cols - 1) * DESK.col) / 2 + 0.62, t.at[1] + 0.05, 0, 1.6, 0.845));
   }
   await Promise.all(jobs);
 }
@@ -779,6 +783,8 @@ class Person {
   }
   play(name, { once = false, fade = 0.25, speed = 1 } = {}) {
     const next = this.actions[name];
+    /* Only the sit pose is raised onto the seat; the root stays on the floor for walking and the ring. */
+    this.model.position.y = name === ACT.sit ? SIT_LIFT[this.lounging ? 'sofa' : 'desk'] : 0;
     if (!next || (this.current === next && !once)) return 0;
     next.reset();
     next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
@@ -897,7 +903,7 @@ class Person {
     this.mixer.update(dt);
     const t = now / 1000;
     this.plumbob.rotation.y += dt * 1.6;
-    this.plumbob.position.y = (this.seated || this.lounging ? 1.42 : 1.78) + Math.sin(t * 2 + this.root.id) * 0.05;
+    this.plumbob.position.y = (this.seated || this.lounging ? 1.42 : 1.78) + this.model.position.y + Math.sin(t * 2 + this.root.id) * 0.05;
     this.ring.material.opacity = this.status === 'working' ? 0.6 + Math.sin(t * 4) * 0.3 : 0.85;
     let walking = false;
     if (this.path.length) {
@@ -1065,7 +1071,7 @@ const signs = Object.entries(TEAMS).map(([id, t]) => {
   el.textContent = t.label;
   el.onclick = () => setView(id);
   $('labels').appendChild(el);
-  const halfW = (Math.ceil(CAST.filter((a) => a.team === id && !a.roams).length / 2) * 2.1 + 1.4) / 2;
+  const halfW = (Math.ceil(CAST.filter((a) => a.team === id && !a.roams).length / 2) * DESK.col + 1.4) / 2;
   return { el, at: t.at, halfW };
 });
 
@@ -1321,7 +1327,7 @@ function placeLabels() {
   }
   for (const p of Object.values(people)) {
     v3.copy(p.root.position);
-    v3.y += p.seated || p.lounging ? 1.62 : 2.0;
+    v3.y += (p.seated || p.lounging ? 1.62 : 2.0) + p.model.position.y;
     v3.project(camera);
     const vis = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
     p.tag.style.display = vis ? '' : 'none';
