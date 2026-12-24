@@ -74,7 +74,7 @@ Verified against live SACHET data from a GitHub runner:
 - The polygon URLs return **HTTP 403** to automated clients.
 - The English `areaDesc` reliably names districts ("Coimbatore, Dindigul, Madurai districts of Tamil Nadu"); some alerts name them only in the headline ("10 districts of Kerala").
 
-So alerts are located by matching district names (areaDesc first, then headline) against a small gazetteer of Tamil Nadu, Puducherry and neighbouring districts (`poller/data/districts.json`), using approximate headquarters coordinates. Neighbouring Kerala, Karnataka and Andhra districts are included because rain there feeds Tamil Nadu rivers and dams (e.g. Idukki for Mullaperiyar and Vaigai). LGD codes are retained for a future code-based lookup. Positions are indicative, not boundaries.
+So alerts are located by matching district names (areaDesc first, then headline) against a small gazetteer of Tamil Nadu, Puducherry and neighbouring districts (`poller/data/districts.json`), using approximate headquarters coordinates. Neighbouring Kerala, Karnataka and Andhra districts are included because rain there feeds Tamil Nadu rivers and dams (e.g. Idukki for Mullaperiyar and Vaigai). LGD codes are retained for a future code-based lookup. Positions are indicative, not boundaries. An alert that matches no district but whose `areaDesc` names Tamil Nadu or Puducherry is treated as state-wide and placed at a point inside that state.
 
 CAP `Update` and `Cancel` messages remove the alerts they reference, so a revised nowcast replaces the original instead of duplicating it.
 
@@ -191,7 +191,7 @@ The rules were replayed against three 2024 events (Cyclone Fengal, 26 Nov to 3 D
 - Imagery is flat (no terrain or 3D buildings) and the camera always looks straight down; Esri imagery dates and resolution vary by area.
 - 15-minute polling plus possible GitHub scheduling delays: suited to hour-scale hazards only.
 - SACHET is reachable from GitHub's runners (verified), but its polygon files are not; locations are district-level approximations.
-- District matching depends on English district names; an alert that names no known district only matches via real geometry, which SACHET does not currently provide.
+- District matching depends on English district names; an alert that names no known district and neither Tamil Nadu nor Puducherry only matches via real geometry, which SACHET does not currently provide.
 - The Tamil Nadu state SACHET feed URL is unconfirmed; only the national feed is configured.
 - River points sit on GloFAS's ~5 km grid. Small urban rivers (Adyar) are poorly resolved by a global model; treat their signals as indicative.
 - On public repositories GitHub disables scheduled workflows after 60 days without repository activity. The healthchecks.io dead-man's switch reports this; re-enable from the Actions tab or push any commit.

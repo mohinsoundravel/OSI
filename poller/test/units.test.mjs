@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import { assertSafeXml, decodeEntities, firstText, textOf, clampText, UnsafeXmlError } from '../lib/xml.mjs';
 import { parseCapPolygon, pointInRing, zonesForArea, zonesForPoint, ringCentroid } from '../lib/geo.mjs';
@@ -738,4 +739,24 @@ test('river forecast check: records, settles against later values, and reports s
   recordForecast(state, { pointId: 'gone', name: 'Gone', severity: 'medium', issuedAt: issued, peakDate: '2026-11-14', peak: 50, baseline: 10 });
   verifyForecasts(state, rivers, { now, ratioMedium: 2 });
   assert.equal(state.forecastChecks['gone:2026-11-14'].status, 'unverifiable');
+});
+
+test('official alerts naming Tamil Nadu or Puducherry but no district are placed state-wide', () => {
+  const config = JSON.parse(readFileSync(new URL('../../config/monitor.json', import.meta.url), 'utf8'));
+  const evaluateArea = (areaDesc, headline = 'Extremely heavy rain warning') => evaluate({ config, data: { sachet: { X: parseCap(`<alert>
+    <identifier>X</identifier><status>Actual</status><info><event>Heavy Rain</event><severity>Extreme</severity>
+    <headline>${headline}</headline><area><areaDesc>${areaDesc}</areaDesc></area></info></alert>`) } } });
+
+  for (const areaDesc of ['Tamil Nadu', 'Tamilnadu', 'Coastal Tamil Nadu', 'North coastal Tamil Nadu',
+    'Delta districts of Tamil Nadu', '12 districts of Tamil Nadu', 'Puducherry', 'Pondicherry',
+    'Tamil Nadu and Puducherry', 'Kerala; Tamil Nadu']) {
+    const [a] = evaluateArea(areaDesc);
+    assert.ok(a, `${areaDesc}: in region`);
+    assert.ok(a.zones.includes('Tamil Nadu & coast'), areaDesc);
+    assert.equal(a.severity, 'high', areaDesc);
+    assert.ok(Number.isFinite(a.lat) && Number.isFinite(a.lng), `${areaDesc}: has a map position`);
+  }
+  for (const areaDesc of ['Gujarat', 'Maharashtra', '8 districts of Jammu and Kashmir', '10 districts of Kerala']) {
+    assert.deepEqual(evaluateArea(areaDesc, 'Heavy rain over the state and Tamil Nadu'), [], areaDesc);
+  }
 });
