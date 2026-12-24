@@ -1456,26 +1456,78 @@ async function boot() {
     else if (r.collection === 'meta' && r.id === 'stats' && !gone) stats = r.data;
   }
   let channel = null;
-  async function connect() {
-    const { data: { session } } = await sb.auth.getSession();
-    if (!session) { $('login').classList.add('open'); sample(); return; }
-    $('login').classList.remove('open');
-    const { data, error } = await sb.from('office_docs').select('collection,id,data');
-    if (error) { sample(); $('phase').textContent = 'Could not read the office data'; return; }
-    for (const k of Object.keys(SAMPLE.agents)) delete state[k];
+  let changes = 0;
+  let statusSeq = 0;
+  const idleTick = $('tickText').textContent;
+  function clearBoard() {
+    for (const o of [state, boardMap, logMap]) for (const k of Object.keys(o)) delete o[k];
+    board = [];
+    minutes = [];
+    stats = {};
+    seenLog = null;
+    $('phase').textContent = '';
+    $('tickText').textContent = idleTick;
+    $('tickTime').textContent = 'Live';
+    $('toast').classList.remove('show');
+  }
+  /* Rebuilds from a full read: realtime never replays what changed or was deleted while disconnected. */
+  async function load(current) {
+    let data;
+    let error;
+    let seen;
+    do {
+      seen = changes;
+      ({ data, error } = await sb.from('office_docs').select('collection,id,data'));
+    } while (!error && seen !== changes && current());
+    if (error || !current()) return false;
+    const fresh = seenLog;
+    clearBoard();
+    seenLog = fresh;
     for (const r of data) applyRow(r);
     $('sample').hidden = true;
     lifeReady = true;
     applyAll(); paintFeed(); screenTex.redraw();
+    return true;
+  }
+  async function connect() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { $('login').classList.add('open'); sample(); return; }
+    $('login').classList.remove('open');
+    if (!await load(() => true)) { sample(); $('phase').textContent = 'Could not read the office data'; return; }
     channel?.unsubscribe();
-    channel = sb.channel('office')
+    const ch = channel = sb.channel('office')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'office_docs' }, (p) => {
+        changes++;
         applyRow(p.eventType === 'DELETE' ? p.old : p.new, p.eventType === 'DELETE');
         applyAll(); paintFeed(); screenTex.redraw();
-      })
-      .subscribe((status) => goLive(status === 'SUBSCRIBED'));
+      });
+    ch.subscribe((status) => {
+      if (ch !== channel) return;
+      const seq = ++statusSeq;
+      const current = () => ch === channel && seq === statusSeq;
+      if (status !== 'SUBSCRIBED') { goLive(false); return; }
+      /* Not Live until the re-read lands; retry, because the channel will not report SUBSCRIBED again. */
+      const catchUp = async () => {
+        if (await load(current)) goLive(true);
+        else if (current()) { goLive(false); setTimeout(catchUp, 10000); }
+      };
+      catchUp();
+    });
   }
-  sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_IN') setTimeout(connect, 0); });
+  /* The board is private: nothing read while signed in may stay on the page. */
+  function signedOut() {
+    channel?.unsubscribe();
+    channel = null;
+    closePanel();
+    clearBoard();
+    paintFeed();
+    $('login').classList.add('open');
+    sample();
+  }
+  sb.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_IN') setTimeout(connect, 0);
+    else if (event === 'SIGNED_OUT') setTimeout(signedOut, 0);
+  });
   $('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const { error } = await sb.auth.signInWithOtp({ email: $('loginEmail').value.trim(), options: { emailRedirectTo: location.href.split('#')[0] } });
