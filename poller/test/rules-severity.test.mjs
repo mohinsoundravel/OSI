@@ -1,0 +1,87 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { evaluate, sachetSeverity } from '../rules.mjs';
+import { classifyKinds } from '../sources/sachet.mjs';
+import { buildAlertMessages } from '../notify.mjs';
+
+const config = JSON.parse(readFileSync(new URL('../../config/monitor.json', import.meta.url), 'utf8'));
+
+/* The kind is derived the way the poller derives it, so wording and classification are tested together. */
+const rate = (severity, event, headline = '', description = '') => {
+  const a = { severity, event, headline, description };
+  const kinds = classifyKinds(`${event} ${headline} ${description}`);
+  return sachetSeverity(a, kinds.includes('rain') ? 'rain' : kinds.includes('thunderstorm') ? 'thunderstorm' : 'other');
+};
+
+const HAZARDS = [
+  ['High Wave', 'High wave alert for Ramanathapuram coast'],
+  ['Alert', 'High waves of 3.5 m expected off Kanniyakumari'],
+  ['Swell Surge', 'Swell surge watch for Thoothukudi'],
+  ['Alert', 'Kallakkadal likely along the south Tamil Nadu coast'],
+  ['Gale Warning', 'Gale wind speed reaching 90 kmph off Nagapattinam'],
+  ['Landslide', 'Landslide warning for Nilgiris district'],
+  ['Alert', 'Land slips likely on Nilgiris ghat roads'],
+  ['Alert', 'Mudslide risk in Kodaikanal hills']
+];
+
+test('official Severe and Extreme coastal and hill warnings keep the issuer severity', () => {
+  for (const [event, headline] of HAZARDS) {
+    assert.equal(rate('Severe', event, headline), 'high', headline);
+    assert.equal(rate('Extreme', event, headline), 'critical', headline);
+  }
+});
+
+test('hazard wording found only in the description of an unclassified alert still counts', () => {
+  assert.equal(rate('Severe', 'Warning', 'Warning issued by INCOIS', 'High waves likely along the coast.'), 'high');
+});
+
+test('red alert wording is sent', () => {
+  assert.equal(rate('Severe', 'Rain', 'Red alert: heavy rain likely'), 'high');
+  assert.equal(rate('Extreme', 'Alert', 'Red warning for Cuddalore district'), 'high');
+  assert.equal(rate('Unknown', 'Rain', 'RED ALERT for Chennai'), 'high');
+});
+
+test('Moderate and Minor advisories and routine nowcasts stay low', () => {
+  for (const severity of ['Moderate', 'Minor']) {
+    for (const [event, headline] of HAZARDS) assert.equal(rate(severity, event, headline), 'low', `${severity} ${headline}`);
+    assert.equal(rate(severity, 'Rain', 'Red alert: heavy rain likely'), 'low');
+  }
+  assert.equal(rate('Severe', 'Thunderstorm', 'Thunderstorm with gusty wind likely'), 'low');
+  assert.equal(rate('Severe', 'Heavy Rain', 'Heavy rain likely', 'May cause landslides in hilly areas.'), 'low', 'IMD impact text in a nowcast is not a landslide warning');
+  assert.equal(rate('Severe', 'Alert', 'Strong surface wind likely'), 'low');
+});
+
+/* A storm heading west at Chennai latitude, `offset` degrees north of it. */
+const NOW = Date.parse('2026-11-25T00:00:00Z');
+const storm = (maxWindKmh, offset = 0) => ({
+  eventId: '7', name: 'TEST', alertLevel: 'Green', maxWindKmh, lat: 13.08 + offset, lng: 84, source: 'JTWC',
+  track: [{ t: '2026-11-25T00:00:00Z', lat: 13.08 + offset, lng: 84 }, { t: '2026-11-26T00:00:00Z', lat: 13.08 + offset, lng: 80.4 }]
+});
+const cycloneConfig = { ...config, cyclones: { ...config.cyclones, places: [{ name: 'Chennai', lat: 13.08, lng: 80.4 }] } };
+const track = (s) => evaluate({ config: cycloneConfig, data: { cyclones: [s] }, now: NOW }).find((a) => a.rule === 'cyclone_track');
+
+test('cyclone severity follows intensity and distance', () => {
+  assert.equal(track(storm(70)).severity, 'high');
+  assert.equal(track(storm(null)).severity, 'high');
+  assert.equal(track(storm(89)).severity, 'critical');
+  assert.equal(track(storm(185)).severity, 'critical');
+  assert.equal(track(storm(120, 2)).severity, 'high', '~220 km, severe');
+  assert.equal(track(storm(70, 2)).severity, 'medium');
+  assert.equal(track(storm(120, 3.2)).severity, 'medium', '~355 km stays a digest line');
+});
+
+test('a cyclone re-alerts once when it becomes severe, and not while it stays at that level', () => {
+  const notified = new Set();
+  const sent = [];
+  for (const wind of [70, 80, 95, 130, 185, 95]) {
+    const a = track(storm(wind));
+    if (!notified.has(a.key)) sent.push(...buildAlertMessages([a]).map((m) => m.alerts[0].severity));
+    notified.add(a.key);
+  }
+  assert.deepEqual(sent, ['high', 'critical']);
+});
+
+test('intensity alone does not change the key where it does not change the severity', () => {
+  assert.equal(track(storm(70, 3.2)).key, track(storm(150, 3.2)).key);
+});
