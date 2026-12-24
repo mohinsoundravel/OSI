@@ -19,6 +19,7 @@ const HELP = [
   '/digest - the morning digest, now',
   '/review - alert review for the last 7 days',
   '/brief - link to the latest weekly disaster brief',
+  '/sitrep - situation brief written by the AI agent from current data',
   '/mute <group> [days] - pause one kind of alert (still recorded)',
   '/unmute <group>, /muted - lift or list mutes',
   '/help - this list',
@@ -33,7 +34,8 @@ const istTime = (iso) => {
 
 /**
  * Builds the reply for one command from the run's published outputs. ctx supplies the
- * digest, review, brief link and mute handling (absent in older callers and tests).
+ * digest, review, brief link, mute handling and the AI situation brief (absent in older
+ * callers and tests). Returns a string, or a promise of one for /sitrep.
  */
 export function answerCommand(command, latest, ctx = {}) {
   const cmd = String(command).trim().split(/[\s@]/)[0].toLowerCase();
@@ -81,6 +83,9 @@ export function answerCommand(command, latest, ctx = {}) {
       return ctx.digest ? ctx.digest() : 'The digest is not available in this run.';
     case '/review':
       return ctx.review ? ctx.review() : 'The review is not available in this run.';
+    case '/sitrep':
+      if (!ctx.sitrep) return 'The AI situation brief is not set up (no model API key).';
+      return ctx.sitrep().then((text) => text || 'The AI situation brief failed this time (free-tier limit or model error); /digest has the rule-based summary.');
     case '/brief':
       return ctx.briefUrl ? `Latest weekly disaster brief: ${ctx.briefUrl}` : 'No weekly brief yet; the first one is written on Sunday morning.';
     case '/mute':
@@ -136,7 +141,7 @@ export async function handleCommands({ token, chatId, offset = 0, latest, send, 
     if (!m || typeof m.text !== 'string' || !m.text.startsWith('/')) continue;
     if (String(m.chat?.id) !== String(chatId)) continue;
     if (handled >= MAX_REPLIES_PER_RUN) continue;
-    await send(answerCommand(m.text, latest, ctx).slice(0, 3900));
+    await send(String(await answerCommand(m.text, latest, ctx)).slice(0, 3900));
     handled++;
   }
   return { offset: next, handled, feedback };
@@ -167,6 +172,7 @@ export async function registerCommands({ token, fetchImpl = globalThis.fetch }) 
         { command: 'digest', description: 'Morning digest, now' },
         { command: 'review', description: 'Alert review, last 7 days' },
         { command: 'brief', description: 'Latest weekly disaster brief' },
+        { command: 'sitrep', description: 'AI situation brief from current data' },
         { command: 'mute', description: 'Pause a kind of alert: /mute rain 7' },
         { command: 'muted', description: 'List muted alert kinds' },
         { command: 'help', description: 'List commands' }
