@@ -37,7 +37,7 @@ function briefRows() {
     const rain = nearest(rainAll, sp.lat, sp.lng);
     const rainText = rain && rain.d < 80 ? ` \u00b7 rain ${num(rain.p.next72, 0)} mm / 3 days` : '';
     add(near.length ? SEV_COLOR[near[0].alertSeverity] : unknown ? '#8b93a1' : '#c58af7',
-      near.length ? `${sp.name}: ${near.length} alert${near.length === 1 ? '' : 's'}, ${near[0].title}${rainText}` : `${sp.name}: ${unknown ? 'alert status unknown' : 'all clear'}${rainText}`,
+      near.length ? `${sp.name}: ${near.length} alert${near.length === 1 ? '' : 's'}, ${near[0].title}${rainText}` : `${sp.name}: ${unknown ? 'alert status unknown' : 'no alert matched'}${rainText}`,
       near.length ? { key: 'alerts', id: near[0].id } : { lat: sp.lat, lng: sp.lng }, `Your watch spot \u00b7 ${sp.radiusKm} km`);
   }
 

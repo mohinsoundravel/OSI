@@ -396,10 +396,10 @@ async function main() {
         const fail = (msg) => { throw new Error(`${mode}: ${msg}: ${JSON.stringify(s).slice(0, 400)}`); };
         if (!s.pill.includes(`${s.live}/`)) fail('pill does not count only loaded sources');
         if (why[mode] === null) {
-          if (!/No active official or derived alerts/.test(s.brief) || !/Testspot: all clear/.test(s.brief)) fail('fresh quiet feed should say all clear');
+          if (!/No active official or derived alerts/.test(s.brief) || !/Testspot: no alert matched/.test(s.brief)) fail('fresh quiet feed should say no alert matched');
           if (!/No new alerts/.test(s.pill)) fail('pill should say no new alerts');
         } else {
-          if (/all clear|No active/i.test(s.brief) || /No new alerts/.test(s.pill)) fail('reads as all clear');
+          if (/all clear|No active|no alert matched/i.test(s.brief) || /No new alerts/.test(s.pill)) fail('reads as all clear');
           if (!s.brief.includes('Alert status unknown') || !s.brief.includes(why[mode])) fail('brief does not say unknown and why');
           if (!s.brief.includes('Testspot: alert status unknown')) fail('watch spot is not unknown');
           if (!/Alerts unknown/.test(s.pill)) fail('pill does not say alerts unknown');
@@ -408,6 +408,51 @@ async function main() {
       }
       await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
       await page.evaluate(`localStorage.removeItem('gm.spots')`);
+      return null;
+    });
+
+    await check('watch spots match a warned area, not only its centre point', async () => {
+      const spot = (id, lat, lng) => ({ id, name: id, lat, lng, radiusKm: 25 });
+      const spots = [spot('InArea', 11.8, 79.8), spot('SecondArea', 9.25, 76.25), spot('NearPlace', 13.38, 80.27),
+        spot('NearCentre', 15.2, 75), spot('Outside', 20, 85)];
+      const square = (lng, lat, size) => [[lng, lat], [lng + size, lat], [lng + size, lat + size], [lng, lat + size], [lng, lat]];
+      const alert = (id, lat, lng) => ({ key: `sachet:${id}`, origin: 'official', kind: 'flood', severity: 'high', title: `Warning ${id}`, lat, lng });
+      const feed = {
+        active: [alert('AREA', 11, 79), alert('NAMED', 11, 77), alert('POINT', 15, 75)],
+        layers: { sachet: [
+          { id: 'AREA', polygons: [square(78, 10, 2), square(76, 9, 0.5)] },
+          { id: 'NAMED', places: [{ name: 'Chennai', lat: 13.08, lng: 80.27 }] }
+        ] },
+        health: {}
+      };
+      const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', {
+        source: `(() => {
+          if (!location.search.includes('spots=1')) return;
+          localStorage.setItem('gm.spots', ${JSON.stringify(JSON.stringify(spots))});
+          localStorage.removeItem('gm.spotSeen');
+          const real = window.fetch.bind(window);
+          window.fetch = (url, opts) => (String(url).includes('/latest.json')
+            ? Promise.resolve(new Response(JSON.stringify({ generatedAt: new Date().toISOString(), ...${JSON.stringify(feed)} })))
+            : real(url, opts));
+        })();`
+      });
+      await page.navigate(`${origin}/index.html?spots=1`);
+      await page.waitFor(`location.search === '?spots=1' && document.body.classList.contains('booted')`, 20000, 'spots page booted');
+      const expected = { InArea: 'Warning AREA', SecondArea: 'Warning AREA', NearPlace: 'Warning NAMED', NearCentre: 'Warning POINT', Outside: null };
+      const rows = `[...document.querySelectorAll('#brief .brief-text')].map((e) => e.textContent)`;
+      await page.waitFor(`${rows}.some((t) => t.startsWith('NearCentre: 1 alert'))`, 20000, 'spot rows in the brief');
+      const brief = await page.evaluate(rows);
+      /* The ids of the spot and alert pairs that have popped up. */
+      const seen = await page.evaluate(`JSON.parse(localStorage.getItem('gm.spotSeen') || '[]')`);
+      for (const [name, title] of Object.entries(expected)) {
+        const row = brief.find((t) => t.startsWith(`${name}:`)) || '';
+        const want = title ? `${name}: 1 alert, ${title}` : `${name}: no alert matched`;
+        if (!row.startsWith(want)) throw new Error(`brief: expected "${want}", got "${row}"`);
+        const popped = seen.filter((k) => k.startsWith(`${name}|`)).length;
+        if (popped !== (title ? 1 : 0)) throw new Error(`${name}: ${popped} pop-ups, expected ${title ? 1 : 0}`);
+      }
+      await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+      await page.evaluate(`localStorage.removeItem('gm.spots'); localStorage.removeItem('gm.spotSeen')`);
       return null;
     });
 

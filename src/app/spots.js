@@ -47,9 +47,25 @@ export function addSpot(name, lat, lng) {
   toast({ severity: 'low', title: `Watch spot added: ${name}. Stored only in this browser.` });
 }
 
-/** Alerts inside a spot's radius; new ones pop up once (remembered across reloads). */
+/** Ray casting; the ring is [lng, lat] pairs. */
+function inRing(lat, lng, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+    if ((yi > lat) !== (yj > lat) && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+/** Alerts centred near a spot, naming a place near it, or whose area contains it; new ones pop up once (remembered across reloads). */
 export function spotAlerts(sp) {
-  return (data.alerts || []).filter((a) => a.isAlert && Number.isFinite(a.lat) && haversineKm(sp.lat, sp.lng, a.lat, a.lng) <= sp.radiusKm + 15);
+  const near = (p) => haversineKm(sp.lat, sp.lng, p.lat, p.lng) <= sp.radiusKm + 15;
+  return (data.alerts || []).filter((a) => a.isAlert && (
+    (Number.isFinite(a.lat) && near(a)) ||
+    (a.placePoints || []).some(near) ||
+    (a.polygons || []).some((ring) => inRing(sp.lat, sp.lng, ring))
+  ));
 }
 export function checkSpotAlerts() {
   if (!appState.spots.length) return;

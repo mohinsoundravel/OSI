@@ -219,6 +219,9 @@ export function normalizeBackend(latest) {
   const polygonsById = new Map((latest.layers?.sachet || []).map((a) => [`sachet:${a.id}`, alertShapes(a)]));
   const placesById = new Map((latest.layers?.sachet || []).map((a) => [`sachet:${a.id}`,
     (Array.isArray(a.places) ? a.places : []).map((p) => str(p.name, 60)).filter(Boolean).slice(0, 40)]));
+  const placePointsById = new Map((latest.layers?.sachet || []).map((a) => [`sachet:${a.id}`,
+    (Array.isArray(a.places) ? a.places : []).filter((p) => Number.isFinite(p?.lat) && Number.isFinite(p.lng)).slice(0, 40)
+      .map((p) => ({ lat: p.lat, lng: p.lng }))]));
   const items = [];
   const alertedPoints = new Set();
 
@@ -235,7 +238,7 @@ export function normalizeBackend(latest) {
       instruction: str(a.instruction, 600), source: str(a.source, 200), sourceUrl: str(a.sourceUrl, 500),
       zones: Array.isArray(a.zones) ? a.zones.map((z) => str(z, 60)).slice(0, 5) : [], expires: str(a.expires, 40) || null,
       lat: a.lat, lng: a.lng, altKm: 0, polygons: polygonsById.get(key) || [], color: hexToRgb(SEV_COLOR[severity]),
-      districts: placesById.get(key) || []
+      districts: placesById.get(key) || [], placePoints: placePointsById.get(key) || []
     });
   }
 
