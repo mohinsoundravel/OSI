@@ -67,33 +67,31 @@ test('llm: HTTP errors become LlmUnavailable without the key; the time budget is
   await assert.rejects(late.chat({ agent: 'brief', messages: [] }), /time budget/);
 });
 
-test('llm: Claude first, Gemini when Claude fails; Claude quirks and budget respected', async () => {
+test('llm: Gemini first, Claude when Gemini fails; Claude quirks and budget respected', async () => {
   const providers = providersFromEnv({ ANTHROPIC_API_KEY: 'ak', GEMINI_API_KEY: 'gk', CLAUDE_BUDGET_USD: '0.0004' });
-  assert.deepEqual(providers.map((p) => p.name), ['claude', 'gemini']);
+  assert.deepEqual(providers.map((p) => p.name), ['gemini', 'claude']);
   const seen = [];
   const fetchImpl = async (url, init) => {
     const body = JSON.parse(init.body);
-    seen.push({ host: new URL(url).host, body });
-    if (seen.length === 2) return new Response('{"error":"overloaded"}', { status: 529 });
+    const host = new URL(url).host;
+    seen.push({ host, body });
+    if (host.startsWith('generativelanguage')) return new Response('{"error":"quota"}', { status: 429 });
     return new Response(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'ok' } }], usage: { prompt_tokens: 2000, completion_tokens: 100 } }), { status: 200 });
   };
   const usage = {};
   const llm = createLlm({ providers, usage, dailyCaps: { t: 9 }, minGapMs: 0, fetchImpl });
   const finish = { type: 'function', function: { name: 'finish' } };
   await llm.chat({ agent: 't', messages: [{ role: 'user', content: 'hi' }], tools: [{ type: 'function', function: { name: 'finish', parameters: {} } }], toolChoice: finish });
-  assert.equal(seen[0].host, 'api.anthropic.com');
-  assert.equal(seen[0].body.model, 'claude-haiku-5-5');
-  assert.equal('temperature' in seen[0].body, false, 'recent Claude models reject temperature below 1');
-  assert.equal(seen[0].body.tool_choice, 'auto', 'a named tool_choice becomes a request in words');
-  assert.match(seen[0].body.messages.at(-1).content, /Call the finish tool now/);
+  assert.equal(seen[0].host, 'generativelanguage.googleapis.com', 'Gemini is asked first');
+  assert.deepEqual(seen[0].body.tool_choice, finish, 'Gemini accepts a named tool_choice');
+  assert.equal(seen[1].host, 'api.anthropic.com', 'Gemini rate limited, so Claude answered');
+  assert.equal(seen[1].body.model, 'claude-haiku-5-5');
+  assert.equal('temperature' in seen[1].body, false, 'recent Claude models reject temperature below 1');
+  assert.equal(seen[1].body.tool_choice, 'auto', 'a named tool_choice becomes a request in words');
+  assert.match(seen[1].body.messages.at(-1).content, /Call the finish tool now/);
   assert.ok(usage.spendUsd.claude > 0);
   await llm.chat({ agent: 't', messages: [] });
-  assert.equal(seen[1].host, 'api.anthropic.com');
-  assert.equal(seen[2].host, 'generativelanguage.googleapis.com', 'Claude overloaded, so Gemini answered');
-  await llm.chat({ agent: 't', messages: [] });
-  assert.equal(seen.at(-1).host, 'api.anthropic.com', 'Claude back for the next request');
-  await llm.chat({ agent: 't', messages: [] });
-  assert.equal(seen.at(-1).host, 'generativelanguage.googleapis.com', 'Claude budget ($0.0004) spent: Gemini only');
+  await assert.rejects(llm.chat({ agent: 't', messages: [] }), /budget of \$0.0004 spent/, 'Claude budget spent and Gemini still limited');
 });
 
 test('loop: tools run, refs the model was shown are collected, finish returns the answer', async () => {

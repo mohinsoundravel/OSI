@@ -30,14 +30,17 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /**
  * Providers from environment variables, in fallback order. `tier` picks the model per
  * provider ('fast' for the brief and verifier, 'strong' for code maintenance).
+ *   GEMINI_API_KEY (+ GEMINI_MODEL): Gemini free tier, the primary.
  *   ANTHROPIC_API_KEY (+ ANTHROPIC_MODEL, CLAUDE_BUDGET_USD): Claude through its
- *     OpenAI-compatible endpoint. Haiku 5.5 is priced at $0.10 / $0.50 per million input /
- *     output tokens for prompts up to 100K tokens.
- *   GEMINI_API_KEY (+ GEMINI_MODEL): Gemini free tier.
+ *     OpenAI-compatible endpoint, used when Gemini fails or is rate limited. Haiku 5.5 is
+ *     priced at $0.10 / $0.50 per million input / output tokens for prompts up to 100K tokens.
  *   LLM_API_KEY + LLM_BASE_URL + LLM_MODEL: any other OpenAI-compatible provider.
  */
 export function providersFromEnv(env, tier = 'fast') {
   const list = [];
+  if (env.GEMINI_API_KEY) {
+    list.push({ name: 'gemini', apiKey: env.GEMINI_API_KEY, baseUrl: GEMINI_OPENAI_URL, model: env.GEMINI_MODEL || (tier === 'strong' ? 'gemini-flash-latest' : 'gemini-flash-lite-latest') });
+  }
   if (env.ANTHROPIC_API_KEY) {
     list.push({
       name: 'claude', apiKey: env.ANTHROPIC_API_KEY, baseUrl: CLAUDE_OPENAI_URL,
@@ -46,9 +49,6 @@ export function providersFromEnv(env, tier = 'fast') {
       noTemperature: true, autoToolChoiceOnly: true,
       pricePerMTok: { input: 0.10, output: 0.50 }, budgetUsd: Number(env.CLAUDE_BUDGET_USD || 4.5)
     });
-  }
-  if (env.GEMINI_API_KEY) {
-    list.push({ name: 'gemini', apiKey: env.GEMINI_API_KEY, baseUrl: GEMINI_OPENAI_URL, model: env.GEMINI_MODEL || (tier === 'strong' ? 'gemini-flash-latest' : 'gemini-flash-lite-latest') });
   }
   if (env.LLM_API_KEY && env.LLM_BASE_URL) {
     list.push({ name: 'custom', apiKey: env.LLM_API_KEY, baseUrl: env.LLM_BASE_URL, model: env.LLM_MODEL || 'default' });
