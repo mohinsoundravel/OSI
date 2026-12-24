@@ -78,6 +78,7 @@ The **Monitor** workflow runs on its own once this repo is on GitHub. Without se
    - `HEALTHCHECK_URL`
    - `MONITOR_CONFIG_JSON` (optional: overrides `config/monitor.json`, useful if the repo is public)
    - `GEMINI_API_KEY` and/or `CLAUDE_API_KEY` (optional: turn on the AI agents). Gemini's free tier (key from [Google AI Studio](https://aistudio.google.com/apikey)) is tried first and Claude takes over when Gemini fails or is rate limited; `CLAUDE_BUDGET_USD` (default 4.5) caps the estimated Claude spend. For pull requests from the maintenance agent, also tick **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**; without it the agent opens issues only.
+   - Recommended: keep these secrets in a `production` environment (**Settings → Environments**) whose deployment branches are limited to `main`, and add `environment: production` to the jobs that read them, so a workflow pushed to any other branch cannot read them.
 4. **Actions → Monitor → Run workflow**, task `build-normals`, once. This builds 1991–2020 temperature baselines so the heat rule can use IMD's departure-from-normal criteria.
 5. **Actions → Monitor → Run workflow**, task `poll`, to confirm. The first run sends a single "monitor started" summary; after that only new or escalated alerts are sent.
 
