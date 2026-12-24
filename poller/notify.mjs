@@ -6,6 +6,8 @@ const TELEGRAM_LIMIT = 3900;
 const MAX_MESSAGES_PER_RUN = 8;
 /* About three hours of 15-minute polls; after that a warning is too stale to keep retrying. */
 const MAX_SEND_ATTEMPTS = 12;
+/* Bounds the queue while nothing is being sent (dry runs, missing secrets). */
+const MAX_HELD_MESSAGES = 100;
 const ICON = { critical: '[CRITICAL]', high: '[HIGH]', medium: '[MEDIUM]', low: '[LOW]' };
 
 /**
@@ -88,38 +90,52 @@ export function createNotifier({ token, chatId, dryRun = false, log = () => {}, 
     }
   }
   const send = async (text, options) => (await deliver(text, options)).ok;
-  return { enabled, send, deliver };
+  /* live: a successful send really reached Telegram. */
+  return { enabled, live: enabled && !dryRun, send, deliver };
 }
 
 /**
  * Sends the queued messages in state.outbox, most severe first. An entry leaves the
- * queue only when Telegram accepts it or after MAX_SEND_ATTEMPTS. A network error,
- * 429 or 5xx affects the whole chat, so it ends this run's sending; any other refusal
- * is about that one message. Returns the accepted and the abandoned entries.
+ * queue only when Telegram accepts it or after MAX_SEND_ATTEMPTS. A 429 applies to the
+ * whole chat, so it ends this run's sending; any other failure does not stop the rest,
+ * so one bad message cannot block them. If nothing gets through, only the first failure
+ * counts as an attempt, so an outage cannot use up every entry's attempts at once. A dry run or missing secrets sends nothing and
+ * keeps the queue. Returns the accepted, the abandoned and the overflowed entries.
  */
 export async function flushOutbox(state, notifier, { now, log = () => {} }) {
   const delivered = [];
   const gaveUp = [];
-  if (now < (state.telegramRetryAt || 0)) return { delivered, gaveUp };
+  const queue = [...state.outbox].sort((a, b) => b.rank - a.rank || a.attempts - b.attempts || a.queuedAt - b.queuedAt);
+  if (!notifier.live) {
+    for (const e of queue) log(`notify (not sending): ${e.text.split('\n')[0]}`);
+    state.outbox = queue.slice(0, MAX_HELD_MESSAGES);
+    return { delivered, gaveUp, dropped: queue.slice(MAX_HELD_MESSAGES) };
+  }
+  const dropped = [];
+  if (now < (state.telegramRetryAt || 0)) return { delivered, gaveUp, dropped };
   delete state.telegramRetryAt;
-  const queue = [...state.outbox].sort((a, b) => b.rank - a.rank || a.queuedAt - b.queuedAt);
+  const failed = [];
   for (const entry of queue.slice(0, MAX_MESSAGES_PER_RUN)) {
     const late = entry.attempts > 0 || entry.queuedAt < now;
     const res = await notifier.deliver(late ? `(delayed) ${entry.text}` : entry.text, { keyboard: entry.keyboard });
     if (res.ok) {
       delivered.push(entry);
     } else {
-      entry.attempts += 1;
-      if (entry.attempts >= MAX_SEND_ATTEMPTS) {
-        gaveUp.push(entry);
-        log(`notify: gave up after ${entry.attempts} attempts: ${entry.text.split('\n')[0]}`);
-      }
+      entry.failed = true;
+      failed.push(entry);
       if (res.retryAfter) state.telegramRetryAt = now + res.retryAfter * 1000;
-      if (!res.status || res.status === 429 || res.status >= 500) break;
+      if (res.status === 429) break;
+    }
+  }
+  for (const entry of delivered.length ? failed : failed.slice(0, 1)) {
+    entry.attempts += 1;
+    if (entry.attempts >= MAX_SEND_ATTEMPTS) {
+      gaveUp.push(entry);
+      log(`notify: gave up after ${entry.attempts} attempts: ${entry.text.split('\n')[0]}`);
     }
   }
   state.outbox = state.outbox.filter((e) => !delivered.includes(e) && !gaveUp.includes(e));
-  return { delivered, gaveUp };
+  return { delivered, gaveUp, dropped };
 }
 
 /**

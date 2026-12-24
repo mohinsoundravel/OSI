@@ -44,6 +44,8 @@ const BASE_HOSTS = [
   'www.gdacs.org', 'earthquake.usgs.gov', 'opensky-network.org', 'celestrak.org', 'www.amsat.org',
   'tnagriculture.in', 'db.satnogs.org', 'marine-api.open-meteo.com', 'firms.modaps.eosdis.nasa.gov', 'api.gdeltproject.org', 'api.adsb.lol'
 ];
+/* How often a given-up critical or high alert is queued again, so a message Telegram always rejects ends. */
+const MAX_REQUEUES = 3;
 const DEGRADED_AFTER_FAILURES = 3;
 /* Auxiliary sources feed the dashboard but are not safety-critical: their failures
    never trigger degraded notices or count toward "every source failed". */
@@ -137,6 +139,7 @@ export async function run(options = {}) {
   /* Messages Telegram has not accepted yet, and alert keys whose retries ran out. */
   state.outbox ||= [];
   state.undelivered ||= {};
+  state.requeued ||= {};
 
   const http = createHttpClient({
     allowedHosts: [...BASE_HOSTS, ...(config.extraAllowedHosts || [])],
@@ -416,7 +419,8 @@ export async function run(options = {}) {
   const firstRun = !state.initialized;
 
   const detectedAt = new Date(now).toISOString();
-  for (const c of fresh) {
+  /* A re-queued alert is fresh again but already has its event. */
+  for (const c of fresh.filter((x) => !(state.requeued[x.key] && events.some((e) => e.id === x.key)))) {
     events.unshift({
       id: c.key, detectedAt, baseline: firstRun,
       ...Object.fromEntries(Object.entries(c).filter(([k]) => k !== 'polygons' && k !== 'circles' && k !== 'key'))
@@ -498,11 +502,12 @@ export async function run(options = {}) {
     state.outbox.push({ ...entry, queuedAt: now, attempts: 0 });
   }
   const outcome = await flushOutbox(state, notifier, { now, log });
-  for (const e of outcome.delivered) for (const k of e.keys) state.notified[k] = now;
+  for (const e of [...outcome.delivered, ...outcome.dropped]) for (const k of e.keys) state.notified[k] = now;
   for (const e of outcome.gaveUp) for (const k of e.keys) state.undelivered[k] = now;
   let sent = outcome.delivered.length;
+  let reachable = notifier.live && sent > 0;
   const undelivered = {
-    waiting: state.outbox.filter((e) => e.attempts > 0).reduce((n, e) => n + Math.max(1, e.keys.length), 0),
+    waiting: state.outbox.filter((e) => e.failed).reduce((n, e) => n + Math.max(1, e.keys.length), 0),
     gaveUp: Object.keys(state.undelivered).length
   };
 
@@ -560,7 +565,7 @@ export async function run(options = {}) {
   const summary = `sources ok ${names.length - failedSet.size}/${names.length}; ${candidates.length} active, ${fresh.length} new; ${sent} message(s) sent${undelivered.waiting + undelivered.gaveUp ? `; ${undelivered.waiting + undelivered.gaveUp} undelivered` : ''}`;
   log(summary);
   /* A failing ping reaches the owner through the heartbeat service when Telegram cannot. */
-  const beat = await heartbeat(options.healthcheckUrl, { failed: allFailed || undelivered.waiting > 0 || outcome.gaveUp.length > 0, body: summary, log, fetchImpl: options.heartbeatFetch });
+  const beat = await heartbeat(options.healthcheckUrl, { failed: allFailed || undelivered.waiting > 0 || undelivered.gaveUp > 0, body: summary, log, fetchImpl: options.heartbeatFetch });
   latest.heartbeat = beat;
   latest.notifications = { telegramConfigured: notifier.enabled, attempted: messages.length, sent, undelivered };
 
@@ -585,17 +590,34 @@ export async function run(options = {}) {
     index.briefs = [{ week: brief.week, file: `${brief.week}.md`, at: new Date(now).toISOString() }, ...index.briefs.filter((b) => b.week !== brief.week)].slice(0, 104);
     await writeJsonAtomic(path.join(dataDir, 'briefs', 'index.json'), index);
     state.lastBrief = brief.week;
-    if (await notifier.send(`${reviewText()}\n\nWeekly disaster brief: ${briefUrl(brief.week)}`)) sent++;
+    if (await notifier.send(`${reviewText()}\n\nWeekly disaster brief: ${briefUrl(brief.week)}`)) {
+      sent++;
+      reachable ||= notifier.live;
+    }
     state.weeklyWeek = isoWeek(now);
     scheduled.weekly = true;
   }
   if (digestDue(state, now, config.notify) && !firstRun) {
     const brief = llm.enabled ? await sitrep() : null;
-    if (await notifier.send(brief ? `${digestText()}\n\n${brief}`.slice(0, 3900) : digestText())) sent++;
+    if (await notifier.send(brief ? `${digestText()}\n\n${brief}`.slice(0, 3900) : digestText())) {
+      sent++;
+      reachable ||= notifier.live;
+    }
     state.digestDate = latest.generatedAt ? new Date(now + 5.5 * 3600 * 1000).toISOString().slice(0, 10) : state.digestDate;
     state.digestAt = new Date(now).toISOString();
     scheduled.digest = true;
   }
+  /* Telegram is reachable again: forget that still-active critical and high alerts were given up,
+     so the next run queues them afresh. */
+  if (reachable) {
+    for (const c of candidates) {
+      if (SEVERITY_RANK[c.severity] < SEVERITY_RANK.high || !Object.hasOwn(state.undelivered, c.key) || (state.requeued[c.key] || 0) >= MAX_REQUEUES) continue;
+      state.requeued[c.key] = (state.requeued[c.key] || 0) + 1;
+      delete state.undelivered[c.key];
+    }
+  }
+  const pending = new Set([...candidates.map((c) => c.key), ...Object.keys(state.undelivered), ...state.outbox.flatMap((e) => e.keys)]);
+  for (const k of Object.keys(state.requeued)) if (!pending.has(k) || Object.hasOwn(state.notified, k)) delete state.requeued[k];
   latest.notifications.scheduled = scheduled;
   latest.notifications.sent = sent;
 
