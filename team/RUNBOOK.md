@@ -30,8 +30,7 @@ Private data lives in the Supabase project `dyklaljuissqkduwhksf` (connector too
 11. **Report.** Final board phase and one minutes line: what was found, what shipped, what was rejected and why, and anything only the owner can do.
 
 ## Posting to the board
-Agents post their own status with exactly this statement (double any single quote):
-An agent that has finished posts `reported`, then `waiting` when its part of the run is over.
+An agent that has finished posts `reported`, then `waiting` when its part of the run is over. Agents post their own status with exactly this statement (double any single quote):
 
 ```sql
 insert into public.office_docs(collection,id,data) values
