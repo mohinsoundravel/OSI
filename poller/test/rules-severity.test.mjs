@@ -42,6 +42,23 @@ test('red alert wording is sent', () => {
   assert.equal(rate('Unknown', 'Rain', 'RED ALERT for Chennai'), 'high');
 });
 
+test('plural gales, cloudburst, surge and red colour wordings are sent', () => {
+  for (const headline of [
+    'Gales reaching 70 kmph',
+    'Cloudburst likely over Nilgiris',
+    'Cloud burst likely over Valparai',
+    'Cloud-bursts possible in the hills',
+    'Ocean surge alert for Kanniyakumari coast',
+    'Storm surge of 1 m expected off Nagapattinam',
+    'Red colour warning for Cuddalore district',
+    'Red color alert for Chennai'
+  ]) assert.equal(rate('Severe', 'Alert', headline), 'high', headline);
+  assert.equal(rate('Severe', 'Thunderstorm', 'Thunderstorm with gales likely'), 'high');
+  assert.equal(rate('Moderate', 'Alert', 'Cloudburst likely over Nilgiris'), 'low');
+  assert.equal(rate('Severe', 'Alert', 'Power surge expected'), 'low');
+  assert.equal(rate('Severe', 'Heavy Rain', 'Heavy rain likely', 'Cloudburst possible at isolated places.'), 'low');
+});
+
 test('Moderate and Minor advisories and routine nowcasts stay low', () => {
   for (const severity of ['Moderate', 'Minor']) {
     for (const [event, headline] of HAZARDS) assert.equal(rate(severity, event, headline), 'low', `${severity} ${headline}`);
