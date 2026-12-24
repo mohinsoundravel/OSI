@@ -3,6 +3,8 @@ import { SEVERITY_RANK } from './rules.mjs';
 import { formatCheck } from './agents/verifier.mjs';
 
 const TELEGRAM_LIMIT = 3900;
+/* Leaves room in a digest message for its header line. */
+const DIGEST_BODY_LIMIT = TELEGRAM_LIMIT - 60;
 const MAX_MESSAGES_PER_RUN = 8;
 /* About three hours of 15-minute polls; after that a warning is too stale to keep retrying. */
 const MAX_SEND_ATTEMPTS = 12;
@@ -31,9 +33,32 @@ export function formatAlert(a) {
 const truncate = (s) => (s.length > TELEGRAM_LIMIT ? `${s.slice(0, TELEGRAM_LIMIT - 20)}\n... (truncated)` : s);
 
 /**
+ * Packs one line per alert into as few messages as fit the limit. A message carries only the
+ * alerts whose lines it holds, so none is marked sent without having been shown.
+ */
+function buildDigests(alerts) {
+  const chunks = [];
+  for (const a of alerts) {
+    let line = `- ${ICON[a.severity]} ${a.title} (${a.origin})`;
+    if (line.length > DIGEST_BODY_LIMIT) line = `${line.slice(0, DIGEST_BODY_LIMIT - 3)}...`;
+    const last = chunks.at(-1);
+    if (last && last.body.length + 1 + line.length <= DIGEST_BODY_LIMIT) {
+      last.body += `\n${line}`;
+      last.alerts.push(a);
+    } else {
+      chunks.push({ body: line, alerts: [a] });
+    }
+  }
+  return chunks.map((c, i) => {
+    const part = chunks.length > 1 ? ` ${i + 1}/${chunks.length}` : '';
+    return { text: `Monitor digest${part}: ${c.alerts.length} alert(s)\n${c.body}`, alerts: c.alerts };
+  });
+}
+
+/**
  * Critical and high alerts go out as individual messages; medium (and low, if
- * enabled) are grouped into a single digest. A hard per-run cap prevents a feed
- * glitch from flooding the chat. Each message carries the alerts it covers, so
+ * enabled) are grouped into a digest, split into several messages when long. The
+ * per-run cap in flushOutbox prevents a feed glitch from flooding the chat. Each message carries the alerts it covers, so
  * feedback buttons can be attached.
  */
 export function buildAlertMessages(alerts, { minSeverity = 'medium' } = {}) {
@@ -45,12 +70,7 @@ export function buildAlertMessages(alerts, { minSeverity = 'medium' } = {}) {
 
   const messages = urgent.slice(0, MAX_MESSAGES_PER_RUN - 1).map((a) => ({ text: truncate(formatAlert(a)), alerts: [a] }));
   const overflow = urgent.slice(MAX_MESSAGES_PER_RUN - 1);
-  const digestItems = [...overflow, ...rest];
-  if (digestItems.length) {
-    const body = digestItems.map((a) => `- ${ICON[a.severity]} ${a.title} (${a.origin})`).join('\n');
-    messages.push({ text: truncate(`Monitor digest: ${digestItems.length} alert(s)\n${body}`), alerts: digestItems });
-  }
-  return messages;
+  return [...messages, ...buildDigests([...overflow, ...rest])];
 }
 
 export const buildMessages = (alerts, options) => buildAlertMessages(alerts, options).map((m) => m.text);
