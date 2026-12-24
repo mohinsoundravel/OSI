@@ -10,7 +10,7 @@ import { runAgent } from '../agents/loop.mjs';
 import { acceptBrief, runBriefAgent } from '../agents/brief.mjs';
 import { acceptVerdict, alertsToVerify } from '../agents/verifier.mjs';
 import { buildDataTools } from '../agents/view.mjs';
-import { disallowedChanges, investigate, pickSource } from '../agents/maintain.mjs';
+import { editable, investigate, pickSource } from '../agents/maintain.mjs';
 import { answerCommand } from '../commands.mjs';
 import { run } from '../index.mjs';
 
@@ -120,11 +120,30 @@ test('verifier: picks derived high alerts; the alert itself is not evidence', ()
     { key: 'd', origin: 'derived', rule: 'cyclone_track', severity: 'critical' }
   ]);
   assert.deepEqual(picked.map((a) => a.key), ['d', 'c']);
-  const refs = new Set(['alert:c', 'river:vaigai-dam']);
-  assert.deepEqual(acceptVerdict({ verdict: 'corroborated', note: 'The alert says so.', refs: ['alert:c'] }, refs, 'c').verdict, 'unconfirmed');
-  assert.deepEqual(acceptVerdict({ verdict: 'corroborated', note: 'Flow already doubled.', refs: ['river:vaigai-dam'] }, refs, 'c'),
-    { verdict: 'corroborated', note: 'Flow already doubled.', refs: ['river:vaigai-dam'] });
+  const refs = new Set(['alert:river:vaigai-dam:high', 'river:vaigai-dam', 'sachet:IN-1']);
+  const key = 'river:vaigai-dam:high';
+  assert.equal(acceptVerdict({ verdict: 'corroborated', note: 'The alert says so.', refs: [`alert:${key}`] }, refs, key).verdict, 'unconfirmed');
+  assert.equal(acceptVerdict({ verdict: 'corroborated', note: 'Its own forecast rises.', refs: ['river:vaigai-dam'] }, refs, key).verdict, 'unconfirmed',
+    'the river record the rule was computed from is not independent');
+  assert.deepEqual(acceptVerdict({ verdict: 'corroborated', note: 'IMD warns of very heavy rain upstream.', refs: ['sachet:IN-1'] }, refs, key),
+    { verdict: 'corroborated', note: 'IMD warns of very heavy rain upstream.', refs: ['sachet:IN-1'] });
   assert.equal(acceptVerdict({ verdict: 'maybe', note: 'x', refs: [] }, refs, 'c'), null);
+  const withNews = new Set(['alert:c', 'news:n1']);
+  assert.equal(acceptVerdict({ verdict: 'contradicted', note: 'Collector says all clear.', refs: ['news:n1'] }, withNews, 'c').verdict, 'unconfirmed',
+    'a headline alone cannot overrule an alert');
+});
+
+test('brief: labels follow the evidence cited, and links are removed', () => {
+  const refs = new Set(['news:n1', 'rain:theni', 'sachet:IN-1']);
+  const b = acceptBrief({ headline: 'See https://evil.example now', quiet: false, items: [
+    { text: 'Officials confirm flooding.', kind: 'official', refs: ['news:n1'] },
+    { text: 'Heavy rain observed.', kind: 'observed', refs: ['news:n1'] },
+    { text: 'IMD warning.', kind: 'forecast', refs: ['sachet:IN-1'] },
+    { text: 'Rain forecast, details at www.evil.example/x', kind: 'forecast', refs: ['rain:theni'] }
+  ] }, refs);
+  assert.deepEqual(b.items.map((i) => i.kind), ['news', 'news', 'official', 'forecast']);
+  assert.equal(b.headline, 'See [link removed] now');
+  assert.match(b.items[3].text, /details at \[link removed\]$/);
 });
 
 test('view: feed text reaches the model only as clipped data fields', () => {
@@ -166,12 +185,12 @@ test('poller: a fresh high derived alert carries the verifier verdict; events re
     await refire(env, 'river:vaigai-dam:high');
     const { fetchImpl, calls } = fakeModel((body) => {
       const last = body.messages.at(-1);
-      if (last.role === 'user') return toolCall('river_flow', { place: 'vaigai' });
-      return toolCall('finish', { verdict: 'contradicted', note: 'Estimated flow over the past days is flat, not rising.', refs: ['river:vaigai-dam'] });
+      if (last.role === 'user') return toolCall('official_warnings', {});
+      return toolCall('finish', { verdict: 'contradicted', note: 'No official warning mentions the Vaigai; the only dam warning is for Mettur.', refs: ['sachet:IN-1002_43'] });
     });
     const r = await run(pollerOpts(env, { now: '2026-10-23T06:30:00Z', llmApiKey: 'k', llmFetch: fetchImpl, llmMinGapMs: 0 }));
     const msg = r.messages.find((m) => m.includes('Vaigai'));
-    assert.match(msg, /AI check: Contradicted\. Estimated flow over the past days is flat/);
+    assert.match(msg, /AI check: Contradicted\. No official warning mentions the Vaigai/);
     const verifierCalls = calls.filter((c) => c.body.messages[0].content.startsWith('You check alerts'));
     assert.equal(verifierCalls.length, 2, 'one tool call, then the verdict');
     assert.match(calls[0].url, /generativelanguage\.googleapis\.com\/v1beta\/openai\/chat\/completions$/);
@@ -213,10 +232,14 @@ test('maintain: picks the longest-failing source without an open issue; ignores 
   assert.equal(pickSource(health, { force: 'sea' }).source, 'sea');
 });
 
-test('maintain: only parsers, shared libraries and fixtures may change', () => {
-  const porcelain = [' M poller/sources/news.mjs', ' M poller/test/fixtures/api.gdeltproject.org_x', ' M .github/workflows/monitor.yml',
-    ' M poller/agents/maintain.mjs', '?? poller/sources/new.mjs', ' M poller/test/run.test.mjs'].join('\n');
-  assert.deepEqual(disallowedChanges(porcelain), ['.github/workflows/monitor.yml', 'poller/agents/maintain.mjs', 'poller/test/run.test.mjs']);
+test('maintain: only the failing source\'s own parser and fixtures may change', () => {
+  assert.equal(editable('poller/sources/news.mjs', 'news'), true);
+  assert.equal(editable('poller/test/fixtures/api.gdeltproject.org_x', 'news'), true);
+  assert.equal(editable('poller/sources/sachet.mjs', 'news'), false, 'another source\'s parser');
+  assert.equal(editable('poller/lib/news-core.mjs', 'news'), false, 'shared libraries hold the allowlist and XML guard');
+  assert.equal(editable('poller/lib/http.mjs', 'sachet'), false);
+  assert.equal(editable('.github/workflows/monitor.yml', 'news'), false);
+  assert.equal(editable('poller/test/fixtures/../../agents/maintain.mjs', 'news'), false);
 });
 
 test('maintain: the agent reads code, is refused outside its files, and reports its diagnosis', async () => {

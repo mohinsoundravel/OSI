@@ -100,3 +100,9 @@ export function cleanText(value, max) {
   const s = String(value ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
   return s.length > max ? `${s.slice(0, max - 1)}…` : s;
 }
+
+/** Model-written text: as cleanText, and without links (a headline could plant one). */
+export const modelText = (value, max) => cleanText(String(value ?? '').replace(/\b(?:https?:\/\/|www\.)\S+/gi, '[link removed]'), max);
+
+/* What kind of evidence a record ref is: official warnings, measured or modelled data, news. */
+export const refKind = (ref) => (ref.startsWith('sachet:') ? 'official' : ref.startsWith('news:') ? 'news' : 'data');
