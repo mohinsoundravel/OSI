@@ -565,7 +565,7 @@ export async function run(options = {}) {
   const summary = `sources ok ${names.length - failedSet.size}/${names.length}; ${candidates.length} active, ${fresh.length} new; ${sent} message(s) sent${undelivered.waiting + undelivered.gaveUp ? `; ${undelivered.waiting + undelivered.gaveUp} undelivered` : ''}`;
   log(summary);
   /* A failing ping reaches the owner through the heartbeat service when Telegram cannot. */
-  const beat = await heartbeat(options.healthcheckUrl, { failed: allFailed || undelivered.waiting > 0 || undelivered.gaveUp > 0, body: summary, log, fetchImpl: options.heartbeatFetch });
+  const beat = await heartbeat(options.healthcheckUrl, { failed: allFailed || undelivered.waiting > 0 || undelivered.gaveUp > 0 || (!options.dryRun && !notifier.enabled), body: summary, log, fetchImpl: options.heartbeatFetch });
   latest.heartbeat = beat;
   latest.notifications = { telegramConfigured: notifier.enabled, attempted: messages.length, sent, undelivered };
 
