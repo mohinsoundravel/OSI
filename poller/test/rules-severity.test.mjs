@@ -69,6 +69,25 @@ test('Moderate and Minor advisories and routine nowcasts stay low', () => {
   assert.equal(rate('Severe', 'Alert', 'Strong surface wind likely'), 'low');
 });
 
+test('official Severe and Extreme rough sea and strong wind warnings keep the issuer severity', () => {
+  for (const [event, headline] of [
+    ['Rough Sea', 'Sea condition warning for Ramanathapuram coast'],
+    ['Alert', 'Very rough seas likely off Kanniyakumari'],
+    ['Strong Wind Warning', 'Warning for Thoothukudi coast'],
+    ['Alert', 'Strong winds of 50 kmph likely over Gulf of Mannar'],
+    ['Alert', 'Squally winds likely along the Tamil Nadu coast']
+  ]) {
+    assert.equal(rate('Severe', event, headline), 'high', `${event}: ${headline}`);
+    assert.equal(rate('Extreme', event, headline), 'critical', `${event}: ${headline}`);
+    for (const severity of ['Moderate', 'Minor']) assert.equal(rate(severity, event, headline), 'low', `${severity} ${headline}`);
+  }
+  assert.equal(rate('Severe', 'Thunderstorm', 'Thunderstorm with strong winds likely'), 'low');
+  assert.equal(rate('Severe', 'Heavy Rain', 'Heavy rain with strong winds likely'), 'low');
+  assert.equal(rate('Severe', 'Thunder storm', 'Thunder storm with strong winds likely'), 'low');
+  assert.equal(rate('Severe', 'Alert', 'Light to moderate rain with strong winds likely'), 'low');
+  assert.equal(rate('Severe', 'Alert', 'Weather update', 'Strong winds and rough sea possible.'), 'low', 'only event and headline count');
+});
+
 /* A storm heading west at Chennai latitude, `offset` degrees north of it. */
 const NOW = Date.parse('2026-11-25T00:00:00Z');
 const storm = (maxWindKmh, offset = 0) => ({
