@@ -253,6 +253,22 @@ export async function run(options = {}) {
     else delete state.health.sachet.warnings;
   }
 
+  /* A storm without current geometry can raise no track warning, or a wrong one, although the
+     source answered. Counted apart from failures; a failed list fetch says nothing either way. */
+  let untracked = [];
+  if (data.cyclones) {
+    const h = state.health.cyclones;
+    untracked = data.cyclones.storms.filter((s) => data.cyclones.outdated.includes(s.eventId)).map((s) => s.name);
+    if (untracked.length) {
+      h.untrackedRuns = (h.untrackedRuns || 0) + 1;
+      h.warnings = untracked.map((name) => `cyclone track missing or out of date: ${name}`);
+    } else {
+      delete h.untrackedRuns;
+      delete h.untrackedNotified;
+      delete h.warnings;
+    }
+  }
+
   /* Conditional requests return null when a feed is unchanged: reuse the previous snapshot. */
   const layerData = {
     sachet: state.sachetActive || {},
@@ -489,6 +505,12 @@ export async function run(options = {}) {
       messages.push(`Monitor recovered: ${name} is responding again.`);
       h.degradedNotified = false;
     }
+  }
+
+  const cycloneHealth = state.health.cyclones;
+  if (untracked.length && cycloneHealth.untrackedRuns >= DEGRADED_AFTER_FAILURES && !cycloneHealth.untrackedNotified) {
+    messages.push(`Monitor degraded: cyclone track missing or out of date for ${untracked.join(', ')}, ${cycloneHealth.untrackedRuns} runs in a row.\nTrack warnings for these storms may be missing or wrong; follow IMD/RSMC New Delhi bulletins.`);
+    cycloneHealth.untrackedNotified = true;
   }
 
   const lost = data.sachet?.gaveUp.length;

@@ -161,6 +161,7 @@ export function closestApproach(track, places) {
  * Current North Indian Ocean cyclones with geometry. Geometry is fetched when the episode
  * changes (GDACS issues a new episode with each advisory) and cached only if it has a track.
  * Until then the previous episode's geometry stands in and the fetch is retried next run.
+ * `outdated` lists the storms left with no geometry or an older episode's.
  */
 export async function fetchCyclones({ http, cache = {}, now = Date.now(), log = () => {} }) {
   const from = new Date(now - 10 * 86400000).toISOString().slice(0, 10);
@@ -174,6 +175,7 @@ export async function fetchCyclones({ http, cache = {}, now = Date.now(), log = 
   });
   const nextCache = {};
   const out = [];
+  const outdated = [];
   for (const f of storms.slice(0, 6)) {
     const p = f.properties || {};
     const id = String(p.eventid);
@@ -190,6 +192,7 @@ export async function fetchCyclones({ http, cache = {}, now = Date.now(), log = 
       }
     }
     if (entry) nextCache[id] = entry;
+    if (entry?.episode !== episode) outdated.push(id);
     const geom = entry?.geom || { track: [], cone: null, swaths: {} };
     const [lng, lat] = f.geometry.coordinates;
     const wind = Number(p.severitydata?.severity);
@@ -204,5 +207,5 @@ export async function fetchCyclones({ http, cache = {}, now = Date.now(), log = 
       landfall: estimateLandfall(geom.track)
     });
   }
-  return { storms: out, cache: nextCache };
+  return { storms: out, cache: nextCache, outdated };
 }
