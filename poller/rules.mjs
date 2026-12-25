@@ -32,6 +32,10 @@ const ROUTINE_KINDS = new Set(['rain', 'thunderstorm', 'other']);
 
 /* Coast and hill hazards have no kind of their own, so they are recognised by wording. */
 const CONSEQUENTIAL = /\b(high[\s-]*waves?|swells?|kallakkadal|gales?|cloud[\s-]?bursts?|(ocean|storm)[\s-]+surge|(land|mud)[\s-]*(slides?|slips?))\b/i;
+/* Read only for unclassified alerts: thunderstorm and rain nowcasts mention strong winds routinely. */
+const SEA_AND_WIND = /\b(rough[\s-]+seas?|(strong|squally)[\s-]+winds?)\b/i;
+/* Some nowcast wordings ("Thunder storm", "moderate rain") are not classified as such. */
+const THUNDER_OR_RAIN = /\b(thunder|rain)/i;
 const RED_ALERT = /\bred[\s-]+(colou?r[\s-]+)?(alert|warning)\b/i;
 
 export function sachetSeverity(a, kind) {
@@ -41,6 +45,8 @@ export function sachetSeverity(a, kind) {
      only when the alert is not a rain or thunderstorm one. */
   const wording = `${a.event} ${a.headline}${kind === 'other' ? ` ${a.description}` : ''}`;
   if ((a.severity === 'Severe' || a.severity === 'Extreme') && CONSEQUENTIAL.test(wording)) return base;
+  if ((a.severity === 'Severe' || a.severity === 'Extreme') && kind === 'other' && SEA_AND_WIND.test(`${a.event} ${a.headline}`)
+    && !THUNDER_OR_RAIN.test(`${a.event} ${a.headline}`)) return base;
   if (a.severity !== 'Moderate' && a.severity !== 'Minor' && RED_ALERT.test(wording)) return 'high';
   if (a.severity === 'Extreme' || /extremely heavy/i.test(`${a.event} ${a.headline}`)) return 'high';
   if (/very heavy/i.test(`${a.event} ${a.headline}`)) return 'medium';
