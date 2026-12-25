@@ -235,7 +235,8 @@ test('heartbeat outcome is published without exposing the URL', async () => {
     const calls = [];
     const fakeFetch = async (url) => { calls.push(String(url)); return { status: 200 }; };
     const secretUrl = 'https://hc-ping.com/00000000-0000-0000-0000-000000000000';
-    const r = await run(base(env, { healthcheckUrl: secretUrl, heartbeatFetch: fakeFetch }));
+    const telegram = { telegramToken: 'test-token', telegramChatId: '1', telegramFetch: async () => new Response('{"ok":true,"result":[]}') };
+    const r = await run(base(env, { ...telegram, healthcheckUrl: secretUrl, heartbeatFetch: fakeFetch }));
     assert.deepEqual(calls, [secretUrl]);
     assert.equal(r.latest.heartbeat.ok, true);
     assert.equal(r.latest.heartbeat.signal, 'success');

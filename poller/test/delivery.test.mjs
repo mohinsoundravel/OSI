@@ -122,6 +122,16 @@ for (const [name, options] of [['a dry run', { dryRun: true }], ['a run without 
   }));
 }
 
+test('a run that cannot send for lack of Telegram secrets pings /fail, a dry run does not', (t) => scenario(t, async ({ telegram, poll }) => {
+  for (const [i, missing] of [{ telegramToken: '' }, { telegramChatId: '' }].entries()) {
+    const r = await poll(15 * (i + 1), missing);
+    assert.match(telegram.pings.at(-1).url, /\/fail$/, Object.keys(missing)[0]);
+    assert.equal(r.latest.heartbeat.signal, 'fail');
+  }
+  await poll(45, { dryRun: true, telegramToken: '', telegramChatId: '' });
+  assert.doesNotMatch(telegram.pings.at(-1).url, /\/fail$/);
+}));
+
 test('a given-up critical alert that is still active is queued again once a send succeeds, a limited number of times', (t) => scenario(t, async ({ telegram, poll, read }) => {
   const down = () => new Response('', { status: 502 });
   telegram.reply = down;
