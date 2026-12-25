@@ -320,3 +320,42 @@ test('ships: published from the AIS window; a broken stream never degrades the m
     await rm(env.dir, { recursive: true, force: true });
   }
 });
+
+test('a storm left without a current track is reported once, without marking the source failed', async () => {
+  const env = await setup();
+  try {
+    const listFile = path.join(env.fixtures, 'www.gdacs.org_gdacsapi_api_events_geteventlist_SEARCH');
+    const geomFile = path.join(env.fixtures, 'www.gdacs.org_gdacsapi_api_polygons_getgeometry');
+    const list = JSON.parse(await readFile(listFile, 'utf8'));
+    const track = await readFile(geomFile, 'utf8');
+    let tick = 0;
+    /* 'new' is a fresh advisory whose geometry cannot be had; 'down' is a failed storm list. */
+    const poll = async (episode, step) => {
+      list.features[0].properties.episodeid = episode;
+      if (step === 'down') await rm(listFile, { force: true });
+      else await writeFile(listFile, JSON.stringify(list));
+      await writeFile(geomFile, step === 'ok' ? track : '{"features":[]}');
+      const r = await run(base(env, { now: new Date(Date.parse(NOW) + tick++ * 15 * 60000).toISOString() }));
+      return { ...r, notices: r.messages.filter((m) => /cyclone track missing or out of date/i.test(m)) };
+    };
+
+    for (const step of ['new', 'new']) assert.equal((await poll(1, step)).notices.length, 0);
+    assert.equal((await poll(1, 'down')).notices.length, 0, 'a failed list does not count');
+    const third = await poll(1, 'new');
+    assert.equal(third.notices.length, 1);
+    assert.match(third.notices[0], /MONTHA/);
+    const health = third.latest.health.cyclones;
+    assert.deepEqual([health.ok, health.failures, health.error], [true, 0, null]);
+    assert.match(health.warnings[0], /MONTHA/);
+    assert.equal(third.allFailed, false);
+    assert.equal((await poll(1, 'new')).notices.length, 0, 'once per episode');
+
+    const good = await poll(1, 'ok');
+    assert.equal(good.latest.health.cyclones.warnings, undefined);
+    /* A later advisory failing leaves the older track standing in, which counts too. */
+    for (const step of ['new', 'new']) assert.equal((await poll(2, step)).notices.length, 0);
+    assert.equal((await poll(2, 'new')).notices.length, 1, 're-armed by current geometry');
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});

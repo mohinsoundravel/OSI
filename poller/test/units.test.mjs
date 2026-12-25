@@ -781,6 +781,21 @@ test('cyclones: failed or empty geometry is refetched next run and never cached 
   assert.equal((await run(2, track)).points, 2, 'an empty cached track is not a hit');
 });
 
+test('cyclones: storms with no geometry, or only an older advisory\'s, are listed as outdated', async () => {
+  const { fetchCyclones } = await import('../sources/cyclones.mjs');
+  const now = Date.parse('2026-11-06T10:00:00Z');
+  const storm = (id) => ({ geometry: { coordinates: [84, 13] }, properties: { eventtype: 'TC', eventid: id, episodeid: 2, iscurrent: 'true', eventname: `S${id}` } });
+  const http = {
+    getJson: async (url) => {
+      if (url.includes('geteventlist')) return { json: { features: [storm(1), storm(2), storm(3)] } };
+      throw new Error('timeout after 30s');
+    }
+  };
+  const geom = { track: [{ t: '2026-11-06T12:00:00.000Z', lat: 13, lng: 84 }], cone: null, swaths: {} };
+  const { outdated } = await fetchCyclones({ http, now, cache: { 2: { episode: '1', geom }, 3: { episode: '2', geom } } });
+  assert.deepEqual(outdated, ['1', '2']);
+});
+
 test('GDACS: a cyclone with no update for 30 hours is over; other event types are kept', async () => {
   const { gdacsLive } = await import('../sources/hazards.mjs');
   const now = Date.parse('2026-11-06T10:00:00Z');
