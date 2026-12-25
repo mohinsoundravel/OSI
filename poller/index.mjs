@@ -140,6 +140,8 @@ export async function run(options = {}) {
   state.outbox ||= [];
   state.undelivered ||= {};
   state.requeued ||= {};
+  /* Alert keys a mute is holding back: recorded already, still to be sent once the mute ends. */
+  state.held ||= {};
 
   const http = createHttpClient({
     allowedHosts: [...BASE_HOSTS, ...(config.extraAllowedHosts || [])],
@@ -426,12 +428,14 @@ export async function run(options = {}) {
   const dedupeMs = (config.notify?.dedupeDays ?? 3) * DAY_MS;
   /* An alert that is still active keeps its key alive, so it is sent once per episode rather
      than again every few days; the window only starts counting once it stops being active. */
-  for (const seen of [state.notified, state.undelivered]) {
+  for (const seen of [state.notified, state.undelivered, state.held]) {
     for (const c of candidates) if (Object.hasOwn(seen, c.key)) seen[c.key] = now;
     for (const [k, ts] of Object.entries(seen)) if (now - ts > dedupeMs) delete seen[k];
   }
   const queued = new Set(state.outbox.flatMap((e) => e.keys));
-  const fresh = candidates.filter((c) => !Object.hasOwn(state.notified, c.key) && !Object.hasOwn(state.undelivered, c.key) && !queued.has(c.key));
+  const unsent = candidates.filter((c) => !Object.hasOwn(state.notified, c.key) && !Object.hasOwn(state.undelivered, c.key) && !queued.has(c.key));
+  /* Held alerts go through the filter again every run, but have their event and forecast record already. */
+  const fresh = unsent.filter((c) => !Object.hasOwn(state.held, c.key));
   const firstRun = !state.initialized;
 
   const detectedAt = new Date(now).toISOString();
@@ -460,6 +464,7 @@ export async function run(options = {}) {
   const notifier = createNotifier({ token: options.telegramToken, chatId: options.telegramChatId, dryRun: options.dryRun, log, fetchImpl: options.telegramFetch });
   pruneFeedback(state, now);
   const messages = [];
+  const muted = new Set();
   if (firstRun) {
     const top = [...candidates].sort((a, b) => SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity]).slice(0, 10);
     messages.push([
@@ -469,7 +474,8 @@ export async function run(options = {}) {
     ].join('\n'));
     state.initialized = true;
   } else {
-    const { notify, held } = filterForNotify(fresh, { overrides: config.ruleOverrides || {}, mutes: state.mutes || {}, now });
+    const { notify, held } = filterForNotify(unsent, { overrides: config.ruleOverrides || {}, mutes: state.mutes || {}, now });
+    for (const h of held) if (h.muted) muted.add(h.key);
     if (held.length) log(`held back ${held.length} alert(s): ${[...new Set(held.map((h) => h.heldBy))].join('; ')}`);
     if (llm.enabled && notify.length) {
       agentReport.verified = await verifyAlerts({
@@ -516,9 +522,13 @@ export async function run(options = {}) {
   const lost = data.sachet?.gaveUp.length;
   if (lost) messages.push(`SACHET: gave up on ${lost} alert document(s) that could not be read for 24 hours. Those warnings were never processed; check the SACHET app.`);
 
-  /* Fresh alerts that no message carries (baseline, held back, below the floor) are settled now. */
+  /* Alerts that no message carries (baseline, held by config, below the floor) are settled now; muted ones wait. */
   const carried = new Set(messages.flatMap((m) => m.keys || []));
-  for (const c of fresh) if (!carried.has(c.key)) state.notified[c.key] = now;
+  for (const c of unsent) {
+    delete state.held[c.key];
+    if (muted.has(c.key)) state.held[c.key] = now;
+    else if (!carried.has(c.key)) state.notified[c.key] = now;
+  }
   for (const m of messages) {
     const entry = typeof m === 'string' ? { text: m, keys: [], rank: SEVERITY_RANK.medium } : m;
     state.outbox.push({ ...entry, queuedAt: now, attempts: 0 });
