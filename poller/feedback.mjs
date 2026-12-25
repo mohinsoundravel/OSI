@@ -45,7 +45,7 @@ export function filterForNotify(alerts, { overrides = {}, mutes = {}, now }) {
     const mutedUntil = group ? Date.parse(mutes[group] || '') : NaN;
     if (o.enabled === false) held.push({ ...a, heldBy: 'disabled in config' });
     else if (o.minSeverity && SEVERITY_RANK[a.severity] < (SEVERITY_RANK[o.minSeverity] ?? 0)) held.push({ ...a, heldBy: `below ${o.minSeverity}` });
-    else if (a.severity !== 'critical' && Number.isFinite(mutedUntil) && mutedUntil > now) held.push({ ...a, heldBy: `muted until ${new Date(mutedUntil).toISOString().slice(0, 10)}` });
+    else if (a.severity !== 'critical' && Number.isFinite(mutedUntil) && mutedUntil > now) held.push({ ...a, muted: true, heldBy: `muted until ${new Date(mutedUntil).toISOString().slice(0, 10)}` });
     else notify.push(a);
   }
   return { notify, held };
