@@ -37,13 +37,16 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fetchDistrictRain, fetchRiverDischarge, IMD_RAIN } from '../poller/sources/openmeteo.mjs';
+import { fetchDistrictRain, fetchRiverDischarge } from '../poller/sources/openmeteo.mjs';
 import { fetchCyclones } from '../poller/sources/cyclones.mjs';
 import { evaluate, SEVERITY_RANK } from '../poller/rules.mjs';
 import { filterForNotify, RULE_GROUPS } from '../poller/feedback.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BASELINE = path.join(HERE, 'scorecard.json');
+/* The yardstick for observed rain: IMD's 24-hour categories (mm). Deliberately not the rule's
+   IMD_RAIN, so that moving a rule threshold cannot also move what it is measured against. */
+const OBSERVED = { heavy: 64.5, veryHeavy: 115.6, extremelyHeavy: 204.5 };
 /* GDACS is replayed for cyclones only. */
 const REPLAYED = ['rain_imd_category', 'river_discharge', 'cyclone_track', 'gdacs_level'];
 
@@ -157,7 +160,7 @@ export async function scoreEvent(ev, fx, context) {
       if (!Number.isFinite(seen)) continue;
       districtDays++;
       if (rec.fc[dates.indexOf(day)]?.slice(0, 3).every(Number.isFinite)) covered++;
-      if (seen < IMD_RAIN.veryHeavy) continue;
+      if (seen < OBSERVED.veryHeavy) continue;
       /* One day of slack: the alert names only the wettest of the three days it looked at. */
       const sent = mine.filter((a) => Math.abs(dayGap(a.date, day)) <= 1 && a.issued <= day);
       /* A run of the day itself arrives after the rain began, so it warns nobody in time. */
@@ -170,7 +173,7 @@ export async function scoreEvent(ev, fx, context) {
       const near = [-1, 0, 1].map((k) => obs(d.name, addDays(a.date, k))).filter(Number.isFinite);
       if (!near.length) continue;
       alertKeys.add(`${a.id}:${a.date}`);
-      if (near.every((v) => v < IMD_RAIN.heavy)) falseKeys.add(`${a.id}:${a.date}`);
+      if (near.every((v) => v < OBSERVED.heavy)) falseKeys.add(`${a.id}:${a.date}`);
     }
   }
 

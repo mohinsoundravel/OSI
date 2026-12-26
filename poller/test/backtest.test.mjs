@@ -202,3 +202,30 @@ test('backtest publish: refuses too many files or too many bytes', async (t) => 
   assert.match(run(Array.from({ length: 30 }, (_, i) => [`fixtures/e${i}.json`, 1])).stderr, /refused: .*files/);
   assert.match(run(Array.from({ length: 4 }, (_, i) => [`fixtures/e${i}.json`, 1.5 * 1024 * 1024])).stderr, /refused: .*bytes in all/);
 });
+
+test('scorer: raising the rule threshold does not move the observed yardstick', (t) => {
+  const tmp = mkdtempSync(path.join(tmpdir(), 'osi-bt-'));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+  for (const dir of ['backtest', 'poller', 'config']) cpSync(new URL(dir, root).pathname, path.join(tmp, dir), { recursive: true });
+  /* 130 mm forecast two days ahead and observed: very heavy by IMD, under a threshold raised to 150. */
+  const fx = stormFixture(130);
+  fx.rain.dates = daysBetween('2024-11-26', '2024-12-05');
+  const wet = fx.rain.dates.indexOf('2024-11-30');
+  fx.rain.districts.Cuddalore = {
+    fc: fx.rain.dates.map((_, i) => (i === wet ? [130, 130, 130] : [2, 2, 2])),
+    obs: fx.rain.dates.map((_, i) => (i === wet ? 130 : 3))
+  };
+  writeFileSync(path.join(tmp, 'backtest/fixtures/fengal.json'), JSON.stringify(fx));
+  const run = (...args) => spawnSync(process.execPath, [path.join(tmp, 'backtest/score.mjs'), ...args], { encoding: 'utf8' });
+  assert.equal(run('--write').status, 0);
+
+  const rules = path.join(tmp, 'poller/sources/openmeteo.mjs');
+  const source = readFileSync(rules, 'utf8');
+  assert.match(source, /veryHeavy: 115\.6/);
+  writeFileSync(rules, source.replace('veryHeavy: 115.6', 'veryHeavy: 150'));
+  const r = run('--out', path.join(tmp, 'card.json'));
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /fengal: no longer caught/);
+  const { veryHeavy } = JSON.parse(readFileSync(path.join(tmp, 'card.json'), 'utf8')).events.fengal;
+  assert.deepEqual([veryHeavy.observed, veryHeavy.missed], [1, 1], 'the day is still very heavy, and missed');
+});
