@@ -9,7 +9,7 @@
  * Exit 2 means the run cannot be trusted: tests fail unmutated, or a mutation no
  * longer matches the source exactly once and must be updated here.
  */
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { availableParallelism, tmpdir } from 'node:os';
 import path from 'node:path';
@@ -159,6 +159,9 @@ async function main() {
     for (let i = 0; i < Math.min(jobs, selected.length); i++) {
       dirs.push(path.join(base, String(i)));
       await cp(ROOT, dirs[i], { recursive: true, filter: (src) => !(path.dirname(src) === ROOT && SKIP.has(path.basename(src))) });
+      /* The team pipeline and its tests read the git HEAD; a one-commit repo is enough. */
+      const g = (...args) => execFileSync('git', ['-c', 'user.name=mutate', '-c', 'user.email=mutate@localhost', '-c', 'commit.gpgsign=false', ...args], { cwd: dirs[i], stdio: 'ignore' });
+      g('init', '-q'); g('add', '-A'); g('commit', '-qm', 'base');
     }
     if (await npmTest(dirs[0]) !== 'pass') { console.error('npm test fails without any mutation; fix that first'); return 2; }
     const queue = [...selected];
