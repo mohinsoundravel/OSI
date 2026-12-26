@@ -66,7 +66,22 @@ jobs:
           google-chrome --version
           CHROME_PATH="$(command -v google-chrome)" node scripts/browser-test.mjs
 
-      # The live-site check must report both a working site and a broken one.
+  # Tests the live-site checker, not the site, so publish-site does not wait for it.
+  site-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git init -q .
+          git -c http.extraheader="AUTHORIZATION: basic $auth" \
+            fetch -q --depth 1 --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
+
+      # The checker must report both a working site and a broken one.
       - name: Site check in headless Chrome
         run: SITE_CHECK_BROWSER=1 CHROME_PATH="$(command -v google-chrome)" node --test poller/test/site-check.test.mjs
 

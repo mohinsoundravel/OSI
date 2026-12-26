@@ -88,3 +88,55 @@ test('monitor: publish refuses anything but expected, valid, bounded files', (t)
   assert.ok(existsSync(path.join(diag.out, 'diagnostics.txt')));
   assert.ok(!run('diagnostics', { 'diagnostics.txt': text('x'), 'data/latest.json': text('{}') }).ok, 'data in a diagnostics run');
 });
+
+test('monitor: publishing keeps the sitecheck.json that is on data now, also when it lands mid-push', (t) => {
+  const script = stepScript(monitor, 'Push the branch');
+  const tmp = mkdtempSync(path.join(tmpdir(), 'osi-wf-'));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+  const git = (cwd, ...args) => {
+    const r = spawnSync('git', ['-C', cwd, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim();
+  };
+  const [remote, seed] = ['remote.git', 'seed'].map((n) => path.join(tmp, n));
+  for (const d of [remote, seed]) mkdirSync(d);
+  git(remote, 'init', '-q', '--bare');
+  git(seed, 'init', '-q', '-b', 'data');
+  const commit = (name, text) => {
+    writeFileSync(path.join(seed, name), text);
+    git(seed, 'add', '-A');
+    git(seed, 'commit', '-q', '-m', 'data');
+    return git(seed, 'rev-parse', 'HEAD');
+  };
+  const publish = (poll, stale) => {
+    const out = path.join(tmp, 'out');
+    rmSync(out, { recursive: true, force: true });
+    mkdirSync(out);
+    writeFileSync(path.join(out, 'latest.json'), poll);
+    if (stale) writeFileSync(path.join(out, 'sitecheck.json'), stale);
+    const r = spawnSync('bash', ['--noprofile', '--norc', '-euo', 'pipefail', '-c', script], {
+      encoding: 'utf8', env: {
+        PATH: process.env.PATH, HOME: tmp, RUNNER_TEMP: tmp, BRANCH: 'data', TASK: '', TOKEN: 'x', GITHUB_RUN_ID: '1', GITHUB_REPOSITORY: 'o/r',
+        GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.${remote}.insteadOf`, GIT_CONFIG_VALUE_0: 'https://github.com/o/r.git'
+      }
+    });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(git(remote, 'show', 'data:latest.json'), poll);
+    assert.equal(git(remote, 'rev-list', '--count', 'data'), '1', 'the data branch stays a single commit');
+    return git(remote, 'show', 'data:sitecheck.json');
+  };
+
+  commit('sitecheck.json', 'check 1');
+  git(seed, 'push', '-q', remote, 'data');
+  assert.equal(publish('poll 1', null), 'check 1', 'a file the poll never saw stays');
+  git(seed, 'push', '-q', '-f', remote, `${commit('sitecheck.json', 'check 2')}:refs/heads/data`);
+  assert.equal(publish('poll 2', 'check 1'), 'check 2', 'the newer check wins over the copy the poll started with');
+
+  const later = commit('sitecheck.json', 'check 3');
+  git(seed, 'push', '-q', remote, `${later}:refs/heads/other`);
+  const flag = path.join(tmp, 'raced');
+  writeFileSync(path.join(remote, 'hooks/pre-receive'),
+    `#!/bin/sh\n[ -e ${flag} ] && exit 0\ntouch ${flag}\nunset GIT_QUARANTINE_PATH\ngit update-ref refs/heads/data ${later}\n`, { mode: 0o755 });
+  assert.equal(publish('poll 3', 'check 2'), 'check 3');
+  assert.ok(existsSync(flag), 'the race happened');
+});
