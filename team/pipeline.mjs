@@ -57,9 +57,10 @@ const runDir = (run) => {
   if (!/^[\w.-]+$/.test(run || '')) throw new Error('run id: letters, digits, dot, dash or underscore');
   return path.join(SWARM, 'runs', run);
 };
-/* Stored compactly: { head, trend, issues: [{ id, t, s, f, l, sev, fx, d, q, tm, p, why }] }.
-   d: date the age counts from. q: cited text. tm: filing team. p: proposed status awaiting Rolex. */
-const KEYS = { id: 'id', t: 'title', s: 'status', f: 'file', l: 'line', sev: 'severity', fx: 'fixedIn', d: 'since', q: 'quote', tm: 'team', p: 'proposed', why: 'why' };
+/* Stored compactly: { head, trend, issues: [{ id, t, s, f, l, sev, fx, d, q, tm, p, why, nd }] }.
+   d: date the age counts from. q: cited text. tm: filing team. p: proposed status awaiting Rolex.
+   nd: proposals Rolex overturned, not to be made again. */
+const KEYS = { id: 'id', t: 'title', s: 'status', f: 'file', l: 'line', sev: 'severity', fx: 'fixedIn', d: 'since', q: 'quote', tm: 'team', p: 'proposed', why: 'why', nd: 'kept' };
 const loadLedger = () => {
   const raw = readJson(LEDGER, { head: null, issues: [] });
   return {
@@ -106,7 +107,7 @@ export function route({ since, head = git('rev-parse', 'HEAD') }) {
 
 /* Pure, so the choice can be tested and explained: facts in, mode and reasons out.
    Anything unknown wakes someone rather than skipping, since a missed warning costs more than a run. */
-export function decidePlan({ since, changed, urgent = [], scorecardDrop = false, ciFailed = false, failingSources = [], proposals = 0, weekday, force }) {
+export function decidePlan({ since, changed, urgent = [], regressed = [], scorecardDrop = false, ciFailed = false, failingSources = [], undelivered = false, site = [], proposals = 0, weekday, force }) {
   const names = Object.keys(CONFIG.teams).filter((t) => !CONFIG.teams[t].wakeWhenTeams);
   const leads = Object.keys(CONFIG.teams).filter((t) => CONFIG.teams[t].wakeWhenTeams);
   const cleanup = weekday === 'Sun' && proposals > 0;
@@ -121,10 +122,7 @@ export function decidePlan({ since, changed, urgent = [], scorecardDrop = false,
     const wake = new Set();
     const touched = names.filter((t) => !CONFIG.teams[t].always && changed.some((f) => matches(f, CONFIG.teams[t].paths)));
     touched.forEach((t) => wake.add(t));
-    if (changed.length) {
-      names.filter((t) => CONFIG.teams[t].always).forEach((t) => wake.add(t));
-      reasons.push(`${changed.length} files changed`);
-    }
+    if (changed.length) reasons.push(`${changed.length} files changed`);
     for (const issue of urgent) wake.add(teamOf(issue));
     if (urgent.length) reasons.push(`${urgent.length} open high or critical`);
     if (scorecardDrop) {
@@ -139,12 +137,23 @@ export function decidePlan({ since, changed, urgent = [], scorecardDrop = false,
       wake.add('alerts');
       reasons.push(failingSources ? `sources failing: ${failingSources.join(', ')}` : 'source health unreadable or old');
     }
+    /* A revert leaves no diff behind, so the ledger is what remembers it. */
+    for (const issue of regressed) wake.add(teamOf(issue));
+    if (regressed.length) reasons.push(`${regressed.length} regressed`);
+    if (undelivered) {
+      wake.add('alerts');
+      reasons.push('Telegram messages undelivered or not set up');
+    }
+    for (const team of site) wake.add(team);
+    if (site.length) reasons.push('live site check failing');
     if (cleanup) reasons.push(`cleanup night, ${proposals} proposals`);
     if (!wake.size && !cleanup) {
       mode = 'skip';
-      reasons.push('no commits, no open high or critical, no scorecard drop, sources and CI fine');
-    } else if (changed.length > LIGHT_FILES || touched.length >= 3) {
-      mode = 'full';
+      reasons.push('no commits, nothing urgent or regressed, no scorecard drop, delivery, sources, site and CI fine');
+    } else {
+      /* Keys, hooks and collaborators change without a commit, so no night that runs leaves Security out. */
+      names.filter((t) => CONFIG.teams[t].always).forEach((t) => wake.add(t));
+      if (changed.length > LIGHT_FILES || touched.length >= 3) mode = 'full';
     }
     teams = names.filter((t) => wake.has(t));
     if (mode === 'full' || urgent.length) teams.push(...leads);
@@ -172,17 +181,35 @@ export function failing(latest, now = Date.now()) {
   return Object.entries(latest.health).filter(([, h]) => !h.ok && h.failures >= 3).map(([k]) => k);
 }
 
+/* Which teams the live-site check (data branch sitecheck.json) calls for. One bad check can be a
+   blip, so it takes two; no file means the check does not exist yet. */
+export function siteTeams(check, now = Date.now()) {
+  if (!check?.history) return [];
+  const last = check.history.slice(-2);
+  const twice = (bad) => last.length === 2 && last.every(bad);
+  const notOk = twice((h) => !h.ok);
+  return [
+    (notOk || twice((h) => !h.imageryOk)) && 'dashboard',
+    (notOk || twice((h) => h.live === null || h.live < h.configured) || !(now - Date.parse(check.checkedAt) <= 13 * 3600_000)) && 'platform'
+  ].filter(Boolean);
+}
+
 function plan(run, { force, scorecardDrop }) {
   const ledger = loadLedger();
   const head = git('rev-parse', 'HEAD');
   const since = ledger.lastReviewedHead;
   const diff = since ? git('diff', '--name-only', `${since}..${head}`) : '';
   const changed = diff.startsWith('(failed') ? null : diff.split('\n').filter(Boolean);
+  const latest = dataBranch('latest.json');
+  const sent = latest?.notifications;
   const decided = decidePlan({
     since, changed, force, scorecardDrop,
     urgent: ledger.issues.filter((i) => LIVE.includes(i.status) && URGENT.includes(i.severity)),
     ciFailed: runsFailed(['-w', 'ci.yml', '-b', 'main', '-L', '1'], ['-w', 'monitor.yml', '-L', '8']),
-    failingSources: failing(dataBranch('latest.json')),
+    failingSources: failing(latest),
+    undelivered: Boolean(sent && (sent.telegramConfigured === false || sent.undelivered?.waiting || sent.undelivered?.gaveUp)),
+    regressed: ledger.issues.filter((i) => i.status === 'regressed'),
+    site: siteTeams(dataBranch('sitecheck.json')),
     proposals: ledger.issues.filter((i) => i.proposed).length,
     weekday: new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(new Date())
   });
@@ -313,13 +340,27 @@ function citation(head, f) {
   return window.includes(f.quote) ? null : `quote not found near ${f.file}:${f.line}`;
 }
 
-/* An item already on the ledger. A fixed one does not count: the same finding again may be a regression.
-   Nor does a worse severity than recorded, which the team has to see. */
+const titleMatch = (a, b) => {
+  const x = words(a);
+  const y = words(b);
+  return [...x].filter((w) => y.has(w)).length / Math.max(1, new Set([...x, ...y]).size);
+};
+
+/* Whether a finding is already on the ledger. Only the same file and quoted code, or the same line
+   under nearly the same title, sets it aside; anything looser is kept and linked, because a different
+   bug next door would otherwise never be seen. A fixed item does not count (it may be a regression),
+   nor does a worse severity than recorded. */
 function onLedger(issues, f) {
-  const same = issues.find((i) => [...LIVE, 'wontfix'].includes(i.status) && (i.id === f.ledger ||
-    (i.file && i.file === f.file && Math.abs((i.line || 0) - f.line) <= 10 && similar(i.title, f.title) >= 0.5)));
-  const worse = same?.severity && SEVERITY.indexOf(f.severity) < SEVERITY.indexOf(same.severity);
-  return worse ? null : same;
+  const file = f.file || null;
+  const quote = f.quote ? String(f.quote).slice(0, 120).trim() : null;
+  const near = (i, lines) => Boolean(file && i.line && Math.abs(i.line - f.line) <= lines);
+  const here = issues.filter((i) => i.status !== 'duplicate' && (i.file || null) === file);
+  const known = here.find((i) => [...LIVE, 'wontfix'].includes(i.status) &&
+    !(i.severity && SEVERITY.indexOf(f.severity) < SEVERITY.indexOf(i.severity)) &&
+    ((file && quote && i.quote?.trim() === quote) || ((!file || near(i, 2)) && titleMatch(i.title, f.title) >= 0.8)));
+  if (known) return { known };
+  const similarTo = here.find((i) => i.id === f.ledger) || here.find((i) => near(i, 10) && similar(i.title, f.title) >= 0.5);
+  return { similarTo: similarTo?.id };
 }
 
 export function check(run) {
@@ -333,7 +374,9 @@ export function check(run) {
   const lows = {};
   const top3 = {};
   let reporters = 0;
-  for (const name of readdirSync(path.join(dir, 'findings')).filter((n) => n.endsWith('.json')).sort()) {
+  /* A cleanup night can end with nobody filing anything. */
+  const findingsDir = path.join(dir, 'findings');
+  for (const name of existsSync(findingsDir) ? readdirSync(findingsDir).filter((n) => n.endsWith('.json')).sort() : []) {
     const doc = readJson(path.join(dir, 'findings', name));
     const agent = doc.agent || name.replace(/\.json$/, '');
     const team = CONFIG.agents[agent]?.team || 'security';
@@ -346,7 +389,7 @@ export function check(run) {
         continue;
       }
       /* Duplicates first: a finding already on the ledger needs no citation work and no second entry. */
-      const old = onLedger(ledger.issues, f);
+      const { known: old, similarTo } = onLedger(ledger.issues, f);
       if (old) {
         known.push({ agent, id: f.id, ledger: old.id, title: f.title });
         continue;
@@ -371,7 +414,7 @@ export function check(run) {
         }
         lows[team]++;
       }
-      accepted.push({ ...f, key: `${agent}/${f.id}`, team, agents: [agent], aliases: [`${agent}/${f.id}`] });
+      accepted.push({ ...f, ...(similarTo && { similarTo }), key: `${agent}/${f.id}`, team, agents: [agent], aliases: [`${agent}/${f.id}`] });
     }
   }
   /* Early stop: one finding in the top 3 of most reporters means the debate round adds little. */
@@ -379,7 +422,9 @@ export function check(run) {
   const lead = votes.sort((a, b) => b.n - a.n)[0];
   const earlyStop = Boolean(lead && reporters > 1 && lead.n / reporters >= CONFIG.earlyStopShare);
   accepted.sort((a, b) => SEVERITY.indexOf(a.severity) - SEVERITY.indexOf(b.severity) || b.agents.length - a.agents.length);
-  const result = { run, head: plan.head, reporters, earlyStop, leader: lead || null, accepted, known, claims, dropped };
+  /* A new urgent finding brings in the lead even on a night the plan left them asleep. */
+  const wakeLead = accepted.some((a) => URGENT.includes(a.severity));
+  const result = { run, head: plan.head, reporters, wakeLead, earlyStop, leader: lead || null, accepted, known, claims, dropped };
   writeJson(path.join(dir, 'merged.json'), result);
   return result;
 }
@@ -415,15 +460,14 @@ export function tally(run) {
 
 /* ---------- ledger ---------- */
 
+/* How two items look like one problem. Only the same quoted code in the same file is certain;
+   titles and nearby lines also match look-alike bugs, so those go to Rolex. */
 function sameProblem(a, b) {
-  const x = words(a.title);
-  const y = words(b.title);
-  const overlap = [...x].filter((w) => y.has(w)).length / Math.max(1, new Set([...x, ...y]).size);
-  if (Math.min(x.size, y.size) >= 4 && overlap >= 0.7) return 'near-identical titles';
-  /* Cited lines within the citation window. Two different bugs can sit that close, so the titles
-     must share something too. */
+  if (a.file && a.file === b.file && a.quote && a.quote === b.quote) return { how: `same quote in ${a.file}`, certain: true };
+  const overlap = titleMatch(a.title, b.title);
+  if (Math.min(words(a.title).size, words(b.title).size) >= 4 && overlap >= 0.7) return { how: 'near-identical titles' };
   if (a.file && a.file === b.file && a.line && b.line && Math.abs(a.line - b.line) <= 3 && overlap >= 0.25) {
-    return `same file, lines ${a.line} and ${b.line}`;
+    return { how: `same file, lines ${a.line} and ${b.line}` };
   }
   return null;
 }
@@ -434,8 +478,9 @@ export function triage(ledger, { today, read }) {
   const open = () => ledger.issues.filter((i) => i.status === 'open');
   for (const i of open()) i.since ||= /\d{4}-\d{2}-\d{2}/.exec(i.id)?.[0] || today;
 
+  const overturned = (i, proposal) => String(i.kept || '').split(',').includes(proposal);
   for (const i of open()) {
-    if (!i.file) continue;
+    if (!i.file || overturned(i, 'stale')) continue;
     const text = read(i.file);
     const why = text === null ? `${i.file} no longer exists` : i.quote && !text.includes(i.quote) ? `quoted code is no longer in ${i.file}` : null;
     if (!why) continue;
@@ -452,14 +497,21 @@ export function triage(ledger, { today, read }) {
   const rank = (i) => (i.severity ? SEVERITY.indexOf(i.severity) : SEVERITY.length);
   const kept = [];
   for (const i of open().sort((a, b) => rank(a) - rank(b) || a.since.localeCompare(b.since))) {
-    const match = kept.map((k) => [k, sameProblem(k, i)]).find(([, how]) => how);
+    const matches = overturned(i, 'duplicate') ? [] : kept.map((k) => [k, sameProblem(k, i)]).filter(([, m]) => m);
+    const match = matches.find(([, m]) => m.certain) || matches[0];
     if (!match) {
       kept.push(i);
       continue;
     }
-    const why = `duplicate of ${match[0].id}: ${match[1]}`;
-    Object.assign(i, { status: 'duplicate', proposed: null, why });
-    report.duplicate.push({ id: i.id, why });
+    const [keeper, { how, certain }] = match;
+    const why = `duplicate of ${keeper.id}: ${how}`;
+    /* Closing an item drops it from briefs and counts, so nothing urgent goes unasked. */
+    if (certain && !URGENT.includes(i.severity) && !URGENT.includes(keeper.severity)) {
+      Object.assign(i, { status: 'duplicate', proposed: null, why });
+      report.duplicate.push({ id: i.id, why });
+    } else {
+      Object.assign(i, { proposed: 'duplicate', why });
+    }
   }
 
   for (const i of open()) {
@@ -506,7 +558,10 @@ export function ledgerCommand([action, ...args]) {
     if (!reason) throw new Error('a reason is required');
     const status = action === 'confirm' ? issue.proposed : issue.status;
     /* Keeping one restarts its age, so it is not proposed again next week. */
-    Object.assign(issue, { status, proposed: null, why: reason, since: action === 'keep' ? today : issue.since });
+    const overturned = action === 'keep' ? [...new Set([...String(issue.kept || '').split(',').filter(Boolean), issue.proposed])] : [];
+    /* wontfix may be proposed again after another fortnight; the other two would return tonight. */
+    const kept = overturned.filter((p) => p !== 'wontfix').join(',') || issue.kept;
+    Object.assign(issue, { status, proposed: null, why: reason, since: action === 'keep' ? today : issue.since, kept });
     saveLedger(ledger);
     return `${id} → ${status}`;
   }
@@ -596,7 +651,7 @@ function main(argv) {
     case 'evidence': return evidence(rest[0]);
     case 'check': {
       const r = check(rest[0]);
-      return { accepted: r.accepted.length, known: r.known.length, claims: r.claims, dropped: r.dropped, earlyStop: r.earlyStop, leader: r.leader };
+      return { accepted: r.accepted.length, known: r.known.length, claims: r.claims, wakeLead: r.wakeLead, dropped: r.dropped, earlyStop: r.earlyStop, leader: r.leader };
     }
     case 'tally': return tally(rest[0]);
     case 'ledger': return ledgerCommand(rest);
