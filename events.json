@@ -1,0 +1,58 @@
+[
+ {
+  "id": "fire:nilgiris:medium:2026-12-24",
+  "detectedAt": "2026-12-24T23:52:50.091Z",
+  "baseline": false,
+  "rule": "forest_fire",
+  "origin": "derived",
+  "kind": "fire",
+  "severity": "medium",
+  "title": "Fire hotspots: Nilgiris and Mudumalai (3 in 24 h)",
+  "summary": "3 VIIRS detections within 30 km, total radiative power 4 MW, latest 2026-12-24 20:08 UTC. Hotspots can also be crop burning or other heat sources.",
+  "source": "NASA FIRMS (VIIRS)",
+  "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+  "lat": 11.499266666666665,
+  "lng": 76.6829,
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "fire:megamalai:medium:2026-12-24",
+  "detectedAt": "2026-12-24T10:52:30.638Z",
+  "baseline": false,
+  "rule": "forest_fire",
+  "origin": "derived",
+  "kind": "fire",
+  "severity": "medium",
+  "title": "Fire hotspots: Megamalai and Theni hills (3 in 24 h)",
+  "summary": "3 VIIRS detections within 30 km, total radiative power 85 MW, latest 2026-12-24 08:15 UTC. Hotspots can also be crop burning or other heat sources.",
+  "source": "NASA FIRMS (VIIRS)",
+  "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+  "lat": 9.604066666666666,
+  "lng": 77.2655,
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "squawk:a7d2b2:7600",
+  "detectedAt": "2026-12-21T14:37:29.684Z",
+  "baseline": false,
+  "rule": "flight_squawk",
+  "origin": "official",
+  "kind": "aviation",
+  "severity": "medium",
+  "title": "Squawk 7600 (radio failure): VAAS",
+  "summary": "Aircraft from United States. Transponder data via OpenSky; position may be up to 30 minutes old.",
+  "source": "OpenSky Network",
+  "sourceUrl": "https://globe.adsbexchange.com/?icao=a7d2b2",
+  "lat": 23.773,
+  "lng": 90.388,
+  "zones": [
+   "Indian subcontinent"
+  ]
+ }
+]

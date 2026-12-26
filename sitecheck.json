@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "checkedAt": "2026-12-26T22:47:39.992Z",
+  "url": "https://mohinsoundravel.github.io/OSI/",
+  "ok": false,
+  "reasons": [
+    "3 errors on the dashboard"
+  ],
+  "boot": {
+    "bootedMs": 2390,
+    "firstFrameMs": 2294
+  },
+  "imagery": {
+    "requested": 109,
+    "loaded": 109,
+    "failed": 0,
+    "pending": 0,
+    "baseRequested": 61,
+    "baseLoaded": 61,
+    "errors": {},
+    "offlineFallback": false,
+    "ok": true
+  },
+  "header": {
+    "text": "No new alerts · 12/12 live",
+    "live": 12,
+    "configured": 12
+  },
+  "notLive": [],
+  "poller": {
+    "generatedAt": "2026-12-26T22:43:30.652Z",
+    "ageMinutes": 4,
+    "failing": []
+  },
+  "pageErrors": [],
+  "consoleErrors": [
+    "javascript: Access to fetch at 'https://api.gdeltproject.org/api/v2/doc/doc' from origin 'https://mohinsoundravel.github.io' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is"
+  ],
+  "officeErrors": [],
+  "history": [
+    {
+      "checkedAt": "2026-12-26T09:21:34.441Z",
+      "ok": true,
+      "imageryOk": true,
+      "live": 12,
+      "configured": 12,
+      "reasons": []
+    },
+    {
+      "checkedAt": "2026-12-26T09:43:25.106Z",
+      "ok": false,
+      "imageryOk": true,
+      "live": 7,
+      "configured": 12,
+      "reasons": [
+        "7/12 sources live, not live: flights, alerts, cyclones, sea, fires",
+        "the page got no readable latest.json",
+        "1 errors on the dashboard"
+      ]
+    },
+    {
+      "checkedAt": "2026-12-26T11:49:19.264Z",
+      "ok": false,
+      "imageryOk": true,
+      "live": 12,
+      "configured": 12,
+      "reasons": [
+        "2 errors on the dashboard"
+      ]
+    },
+    {
+      "checkedAt": "2026-12-26T18:04:58.264Z",
+      "ok": false,
+      "imageryOk": true,
+      "live": 12,
+      "configured": 12,
+      "reasons": [
+        "2 errors on the dashboard"
+      ]
+    },
+    {
+      "checkedAt": "2026-12-26T22:09:51.565Z",
+      "ok": false,
+      "imageryOk": true,
+      "live": 12,
+      "configured": 12,
+      "reasons": [
+        "3 errors on the dashboard"
+      ]
+    },
+    {
+      "checkedAt": "2026-12-26T22:47:39.992Z",
+      "ok": false,
+      "imageryOk": true,
+      "live": 12,
+      "configured": 12,
+      "reasons": [
+        "3 errors on the dashboard"
+      ]
+    }
+  ]
+}

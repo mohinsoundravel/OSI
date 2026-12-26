@@ -1,0 +1,5813 @@
+{
+ "httpCache": {
+  "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson": {
+   "lastModified": "Sat, 26 Dec 2026 22:42:38 GMT",
+   "hash": "526bc960930a1da6da086efcb4134f333b43a8c7118cc2716f611a501d23f13a"
+  },
+  "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=EQ;TC;FL;VO;DR;WF&alertlevel=Orange;Red&pageSize=100": {
+   "hash": "3d0b8b6eea93b4b327be4499c52b03196ad019e52c4222eb3e8ebee7e2de4265"
+  },
+  "https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml": {
+   "hash": "c5fb0a0e2fb824e67d756f14b62d21881d4c1eecff4e043e1659a3f2dbd45f8c"
+  }
+ },
+ "health": {
+  "sachet": {
+   "failures": 0,
+   "lastOk": "2026-12-26T22:43:30.652Z",
+   "error": null,
+   "lastError": "2026-12-24T08:07:43.244Z"
+  },
+  "rivers": {
+   "failures": 0,
+   "lastOk": "2026-12-26T22:43:30.652Z",
+   "error": null,
+   "lastError": "2026-12-25T13:22:32.582Z"
+  },
+  "heat": {
+   "failures": 0,
+   "lastOk": "2026-12-26T22:43:30.652Z",
+   "error": null,
+   "lastError": "2026-12-26T21:52:44.493Z",
+   "degradedNotified": false
+  },
+  "gdacs": {
+   "failures": 0,
+   "error": null,
+   "lastError": "2026-12-26T20:37:41.436Z",
+   "lastOk": "2026-12-26T22:43:30.652Z",
+   "degradedNotified": false
+  },
+  "quakes": {
+   "failures": 0,
+   "lastOk": "2026-12-26T22:43:30.652Z",
+   "error": null
+  },
+  "flights": {
+   "failures": 0,
+   "lastOk": "2026-12-26T22:43:30.652Z",
+   "error": null
+  },
+  "satellites": {
+   "failures": 0,
+   "error": null,
+   "lastError": "2026-10-23T16:25:28.034Z",
+   "lastOk": "2026-12-26T22:43:30.652Z"
+  },
+  "reservoirs": {
+   "failures": 0,
+   "lastOk": "2026-12-26T22:43:30.652Z",
+   "error": null,
+   "lastError": "2026-12-26T08:07:26.663Z"
+  },
+  "ships": {
+   "failures": 0,
+   "lastOk": "2026-12-26T22:43:30.652Z",
+   "error": null,
+   "lastError": "2026-12-21T15:22:27.852Z"
+  },
+  "rain": {
+   "failures": 0,
+   "lastOk": "2026-12-26T22:43:30.652Z",
+   "error": null,
+   "lastError": "2026-12-23T23:07:51.965Z",
+   "degradedNotified": false
+  },
+  "cyclones": {
+   "failures": 0,
+   "lastOk": "2026-12-26T22:43:30.652Z",
+   "error": null,
+   "lastError": "2026-12-26T20:37:41.436Z",
+   "degradedNotified": false
+  },
+  "sea": {
+   "failures": 0,
+   "lastOk": "2026-12-26T22:43:30.652Z",
+   "error": null,
+   "lastError": "2026-12-17T00:07:22.384Z"
+  },
+  "fires": {
+   "failures": 0,
+   "lastOk": "2026-12-26T22:43:30.652Z",
+   "error": null,
+   "lastError": "2026-12-25T07:22:47.516Z"
+  },
+  "news": {
+   "failures": 0,
+   "lastOk": "2026-12-26T22:43:30.652Z",
+   "error": null,
+   "lastError": "2026-12-26T16:52:32.534Z"
+  },
+  "aircraft": {
+   "failures": 0,
+   "lastOk": "2026-12-26T22:43:30.652Z",
+   "error": null,
+   "lastError": "2026-12-26T19:37:38.455Z"
+  }
+ },
+ "notified": {
+  "reservoir:krishnagiri:full:medium": 1798325010652,
+  "fire:megamalai:medium:2026-12-24": 1798267046396,
+  "fire:nilgiris:medium:2026-12-24": 1798267046396
+ },
+ "quakesSnapshot": [
+  {
+   "id": "us7000u8pv",
+   "mag": 5.3,
+   "place": "South Sandwich Islands region",
+   "time": 1798320560884,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8pv",
+   "lng": -25.5328,
+   "lat": -58.7072,
+   "depthKm": 116.606
+  },
+  {
+   "id": "us7000u8pf",
+   "mag": 5.5,
+   "place": "190 km SSE of Baubau, Indonesia",
+   "time": 1798319317510,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8pf",
+   "lng": 123.4662,
+   "lat": -6.9537,
+   "depthKm": 639.433
+  },
+  {
+   "id": "us7000u8nl",
+   "mag": 5,
+   "place": "77 km WNW of Diego de Almagro, Chile",
+   "time": 1798297052650,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8nl",
+   "lng": -70.8028,
+   "lat": -26.248,
+   "depthKm": 34.676
+  },
+  {
+   "id": "us7000u8mq",
+   "mag": 5.1,
+   "place": "0 km WNW of Yunjin, China",
+   "time": 1798275487116,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8mq",
+   "lng": 105.6369,
+   "lat": 29.0843,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u8mn",
+   "mag": 4.6,
+   "place": "49 km NNE of Chamba, India",
+   "time": 1798275365974,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8mn",
+   "lng": 76.4055,
+   "lat": 32.9365,
+   "depthKm": 21.843
+  },
+  {
+   "id": "us7000u8mi",
+   "mag": 4.9,
+   "place": "Mid-Indian Ridge",
+   "time": 1798270899381,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8mi",
+   "lng": 74.3125,
+   "lat": -28.5982,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u8mg",
+   "mag": 4.4,
+   "place": "20 km SSW of Púcuro, Panama",
+   "time": 1798269468280,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8mg",
+   "lng": -77.5747,
+   "lat": 7.8166,
+   "depthKm": 32.459
+  },
+  {
+   "id": "us7000u8ly",
+   "mag": 4.6,
+   "place": "183 km SE of Gizo, Solomon Islands",
+   "time": 1798261502791,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8ly",
+   "lng": 158.0181,
+   "lat": -9.2832,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u8le",
+   "mag": 4.2,
+   "place": "50 km NNW of Yonakuni, Japan",
+   "time": 1798256809548,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8le",
+   "lng": 122.7819,
+   "lat": 24.8803,
+   "depthKm": 136.391
+  },
+  {
+   "id": "us7000u8l8",
+   "mag": 4.1,
+   "place": "127 km NNE of Lospalos, Timor Leste",
+   "time": 1798253231850,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8l8",
+   "lng": 127.6024,
+   "lat": -7.5411,
+   "depthKm": 408.564
+  },
+  {
+   "id": "us7000u8l1",
+   "mag": 4.6,
+   "place": "23 km SE of Kushima, Japan",
+   "time": 1798250036838,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8l1",
+   "lng": 131.4107,
+   "lat": 31.3369,
+   "depthKm": 48.744
+  }
+ ],
+ "initialized": true,
+ "schema": 5,
+ "gdacsSnapshot": [
+  {
+   "id": "EQ-1584449",
+   "type": "Earthquake",
+   "name": "Earthquake in China",
+   "alertLevel": "Orange",
+   "country": "China",
+   "lng": 105.6369,
+   "lat": 29.0843,
+   "url": "https://www.gdacs.org/report.aspx?eventid=1584449&episodeid=1754545&eventtype=EQ",
+   "modifiedAt": "2026-12-26T10:02:30Z"
+  }
+ ],
+ "flightsFetchedAt": "2026-12-26T22:37:31.234Z",
+ "squawkSnapshot": [],
+ "tleFetchedAt": "2026-12-26T22:37:31.234Z",
+ "reservoirs": {
+  "current": {
+   "date": "2026-12-26",
+   "items": [
+    {
+     "id": "mettur",
+     "label": "METTUR",
+     "fullFt": 120,
+     "levelFt": 61.82,
+     "inflow": 332,
+     "outflow": 1003
+    },
+    {
+     "id": "krs",
+     "label": "Krishna Raja Sagar",
+     "fullFt": 124.8,
+     "levelFt": 88.18,
+     "inflow": 505,
+     "outflow": 690
+    },
+    {
+     "id": "kabini",
+     "label": "Kabini",
+     "fullFt": 65,
+     "levelFt": 47.56,
+     "inflow": 110,
+     "outflow": 629
+    },
+    {
+     "id": "harangi",
+     "label": "Harangi",
+     "fullFt": 129,
+     "levelFt": 102.77,
+     "inflow": 148,
+     "outflow": 100
+    },
+    {
+     "id": "hemavathy",
+     "label": "Hemavathy",
+     "fullFt": 117,
+     "levelFt": 89.94,
+     "inflow": 29,
+     "outflow": 300
+    },
+    {
+     "id": "bhavanisagar",
+     "label": "BHAVANISAGAR",
+     "fullFt": 105,
+     "levelFt": 78.83,
+     "inflow": 879,
+     "outflow": 2900
+    },
+    {
+     "id": "amaravathi",
+     "label": "AMARAVATHI*",
+     "fullFt": 90,
+     "levelFt": 63.06,
+     "inflow": 9,
+     "outflow": null
+    },
+    {
+     "id": "periyar",
+     "label": "Periyar**",
+     "fullFt": 152,
+     "levelFt": 116.5,
+     "inflow": 70,
+     "outflow": 378
+    },
+    {
+     "id": "vaigai",
+     "label": "Vaigai",
+     "fullFt": 71,
+     "levelFt": 43.21,
+     "inflow": 304,
+     "outflow": null
+    },
+    {
+     "id": "papanasam",
+     "label": "Papanasam (TN EB Dam)",
+     "fullFt": 143,
+     "levelFt": 79.35,
+     "inflow": 120,
+     "outflow": 505
+    },
+    {
+     "id": "manimuthar",
+     "label": "Manimuthar",
+     "fullFt": 118,
+     "levelFt": 84.99,
+     "inflow": 41,
+     "outflow": 40
+    },
+    {
+     "id": "pechiparai",
+     "label": "Pechiparai",
+     "fullFt": 48,
+     "levelFt": 29.28,
+     "inflow": 390,
+     "outflow": 500
+    },
+    {
+     "id": "perunchani",
+     "label": "Perunchani",
+     "fullFt": 77,
+     "levelFt": 42.59,
+     "inflow": 11,
+     "outflow": 250
+    },
+    {
+     "id": "krishnagiri",
+     "label": "Krishnagiri",
+     "fullFt": 52,
+     "levelFt": 49.75,
+     "inflow": 191,
+     "outflow": 310
+    },
+    {
+     "id": "sathanur",
+     "label": "Sathanur",
+     "fullFt": 119,
+     "levelFt": 102.7,
+     "inflow": null,
+     "outflow": null
+    },
+    {
+     "id": "sholayar",
+     "label": "Sholayar",
+     "fullFt": 160,
+     "levelFt": 57.49,
+     "inflow": 111,
+     "outflow": 20
+    },
+    {
+     "id": "parambikulam",
+     "label": "Parambikulam",
+     "fullFt": 72,
+     "levelFt": 35.96,
+     "inflow": 104,
+     "outflow": 1014
+    },
+    {
+     "id": "aliyar",
+     "label": "Aliyar",
+     "fullFt": 120,
+     "levelFt": 71.5,
+     "inflow": 1014,
+     "outflow": 300
+    },
+    {
+     "id": "thirumurthy",
+     "label": "Thirumurthy",
+     "fullFt": 60,
+     "levelFt": 33.35,
+     "inflow": 76,
+     "outflow": 45
+    }
+   ]
+  },
+  "previous": {
+   "date": "2026-12-25",
+   "items": [
+    {
+     "id": "mettur",
+     "label": "METTUR",
+     "fullFt": 120,
+     "levelFt": 61.91,
+     "inflow": 228,
+     "outflow": 1003
+    },
+    {
+     "id": "krs",
+     "label": "Krishna Raja Sagar",
+     "fullFt": 124.8,
+     "levelFt": 88.22,
+     "inflow": 506,
+     "outflow": 691
+    },
+    {
+     "id": "kabini",
+     "label": "Kabini",
+     "fullFt": 65,
+     "levelFt": 47.67,
+     "inflow": 129,
+     "outflow": 700
+    },
+    {
+     "id": "harangi",
+     "label": "Harangi",
+     "fullFt": 129,
+     "levelFt": 102.75,
+     "inflow": 148,
+     "outflow": 100
+    },
+    {
+     "id": "hemavathy",
+     "label": "Hemavathy",
+     "fullFt": 117,
+     "levelFt": 89.99,
+     "inflow": 29,
+     "outflow": 300
+    },
+    {
+     "id": "bhavanisagar",
+     "label": "BHAVANISAGAR",
+     "fullFt": 105,
+     "levelFt": 79.18,
+     "inflow": 1535,
+     "outflow": 2850
+    },
+    {
+     "id": "amaravathi",
+     "label": "AMARAVATHI*",
+     "fullFt": 90,
+     "levelFt": 63.06,
+     "inflow": 9,
+     "outflow": null
+    },
+    {
+     "id": "periyar",
+     "label": "Periyar**",
+     "fullFt": 152,
+     "levelFt": 116.65,
+     "inflow": 73,
+     "outflow": 378
+    },
+    {
+     "id": "vaigai",
+     "label": "Vaigai",
+     "fullFt": 71,
+     "levelFt": 44.09,
+     "inflow": 305,
+     "outflow": 1286
+    },
+    {
+     "id": "papanasam",
+     "label": "Papanasam (TN EB Dam)",
+     "fullFt": 143,
+     "levelFt": 79.85,
+     "inflow": 170,
+     "outflow": 505
+    },
+    {
+     "id": "manimuthar",
+     "label": "Manimuthar",
+     "fullFt": 118,
+     "levelFt": 85,
+     "inflow": 110,
+     "outflow": 40
+    },
+    {
+     "id": "pechiparai",
+     "label": "Pechiparai",
+     "fullFt": 48,
+     "levelFt": 29.43,
+     "inflow": 395,
+     "outflow": 596
+    },
+    {
+     "id": "perunchani",
+     "label": "Perunchani",
+     "fullFt": 77,
+     "levelFt": 43.08,
+     "inflow": 51,
+     "outflow": 250
+    },
+    {
+     "id": "krishnagiri",
+     "label": "Krishnagiri",
+     "fullFt": 52,
+     "levelFt": 49.85,
+     "inflow": 190,
+     "outflow": 310
+    },
+    {
+     "id": "sathanur",
+     "label": "Sathanur",
+     "fullFt": 119,
+     "levelFt": 102.7,
+     "inflow": null,
+     "outflow": null
+    },
+    {
+     "id": "sholayar",
+     "label": "Sholayar",
+     "fullFt": 160,
+     "levelFt": 57.17,
+     "inflow": 60,
+     "outflow": 20
+    },
+    {
+     "id": "parambikulam",
+     "label": "Parambikulam",
+     "fullFt": 72,
+     "levelFt": 36.38,
+     "inflow": 293,
+     "outflow": 940
+    },
+    {
+     "id": "aliyar",
+     "label": "Aliyar",
+     "fullFt": 120,
+     "levelFt": 70.1,
+     "inflow": 811,
+     "outflow": 300
+    },
+    {
+     "id": "thirumurthy",
+     "label": "Thirumurthy",
+     "fullFt": 60,
+     "levelFt": 33.29,
+     "inflow": 246,
+     "outflow": 209
+    }
+   ]
+  }
+ },
+ "reservoirsFetchedAt": "2026-12-26T22:37:31.234Z",
+ "ships": {},
+ "shipStatic": {
+  "106000059": {
+   "name": "",
+   "type": 30,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797864751076
+  },
+  "111000000": {
+   "name": "COLOMBO PORT CONTROL",
+   "type": 10,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797874654731
+  },
+  "205820830": {
+   "name": "A VIAGEM",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797821551816
+  },
+  "212602000": {
+   "name": "ARGOLIKOS",
+   "type": 74,
+   "destination": "KEMBA-LKCMB",
+   "callsign": "5BQY6",
+   "lengthM": 259,
+   "seen": 1797913419847
+  },
+  "215606000": {
+   "name": "M/Y BE MINE",
+   "type": 37,
+   "destination": "PHANGA BAY",
+   "callsign": "9HA2755",
+   "lengthM": 40,
+   "seen": 1798006953490
+  },
+  "227893350": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "FAF7885",
+   "lengthM": 13,
+   "seen": 1797963694206
+  },
+  "227901850": {
+   "name": "SPARROW",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797817059564
+  },
+  "227977210": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "FAG8244",
+   "lengthM": 10,
+   "seen": 1797913419847
+  },
+  "228207800": {
+   "name": "SUAY",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797988067946
+  },
+  "229750000": {
+   "name": "CMA CGM MOMBASA",
+   "type": 79,
+   "destination": "IN NSA>LK CMB",
+   "callsign": "9HA5588",
+   "lengthM": 212,
+   "seen": 1797783752436
+  },
+  "229764000": {
+   "name": "CAVALLO",
+   "type": 36,
+   "destination": "",
+   "callsign": "9HB3701",
+   "lengthM": 43,
+   "seen": 1797997050423
+  },
+  "232009800": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "MBLZ4",
+   "lengthM": 20,
+   "seen": 1797872916342
+  },
+  "232019560": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "MEJK7",
+   "lengthM": 14,
+   "seen": 1797837750351
+  },
+  "232027871": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "MHKI5",
+   "lengthM": 14,
+   "seen": 1797997050423
+  },
+  "232046110": {
+   "name": "KAHALA",
+   "type": 37,
+   "destination": "PHUKET YACHT HAVEN",
+   "callsign": "MNDH8",
+   "lengthM": 40,
+   "seen": 1797940274981
+  },
+  "232046830": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "MNJO3",
+   "lengthM": 20,
+   "seen": 1797897150727
+  },
+  "232050193": {
+   "name": "CARINA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797970064156
+  },
+  "232051435": {
+   "name": "BEAUTE",
+   "type": 37,
+   "destination": "PHUKET YACHT HAVEN",
+   "callsign": "MOLN8",
+   "lengthM": 36,
+   "seen": 1798002447387
+  },
+  "232131836": {
+   "name": "AKULA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1798009650055
+  },
+  "237632800": {
+   "name": "S/V SOLAR BLUE",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797872916342
+  },
+  "248974000": {
+   "name": "PLATYTERA",
+   "type": 80,
+   "destination": "LKCMB",
+   "callsign": "9HA4894",
+   "lengthM": 182,
+   "seen": 1797821551816
+  },
+  "316034431": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "",
+   "lengthM": 20,
+   "seen": 1797913419847
+  },
+  "319080700": {
+   "name": "AZAMANTA",
+   "type": 37,
+   "destination": "TH HKT",
+   "callsign": "ZGEU6",
+   "lengthM": 55,
+   "seen": 1797963694206
+  },
+  "319105400": {
+   "name": "MY SEA MYSTERY",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1798010551165
+  },
+  "319138500": {
+   "name": "GLOBAS",
+   "type": 37,
+   "destination": "PKT-TH",
+   "callsign": "ZGHN6",
+   "lengthM": 43,
+   "seen": 1797799063317
+  },
+  "319154300": {
+   "name": "SEA EAGLE",
+   "type": 36,
+   "destination": "KO HONG",
+   "callsign": "ZGIH5",
+   "lengthM": 81,
+   "seen": 1797862047069
+  },
+  "319181100": {
+   "name": "KHARITES",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797900751102
+  },
+  "319188900": {
+   "name": "CLOUD 9",
+   "type": 37,
+   "destination": "AO PO MARINA",
+   "callsign": "ZGSA8",
+   "lengthM": 44,
+   "seen": 1797996934185
+  },
+  "319333700": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "",
+   "lengthM": 21,
+   "seen": 1797913419847
+  },
+  "319518000": {
+   "name": "RASA",
+   "type": 37,
+   "destination": "PHUKET THAILAND",
+   "callsign": "ZCFO9",
+   "lengthM": 40,
+   "seen": 1797981796892
+  },
+  "319806000": {
+   "name": "DIAMOND ARE FOREVER",
+   "type": 37,
+   "destination": "PYHM TH",
+   "callsign": "ZGCE4",
+   "lengthM": 61,
+   "seen": 1798008750900
+  },
+  "339000317": {
+   "name": "KONA",
+   "type": 37,
+   "destination": "PYH-PHUKET",
+   "callsign": "6YXQ2",
+   "lengthM": 53,
+   "seen": 1797811338508
+  },
+  "352003805": {
+   "name": "SW SOUTH WIND I",
+   "type": 70,
+   "destination": "LKCMB",
+   "callsign": "3E5896",
+   "lengthM": 190,
+   "seen": 1797753150401
+  },
+  "352745000": {
+   "name": "SOL FORTUNE",
+   "type": 79,
+   "destination": "IN CCU",
+   "callsign": "3FSC6",
+   "lengthM": 150,
+   "seen": 1797753150401
+  },
+  "355289000": {
+   "name": "MSC SUEZ",
+   "type": 70,
+   "destination": "LKCMB",
+   "callsign": "HPMS",
+   "lengthM": 237,
+   "seen": 1797952048576
+  },
+  "367508530": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "WDF9757",
+   "lengthM": 15,
+   "seen": 1797940274981
+  },
+  "373068000": {
+   "name": "MSC REGULUS",
+   "type": 72,
+   "destination": "LKCMB",
+   "callsign": "3EYG3",
+   "lengthM": 366,
+   "seen": 1797949351107
+  },
+  "377467000": {
+   "name": "HANUMA",
+   "type": 52,
+   "destination": "CMB",
+   "callsign": "J8B7003",
+   "lengthM": 30,
+   "seen": 1797898046299
+  },
+  "417222380": {
+   "name": "LANKA MARINE NILWALA",
+   "type": 99,
+   "destination": "HAMBANTOTA",
+   "callsign": "4RCY",
+   "lengthM": 78,
+   "seen": 1797819751516
+  },
+  "417222424": {
+   "name": "OCEAN TRINCO",
+   "type": 7,
+   "destination": "COLOMBO",
+   "callsign": "4REP",
+   "lengthM": 88,
+   "seen": 1797948448482
+  },
+  "417222434": {
+   "name": "MAHANUWARA",
+   "type": 70,
+   "destination": "COLOMBO",
+   "callsign": "4REZ",
+   "lengthM": 157,
+   "seen": 1797819751516
+  },
+  "419739000": {
+   "name": "SCI CHENNAI",
+   "type": 71,
+   "destination": "COLOMBO,SRI LANKA",
+   "callsign": "AUTR",
+   "lengthM": 262,
+   "seen": 1797864751076
+  },
+  "503086700": {
+   "name": "WILLOW",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797816069564
+  },
+  "503147340": {
+   "name": "SV OO-WAH! _._/)_._",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797840467920
+  },
+  "503147770": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "863491",
+   "lengthM": 17,
+   "seen": 1797913302682
+  },
+  "503173170": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "WARITTA",
+   "lengthM": 12,
+   "seen": 1797997050423
+  },
+  "503186590": {
+   "name": "NFIESA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797998867899
+  },
+  "518100325": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "E5U3261",
+   "lengthM": 15,
+   "seen": 1798011446585
+  },
+  "518100511": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "E5U3425",
+   "lengthM": 22,
+   "seen": 1798008750900
+  },
+  "518100544": {
+   "name": "MAJESTY ELENOLIYA",
+   "type": 37,
+   "destination": "PHUKET THAILAND",
+   "callsign": "E5U3458",
+   "lengthM": 54,
+   "seen": 1798006050004
+  },
+  "518100604": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "E5U3518",
+   "lengthM": 32,
+   "seen": 1797792876617
+  },
+  "518100825": {
+   "name": "M150",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1798010551165
+  },
+  "518784000": {
+   "name": "M/Y HAPPY DAYS",
+   "type": 37,
+   "destination": "PHUKET",
+   "callsign": "E5U2731",
+   "lengthM": 34,
+   "seen": 1797995250477
+  },
+  "518998271": {
+   "name": "AVELINE",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797844968560
+  },
+  "518999313": {
+   "name": "ASTERIA",
+   "type": 37,
+   "destination": "MYLGK",
+   "callsign": "E5U5294",
+   "lengthM": 49,
+   "seen": 1797894447631
+  },
+  "518999687": {
+   "name": "PANAKEIA",
+   "type": 37,
+   "destination": "PSY",
+   "callsign": "E5U5667",
+   "lengthM": 45,
+   "seen": 1797872916342
+  },
+  "518999712": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "E5U5692",
+   "lengthM": 29,
+   "seen": 1797916045152
+  },
+  "525280434": {
+   "name": "",
+   "type": 60,
+   "destination": "",
+   "callsign": "HSB7815",
+   "lengthM": 12,
+   "seen": 1797902548006
+  },
+  "533004790": {
+   "name": "SANKALPA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797753150401
+  },
+  "533110036": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "9MPC9",
+   "lengthM": 25,
+   "seen": 1797985351735
+  },
+  "533130221": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "9MTJ2",
+   "lengthM": 14,
+   "seen": 1798011446585
+  },
+  "533130577": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "9MXV6",
+   "lengthM": 15,
+   "seen": 1798012351838
+  },
+  "533132153": {
+   "name": "TINGS TU SEA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1798004244281
+  },
+  "533132939": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "9M3479",
+   "lengthM": 11,
+   "seen": 1797920551252
+  },
+  "533133275": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "9M3795",
+   "lengthM": 18,
+   "seen": 1797898950303
+  },
+  "533133284": {
+   "name": "AVALON X",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797862047069
+  },
+  "533133412": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "9M3973",
+   "lengthM": 14,
+   "seen": 1797828747164
+  },
+  "533133487": {
+   "name": "DRAGONFLY 58",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1798005149997
+  },
+  "533133514": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "ZEFIR",
+   "lengthM": 14,
+   "seen": 1798007848558
+  },
+  "533133934": {
+   "name": "LABI LABI",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797934047681
+  },
+  "533133961": {
+   "name": "EXCESS 13",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797846762805
+  },
+  "535100458": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "HSB4591",
+   "lengthM": 15,
+   "seen": 1797995250477
+  },
+  "538003101": {
+   "name": "FRAIHA",
+   "type": 80,
+   "destination": "PHUKET THAILAND",
+   "callsign": "V7OJ5",
+   "lengthM": 315,
+   "seen": 1797940352414
+  },
+  "538004647": {
+   "name": "AP SLANO",
+   "type": 79,
+   "destination": "LKCMB",
+   "callsign": "V7YF3",
+   "lengthM": 184,
+   "seen": 1797900751102
+  },
+  "538005374": {
+   "name": "KOOL KELVIN",
+   "type": 84,
+   "destination": "THHKT ANCHORAGE",
+   "callsign": "V7DE2",
+   "lengthM": 289,
+   "seen": 1797990768580
+  },
+  "538071772": {
+   "name": "WINGMAN",
+   "type": 37,
+   "destination": "TH HKT",
+   "callsign": "V7A5554",
+   "lengthM": 83,
+   "seen": 1797748645619
+  },
+  "538072122": {
+   "name": "LAUNCHPAD",
+   "type": 37,
+   "destination": "XXXX",
+   "callsign": "V7A6458",
+   "lengthM": 118,
+   "seen": 1797794553382
+  },
+  "538072394": {
+   "name": "NYUTA",
+   "type": 37,
+   "destination": "PYHM PHUKET",
+   "callsign": "V7A3129",
+   "lengthM": 46,
+   "seen": 1797998867899
+  },
+  "560000221": {
+   "name": "",
+   "type": 60,
+   "destination": "",
+   "callsign": "HSB0221",
+   "lengthM": 15,
+   "seen": 1797829644823
+  },
+  "567000220": {
+   "name": "",
+   "type": 60,
+   "destination": "",
+   "callsign": "HSB0220",
+   "lengthM": 15,
+   "seen": 1797941246735
+  },
+  "567000791": {
+   "name": "JALERNPHAN",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797915148324
+  },
+  "567001279": {
+   "name": "CAVALIER",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1798012351838
+  },
+  "567001484": {
+   "name": "ANDAMAN DISCOVERY 6",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797988067946
+  },
+  "567002132": {
+   "name": "SY ISABELLA 2",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797988067946
+  },
+  "567002282": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "HSB7271",
+   "lengthM": 14,
+   "seen": 1798004244281
+  },
+  "567002386": {
+   "name": "",
+   "type": 60,
+   "destination": "",
+   "callsign": "HBS7442",
+   "lengthM": 13,
+   "seen": 1797750447102
+  },
+  "567003011": {
+   "name": "LKC 55",
+   "type": 60,
+   "destination": "",
+   "callsign": "HSB8056",
+   "lengthM": 15,
+   "seen": 1797817059564
+  },
+  "567004245": {
+   "name": "",
+   "type": 30,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797947552912
+  },
+  "567006101": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "HSB8479",
+   "lengthM": 12,
+   "seen": 1797856646337
+  },
+  "567006735": {
+   "name": "",
+   "type": 57,
+   "destination": "",
+   "callsign": "HSB9108",
+   "lengthM": null,
+   "seen": 1797851247689
+  },
+  "567007043": {
+   "name": "",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797997050423
+  },
+  "567007059": {
+   "name": "V KING",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797935850004
+  },
+  "567007068": {
+   "name": "ANASTASSIA",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797996150382
+  },
+  "567007197": {
+   "name": "",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797961048136
+  },
+  "567007223": {
+   "name": "PHILOSOPHIE",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1798006050004
+  },
+  "567007403": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "HSB9761",
+   "lengthM": 27,
+   "seen": 1797981796892
+  },
+  "567007426": {
+   "name": "THE NEPTUNE",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797989846777
+  },
+  "567007432": {
+   "name": "",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797805356948
+  },
+  "567007454": {
+   "name": "",
+   "type": 37,
+   "destination": "",
+   "callsign": "HSB9820",
+   "lengthM": 27,
+   "seen": 1798010551165
+  },
+  "567007631": {
+   "name": "",
+   "type": 36,
+   "destination": "",
+   "callsign": "HSB9977",
+   "lengthM": 13,
+   "seen": 1797838661033
+  },
+  "567090008": {
+   "name": "TUNCHAI 1",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797878247072
+  },
+  "636014788": {
+   "name": "NAVIGR8 SATURN",
+   "type": 79,
+   "destination": "LK CMB",
+   "callsign": "A8WN7",
+   "lengthM": 189,
+   "seen": 1797812566796
+  },
+  "636019337": {
+   "name": "FSL KELANG",
+   "type": 70,
+   "destination": "LKCMB",
+   "callsign": "D5UB2",
+   "lengthM": 172,
+   "seen": 1797835046297
+  },
+  "636022657": {
+   "name": "MSC DOMNA X",
+   "type": 71,
+   "destination": "USNYC",
+   "callsign": "5LJV5",
+   "lengthM": 347,
+   "seen": 1797843151714
+  },
+  "636023185": {
+   "name": "MSC PAXI II",
+   "type": 70,
+   "destination": "LKCMB",
+   "callsign": "5LML6",
+   "lengthM": 175,
+   "seen": 1797747750953
+  },
+  "685100352": {
+   "name": "LADY ANDAMAN",
+   "type": 0,
+   "destination": "",
+   "callsign": "",
+   "lengthM": null,
+   "seen": 1797837750351
+  }
+ },
+ "reservoirHistoryGaps": [
+  "2026-09-27",
+  "2026-10-04",
+  "2026-10-17",
+  "2026-10-31",
+  "2026-11-01",
+  "2026-12-20"
+ ],
+ "rainSnapshot": [
+  {
+   "id": "ariyalur",
+   "name": "Ariyalur",
+   "state": "Tamil Nadu",
+   "lat": 11.14,
+   "lng": 79.08,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 2.6
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 4.3
+    }
+   ],
+   "past24": 0.2,
+   "next72": 6.9,
+   "peakMm": 4.3,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "chengalpattu",
+   "name": "Chengalpattu",
+   "state": "Tamil Nadu",
+   "lat": 12.69,
+   "lng": 79.98,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 1.3
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 3.6
+    }
+   ],
+   "past24": 0.3,
+   "next72": 4.9,
+   "peakMm": 3.6,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "chennai",
+   "name": "Chennai",
+   "state": "Tamil Nadu",
+   "lat": 13.08,
+   "lng": 80.27,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.7
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 1.1
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 3.5
+    }
+   ],
+   "past24": 0.7,
+   "next72": 4.9,
+   "peakMm": 3.5,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "coimbatore",
+   "name": "Coimbatore",
+   "state": "Tamil Nadu",
+   "lat": 11.02,
+   "lng": 76.96,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.6
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 7.7
+    }
+   ],
+   "past24": 0.6,
+   "next72": 7.8,
+   "peakMm": 7.7,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "cuddalore",
+   "name": "Cuddalore",
+   "state": "Tamil Nadu",
+   "lat": 11.75,
+   "lng": 79.75,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.6
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 1.8
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 3.2
+    }
+   ],
+   "past24": 0.6,
+   "next72": 5,
+   "peakMm": 3.2,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "dharmapuri",
+   "name": "Dharmapuri",
+   "state": "Tamil Nadu",
+   "lat": 12.13,
+   "lng": 78.16,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 2.9
+    }
+   ],
+   "past24": 0,
+   "next72": 2.9,
+   "peakMm": 2.9,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "dindigul",
+   "name": "Dindigul",
+   "state": "Tamil Nadu",
+   "lat": 10.36,
+   "lng": 77.98,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 1.1
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 13
+    }
+   ],
+   "past24": 0.1,
+   "next72": 14.1,
+   "peakMm": 13,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "erode",
+   "name": "Erode",
+   "state": "Tamil Nadu",
+   "lat": 11.34,
+   "lng": 77.72,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 5.3
+    }
+   ],
+   "past24": 0,
+   "next72": 5.3,
+   "peakMm": 5.3,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "kallakurichi",
+   "name": "Kallakurichi",
+   "state": "Tamil Nadu",
+   "lat": 11.74,
+   "lng": 78.96,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 1.8
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 6.6
+    }
+   ],
+   "past24": 0,
+   "next72": 8.4,
+   "peakMm": 6.6,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "kancheepuram",
+   "name": "Kancheepuram",
+   "state": "Tamil Nadu",
+   "lat": 12.83,
+   "lng": 79.7,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.4
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 2.1
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 2.3
+    }
+   ],
+   "past24": 0.4,
+   "next72": 4.4,
+   "peakMm": 2.3,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "kanniyakumari",
+   "name": "Kanniyakumari",
+   "state": "Tamil Nadu",
+   "lat": 8.18,
+   "lng": 77.41,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0.7
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 3.4
+    }
+   ],
+   "past24": 0,
+   "next72": 4.1,
+   "peakMm": 3.4,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "karur",
+   "name": "Karur",
+   "state": "Tamil Nadu",
+   "lat": 10.96,
+   "lng": 78.08,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 1.4
+    }
+   ],
+   "past24": 0,
+   "next72": 1.4,
+   "peakMm": 1.4,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "krishnagiri",
+   "name": "Krishnagiri",
+   "state": "Tamil Nadu",
+   "lat": 12.52,
+   "lng": 78.21,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 1.5
+    }
+   ],
+   "past24": 0,
+   "next72": 1.5,
+   "peakMm": 1.5,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "madurai",
+   "name": "Madurai",
+   "state": "Tamil Nadu",
+   "lat": 9.93,
+   "lng": 78.12,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 11.4
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 8.4
+    }
+   ],
+   "past24": 0.2,
+   "next72": 19.8,
+   "peakMm": 11.4,
+   "peakDate": "2026-12-28"
+  },
+  {
+   "id": "mayiladuthurai",
+   "name": "Mayiladuthurai",
+   "state": "Tamil Nadu",
+   "lat": 11.1,
+   "lng": 79.65,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 1.1
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 3.2
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 4
+    }
+   ],
+   "past24": 1.1,
+   "next72": 7.2,
+   "peakMm": 4,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "nagapattinam",
+   "name": "Nagapattinam",
+   "state": "Tamil Nadu",
+   "lat": 10.77,
+   "lng": 79.84,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0.5
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 2
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 3.2
+    }
+   ],
+   "past24": 0,
+   "next72": 5.7,
+   "peakMm": 3.2,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "namakkal",
+   "name": "Namakkal",
+   "state": "Tamil Nadu",
+   "lat": 11.22,
+   "lng": 78.17,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 5.1
+    }
+   ],
+   "past24": 0,
+   "next72": 5.1,
+   "peakMm": 5.1,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "nilgiris",
+   "name": "Nilgiris",
+   "state": "Tamil Nadu",
+   "lat": 11.41,
+   "lng": 76.7,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 1.5
+    }
+   ],
+   "past24": 0.3,
+   "next72": 1.8,
+   "peakMm": 1.5,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "perambalur",
+   "name": "Perambalur",
+   "state": "Tamil Nadu",
+   "lat": 11.23,
+   "lng": 78.88,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.4
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 2.2
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 4.8
+    }
+   ],
+   "past24": 0.4,
+   "next72": 7,
+   "peakMm": 4.8,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "pudukkottai",
+   "name": "Pudukkottai",
+   "state": "Tamil Nadu",
+   "lat": 10.38,
+   "lng": 78.82,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 3.3
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 3.5
+    }
+   ],
+   "past24": 0,
+   "next72": 6.8,
+   "peakMm": 3.5,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "ramanathapuram",
+   "name": "Ramanathapuram",
+   "state": "Tamil Nadu",
+   "lat": 9.37,
+   "lng": 78.83,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 3.9
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 8.1
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 13.2
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 9.8
+    }
+   ],
+   "past24": 3.9,
+   "next72": 31.1,
+   "peakMm": 13.2,
+   "peakDate": "2026-12-28"
+  },
+  {
+   "id": "ranipet",
+   "name": "Ranipet",
+   "state": "Tamil Nadu",
+   "lat": 12.93,
+   "lng": 79.33,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 1.4
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 1.2
+    }
+   ],
+   "past24": 0,
+   "next72": 2.6,
+   "peakMm": 1.4,
+   "peakDate": "2026-12-28"
+  },
+  {
+   "id": "salem",
+   "name": "Salem",
+   "state": "Tamil Nadu",
+   "lat": 11.66,
+   "lng": 78.15,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 1.3
+    }
+   ],
+   "past24": 0,
+   "next72": 1.3,
+   "peakMm": 1.3,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "sivaganga",
+   "name": "Sivaganga",
+   "state": "Tamil Nadu",
+   "lat": 9.85,
+   "lng": 78.48,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 6.6
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 5.5
+    }
+   ],
+   "past24": 0,
+   "next72": 12.1,
+   "peakMm": 6.6,
+   "peakDate": "2026-12-28"
+  },
+  {
+   "id": "tenkasi",
+   "name": "Tenkasi",
+   "state": "Tamil Nadu",
+   "lat": 8.96,
+   "lng": 77.3,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.6
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 2.4
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 1.3
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 5.7
+    }
+   ],
+   "past24": 0.6,
+   "next72": 9.4,
+   "peakMm": 5.7,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "thanjavur",
+   "name": "Thanjavur",
+   "state": "Tamil Nadu",
+   "lat": 10.79,
+   "lng": 79.14,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.7
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 1
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 2.4
+    }
+   ],
+   "past24": 0.7,
+   "next72": 3.4,
+   "peakMm": 2.4,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "theni",
+   "name": "Theni",
+   "state": "Tamil Nadu",
+   "lat": 10.01,
+   "lng": 77.48,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 9
+    }
+   ],
+   "past24": 0,
+   "next72": 9,
+   "peakMm": 9,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "thoothukudi",
+   "name": "Thoothukudi",
+   "state": "Tamil Nadu",
+   "lat": 8.76,
+   "lng": 78.13,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 2.8
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 1
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 9
+    }
+   ],
+   "past24": 2.8,
+   "next72": 10,
+   "peakMm": 9,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "tiruchirappalli",
+   "name": "Tiruchirappalli",
+   "state": "Tamil Nadu",
+   "lat": 10.79,
+   "lng": 78.7,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 2.1
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 1.4
+    }
+   ],
+   "past24": 0,
+   "next72": 3.5,
+   "peakMm": 2.1,
+   "peakDate": "2026-12-28"
+  },
+  {
+   "id": "tirunelveli",
+   "name": "Tirunelveli",
+   "state": "Tamil Nadu",
+   "lat": 8.71,
+   "lng": 77.76,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 2.2
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 15.7
+    }
+   ],
+   "past24": 0,
+   "next72": 18.2,
+   "peakMm": 15.7,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "tirupathur",
+   "name": "Tirupathur",
+   "state": "Tamil Nadu",
+   "lat": 12.5,
+   "lng": 78.57,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 3.7
+    }
+   ],
+   "past24": 0,
+   "next72": 3.7,
+   "peakMm": 3.7,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "tiruppur",
+   "name": "Tiruppur",
+   "state": "Tamil Nadu",
+   "lat": 11.11,
+   "lng": 77.34,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 20.7
+    }
+   ],
+   "past24": 0,
+   "next72": 20.7,
+   "peakMm": 20.7,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "tiruvallur",
+   "name": "Tiruvallur",
+   "state": "Tamil Nadu",
+   "lat": 13.14,
+   "lng": 79.91,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0.8
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 2.5
+    }
+   ],
+   "past24": 0.1,
+   "next72": 3.3,
+   "peakMm": 2.5,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "tiruvannamalai",
+   "name": "Tiruvannamalai",
+   "state": "Tamil Nadu",
+   "lat": 12.23,
+   "lng": 79.07,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.4
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 1
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 3.2
+    }
+   ],
+   "past24": 0.4,
+   "next72": 4.2,
+   "peakMm": 3.2,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "tiruvarur",
+   "name": "Tiruvarur",
+   "state": "Tamil Nadu",
+   "lat": 10.77,
+   "lng": 79.64,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.7
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 3.6
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 4.7
+    }
+   ],
+   "past24": 0.7,
+   "next72": 8.4,
+   "peakMm": 4.7,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "vellore",
+   "name": "Vellore",
+   "state": "Tamil Nadu",
+   "lat": 12.92,
+   "lng": 79.13,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 1
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 2.8
+    }
+   ],
+   "past24": 0,
+   "next72": 3.8,
+   "peakMm": 2.8,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "viluppuram",
+   "name": "Viluppuram",
+   "state": "Tamil Nadu",
+   "lat": 11.94,
+   "lng": 79.49,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 2.3
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 1.9
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 1.9
+    }
+   ],
+   "past24": 2.3,
+   "next72": 3.8,
+   "peakMm": 1.9,
+   "peakDate": "2026-12-28"
+  },
+  {
+   "id": "virudhunagar",
+   "name": "Virudhunagar",
+   "state": "Tamil Nadu",
+   "lat": 9.58,
+   "lng": 77.96,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0.8
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 15.3
+    }
+   ],
+   "past24": 0,
+   "next72": 16.1,
+   "peakMm": 15.3,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "puducherry",
+   "name": "Puducherry",
+   "state": "Puducherry",
+   "lat": 11.94,
+   "lng": 79.81,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 1.2
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 1.4
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 2.6
+    }
+   ],
+   "past24": 1.2,
+   "next72": 4.2,
+   "peakMm": 2.6,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "karaikal",
+   "name": "Karaikal",
+   "state": "Puducherry",
+   "lat": 10.93,
+   "lng": 79.84,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0.6
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 4
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 5.9
+    }
+   ],
+   "past24": 0,
+   "next72": 10.5,
+   "peakMm": 5.9,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "idukki",
+   "name": "Idukki",
+   "state": "Kerala",
+   "lat": 9.85,
+   "lng": 76.97,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.9
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 2.2
+    }
+   ],
+   "past24": 0.9,
+   "next72": 2.2,
+   "peakMm": 2.2,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "palakkad",
+   "name": "Palakkad",
+   "state": "Kerala",
+   "lat": 10.78,
+   "lng": 76.65,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-27"
+  },
+  {
+   "id": "thiruvananthapuram",
+   "name": "Thiruvananthapuram",
+   "state": "Kerala",
+   "lat": 8.52,
+   "lng": 76.94,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 1
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0.5
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 2.6
+    }
+   ],
+   "past24": 1,
+   "next72": 3.2,
+   "peakMm": 2.6,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "kollam",
+   "name": "Kollam",
+   "state": "Kerala",
+   "lat": 8.89,
+   "lng": 76.61,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.4
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0.3
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 1.3
+    }
+   ],
+   "past24": 0.4,
+   "next72": 1.6,
+   "peakMm": 1.3,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "pathanamthitta",
+   "name": "Pathanamthitta",
+   "state": "Kerala",
+   "lat": 9.26,
+   "lng": 76.79,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 1
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0.5
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 3.1
+    }
+   ],
+   "past24": 1,
+   "next72": 3.6,
+   "peakMm": 3.1,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "kottayam",
+   "name": "Kottayam",
+   "state": "Kerala",
+   "lat": 9.59,
+   "lng": 76.52,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.5
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0.6
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 6.9
+    }
+   ],
+   "past24": 0.5,
+   "next72": 7.5,
+   "peakMm": 6.9,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "ernakulam",
+   "name": "Ernakulam",
+   "state": "Kerala",
+   "lat": 9.98,
+   "lng": 76.28,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0.9
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 0.6
+    }
+   ],
+   "past24": 0.1,
+   "next72": 1.5,
+   "peakMm": 0.9,
+   "peakDate": "2026-12-27"
+  },
+  {
+   "id": "thrissur",
+   "name": "Thrissur",
+   "state": "Kerala",
+   "lat": 10.53,
+   "lng": 76.21,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.1
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 0.7
+    }
+   ],
+   "past24": 0.1,
+   "next72": 0.7,
+   "peakMm": 0.7,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "wayanad",
+   "name": "Wayanad",
+   "state": "Kerala",
+   "lat": 11.69,
+   "lng": 76.13,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0.6
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 0
+    }
+   ],
+   "past24": 0.6,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-27"
+  },
+  {
+   "id": "chamarajanagar",
+   "name": "Chamarajanagar",
+   "state": "Karnataka",
+   "lat": 11.92,
+   "lng": 76.94,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 1.4
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 1.4,
+   "peakMm": 1.4,
+   "peakDate": "2026-12-27"
+  },
+  {
+   "id": "mysuru",
+   "name": "Mysuru",
+   "state": "Karnataka",
+   "lat": 12.3,
+   "lng": 76.64,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-27"
+  },
+  {
+   "id": "bengaluru-urban",
+   "name": "Bengaluru Urban",
+   "state": "Karnataka",
+   "lat": 12.97,
+   "lng": 77.59,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2026-12-27"
+  },
+  {
+   "id": "kolar",
+   "name": "Kolar",
+   "state": "Karnataka",
+   "lat": 13.14,
+   "lng": 78.13,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 0.1
+    }
+   ],
+   "past24": 0,
+   "next72": 0.1,
+   "peakMm": 0.1,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "chittoor",
+   "name": "Chittoor",
+   "state": "Andhra Pradesh",
+   "lat": 13.22,
+   "lng": 79.1,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0.4
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 3.1
+    }
+   ],
+   "past24": 0,
+   "next72": 3.5,
+   "peakMm": 3.1,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "tirupati",
+   "name": "Tirupati",
+   "state": "Andhra Pradesh",
+   "lat": 13.63,
+   "lng": 79.42,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 1.3
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 1.7
+    }
+   ],
+   "past24": 0,
+   "next72": 3,
+   "peakMm": 1.7,
+   "peakDate": "2026-12-29"
+  },
+  {
+   "id": "nellore",
+   "name": "Nellore",
+   "state": "Andhra Pradesh",
+   "lat": 14.44,
+   "lng": 79.99,
+   "days": [
+    {
+     "date": "2026-12-26",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-27",
+     "mm": 0
+    },
+    {
+     "date": "2026-12-28",
+     "mm": 0.2
+    },
+    {
+     "date": "2026-12-29",
+     "mm": 4.4
+    }
+   ],
+   "past24": 0,
+   "next72": 4.6,
+   "peakMm": 4.4,
+   "peakDate": "2026-12-29"
+  }
+ ],
+ "rainFetchedAt": "2026-12-26T22:37:31.234Z",
+ "telegramCommandsVersion": 3,
+ "telegramOffset": 360264234,
+ "tleCatalog": 3,
+ "cycloneCache": {},
+ "cycloneSnapshot": [],
+ "seaSnapshot": [
+  {
+   "id": "pulicat",
+   "name": "Pulicat",
+   "lat": 13.42,
+   "lng": 80.42,
+   "nowM": 0.8,
+   "swellNowM": 0.6,
+   "directionDeg": 85,
+   "periodS": 5.5,
+   "days": [
+    {
+     "date": "2026-12-27",
+     "maxM": 0.8,
+     "swellM": 0.6,
+     "periodS": 6.2
+    },
+    {
+     "date": "2026-12-28",
+     "maxM": 0.9,
+     "swellM": 0.7,
+     "periodS": 6.1
+    },
+    {
+     "date": "2026-12-29",
+     "maxM": 0.9,
+     "swellM": 0.8,
+     "periodS": 6.8
+    }
+   ],
+   "peakM": 0.9,
+   "peakDate": "2026-12-28",
+   "state": "Slight"
+  },
+  {
+   "id": "chennai",
+   "name": "Chennai",
+   "lat": 13.08,
+   "lng": 80.4,
+   "nowM": 0.7,
+   "swellNowM": 0.5,
+   "directionDeg": 94,
+   "periodS": 6.1,
+   "days": [
+    {
+     "date": "2026-12-27",
+     "maxM": 0.7,
+     "swellM": 0.5,
+     "periodS": 6.9
+    },
+    {
+     "date": "2026-12-28",
+     "maxM": 0.9,
+     "swellM": 0.7,
+     "periodS": 6.5
+    },
+    {
+     "date": "2026-12-29",
+     "maxM": 0.9,
+     "swellM": 0.9,
+     "periodS": 7.1
+    }
+   ],
+   "peakM": 0.9,
+   "peakDate": "2026-12-28",
+   "state": "Slight"
+  },
+  {
+   "id": "mamallapuram",
+   "name": "Mamallapuram",
+   "lat": 12.62,
+   "lng": 80.3,
+   "nowM": 0.5,
+   "swellNowM": 0.3,
+   "directionDeg": 97,
+   "periodS": 6.1,
+   "days": [
+    {
+     "date": "2026-12-27",
+     "maxM": 0.6,
+     "swellM": 0.4,
+     "periodS": 7
+    },
+    {
+     "date": "2026-12-28",
+     "maxM": 0.7,
+     "swellM": 0.6,
+     "periodS": 6.5
+    },
+    {
+     "date": "2026-12-29",
+     "maxM": 0.7,
+     "swellM": 0.6,
+     "periodS": 7.2
+    }
+   ],
+   "peakM": 0.7,
+   "peakDate": "2026-12-28",
+   "state": "Slight"
+  },
+  {
+   "id": "puducherry",
+   "name": "Puducherry",
+   "lat": 11.93,
+   "lng": 79.92,
+   "nowM": 0.8,
+   "swellNowM": 0.7,
+   "directionDeg": 92,
+   "periodS": 5.8,
+   "days": [
+    {
+     "date": "2026-12-27",
+     "maxM": 0.8,
+     "swellM": 0.7,
+     "periodS": 6.1
+    },
+    {
+     "date": "2026-12-28",
+     "maxM": 1.1,
+     "swellM": 0.9,
+     "periodS": 6.3
+    },
+    {
+     "date": "2026-12-29",
+     "maxM": 1,
+     "swellM": 0.9,
+     "periodS": 6.8
+    }
+   ],
+   "peakM": 1.1,
+   "peakDate": "2026-12-28",
+   "state": "Slight"
+  },
+  {
+   "id": "cuddalore",
+   "name": "Cuddalore",
+   "lat": 11.72,
+   "lng": 79.88,
+   "nowM": 0.6,
+   "swellNowM": 0.5,
+   "directionDeg": 82,
+   "periodS": 5.2,
+   "days": [
+    {
+     "date": "2026-12-27",
+     "maxM": 0.7,
+     "swellM": 0.6,
+     "periodS": 5.4
+    },
+    {
+     "date": "2026-12-28",
+     "maxM": 0.8,
+     "swellM": 0.7,
+     "periodS": 5.7
+    },
+    {
+     "date": "2026-12-29",
+     "maxM": 0.8,
+     "swellM": 0.7,
+     "periodS": 6.4
+    }
+   ],
+   "peakM": 0.8,
+   "peakDate": "2026-12-28",
+   "state": "Slight"
+  },
+  {
+   "id": "nagapattinam",
+   "name": "Nagapattinam",
+   "lat": 10.77,
+   "lng": 79.95,
+   "nowM": 0.7,
+   "swellNowM": 0.4,
+   "directionDeg": 58,
+   "periodS": 4.3,
+   "days": [
+    {
+     "date": "2026-12-27",
+     "maxM": 0.7,
+     "swellM": 0.4,
+     "periodS": 4.4
+    },
+    {
+     "date": "2026-12-28",
+     "maxM": 0.7,
+     "swellM": 0.5,
+     "periodS": 4.8
+    },
+    {
+     "date": "2026-12-29",
+     "maxM": 0.8,
+     "swellM": 0.5,
+     "periodS": 5.3
+    }
+   ],
+   "peakM": 0.7,
+   "peakDate": "2026-12-27",
+   "state": "Slight"
+  },
+  {
+   "id": "point-calimere",
+   "name": "Point Calimere",
+   "lat": 10.22,
+   "lng": 79.95,
+   "nowM": 0.7,
+   "swellNowM": 0.2,
+   "directionDeg": 48,
+   "periodS": 3.7,
+   "days": [
+    {
+     "date": "2026-12-27",
+     "maxM": 0.7,
+     "swellM": 0.2,
+     "periodS": 3.7
+    },
+    {
+     "date": "2026-12-28",
+     "maxM": 0.7,
+     "swellM": 0.3,
+     "periodS": 3.8
+    },
+    {
+     "date": "2026-12-29",
+     "maxM": 0.8,
+     "swellM": 0.3,
+     "periodS": 4.1
+    }
+   ],
+   "peakM": 0.7,
+   "peakDate": "2026-12-27",
+   "state": "Slight"
+  },
+  {
+   "id": "rameswaram",
+   "name": "Rameswaram (Gulf of Mannar)",
+   "lat": 9.15,
+   "lng": 79.35,
+   "nowM": 0.7,
+   "swellNowM": 0.4,
+   "directionDeg": 56,
+   "periodS": 5.7,
+   "days": [
+    {
+     "date": "2026-12-27",
+     "maxM": 0.8,
+     "swellM": 0.4,
+     "periodS": 5.8
+    },
+    {
+     "date": "2026-12-28",
+     "maxM": 0.7,
+     "swellM": 0.4,
+     "periodS": 6
+    },
+    {
+     "date": "2026-12-29",
+     "maxM": 0.8,
+     "swellM": 0.4,
+     "periodS": 7.2
+    }
+   ],
+   "peakM": 0.8,
+   "peakDate": "2026-12-27",
+   "state": "Slight"
+  },
+  {
+   "id": "thoothukudi",
+   "name": "Thoothukudi",
+   "lat": 8.75,
+   "lng": 78.3,
+   "nowM": 0.9,
+   "swellNowM": 0.6,
+   "directionDeg": 76,
+   "periodS": 5.6,
+   "days": [
+    {
+     "date": "2026-12-27",
+     "maxM": 1,
+     "swellM": 0.6,
+     "periodS": 5.8
+    },
+    {
+     "date": "2026-12-28",
+     "maxM": 0.9,
+     "swellM": 0.6,
+     "periodS": 6.8
+    },
+    {
+     "date": "2026-12-29",
+     "maxM": 0.8,
+     "swellM": 0.6,
+     "periodS": 6.9
+    }
+   ],
+   "peakM": 1,
+   "peakDate": "2026-12-27",
+   "state": "Slight"
+  },
+  {
+   "id": "kanyakumari",
+   "name": "Kanyakumari",
+   "lat": 7.98,
+   "lng": 77.55,
+   "nowM": 1.2,
+   "swellNowM": 0.6,
+   "directionDeg": 77,
+   "periodS": 6.1,
+   "days": [
+    {
+     "date": "2026-12-27",
+     "maxM": 1.4,
+     "swellM": 0.6,
+     "periodS": 6.3
+    },
+    {
+     "date": "2026-12-28",
+     "maxM": 1.4,
+     "swellM": 0.6,
+     "periodS": 6.7
+    },
+    {
+     "date": "2026-12-29",
+     "maxM": 1.3,
+     "swellM": 0.7,
+     "periodS": 7.2
+    }
+   ],
+   "peakM": 1.4,
+   "peakDate": "2026-12-27",
+   "state": "Moderate"
+  },
+  {
+   "id": "colachel",
+   "name": "Colachel",
+   "lat": 8.1,
+   "lng": 77.2,
+   "nowM": 0.9,
+   "swellNowM": 0.6,
+   "directionDeg": 152,
+   "periodS": 8.3,
+   "days": [
+    {
+     "date": "2026-12-27",
+     "maxM": 0.9,
+     "swellM": 0.6,
+     "periodS": 8.3
+    },
+    {
+     "date": "2026-12-28",
+     "maxM": 0.9,
+     "swellM": 0.5,
+     "periodS": 9.2
+    },
+    {
+     "date": "2026-12-29",
+     "maxM": 1,
+     "swellM": 0.7,
+     "periodS": 9.2
+    }
+   ],
+   "peakM": 0.9,
+   "peakDate": "2026-12-27",
+   "state": "Slight"
+  }
+ ],
+ "seaFetchedAt": "2026-12-26T22:37:31.234Z",
+ "firesFetchedAt": "2026-12-26T22:37:31.234Z",
+ "newsFetchedAt": "2026-12-26T21:52:44.493Z",
+ "digestDate": "2026-12-26",
+ "digestAt": "2026-12-26T01:37:25.646Z",
+ "feedback": {},
+ "feedbackRefs": {
+  "7bd70b5acc": {
+   "at": "2026-12-06T07:22:23.392Z",
+   "items": [
+    {
+     "key": "squawk:8015e3:7700",
+     "rule": "flight_squawk",
+     "title": "Squawk 7700 (general emergency): IGO2456"
+    }
+   ]
+  },
+  "fe8352426e": {
+   "at": "2026-12-09T05:22:24.330Z",
+   "items": [
+    {
+     "key": "squawk:801536:7600",
+     "rule": "flight_squawk",
+     "title": "Squawk 7600 (radio failure): IGO6441"
+    }
+   ]
+  },
+  "f74e933700": {
+   "at": "2026-12-09T11:22:23.249Z",
+   "items": [
+    {
+     "key": "fire:megamalai:medium:2026-12-09",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Megamalai and Theni hills (3 in 24 h)"
+    }
+   ]
+  },
+  "db1a8431c5": {
+   "at": "2026-12-10T00:22:27.158Z",
+   "items": [
+    {
+     "key": "squawk:801672:7600",
+     "rule": "flight_squawk",
+     "title": "Squawk 7600 (radio failure): VTTQW"
+    }
+   ]
+  },
+  "85170c42c0": {
+   "at": "2026-12-11T23:52:25.069Z",
+   "items": [
+    {
+     "key": "fire:sathyamangalam:medium:2026-12-11",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Sathyamangalam (3 in 24 h)"
+    }
+   ]
+  },
+  "a6b69a16a9": {
+   "at": "2026-12-21T14:37:29.684Z",
+   "items": [
+    {
+     "key": "squawk:a7d2b2:7600",
+     "rule": "flight_squawk",
+     "title": "Squawk 7600 (radio failure): VAAS"
+    }
+   ]
+  },
+  "ade5a33948": {
+   "at": "2026-12-24T10:52:30.638Z",
+   "items": [
+    {
+     "key": "fire:megamalai:medium:2026-12-24",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Megamalai and Theni hills (3 in 24 h)"
+    }
+   ]
+  },
+  "447f1c8e54": {
+   "at": "2026-12-24T23:52:50.091Z",
+   "items": [
+    {
+     "key": "fire:nilgiris:medium:2026-12-24",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Nilgiris and Mudumalai (3 in 24 h)"
+    }
+   ]
+  }
+ },
+ "lastBrief": "2026-W51",
+ "weeklyWeek": "2026-W51",
+ "forecastChecks": {
+  "pennaiyar-cuddalore:2026-11-28": {
+   "pointId": "pennaiyar-cuddalore",
+   "name": "Thenpennai near Cuddalore",
+   "severity": "high",
+   "issuedAt": "2026-11-21T19:07:19.820Z",
+   "peakDate": "2026-11-28",
+   "leadDays": 6,
+   "forecastPeak": 99.9,
+   "baseline": 18.1,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 90.4,
+   "checkedAt": "2026-11-29T18:37:21.011Z"
+  },
+  "pennaiyar-krishnagiri:2026-11-27": {
+   "pointId": "pennaiyar-krishnagiri",
+   "name": "Thenpennai near Krishnagiri",
+   "severity": "medium",
+   "issuedAt": "2026-11-21T14:22:24.364Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 21.4,
+   "baseline": 9,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 21.3,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "vaigai-madurai:2026-11-27": {
+   "pointId": "vaigai-madurai",
+   "name": "Vaigai at Madurai",
+   "severity": "high",
+   "issuedAt": "2026-11-21T14:22:24.364Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 58,
+   "baseline": 15.7,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 203.2,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "vaigai-dam:2026-11-27": {
+   "pointId": "vaigai-dam",
+   "name": "Vaigai below Vaigai Dam",
+   "severity": "high",
+   "issuedAt": "2026-11-21T14:22:24.364Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 26.1,
+   "baseline": 6.5,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 77.7,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "pennaiyar-cuddalore:2026-11-27": {
+   "pointId": "pennaiyar-cuddalore",
+   "name": "Thenpennai near Cuddalore",
+   "severity": "medium",
+   "issuedAt": "2026-11-20T19:07:21.435Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 60.8,
+   "baseline": 19.4,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 70.6,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "palar-vellore:2026-11-27": {
+   "pointId": "palar-vellore",
+   "name": "Palar near Vellore",
+   "severity": "high",
+   "issuedAt": "2026-11-20T19:07:21.435Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 35.6,
+   "baseline": 8.6,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 56.9,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "palar-vellore:2026-11-26": {
+   "pointId": "palar-vellore",
+   "name": "Palar near Vellore",
+   "severity": "medium",
+   "issuedAt": "2026-11-20T12:37:25.137Z",
+   "peakDate": "2026-11-26",
+   "leadDays": 6,
+   "forecastPeak": 19.5,
+   "baseline": 9,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 56.9,
+   "checkedAt": "2026-11-27T18:37:23.619Z"
+  },
+  "thamirabarani:2026-11-26": {
+   "pointId": "thamirabarani",
+   "name": "Thamirabarani at Tirunelveli",
+   "severity": "high",
+   "issuedAt": "2026-11-20T12:37:25.137Z",
+   "peakDate": "2026-11-26",
+   "leadDays": 6,
+   "forecastPeak": 114.1,
+   "baseline": 36.8,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 147.6,
+   "checkedAt": "2026-11-27T18:37:23.619Z"
+  },
+  "pennaiyar-krishnagiri:2026-11-29": {
+   "pointId": "pennaiyar-krishnagiri",
+   "name": "Thenpennai near Krishnagiri",
+   "severity": "high",
+   "issuedAt": "2026-11-24T12:37:19.790Z",
+   "peakDate": "2026-11-29",
+   "leadDays": 5,
+   "forecastPeak": 33.7,
+   "baseline": 8.3,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 22.7,
+   "checkedAt": "2026-11-30T18:37:24.291Z"
+  },
+  "adyar-chennai:2026-11-27": {
+   "pointId": "adyar-chennai",
+   "name": "Adyar, Chennai",
+   "severity": "medium",
+   "issuedAt": "2026-11-26T18:37:20.828Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 0,
+   "forecastPeak": 24.8,
+   "baseline": 7.9,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 35.1,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "pennaiyar-cuddalore:2026-11-29": {
+   "pointId": "pennaiyar-cuddalore",
+   "name": "Thenpennai near Cuddalore",
+   "severity": "medium",
+   "issuedAt": "2026-11-28T18:37:20.535Z",
+   "peakDate": "2026-11-29",
+   "leadDays": 0,
+   "forecastPeak": 90.4,
+   "baseline": 26,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 90.4,
+   "checkedAt": "2026-11-30T18:37:24.291Z"
+  },
+  "vaigai-madurai:2026-11-29": {
+   "pointId": "vaigai-madurai",
+   "name": "Vaigai at Madurai",
+   "severity": "medium",
+   "issuedAt": "2026-11-28T19:07:25.687Z",
+   "peakDate": "2026-11-29",
+   "leadDays": 0,
+   "forecastPeak": 203.6,
+   "baseline": 51.3,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 203.6,
+   "checkedAt": "2026-11-30T18:37:24.291Z"
+  },
+  "thamirabarani:2026-12-06": {
+   "pointId": "thamirabarani",
+   "name": "Thamirabarani at Tirunelveli",
+   "severity": "medium",
+   "issuedAt": "2026-11-30T17:07:23.246Z",
+   "peakDate": "2026-12-06",
+   "leadDays": 6,
+   "forecastPeak": 268.8,
+   "baseline": 111.6,
+   "warningLevel": null,
+   "status": "partly",
+   "observedPeak": 199.9,
+   "checkedAt": "2026-12-07T18:37:27.345Z"
+  }
+ },
+ "forecastSeeded": 1,
+ "agentUsage": {
+  "spendUsd": {},
+  "date": "2026-12-26",
+  "counts": {
+   "brief": 2
+  }
+ },
+ "sachetActive": {
+  "IN-1798111349521026_26": {
+   "identifier": "IN-1798111349521026_26",
+   "sender": "Arunachal-Pradesh-SDMA",
+   "senderName": "",
+   "sent": "2026-12-24T11:51:48.000Z",
+   "status": "Actual",
+   "msgType": "Update",
+   "scope": "Public",
+   "references": "FSI,IN-1798111349521026_103,2026-12-24T16:51:31+05:30",
+   "categories": [
+    "Met"
+   ],
+   "event": "Pre Fire Alert",
+   "urgency": "Expected",
+   "severity": "Severe",
+   "certainty": "Likely",
+   "headline": "Very High Forest Fire Risk is likely to occur over forest area near you, in next 7 days.",
+   "description": "",
+   "instruction": "",
+   "effective": "2026-12-24T11:21:00.000Z",
+   "onset": "2026-12-24T11:51:48.000Z",
+   "expires": "2026-12-31T11:21:00.000Z",
+   "web": "",
+   "areaDesc": "Arunachal Pradesh",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "other"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798111349521026"
+  },
+  "IN-1798111349619020_103": {
+   "identifier": "IN-1798111349619020_103",
+   "sender": "FSI",
+   "senderName": "",
+   "sent": "2026-12-24T11:21:31.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Pre Fire Alert",
+   "urgency": "Expected",
+   "severity": "Severe",
+   "certainty": "Likely",
+   "headline": "Very High Forest Fire Risk is likely to occur over forest area near you, in next 7 days.",
+   "description": "",
+   "instruction": "",
+   "effective": "2026-12-24T11:21:00.000Z",
+   "onset": "2026-12-24T11:22:29.000Z",
+   "expires": "2026-12-31T11:21:00.000Z",
+   "web": "",
+   "areaDesc": "Gujarat",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "other"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798111349619020"
+  },
+  "IN-1798111349685029_103": {
+   "identifier": "IN-1798111349685029_103",
+   "sender": "FSI",
+   "senderName": "",
+   "sent": "2026-12-24T11:21:31.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Pre Fire Alert",
+   "urgency": "Expected",
+   "severity": "Severe",
+   "certainty": "Likely",
+   "headline": "Very High Forest Fire Risk is likely to occur over forest area near you, in next 7 days.",
+   "description": "",
+   "instruction": "",
+   "effective": "2026-12-24T11:21:00.000Z",
+   "onset": "2026-12-24T11:22:29.000Z",
+   "expires": "2026-12-31T11:21:00.000Z",
+   "web": "",
+   "areaDesc": "Maharashtra",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "other"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798111349685029"
+  },
+  "IN-1798031228411011_11": {
+   "identifier": "IN-1798031228411011_11",
+   "sender": "Jammu-and-Kashmir-SDMA",
+   "senderName": "",
+   "sent": "2026-12-23T13:07:08.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Rain",
+   "urgency": "Expected",
+   "severity": "Moderate",
+   "certainty": "Likely",
+   "headline": "Rain/Snowfall/Gusty winds are likely to occur over 8 districts of Jammu and Kashmir. Please follow SDMA guidelines.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-26T18:30:00.000Z",
+   "onset": "2026-12-23T13:08:12.000Z",
+   "expires": "2026-12-28T03:04:00.000Z",
+   "web": "",
+   "areaDesc": "8 districts of Jammu and Kashmir",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "7"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "625"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "12"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "5"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "627"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "1"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "622"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "624"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "other"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798031228411011"
+  },
+  "IN-1798030738276011_11": {
+   "identifier": "IN-1798030738276011_11",
+   "sender": "Jammu-and-Kashmir-SDMA",
+   "senderName": "",
+   "sent": "2026-12-23T12:58:58.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Rain",
+   "urgency": "Immediate",
+   "severity": "Extreme",
+   "certainty": "Observed",
+   "headline": "Heavy Rain/Snowfall/Gusty winds are observed to occur over 4 districts of Jammu and Kashmir. Please follow SDMA guidelines.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-26T18:30:00.000Z",
+   "onset": "2026-12-23T13:01:06.000Z",
+   "expires": "2026-12-28T03:01:00.000Z",
+   "web": "",
+   "areaDesc": "4 districts of Jammu and Kashmir",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "620"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "14"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "4"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "621"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "rain"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798030738276011"
+  },
+  "IN-1798030308632011_11": {
+   "identifier": "IN-1798030308632011_11",
+   "sender": "Jammu-and-Kashmir-SDMA",
+   "senderName": "",
+   "sent": "2026-12-23T12:51:48.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Snow",
+   "urgency": "Immediate",
+   "severity": "Extreme",
+   "certainty": "Observed",
+   "headline": "Heavy rainfall/Snowfall/Gusty winds are observed to occur over 5 districts of Jammu and Kashmir. Please follow SDMA guidelines.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-25T18:30:00.000Z",
+   "onset": "2026-12-23T12:54:50.000Z",
+   "expires": "2026-12-27T03:03:00.000Z",
+   "web": "",
+   "areaDesc": "5 districts of Jammu and Kashmir",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "627"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "14"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "4"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "622"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "621"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "rain"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798030308632011"
+  },
+  "IN-1798129831078011_11": {
+   "identifier": "IN-1798129831078011_11",
+   "sender": "Jammu-and-Kashmir-SDMA",
+   "senderName": "",
+   "sent": "2026-12-24T16:36:23.000Z",
+   "status": "Actual",
+   "msgType": "Update",
+   "scope": "Public",
+   "references": "IMD-Srinagar,IN-1798129831078011_63,2026-12-24T21:59:48+05:30",
+   "categories": [
+    "Met"
+   ],
+   "event": "Heavy Snow",
+   "urgency": "Future",
+   "severity": "Extreme",
+   "certainty": "Possible",
+   "headline": "IMD Warning:Heavy to very heavy Rain/Snow is expected to occur at many places with gusty winds at few places over Doda,Kishtwar,Kulgam,Ramban,Shopian and Udhampur during 25 night-27 night.Possibility of landslides/avalanches at few vulnerable places.Stay away from loose strutures,electric wires etc.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-25T14:30:00.000Z",
+   "onset": "2026-12-24T16:36:23.000Z",
+   "expires": "2026-12-27T16:30:00.000Z",
+   "web": "",
+   "areaDesc": "6 districts of Jammu and Kashmir",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "620"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "625"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "14"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "4"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "622"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "621"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "rain"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798129831078011"
+  },
+  "IN-1798130803134011_63": {
+   "identifier": "IN-1798130803134011_63",
+   "sender": "IMD-Srinagar",
+   "senderName": "",
+   "sent": "2026-12-24T16:46:07.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Heavy Snow",
+   "urgency": "Future",
+   "severity": "Severe",
+   "certainty": "Likely",
+   "headline": "IMD Warning:Hvy Snow/Rain is expected to occur at many places with gusty winds at few places of North KMR,Anantnag,Poonch,Rajouri,Reasi and plains of JMU (Hvy Rain) during 25night-27 night.Possibility of landslides/avalanches at few vulnerable places.Stay away from loose strutures,electric wires/po…",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-25T14:30:00.000Z",
+   "onset": "2026-12-24T16:46:43.000Z",
+   "expires": "2026-12-27T16:30:00.000Z",
+   "web": "",
+   "areaDesc": "Anantnag, Bandipora, Baramulla, Budgam, Ganderbal, Jammu, Kathua, Kupwara, Poonch, Rajouri, Reasi, Samba districts of Jammu and Kashmir",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "10"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "3"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "2"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "7"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "8"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "12"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "5"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "627"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "626"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "1"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "623"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "624"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "other"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798130803134011"
+  },
+  "IN-1798191332682024_53": {
+   "identifier": "IN-1798191332682024_53",
+   "sender": "IMD-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-25T09:34:37.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Thunderstorms with Hail",
+   "urgency": "Expected",
+   "severity": "Severe",
+   "certainty": "Possible",
+   "headline": "Thunderstorms with Hail is possible to occur at a few places over Chandigarh, Ambala, Fatehabad, Hisar, Jind, Kaithal, Kurukshetra, Panchkula, Sirsa in next 48 hours.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-25T18:00:00.000Z",
+   "onset": "2026-12-25T09:35:32.000Z",
+   "expires": "2026-12-27T02:30:00.000Z",
+   "web": "",
+   "areaDesc": "Ambala, Fatehabad, Hisar, Jind, Kaithal, Kurukshetra, Panchkula, Sirsa districts of Haryana",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "74"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "63"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "65"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "70"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "58"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "68"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "61"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "66"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "thunderstorm"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798191332682024"
+  },
+  "IN-1798191331652039_53": {
+   "identifier": "IN-1798191331652039_53",
+   "sender": "IMD-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-25T09:34:37.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Thunderstorms with Hail",
+   "urgency": "Expected",
+   "severity": "Severe",
+   "certainty": "Possible",
+   "headline": "Thunderstorms with Hail is possible to occur at a few places over Chandigarh, Ambala, Fatehabad, Hisar, Jind, Kaithal, Kurukshetra, Panchkula, Sirsa in next 48 hours.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-25T18:00:00.000Z",
+   "onset": "2026-12-25T09:35:31.000Z",
+   "expires": "2026-12-27T02:30:00.000Z",
+   "web": "",
+   "areaDesc": "Chandigarh",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "44"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "thunderstorm"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798191331652039"
+  },
+  "IN-1798191303778036_53": {
+   "identifier": "IN-1798191303778036_53",
+   "sender": "IMD-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-25T09:34:33.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Hailstorm, Lightning, and Thunderstorm",
+   "urgency": "Expected",
+   "severity": "Severe",
+   "certainty": "Possible",
+   "headline": "Thunderstorm with Hailstorm, Lightning, is possible to occur at a few places over Faridkot, Fatehgarh Sahib, Ferozepur, Ludhiana, Moga, Patiala, Shahid Bhagat Singh Nagar, Tarn Taran in next 24 hours.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-25T09:32:00.000Z",
+   "onset": "2026-12-25T09:35:03.000Z",
+   "expires": "2026-12-27T02:30:00.000Z",
+   "web": "",
+   "areaDesc": "Faridkot, Fatehgarh Sahib, Ferozepur, Ludhiana, Moga, Patiala, Shahid Bhagat Singh Nagar, Tarn Taran districts of Punjab",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "29"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "38"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "30"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "609"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "36"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "40"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "41"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "31"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "thunderstorm"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798191303778036"
+  },
+  "IN-1798190959769036_36": {
+   "identifier": "IN-1798190959769036_36",
+   "sender": "Punjab-SDMA",
+   "senderName": "",
+   "sent": "2026-12-25T09:33:46.000Z",
+   "status": "Actual",
+   "msgType": "Update",
+   "scope": "Public",
+   "references": "IMD-Chandigarh,IN-1798190959769036_53,2026-12-25T14:58:56+05:30",
+   "categories": [
+    "Met"
+   ],
+   "event": "Hailstorm, Heavy Rain, Lightning, and Thunderstorm",
+   "urgency": "Expected",
+   "severity": "Severe",
+   "certainty": "Possible",
+   "headline": "Thunderstorm with Hailstorm, Heavy Rain, Lightning, is possible to occur at a few places over Amritsar, Ferozepur, Gurdaspur, Hoshiarpur, Jalandhar, Kapurthala, Pathankot, Rupnagar, SBS Nagar, Tarn Taran in next 48 hours. In case of any emergency, please call 112.Punjab SDMA",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-25T09:23:00.000Z",
+   "onset": "2026-12-25T09:33:46.000Z",
+   "expires": "2026-12-27T02:30:00.000Z",
+   "web": "",
+   "areaDesc": "10 districts of Punjab",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "35"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "34"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "609"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "32"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "33"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "662"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "40"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "42"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "31"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "27"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "rain",
+    "thunderstorm"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798190959769036"
+  },
+  "IN-1798191466753036_36": {
+   "identifier": "IN-1798191466753036_36",
+   "sender": "Punjab-SDMA",
+   "senderName": "",
+   "sent": "2026-12-25T09:39:13.000Z",
+   "status": "Actual",
+   "msgType": "Update",
+   "scope": "Public",
+   "references": "IMD-Chandigarh,IN-1798191466753036_53,2026-12-25T15:07:23+05:30",
+   "categories": [
+    "Met"
+   ],
+   "event": "Thunderstorm with Lightning",
+   "urgency": "Expected",
+   "severity": "Moderate",
+   "certainty": "Possible",
+   "headline": "Thunderstorm with Lightning is possible to occur at a few places over Barnala, Bathinda, Fazilka, Mansa, Sangrur, Sri Muktsar Sahib in next 48 hours. In case of any emergency, please call 112. Punjab SDMA",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-25T10:35:00.000Z",
+   "onset": "2026-12-25T09:39:13.000Z",
+   "expires": "2026-12-27T02:35:00.000Z",
+   "web": "",
+   "areaDesc": "6 districts of Punjab",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "43"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "651"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "605"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "28"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "37"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "39"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "thunderstorm"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798191466753036"
+  },
+  "IN-1798259754141040_66": {
+   "identifier": "IN-1798259754141040_66",
+   "sender": "IMD-Leh",
+   "senderName": "",
+   "sent": "2026-12-26T04:34:45.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Heavy Snow",
+   "urgency": "Expected",
+   "severity": "Extreme",
+   "certainty": "Likely",
+   "headline": "Heavy to very heavy snowfall most likely to continue for next 2days in DRASS KARGIL SANKOO ZANSKAR district.Moderate to heavy snowfall most likely at most places of SHAM LEH CHANGTHONG NUBRA. Risk of avalanche is very high in DRASS KARGIL SANKOO ZANSKAR district and Siachen area. STAY ALERT",
+   "description": "",
+   "instruction": "heavy snow warning",
+   "effective": "2026-12-26T04:30:00.000Z",
+   "onset": "2026-12-26T04:35:54.000Z",
+   "expires": "2026-12-27T04:30:00.000Z",
+   "web": "",
+   "areaDesc": "Kargil, Leh Ladakh districts of Ladakh",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "9"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "6"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "rain"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798259754141040"
+  },
+  "IN-1798269620517014_102": {
+   "identifier": "IN-1798269620517014_102",
+   "sender": "DGRE-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-26T07:20:03.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Avalanche",
+   "urgency": "Immediate",
+   "severity": "Minor",
+   "certainty": "Unlikely",
+   "headline": "Avalanche with low danger level is likely to occur above 2800 metres over Kinnaur in next 24 hours.",
+   "description": "Partly unsafe conditions.",
+   "instruction": "Valley movement with care. Avoid movement on slopes.",
+   "effective": "2026-12-26T12:00:00.000Z",
+   "onset": "2026-12-26T07:20:20.000Z",
+   "expires": "2026-12-27T12:00:00.000Z",
+   "web": "",
+   "areaDesc": "Kinnaur district of Himachal Pradesh",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "19"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "flood"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798269620517014"
+  },
+  "IN-1798269561342014_102": {
+   "identifier": "IN-1798269561342014_102",
+   "sender": "DGRE-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-26T07:19:00.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Avalanche",
+   "urgency": "Immediate",
+   "severity": "Moderate",
+   "certainty": "Possible",
+   "headline": "Avalanche with medium danger level is likely to occur above 2800 metres over Kullu, Lahul and Spiti in next 24 hours.",
+   "description": "Unsafe conditions.",
+   "instruction": "Restrict movement to only carefully selected safer routes with extreme care. Evacuate from unprotected settlements near the avalanche path.",
+   "effective": "2026-12-26T12:00:00.000Z",
+   "onset": "2026-12-26T07:19:21.000Z",
+   "expires": "2026-12-27T12:00:00.000Z",
+   "web": "",
+   "areaDesc": "Kullu, Lahul and Spiti districts of Himachal Pradesh",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "21"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "20"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "flood"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798269561342014"
+  },
+  "IN-1798269486069014_102": {
+   "identifier": "IN-1798269486069014_102",
+   "sender": "DGRE-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-26T07:17:44.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Avalanche",
+   "urgency": "Immediate",
+   "severity": "Moderate",
+   "certainty": "Possible",
+   "headline": "Avalanche with medium danger level is likely to occur above 2900 metres over Chamba in next 24 hours.",
+   "description": "Unsafe conditions.",
+   "instruction": "Restrict movement to only carefully selected safer routes with extreme care. Evacuate from unprotected settlements near the avalanche path.",
+   "effective": "2026-12-26T12:00:00.000Z",
+   "onset": "2026-12-26T07:18:06.000Z",
+   "expires": "2026-12-27T12:00:00.000Z",
+   "web": "",
+   "areaDesc": "Chamba district of Himachal Pradesh",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "16"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "flood"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798269486069014"
+  },
+  "IN-1798270977758036_36": {
+   "identifier": "IN-1798270977758036_36",
+   "sender": "Punjab-SDMA",
+   "senderName": "",
+   "sent": "2026-12-26T07:48:21.000Z",
+   "status": "Actual",
+   "msgType": "Update",
+   "scope": "Public",
+   "references": "IMD-Chandigarh,IN-1798270977758036_53,2026-12-26T13:12:20+05:30",
+   "categories": [
+    "Met"
+   ],
+   "event": "Hailstorm, Lightning, and Thunderstorm",
+   "urgency": "Expected",
+   "severity": "Severe",
+   "certainty": "Possible",
+   "headline": "Thunder with Hailstorm, Lightning is possible to occur at isolated places over Amritsar, Faridkot, Fatehgarh Sahib, Ferozepur, Gurdaspur, Hoshiarpur, Jalandhar, Kapurthala, Ludhiana, Moga, Pathankot, Patiala, Rupnagar, SBS Nagar, Tarn Taran in next 24 hours.If any emergency call 112.Punjab-SDMA",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-26T07:27:00.000Z",
+   "onset": "2026-12-26T07:48:21.000Z",
+   "expires": "2026-12-27T07:27:00.000Z",
+   "web": "",
+   "areaDesc": "16 districts of Punjab",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "35"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "34"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "29"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "38"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "30"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "609"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "32"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "33"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "662"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "36"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "40"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "41"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "42"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "31"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "608"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "27"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "thunderstorm"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798270977758036"
+  },
+  "IN-1798270981072024_53": {
+   "identifier": "IN-1798270981072024_53",
+   "sender": "IMD-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-26T07:42:20.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Lightning, Thunderstorm",
+   "urgency": "Expected",
+   "severity": "Moderate",
+   "certainty": "Possible",
+   "headline": "Thunderstorm with Lightning, is possible to occur at isolated places over Bhiwani, Charkhi Dadri, Karnal, Panipat, Rohtak, Sonipat, Yamunanagar in next 24 hours.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-26T14:30:00.000Z",
+   "onset": "2026-12-26T07:43:01.000Z",
+   "expires": "2026-12-27T07:27:00.000Z",
+   "web": "",
+   "areaDesc": "Bhiwani, Charkhi Dadri, Karnal, Panipat, Rohtak, Sonipat, Yamunanagar districts of Haryana",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "59"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "701"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "75"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "71"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "67"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "76"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "73"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "thunderstorm"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798270981072024"
+  },
+  "IN-1798270980573024_53": {
+   "identifier": "IN-1798270980573024_53",
+   "sender": "IMD-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-26T07:42:20.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Hailstorm, Lightning",
+   "urgency": "Expected",
+   "severity": "Severe",
+   "certainty": "Possible",
+   "headline": "Thunderstorm with Hailstorm, Lightning is possible to occur at isolated places over Ambala, Fatehabad, Hisar, Jind, Kaithal, Kurukshetra, Panchkula, Sirsa in next 24 hours.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-26T14:30:00.000Z",
+   "onset": "2026-12-26T07:43:00.000Z",
+   "expires": "2026-12-27T07:27:00.000Z",
+   "web": "",
+   "areaDesc": "Ambala, Fatehabad, Hisar, Jind, Kaithal, Kurukshetra, Panchkula, Sirsa districts of Haryana",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "74"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "63"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "65"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "70"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "58"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "68"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "61"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "66"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "thunderstorm"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798270980573024"
+  },
+  "IN-1798270979044036_53": {
+   "identifier": "IN-1798270979044036_53",
+   "sender": "IMD-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-26T07:42:20.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Lightning, Thunderstorm",
+   "urgency": "Expected",
+   "severity": "Moderate",
+   "certainty": "Possible",
+   "headline": "Thunderstorm with Lightning, is possible to occur at isolated places over Barnala, Bathinda, Fazilka, Malerkotla, Mansa, Sangrur, Sri Muktsar Sahib in next 24 hours.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-26T07:27:00.000Z",
+   "onset": "2026-12-26T07:42:59.000Z",
+   "expires": "2026-12-27T07:27:00.000Z",
+   "web": "",
+   "areaDesc": "Barnala, Bathinda, Fazilka, Malerkotla, Mansa, Sangrur, Sri Muktsar Sahib districts of Punjab",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "43"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "651"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "737"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "605"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "28"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "37"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "39"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "thunderstorm"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798270979044036"
+  },
+  "IN-1798273656176020_49": {
+   "identifier": "IN-1798273656176020_49",
+   "sender": "IMD-Ahmedabad",
+   "senderName": "",
+   "sent": "2026-12-26T08:27:15.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Cold Wave",
+   "urgency": "Expected",
+   "severity": "Moderate",
+   "certainty": "Possible",
+   "headline": "Cold Wave is possible to occur at isolated places over Kachchh, Porbandar, Rajkot in next 24 hours.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-26T08:25:00.000Z",
+   "onset": "2026-12-26T08:27:36.000Z",
+   "expires": "2026-12-27T08:25:00.000Z",
+   "web": "",
+   "areaDesc": "Kachchh, Porbandar, Rajkot districts of Gujarat",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "456"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "449"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "457"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "other"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798273656176020"
+  },
+  "IN-1798276480274040_102": {
+   "identifier": "IN-1798276480274040_102",
+   "sender": "DGRE-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-26T09:14:00.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Avalanche",
+   "urgency": "Immediate",
+   "severity": "Moderate",
+   "certainty": "Possible",
+   "headline": "Avalanche with medium danger level is likely to occur above 3200 meters over Leh Ladakh in next 24 hours.",
+   "description": "Unsafe conditions.",
+   "instruction": "Restrict movement to only carefully selected safer routes with extreme care. Evacuate from unprotected settlements near the avalanche path.",
+   "effective": "2026-12-26T12:00:00.000Z",
+   "onset": "2026-12-26T09:14:40.000Z",
+   "expires": "2026-12-27T12:00:00.000Z",
+   "web": "",
+   "areaDesc": "Leh Ladakh district of Ladakh",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "9"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "flood"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798276480274040"
+  },
+  "IN-1798276479918040_102": {
+   "identifier": "IN-1798276479918040_102",
+   "sender": "DGRE-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-26T09:14:00.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Avalanche",
+   "urgency": "Immediate",
+   "severity": "Severe",
+   "certainty": "Likely",
+   "headline": "Avalanche with high danger level is likely to occur above 2800 meters over Kargil in next 24 hours.",
+   "description": "Highly unsafe conditions.",
+   "instruction": "Suspend all movement. Evacuate from all settlements near avalanche path.",
+   "effective": "2026-12-26T12:00:00.000Z",
+   "onset": "2026-12-26T09:14:39.000Z",
+   "expires": "2026-12-27T12:00:00.000Z",
+   "web": "",
+   "areaDesc": "Kargil district of Ladakh",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "6"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "flood"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798276479918040"
+  },
+  "IN-1798276478469011_102": {
+   "identifier": "IN-1798276478469011_102",
+   "sender": "DGRE-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-26T09:14:00.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Avalanche",
+   "urgency": "Immediate",
+   "severity": "Minor",
+   "certainty": "Unlikely",
+   "headline": "Avalanche with low danger level is likely to occur above 2200 meters over Reasi in next 24 hours.",
+   "description": "Partly unsafe conditions.",
+   "instruction": "Valley movement with care. Avoid movement on slopes.",
+   "effective": "2026-12-26T12:00:00.000Z",
+   "onset": "2026-12-26T09:14:38.000Z",
+   "expires": "2026-12-27T12:00:00.000Z",
+   "web": "",
+   "areaDesc": "Reasi district of Jammu and Kashmir",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "627"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "flood"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798276478469011"
+  },
+  "IN-1798276478063011_102": {
+   "identifier": "IN-1798276478063011_102",
+   "sender": "DGRE-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-26T09:14:00.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Avalanche",
+   "urgency": "Immediate",
+   "severity": "Minor",
+   "certainty": "Unlikely",
+   "headline": "Avalanche with low danger level is likely to occur above 2500 meters over Kulgam in next 24 hours.",
+   "description": "Partly unsafe conditions.",
+   "instruction": "Valley movement with care. Avoid movement on slopes.",
+   "effective": "2026-12-26T12:00:00.000Z",
+   "onset": "2026-12-26T09:14:38.000Z",
+   "expires": "2026-12-27T12:00:00.000Z",
+   "web": "",
+   "areaDesc": "Kulgam district of Jammu and Kashmir",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "622"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "flood"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798276478063011"
+  },
+  "IN-1798276476819011_102": {
+   "identifier": "IN-1798276476819011_102",
+   "sender": "DGRE-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-26T09:14:00.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Avalanche",
+   "urgency": "Immediate",
+   "severity": "Severe",
+   "certainty": "Likely",
+   "headline": "Avalanche with high danger level is likely to occur above 2200 meters over Doda, Ganderbal, Kishtwar, Kupwara, Poonch, Rajouri, Ramban in next 24 hours.",
+   "description": "Highly unsafe conditions.",
+   "instruction": "Suspend all movement. Evacuate from all settlements near avalanche path.",
+   "effective": "2026-12-26T12:00:00.000Z",
+   "onset": "2026-12-26T09:14:37.000Z",
+   "expires": "2026-12-27T12:00:00.000Z",
+   "web": "",
+   "areaDesc": "Doda, Ganderbal, Kishtwar, Kupwara, Poonch, Rajouri, Ramban districts of Jammu and Kashmir",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "10"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "620"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "8"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "12"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "626"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "4"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "621"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "flood"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798276476819011"
+  },
+  "IN-1798276477054011_102": {
+   "identifier": "IN-1798276477054011_102",
+   "sender": "DGRE-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-26T09:14:00.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Avalanche",
+   "urgency": "Immediate",
+   "severity": "Severe",
+   "certainty": "Likely",
+   "headline": "Avalanche with high danger level is likely to occur above 2400 meters over Bandipora in next 24 hours.",
+   "description": "Highly unsafe conditions.",
+   "instruction": "Suspend all movement. Evacuate from all settlements near avalanche path.",
+   "effective": "2026-12-26T12:00:00.000Z",
+   "onset": "2026-12-26T09:14:37.000Z",
+   "expires": "2026-12-27T12:00:00.000Z",
+   "web": "",
+   "areaDesc": "Bandipora district of Jammu and Kashmir",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "623"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "flood"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798276477054011"
+  },
+  "IN-1798276477796011_102": {
+   "identifier": "IN-1798276477796011_102",
+   "sender": "DGRE-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-26T09:14:00.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Avalanche",
+   "urgency": "Immediate",
+   "severity": "Severe",
+   "certainty": "Likely",
+   "headline": "Avalanche with high danger level is likely to occur above 2500 meters over Baramulla in next 24 hours.",
+   "description": "Highly unsafe conditions.",
+   "instruction": "Suspend all movement. Evacuate from all settlements near avalanche path.",
+   "effective": "2026-12-26T12:00:00.000Z",
+   "onset": "2026-12-26T09:14:37.000Z",
+   "expires": "2026-12-27T12:00:00.000Z",
+   "web": "",
+   "areaDesc": "Baramulla district of Jammu and Kashmir",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "3"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "flood"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798276477796011"
+  },
+  "IN-1798276983006013_13": {
+   "identifier": "IN-1798276983006013_13",
+   "sender": "Uttar-Pradesh-SDMA",
+   "senderName": "",
+   "sent": "2026-12-26T09:28:24.000Z",
+   "status": "Actual",
+   "msgType": "Update",
+   "scope": "Public",
+   "references": "IMD-Lucknow,IN-1798276983006013_58,2026-12-26T14:52:11+05:30",
+   "categories": [
+    "Met"
+   ],
+   "event": "Dense Fog",
+   "urgency": "Future",
+   "severity": "Severe",
+   "certainty": "Possible",
+   "headline": "Dense to very dense Fog is possible to occur at a few places over Azamgarh, Ballia, Balrampur, Basti, Deoria, Gonda, Gorakhpur, Kushinagar, Maharajganj, Mau, Sant Kabir Nagar, Siddharth Nagar in next 24 hours.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-26T09:17:00.000Z",
+   "onset": "2026-12-26T09:28:24.000Z",
+   "expires": "2026-12-27T09:17:00.000Z",
+   "web": "",
+   "areaDesc": "12 districts of Uttar Pradesh",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "137"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "164"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "168"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "160"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "182"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "178"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "147"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "127"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "148"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "123"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "131"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "126"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "other"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798276983006013"
+  },
+  "IN-1798290000667014_14": {
+   "identifier": "IN-1798290000667014_14",
+   "sender": "Himachal-Pradesh-SDMA",
+   "senderName": "",
+   "sent": "2026-12-26T13:01:51.000Z",
+   "status": "Actual",
+   "msgType": "Update",
+   "scope": "Public",
+   "references": "IMD-Shimla,IN-1798290000667014_62,2026-12-26T18:29:47+05:30",
+   "categories": [
+    "Met"
+   ],
+   "event": "Moderate Snow",
+   "urgency": "Expected",
+   "severity": "Severe",
+   "certainty": "Possible",
+   "headline": "Moderate to Heavy Snow very likely over Lahaul Spiti district and over the higher reaches of Chamba, Kangra and Kullu districts during early morning to morning hours of 27th December.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-26T20:30:00.000Z",
+   "onset": "2026-12-26T13:01:51.000Z",
+   "expires": "2026-12-27T00:47:00.000Z",
+   "web": "",
+   "areaDesc": "LahauL-sPITI, HIGHER REACHES OF KANGRA, KULLU, CHAMBA",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "other"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798290000667014"
+  },
+  "IN-1798320119498024_53": {
+   "identifier": "IN-1798320119498024_53",
+   "sender": "IMD-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-26T21:21:03.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Dense Fog",
+   "urgency": "Expected",
+   "severity": "Severe",
+   "certainty": "Possible",
+   "headline": "Dense Fog is possible to occur at many places over Mansa, Fatehabad, Jind, Kaithal, Sirsa in next 3 hours.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-26T20:30:00.000Z",
+   "onset": "2026-12-26T21:21:59.000Z",
+   "expires": "2026-12-27T02:30:00.000Z",
+   "web": "",
+   "areaDesc": "Fatehabad, Jind, Kaithal, Sirsa districts of Haryana",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "74"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "65"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "61"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "66"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "other"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798320119498024"
+  },
+  "IN-1798320116578036_53": {
+   "identifier": "IN-1798320116578036_53",
+   "sender": "IMD-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-26T21:21:03.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Dense Fog",
+   "urgency": "Expected",
+   "severity": "Severe",
+   "certainty": "Possible",
+   "headline": "Dense Fog is possible to occur at most places over Amritsar, Bathinda, Faridkot, Fazilka, Ferozepur, Gurdaspur, Hoshiarpur, Jalandhar, Kapurthala, Moga, Pathankot, Sri Muktsar Sahib, Tarn Taran in next 3 hours.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-26T20:30:00.000Z",
+   "onset": "2026-12-26T21:21:56.000Z",
+   "expires": "2026-12-27T02:30:00.000Z",
+   "web": "",
+   "areaDesc": "Amritsar, Bathinda, Faridkot, Fazilka, Ferozepur, Gurdaspur, Hoshiarpur, Jalandhar, Kapurthala, Moga, Pathankot, Sri Muktsar Sahib, Tarn Taran districts of Punjab",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "35"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "34"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "29"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "38"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "609"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "32"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "33"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "662"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "651"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "28"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "31"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "39"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "27"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "other"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798320116578036"
+  },
+  "IN-1798320117084036_53": {
+   "identifier": "IN-1798320117084036_53",
+   "sender": "IMD-Chandigarh",
+   "senderName": "",
+   "sent": "2026-12-26T21:21:03.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Dense Fog",
+   "urgency": "Expected",
+   "severity": "Severe",
+   "certainty": "Possible",
+   "headline": "Dense Fog is possible to occur at many places over Mansa, Fatehabad, Jind, Kaithal, Sirsa in next 3 hours.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-26T20:30:00.000Z",
+   "onset": "2026-12-26T21:21:57.000Z",
+   "expires": "2026-12-27T02:30:00.000Z",
+   "web": "",
+   "areaDesc": "Mansa district of Punjab",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "37"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "other"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798320117084036"
+  }
+ },
+ "sachetSeen": {
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798111349521026": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798111349619020": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798111349685029": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798106430506011": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798106430918011": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798106431134011": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798106431481011": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798106433313040": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798106432807040": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798103683374013": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798101071733028": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798090216981028": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798082554401024": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798082551419036": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798079557347028": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798079419333028": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798060952024024": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798069867184028": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798069658879028": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798069419588028": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798058534001028": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798062143021009": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798060949854036": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798050415289009": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798049998024024": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798049996194036": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798047324164028": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798039933769028": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798038700385024": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798038697825036": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798031228411011": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798030738276011": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798030308632011": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798029935035011": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798019835821011": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798019836481011": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798019836154011": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798019603451013": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798019838123040": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798019837806040": 1798116559647,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798018826596013": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798012073094036": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798012075125024": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798012072445036": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798012074802024": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797993793042024": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797993793656024": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797993794984036": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797977821583024": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797977822909036": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797955831278024": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797955829213036": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797935512336011": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797935513464011": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797935513966011": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797935514605011": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797935517097040": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797935516366040": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797932932063013": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797931980038013": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797932435938013": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797906404901013": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797899945048009": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797889324496009": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797888429552013": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797878594426009": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797868133107009": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797848624018013": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797848178769013": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797847820663013": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797847517461011": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797847517954011": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797847518162011": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797847518426011": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797847518732011": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797847520047040": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797847520104040": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797837317163024": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797837316894024": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797837318054036": 1798116751856,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797824383804036": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797824385344024": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797814157274016": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797817920442016": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797815227038009": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797810794787024": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797802635188009": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797802634049009": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797792283057009": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797761183006013": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797760836713013": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797760630903013": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797754677577011": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797754677937011": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797754678207011": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797754678488011": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797754904322040": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797754904013040": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797753955499011": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1797753744042011": 1798117647333,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798117991216036": 1798118554753,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798117993059024": 1798118554753,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798126529695028": 1798126658529,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798129831078011": 1798130258578,
+  "superseded:IN-1798129831078011_63": 1798130258578,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798130803134011": 1798130875950,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798133457874036": 1798133865286,
+  "superseded:IN-1798133457874036_53": 1798133865286,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798133460864024": 1798133865286,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798137573105028": 1798138349111,
+  "superseded:IN-1798137573105028_57": 1798138349111,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798138491516009": 1798139246240,
+  "superseded:IN-1798138491516009_65": 1798139246240,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798150119282028": 1798150949862,
+  "superseded:IN-1798150119282028_57": 1798150949862,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798160776087028": 1798160846015,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798164146899009": 1798164449251,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798171546167028": 1798171651267,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798181408723009": 1798181552812,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798182398314028": 1798182448321,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798185004634014": 1798185166603,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798184916293014": 1798185166603,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798187539629040": 1798187850815,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798187539339040": 1798187850815,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798187537847011": 1798187850815,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798187538171011": 1798187850815,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798187537463011": 1798187850815,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798187537034011": 1798187850815,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798187536552011": 1798187850815,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798189453637014": 1798189647668,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798191332682024": 1798191446783,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798191331652039": 1798191446783,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798191303778036": 1798191446783,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798190959769036": 1798191446783,
+  "superseded:IN-1798190959769036_53": 1798191446783,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798191546789028": 1798192353816,
+  "superseded:IN-1798191546789028_57": 1798192353816,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798191466753036": 1798192353816,
+  "superseded:IN-1798191466753036_53": 1798192353816,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798199207864036": 1798199552005,
+  "superseded:IN-1798199207864036_53": 1798199552005,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798199208517036": 1798199552005,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798201029924013": 1798201352683,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798202055911028": 1798202249380,
+  "superseded:IN-1798202055911028_57": 1798202249380,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798201912111014": 1798202249380,
+  "superseded:IN-1798201912111014_62": 1798202249380,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798204701496029": 1798204952582,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798205550948029": 1798205847920,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798206006096029": 1798206751549,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798208503904028": 1798208549100,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798209213371029": 1798209446786,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798210156397029": 1798210350842,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798209853962029": 1798210350842,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798213516684028": 1798213963164,
+  "superseded:IN-1798213516684028_57": 1798213963164,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798218611296036": 1798219348682,
+  "superseded:IN-1798218611296036_53": 1798219348682,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798222851703028": 1798222949314,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798241477805028": 1798241846610,
+  "superseded:IN-1798241477805028_57": 1798241846610,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798242256851036": 1798242764929,
+  "superseded:IN-1798242256851036_53": 1798242764929,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798248559131028": 1798249045646,
+  "superseded:IN-1798248559131028_57": 1798249045646,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798248380052028": 1798249045646,
+  "superseded:IN-1798248380052028_57": 1798249045646,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798255292598036": 1798255366425,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798256687633028": 1798257150986,
+  "superseded:IN-1798256687633028_57": 1798257150986,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798256528156028": 1798257150986,
+  "superseded:IN-1798256528156028_57": 1798257150986,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798259754141040": 1798259846270,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798265915246036": 1798266149724,
+  "superseded:IN-1798265915246036_53": 1798266149724,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798269620517014": 1798269750931,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798269561342014": 1798269750931,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798269486069014": 1798269750931,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798270977758036": 1798271454588,
+  "superseded:IN-1798270977758036_53": 1798271454588,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798270981072024": 1798271454588,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798270980573024": 1798271454588,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798270979044036": 1798271454588,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798273656176020": 1798274245305,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798274874895036": 1798275168538,
+  "superseded:IN-1798274874895036_53": 1798275168538,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798276480274040": 1798276951372,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798276479918040": 1798276951372,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798276478469011": 1798276951372,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798276478063011": 1798276951372,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798276476819011": 1798276951372,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798276477054011": 1798276951372,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798276477796011": 1798276951372,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798276983006013": 1798277846804,
+  "superseded:IN-1798276983006013_58": 1798277846804,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798280017626036": 1798280552618,
+  "superseded:IN-1798280017626036_53": 1798280552618,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798285255269036": 1798285949276,
+  "superseded:IN-1798285255269036_53": 1798285949276,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798285254844036": 1798285949276,
+  "superseded:IN-1798285254844036_53": 1798285949276,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798290000667014": 1798290446216,
+  "superseded:IN-1798290000667014_62": 1798290446216,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798292717527036": 1798293165492,
+  "superseded:IN-1798292717527036_53": 1798293165492,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798320119498024": 1798320149529,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798320116578036": 1798320149529,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798320117084036": 1798320149529
+ },
+ "outbox": [],
+ "undelivered": {},
+ "sachetFailed": {},
+ "requeued": {},
+ "held": {}
+}

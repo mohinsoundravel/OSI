@@ -1,0 +1,91 @@
+{
+ "schema": 1,
+ "fetchedAt": "2026-12-26T21:52:44.493Z",
+ "source": "GDELT DOC 2.0 (headlines, unverified)",
+ "items": [
+  {
+   "id": "de5ca194f108",
+   "title": "Himachal Earthquake : 3 . 3 Magnitude Tremor Hits Chamba",
+   "url": "https://www.rozanaspokesman.com/news/himachal-pradesh/261226/himachal-earthquake-33-magnitude-quake-shakes-chamba.html",
+   "domain": "rozanaspokesman.com",
+   "at": "2026-12-26T06:30:00Z",
+   "category": "hazard",
+   "place": "Himachal Pradesh",
+   "state": "Himachal Pradesh",
+   "precision": "state",
+   "lat": 31.9,
+   "lng": 77.2,
+   "sources": 1
+  },
+  {
+   "id": "54fe782e1edd",
+   "title": "Tamil Nadu : Fishermen observe strike , offer special prayers on 22nd anniversary of tsunami",
+   "url": "http://www.indiagazette.com/news/279525499/tamil-nadu-fishermen-observe-strike-offer-special-prayers-on-22nd-anniversary-of-tsunami",
+   "domain": "indiagazette.com",
+   "at": "2026-12-26T06:30:00Z",
+   "category": "hazard",
+   "place": "Tamil Nadu",
+   "state": "Tamil Nadu",
+   "precision": "state",
+   "lat": 11.1,
+   "lng": 78.6,
+   "sources": 1
+  },
+  {
+   "id": "569c533e2ade",
+   "title": "Uttarakhand Weather : Rain , Snow and Fog Alert Issued",
+   "url": "https://www.rozanaspokesman.com/news/uttarakhand/261226/uttarakhand-weather-alert-rain-and-snow-likely-in-hills.html",
+   "domain": "rozanaspokesman.com",
+   "at": "2026-12-26T06:30:00Z",
+   "category": "hazard",
+   "place": "Uttarakhand",
+   "state": "Uttarakhand",
+   "precision": "state",
+   "lat": 30.1,
+   "lng": 79.2,
+   "sources": 1
+  },
+  {
+   "id": "033f34ae1814",
+   "title": "Encounter breaks out between police and miscreants on Bhiwani road in Haryana Rohtak",
+   "url": "http://www.indiagazette.com/news/279525503/encounter-breaks-out-between-police-and-miscreants-on-bhiwani-road-in-haryana-rohtak",
+   "domain": "indiagazette.com",
+   "at": "2026-12-26T06:30:00Z",
+   "category": "security",
+   "place": "Haryana",
+   "state": "Haryana",
+   "precision": "state",
+   "lat": 29.1,
+   "lng": 76.1,
+   "sources": 1
+  },
+  {
+   "id": "ce205f9ffdea",
+   "title": "Rohtak dhaba killings : Accused from Punjab killed in police encounter ; constable injured",
+   "url": "https://www.tribuneindia.com/news/haryana/rohtak-dhaba-killings-accused-from-punjab-killed-in-police-encounter-constable-injured/",
+   "domain": "tribuneindia.com",
+   "at": "2026-12-26T06:30:00Z",
+   "category": "security",
+   "place": "Punjab",
+   "state": "Punjab",
+   "precision": "state",
+   "lat": 30.9,
+   "lng": 75.4,
+   "sources": 1
+  },
+  {
+   "id": "e93d726796dc",
+   "title": "Meghalaya coal mine blast : SDRF deployed , NDRF called in as search for trapped miners continues",
+   "url": "https://www.tribuneindia.com/news/india/meghalaya-coal-mine-blast-sdrf-deployed-ndrf-called-in-as-search-for-trapped-miners-continues/",
+   "domain": "tribuneindia.com",
+   "at": "2026-12-26T06:30:00Z",
+   "category": "accident",
+   "place": "Meghalaya",
+   "state": "Meghalaya",
+   "precision": "state",
+   "lat": 25.5,
+   "lng": 91.3,
+   "sources": 1
+  }
+ ]
+}
