@@ -1,12 +1,16 @@
 /*
- * A second review of a high or critical change by another model family, before it ships.
- * Kept apart from index.ts so Node can test it. Nothing here logs: the input is an unshipped
- * diff, and every failure answers "none" with a fixed message, never upstream text.
+ * A second review of a shipped high or critical change by another model family. The caller names
+ * two commits and the diff is fetched from the public repository, so the session never retypes it.
+ * Kept apart from index.ts so Node can test it. Nothing here logs, and every failure answers
+ * "none" with a fixed message, never upstream text.
  */
 
 /* Too much input is refused, not truncated: an approval must never cover lines nobody read. */
-export const LIMITS = { body: 400_000, diff: 60_000, context: 4_000, reasons: 6, reason: 300, skewS: 300, dbMs: 10_000, modelMs: 50_000 };
+export const LIMITS = { body: 30_000, download: 2_000_000, diff: 60_000, intent: 4_000, reasons: 6, reason: 300, skewS: 300, dbMs: 10_000, githubMs: 15_000, modelMs: 50_000 };
 
+/* Fixed here: a request chooses two commits, never a repository or URL. */
+const COMPARE_URL = 'https://api.github.com/repos/mohinsoundravel/OSI/compare/';
+const SHA = /^[0-9a-f]{40}$/;
 const MODEL_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
 
 const SYSTEM = `You are the second reviewer of a change to a disaster-alert system; a bad merge can silence a cyclone warning.
@@ -30,11 +34,11 @@ const TOOL = {
 const reply = (status, verdict, reasons) => Response.json({ verdict, reasons }, { status });
 const none = (status, why) => reply(status, 'none', [why]);
 
-/* The body as bytes, or null once it passes the cap. */
-async function readCapped(req, cap) {
+/* A request or response body as bytes, or null once it passes the cap. */
+async function readCapped(message, cap) {
   const chunks = [];
   let size = 0;
-  for await (const chunk of req.body ?? []) {
+  for await (const chunk of message.body ?? []) {
     size += chunk.length;
     if (size > cap) return null;
     chunks.push(chunk);
@@ -57,13 +61,32 @@ async function signatureOk({ env, fetchImpl }, ts, sig, bytes) {
   return (await res.json()) === true;
 }
 
-async function review({ env, fetchImpl }, apiKey, diff, context) {
+/*
+ * The diff between the two commits, as {diff, partial}, or {why} when there is no diff to judge.
+ * Over the cap, test files are left out; production code is never cut.
+ */
+async function fetchDiff({ fetchImpl }, base, sha) {
+  const res = await fetchImpl(`${COMPARE_URL}${base}...${sha}`, {
+    headers: { Accept: 'application/vnd.github.diff', 'User-Agent': 'osi-second-opinion' },
+    signal: AbortSignal.timeout(LIMITS.githubMs)
+  });
+  if (!res.ok) return { why: `GitHub answered HTTP ${res.status}` };
+  const bytes = await readCapped(res, LIMITS.download);
+  if (!bytes) return { why: 'diff too large' };
+  let diff = new TextDecoder().decode(bytes);
+  const partial = diff.length > LIMITS.diff;
+  if (partial) diff = diff.split(/^(?=diff --git )/m).filter((file) => !/^diff --git a\/poller\/test\/\S* b\/poller\/test\//.test(file)).join('');
+  if (diff.length > LIMITS.diff) return { why: 'diff too large' };
+  return diff ? { diff, partial } : { why: 'no changes to review' };
+}
+
+async function review({ env, fetchImpl }, apiKey, { diff, partial }, intent) {
   const res = await fetchImpl(MODEL_URL, {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: env('GEMINI_MODEL') || 'gemini-flash-latest',
-      messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: `Description:\n${context || '(none)'}\n\nDiff:\n${diff}` }],
+      messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: `Description:\n${intent || '(none)'}\n${partial ? 'Test files were left out for size; do not reject for missing tests.\n' : ''}\nDiff:\n${diff}` }],
       tools: [TOOL],
       tool_choice: { type: 'function', function: { name: TOOL.function.name } },
       temperature: 0,
@@ -78,8 +101,9 @@ async function review({ env, fetchImpl }, apiKey, diff, context) {
   if (answer?.verdict !== 'approve' && answer?.verdict !== 'reject') return none(502, 'model gave no verdict');
   const reasons = (Array.isArray(answer.reasons) ? answer.reasons : [])
     .filter((r) => typeof r === 'string' && r)
-    .slice(0, LIMITS.reasons)
+    .slice(0, LIMITS.reasons - (partial ? 1 : 0))
     .map((r) => r.slice(0, LIMITS.reason));
+  if (partial) reasons.push('Test files were not reviewed: the diff was too large.');
   return reply(200, answer.verdict, reasons);
 }
 
@@ -103,10 +127,12 @@ export function createHandler({ env, fetchImpl = fetch, now = Date.now }) {
       } catch {
         input = null;
       }
-      const { diff, context = '' } = input ?? {};
-      if (typeof diff !== 'string' || !diff || typeof context !== 'string') return none(400, 'expected {diff, context}');
-      if (diff.length > LIMITS.diff || context.length > LIMITS.context) return none(413, 'input too large');
-      return await review(deps, apiKey, diff, context);
+      const { sha, base, intent = '' } = input ?? {};
+      if (![sha, base].every((id) => typeof id === 'string' && SHA.test(id)) || typeof intent !== 'string') return none(400, 'expected {sha, base, intent}');
+      if (intent.length > LIMITS.intent) return none(413, 'input too large');
+      const found = await fetchDiff(deps, base, sha);
+      if (found.why) return none(502, found.why);
+      return await review(deps, apiKey, found, intent);
     } catch (err) {
       return none(502, err?.name === 'TimeoutError' ? 'timed out' : 'second opinion failed');
     }
