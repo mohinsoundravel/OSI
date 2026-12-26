@@ -175,12 +175,16 @@ Three optional agents run on model APIs through their OpenAI-compatible endpoint
 
 ## Backtest (November 2026)
 
-The rules were replayed against three 2024 events (Cyclone Fengal, 26 Nov to 3 Dec; south Tamil Nadu extreme rain, 10 to 15 Dec; the Chennai red alert, 13 to 18 Oct) and 20 routine monsoon days (1 to 20 Nov) as a noise check. The code is on the `backtest` branch; it runs on a GitHub runner when that branch is pushed.
+The rules were replayed against three 2024 events (Cyclone Fengal, 26 Nov to 3 Dec; south Tamil Nadu extreme rain, 10 to 15 Dec; the Chennai red alert, 13 to 18 Oct) and 20 routine monsoon days (1 to 20 Nov) as a noise check. The numbers below are from that first run; the replay now lives in `backtest/` (see Scorecard).
 
 - **Rain.** Forecasts as issued 1 to 2 days ahead (Open-Meteo Previous Runs and Single Runs archives) scored against ERA5 daily rain at the wettest of five points around each district's reference point. The default model warned of 4 of 27 very heavy district-days, with 5 of its 9 alerts on days that stayed below heavy. ECMWF IFS 9 km warned of 12 of 27, with 1 such false alarm in 17 alerts, and was adopted. For Fengal it flagged Viluppuram, Cuddalore, Puducherry, Kallakurichi and Tiruvannamalai two days ahead; the default model flagged none of them. Sampling five points per district instead of one would raise ECMWF to 16 of 27 at 6 false alarms in 34 alerts and five times the API cost; not adopted. No configuration warned a day ahead of the October Chennai rain, and only one caught any of the December south Tamil Nadu event. The routine days produced no alerts in any configuration.
 - **Limits of that test.** 27 events, mostly from one storm. ERA5 is a 25 km reanalysis and smooths local extremes: its wettest point in Tirunelveli district had 111 mm on 13 December, the day Oothu in that district gauged 540 mm. A model forecast at one point per district cannot see that kind of orographic rain; the SACHET feed is the warning for it.
 - **Rivers.** No archive of GloFAS forecasts exists, so river flow was replayed as if forecast perfectly: a test of thresholds, not of lead time. Every damaging rise crossed them (Thenpennai near Cuddalore about 97 times its 7-day mean, Palar 62, Adyar 99, Thamirabarani 77, Vaigai 35). Real lead time is measured by the live forecast check.
 - **Cyclone.** GDACS (JTWC) issued its first Fengal advisory at 23:30 IST on 29 November, 18 hours before landfall began near Puducherry (17:30 IST on 30 November); IMD's first bulletin on the system was on 25 November. The cyclone rule alerted on that first advisory, but the estimated landfall said Chennai, then Mamallapuram, and only moved to Puducherry once landfall was under way. Treat the landfall estimate as indicative.
+
+### Scorecard
+
+`backtest/record.mjs` (Backtest workflow, monthly or on demand) records the same events into compact fixtures on the `backtest-results` branch. `backtest/score.mjs` replays committed fixtures through the current rules with no network and compares them with `backtest/scorecard.json`, which also documents the measures; `npm test` fails when a rule change makes any of them worse. It uses the repo's `config/monitor.json`, not the private one.
 
 ## Diagnostics
 

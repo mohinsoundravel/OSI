@@ -1,0 +1,118 @@
+name: Backtest
+
+# Records past Tamil Nadu weather from public archives and scores the current alert rules on
+# it. Fixtures and the scorecard go to the `backtest-results` branch. Uses no secrets: only
+# the repo's own config, so nothing private reaches the public branch.
+on:
+  schedule:
+    - cron: '23 3 4 * *'
+  workflow_dispatch:
+    inputs:
+      events:
+        description: 'Events to record, space separated (empty: all)'
+        type: string
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: backtest
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      ready: ${{ steps.stage.outputs.ready }}
+    steps:
+      - name: Check out code and earlier fixtures
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          url="https://github.com/${GITHUB_REPOSITORY}.git"
+          git -c http.extraheader="$auth" clone -q --depth 1 --no-tags "$url" .
+          mkdir -p "$RUNNER_TEMP/out/fixtures"
+          # An event that fails to record this time keeps its earlier fixture.
+          if git -c http.extraheader="$auth" ls-remote --exit-code --heads origin backtest-results >/dev/null; then
+            git -c http.extraheader="$auth" clone -q --depth 1 --no-tags --branch backtest-results "$url" "$RUNNER_TEMP/earlier"
+            find "$RUNNER_TEMP/earlier/fixtures" -maxdepth 1 -type f -name '*.json' -exec cp -t "$RUNNER_TEMP/out/fixtures" {} + 2>/dev/null || true
+          fi
+
+      - name: Record history
+        env:
+          EVENTS: ${{ inputs.events }}
+        run: |
+          read -ra ids <<< "$EVENTS"
+          node backtest/record.mjs "$RUNNER_TEMP/out/fixtures" "${ids[@]}"
+
+      - name: Score the current rules
+        if: always()
+        run: node backtest/score.mjs --fixtures "$RUNNER_TEMP/out/fixtures" --out "$RUNNER_TEMP/out/scorecard.json"
+
+      - name: Stage the output
+        id: stage
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/out/scorecard.json" ] && [ -n "$(find "$RUNNER_TEMP/out/fixtures" -name '*.json' -print -quit)" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload the output
+        if: always() && steps.stage.outputs.ready == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: backtest
+          path: ${{ runner.temp }}/out
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true
+
+  # Fresh runner that never runs repository code, the only job that can write.
+  publish:
+    needs: record
+    if: always() && needs.record.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # only to push the backtest-results branch
+    defaults:
+      run:
+        shell: /usr/bin/bash --noprofile --norc -euo pipefail {0}
+    steps:
+      - name: Download the output
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: backtest
+          path: ${{ runner.temp }}/in
+
+      - name: Validate the recording
+        run: |
+          export PATH=/usr/bin:/bin
+          in="$RUNNER_TEMP/in"
+          fail() { echo "refused: $*" >&2; exit 1; }
+          [ -z "$(find "$in" -mindepth 1 ! -type f ! -type d -print -quit)" ] || fail "a link or special file"
+          while IFS= read -r -d '' f; do
+            rel=${f#"$in"/}
+            [[ $rel =~ ^scorecard\.json$|^fixtures/[a-z0-9-]+\.json$ ]] || fail "unexpected file: $rel"
+            [ "$(stat -c %s "$f")" -le $((2 * 1024 * 1024)) ] || fail "$rel is too large"
+            jq empty "$f" 2>/dev/null || fail "$rel is not valid JSON"
+          done < <(find "$in" -type f -print0)
+
+      - name: Push the branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          export PATH=/usr/bin:/bin
+          gitsafe() { git -c core.hooksPath=/dev/null -c core.fsmonitor=false "$@"; }
+          cd "$RUNNER_TEMP/in"
+          gitsafe init -q -b backtest-results
+          gitsafe add -A
+          gitsafe -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q -m "backtest: $(date -u +%Y-%m-%d) (run ${GITHUB_RUN_ID})"
+          gitsafe -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+              push -q -f "https://github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/backtest-results
