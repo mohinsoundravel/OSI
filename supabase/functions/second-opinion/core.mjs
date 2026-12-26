@@ -6,7 +6,7 @@
  */
 
 /* Too much input is refused, not truncated: an approval must never cover lines nobody read. */
-export const LIMITS = { body: 30_000, download: 2_000_000, diff: 60_000, intent: 4_000, reasons: 6, reason: 300, skewS: 300, dbMs: 10_000, githubMs: 15_000, modelMs: 50_000 };
+export const LIMITS = { body: 30_000, download: 2_000_000, diff: 60_000, intent: 4_000, reasons: 6, reason: 300, skewS: 300, dbMs: 10_000, githubMs: 15_000, modelMs: 100_000, retryMs: 3_000 };
 
 /* Fixed here: a request chooses two commits, never a repository or URL. */
 const COMPARE_URL = 'https://api.github.com/repos/mohinsoundravel/OSI/compare/';
@@ -80,8 +80,8 @@ async function fetchDiff({ fetchImpl }, base, sha) {
   return diff ? { diff, partial } : { why: 'no changes to review' };
 }
 
-async function review({ env, fetchImpl }, apiKey, { diff, partial }, intent) {
-  const res = await fetchImpl(MODEL_URL, {
+async function review({ env, fetchImpl, sleep }, apiKey, { diff, partial }, intent) {
+  const request = {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -90,10 +90,18 @@ async function review({ env, fetchImpl }, apiKey, { diff, partial }, intent) {
       tools: [TOOL],
       tool_choice: { type: 'function', function: { name: TOOL.function.name } },
       temperature: 0,
+      /* The model thinks before the forced tool call; at its default level that outlasts the time limit. */
+      reasoning_effort: 'low',
       max_tokens: 4000
     }),
+    /* One limit for both attempts. */
     signal: AbortSignal.timeout(LIMITS.modelMs)
-  });
+  };
+  let res = await fetchImpl(MODEL_URL, request);
+  if ([429, 500, 503].includes(res.status)) {
+    await sleep(LIMITS.retryMs);
+    res = await fetchImpl(MODEL_URL, request);
+  }
   if (!res.ok) return none(502, `model answered HTTP ${res.status}`);
   const choice = (await res.json())?.choices?.[0];
   if (choice?.finish_reason === 'length') return none(502, 'model answer was cut off');
@@ -107,8 +115,8 @@ async function review({ env, fetchImpl }, apiKey, { diff, partial }, intent) {
   return reply(200, answer.verdict, reasons);
 }
 
-export function createHandler({ env, fetchImpl = fetch, now = Date.now }) {
-  const deps = { env, fetchImpl };
+export function createHandler({ env, fetchImpl = fetch, now = Date.now, sleep = (ms) => new Promise((done) => setTimeout(done, ms)) }) {
+  const deps = { env, fetchImpl, sleep };
   return async (req) => {
     try {
       if (req.method !== 'POST') return none(405, 'POST only');

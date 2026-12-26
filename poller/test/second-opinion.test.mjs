@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { createHandler, LIMITS } from '../../supabase/functions/second-opinion/core.mjs';
 
 const NOW = 1_800_000_000_000;
@@ -137,6 +138,46 @@ test('second opinion: passes the fetched diff to Gemini and returns its verdict'
 
   const plain = setup({ model: () => Response.json({ choices: [{ message: { content: '{"verdict":"approve","reasons":[]}' } }] }) });
   assert.equal((await ask(plain.handler)).verdict, 'approve');
+});
+
+test('second opinion: asks for little reasoning, so a thinking model answers in time', async () => {
+  const { calls, handler } = setup();
+  await ask(handler);
+  assert.equal(modelCalls(calls)[0].body.reasoning_effort, 'low');
+});
+
+test('second opinion: a busy or failing model is asked once more, after a pause, within one time limit', async () => {
+  for (const status of [429, 500, 503]) {
+    const answers = [new Response('busy', { status }), toolReply({ verdict: 'reject', reasons: ['x'] })];
+    const pauses = [];
+    const { calls, handler } = setup({ model: () => answers.shift(), sleep: async (ms) => pauses.push(ms) });
+    assert.equal((await ask(handler)).verdict, 'reject', String(status));
+    const [first, second] = modelCalls(calls);
+    assert.equal(second.signal, first.signal, 'the retry gets only the time that is left');
+    assert.deepEqual(second.body, first.body);
+    assert.deepEqual(pauses, [LIMITS.retryMs]);
+  }
+  for (const [status, expected] of [[503, 2], [400, 1], [401, 1], [504, 1]]) {
+    const { calls, handler } = setup({ model: () => new Response('no', { status }), sleep: async () => {} });
+    const out = await ask(handler);
+    assert.equal(out.verdict, 'none');
+    assert.match(out.reasons[0], new RegExp(`HTTP ${status}`));
+    assert.equal(modelCalls(calls).length, expected, String(status));
+  }
+  const slow = setup({ model: () => { throw new DOMException('slow', 'TimeoutError'); } });
+  assert.match((await ask(slow.handler)).reasons[0], /timed out/);
+  assert.equal(modelCalls(slow.calls).length, 1);
+});
+
+/* The database must still be listening when the function gives up, and the gateway closes at 150 s. */
+test('second opinion: the SQL waits longer than the function can take', () => {
+  const read = (name) => readFileSync(new URL(`../../supabase/${name}`, import.meta.url), 'utf8');
+  const ask = (sql) => sql.match(/create or replace function private\.second_opinion_ask[\s\S]*?\n\$\$;/)[0];
+  const fresh = ask(read('second-opinion.sql'));
+  assert.equal(ask(read('second-opinion-timeout.sql')), fresh, 'the migration and the setup script agree');
+  const wait = Number(fresh.match(/timeout_milliseconds := (\d+)/)[1]);
+  assert.ok(wait <= 150_000);
+  assert.ok(wait >= LIMITS.dbMs + LIMITS.githubMs + LIMITS.modelMs + 20_000);
 });
 
 test('second opinion: every failure is "no opinion", never an approval, and leaks nothing', async () => {

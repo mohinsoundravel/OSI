@@ -46,7 +46,7 @@ begin
       'x-so-sig', encode(extensions.hmac(
         convert_to(ts || '.' || encode(extensions.digest(convert_to(payload::text, 'UTF8'), 'sha256'), 'hex'), 'UTF8'),
         convert_to(secret, 'UTF8'), 'sha256'), 'hex')),
-    timeout_milliseconds := 90000);
+    timeout_milliseconds := 150000);
 end;
 $$;
 
