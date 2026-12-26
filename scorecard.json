@@ -1,0 +1,103 @@
+{
+  "events": {
+    "fengal": {
+      "kind": "event",
+      "caught": true,
+      "late": false,
+      "leadHours": 34.5,
+      "districtDays": 320,
+      "veryHeavy": {
+        "observed": 17,
+        "warned": 13,
+        "missed": 4,
+        "medianLeadDays": 2
+      },
+      "alerts": 20,
+      "falseAlerts": 1,
+      "cycloneAlerts": 2,
+      "riverAlerts": 7,
+      "coverage": 1,
+      "gaps": 0
+    },
+    "south-tn": {
+      "kind": "event",
+      "caught": false,
+      "late": false,
+      "leadHours": null,
+      "districtDays": 240,
+      "veryHeavy": {
+        "observed": 4,
+        "warned": 0,
+        "missed": 4,
+        "medianLeadDays": null
+      },
+      "alerts": 2,
+      "falseAlerts": 1,
+      "cycloneAlerts": 0,
+      "riverAlerts": 13,
+      "coverage": 1,
+      "gaps": 0
+    },
+    "chennai-oct": {
+      "kind": "event",
+      "caught": false,
+      "late": true,
+      "leadHours": -13.5,
+      "districtDays": 240,
+      "veryHeavy": {
+        "observed": 6,
+        "warned": 0,
+        "missed": 6,
+        "medianLeadDays": null
+      },
+      "alerts": 3,
+      "falseAlerts": 0,
+      "cycloneAlerts": 0,
+      "riverAlerts": 11,
+      "coverage": 1,
+      "gaps": 0
+    },
+    "routine": {
+      "kind": "noise",
+      "caught": null,
+      "late": false,
+      "leadHours": null,
+      "districtDays": 800,
+      "veryHeavy": {
+        "observed": 0,
+        "warned": 0,
+        "missed": 0,
+        "medianLeadDays": null
+      },
+      "alerts": 0,
+      "falseAlerts": 0,
+      "cycloneAlerts": 1,
+      "riverAlerts": 14,
+      "coverage": 1,
+      "gaps": 0
+    }
+  },
+  "overall": {
+    "eventsCaught": 1,
+    "eventsScored": 3,
+    "misses": [
+      "south-tn",
+      "chennai-oct"
+    ],
+    "medianLeadHours": 10.5,
+    "veryHeavyObserved": 27,
+    "veryHeavyWarned": 13,
+    "falseAlertsPer100DistrictDays": 0
+  },
+  "unrecorded": [],
+  "notReplayed": [
+    "sachet_official",
+    "heat_imd_criteria",
+    "reservoir_release",
+    "reservoir_full",
+    "usgs_quake",
+    "flight_squawk",
+    "sea_state",
+    "forest_fire"
+  ]
+}
