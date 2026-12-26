@@ -44,15 +44,25 @@ function simplifyRing(ring) {
 
 const inNio = (lat, lng) => lat >= NIO.minLat && lat <= NIO.maxLat && lng >= NIO.minLng && lng <= NIO.maxLng;
 
-/** "10260000" (MMDDhhmm) in the year of `ref` (handles a December to January rollover). */
+/**
+ * "10260000" (MMDDhhmm) in whichever year puts it nearest to `ref`, so a track that crosses
+ * New Year is dated correctly from either side of it.
+ */
 function keyTime(key, ref) {
   const m = /^(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(String(key || ''));
   if (!m) return null;
-  const refDate = new Date(ref);
-  let year = refDate.getUTCFullYear();
-  if (Number(m[1]) === 1 && refDate.getUTCMonth() === 11) year += 1;
-  const t = Date.UTC(year, Number(m[1]) - 1, Number(m[2]), Number(m[3]), Number(m[4]));
-  return Number.isFinite(t) ? new Date(t).toISOString() : null;
+  const [month, day, hour, minute] = m.slice(1).map(Number);
+  const refMs = Date.parse(ref);
+  const refYear = new Date(refMs).getUTCFullYear();
+  let best = null;
+  for (const year of [refYear - 1, refYear, refYear + 1]) {
+    /* Date.UTC rolls 29 February of a common year into March. */
+    if (new Date(Date.UTC(year, month - 1, day)).getUTCDate() !== day) continue;
+    const t = Date.UTC(year, month - 1, day, hour, minute);
+    /* More than half a year away means the date does not exist near the advisory. */
+    if (Math.abs(t - refMs) <= 183 * 86400000 && (best === null || Math.abs(t - refMs) < Math.abs(best - refMs))) best = t;
+  }
+  return best === null ? null : new Date(best).toISOString();
 }
 
 /** Centre of a small radius polygon (GDACS draws track points as circles). */
