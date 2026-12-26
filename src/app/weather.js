@@ -362,6 +362,8 @@ export function init() {
     style: MAP_STYLES[store.get('mapStyle', 'hybrid')] ? store.get('mapStyle', 'hybrid') : 'hybrid',
     ok: 0,
     failed: 0,
+    error: null,
+    lastError: null,
     frame: 0
   };
   BLANK_TEX.needsUpdate = true;

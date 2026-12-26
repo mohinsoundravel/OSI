@@ -71,6 +71,11 @@ const GIBS_LEGEND = {
 export function renderLegend() {
   const el = $('legend');
   const sections = [];
+  const err = tileState.lastError;
+  if (err) {
+    const at = new Date(err.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    sections.push(`<div class="lg-title">Satellite imagery</div><div class="lg-items">${esc(`Failed at ${at}: ${err.message}. ${err.down ? 'Retrying automatically.' : 'Working again.'}`)}</div>`);
+  }
   if (weather.mode === 'radar') {
     sections.push(`<div class="lg-title">Radar reflectivity (RainViewer)</div><div class="lg-scale">${RADAR_SCALE.map(([c, v, w]) =>
       `<span><i style="background:${c}"></i><b>${v}</b>${esc(w)}</span>`).join('')}</div>`);

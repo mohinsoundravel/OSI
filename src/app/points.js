@@ -1,5 +1,6 @@
 /** Per-frame tile selection and drawing. */
 import { DEG, RADIUS, store } from './core.js';
+import { imageryRecovery, probeTile } from './imagery-recovery.js';
 import { toast } from './rules.js';
 import { camera, earthMesh, globeGroup, vectorOnly } from './globe.js';
 import { MAP_STYLES, TILE_SOURCES, styleBase } from './tiles.js';
@@ -8,7 +9,7 @@ import {
   buildTileMesh, getTile, tileChildren, tileGroup, tileState, tiles, weather
 } from './weather.js';
 import {
-  cropRect, evictTiles, pumpTileLoads, readyTexFor, texCache, texEntry, want, wanted
+  cropRect, evictTiles, pumpTileLoads, readyTexFor, resetFailedTiles, texCache, texEntry, want, wanted
 } from './texture-loader.js';
 import { renderMapControls } from './map-controls.js';
 import { cam, clampZoom } from './camera.js';
@@ -173,10 +174,40 @@ export function updateTiles(now) {
   evictTiles();
 
   /* If imagery cannot be reached at all (offline, blocked network), fall back to the vector globe. */
-  if (tileState.ok === 0 && tileState.failed >= 16) {
+  if (tileState.ok > 0) recovery.healthy();
+  else if (tileState.failed >= 16) {
     setTilesEnabled(false);
-    toast({ severity: 'medium', title: 'Satellite imagery is unreachable from this network; showing the offline map.' });
+    const error = tileState.error;
+    if (recovery.failed(error)) {
+      toast({
+        severity: 'medium',
+        title: `Satellite imagery didn't load (${tileState.failed} requests failed, first: ${error}). Showing the offline map; retrying automatically.`,
+        action: { label: 'Retry now', run: () => recovery.retry() }
+      });
+    }
   }
+}
+
+const recovery = imageryRecovery({
+  probe: () => {
+    const src = TILE_SOURCES[styleBase()];
+    return probeTile(src.url(src.minZ, 0, 0));
+  },
+  onRestore: () => {
+    restartImagery();
+    setTilesEnabled(true);
+  },
+  onChange: () => {
+    tileState.lastError = recovery.last && { ...recovery.last, down: recovery.down };
+    renderMapControls();
+  }
+});
+
+function restartImagery() {
+  tileState.ok = 0;
+  tileState.failed = 0;
+  tileState.error = null;
+  resetFailedTiles();
 }
 
 export function setTilesEnabled(on) {
@@ -192,8 +223,8 @@ export function setTilesEnabled(on) {
 export function setMapStyle(name) {
   if (!MAP_STYLES[name]) return;
   tileState.style = name;
-  tileState.ok = 0;
-  tileState.failed = 0;
+  restartImagery();
+  recovery.cancel();
   store.set('mapStyle', name);
   for (const t of tiles.values()) t.fade = null;
   if (!tileState.enabled) setTilesEnabled(true);
@@ -202,5 +233,12 @@ export function setMapStyle(name) {
 
 /** Runs this module's start-up code; index.js calls every module's init in order. */
 export function init() {
+  const again = () => {
+    if (document.hidden) return;
+    resetFailedTiles();
+    recovery.retry();
+  };
+  window.addEventListener('online', again);
+  document.addEventListener('visibilitychange', again);
   for (let y = 0; y < 2 ** TILE_ROOT_Z; y++) for (let x = 0; x < 2 ** TILE_ROOT_Z; x++) tileRoots.push(getTile(TILE_ROOT_Z, x, y));
 }
