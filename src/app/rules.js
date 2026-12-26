@@ -185,6 +185,11 @@ const toastQueue = [];
 let toastTimer = null;
 
 export function toast(ev) {
+  /* A toast with a button is not merged into a burst summary, which would drop the button. */
+  if (ev.action) {
+    showToast({ severity: ev.severity, html: esc(ev.title), action: ev.action });
+    return;
+  }
   toastQueue.push(ev);
   if (!toastTimer) toastTimer = setTimeout(flushToasts, 400);
 }
@@ -207,13 +212,13 @@ function flushToasts() {
   }
 }
 
-function showToast({ severity, html, onTap }) {
+function showToast({ severity, html, onTap, action }) {
   const host = $('toasts');
   const el = document.createElement('div');
-  el.className = `toast${onTap ? ' tappable' : ''}`;
+  el.className = `toast${onTap ? ' tappable' : ''}${action ? ' has-action' : ''}`;
   el.setAttribute('role', 'status');
   const color = SEV_COLOR[severity] || SEV_COLOR.medium;
-  el.innerHTML = `<span class="dot" style="background:${color};color:${color}"></span><span class="toast-text">${html}</span>`;
+  el.innerHTML = `<span class="dot" style="background:${color};color:${color}"></span><span class="toast-text">${html}</span>${action ? `<button type="button" class="btn toast-action">${esc(action.label)}</button>` : ''}`;
   host.prepend(el);
   while (host.children.length > (isCompact() ? 2 : 3)) host.lastChild.remove();
   let gone = false;
@@ -232,7 +237,9 @@ function showToast({ severity, html, onTap }) {
   };
   let startX = null;
   let dx = 0;
-  el.addEventListener('pointerdown', (e) => { startX = e.clientX; dx = 0; el.setPointerCapture(e.pointerId); });
+  if (action) el.querySelector('.toast-action').addEventListener('click', () => { action.run(); dismiss(); });
+  /* Capturing the pointer on the toast would take the click away from its button. */
+  el.addEventListener('pointerdown', (e) => { if (e.target.closest('.toast-action')) return; startX = e.clientX; dx = 0; el.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove', (e) => {
     if (startX === null) return;
     dx = e.clientX - startX;
@@ -251,7 +258,7 @@ function showToast({ severity, html, onTap }) {
     }
   });
   el.addEventListener('pointercancel', () => { startX = null; el.style.transform = ''; el.style.opacity = ''; });
-  setTimeout(() => dismiss(), 7000);
+  setTimeout(() => dismiss(), action ? 15000 : 7000);
 }
 
 /** Runs this module's start-up code; index.js calls every module's init in order. */

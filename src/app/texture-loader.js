@@ -1,5 +1,6 @@
 /** Tile texture cache and loader. */
 import { renderer } from './globe.js';
+import { errorClass } from './imagery-recovery.js';
 import { TILE_SOURCES, styleBase } from './tiles.js';
 import { disposeTileMesh, takeToken, tileState, tiles } from './weather.js';
 
@@ -81,11 +82,24 @@ async function loadTileTexture(e) {
       e.fails++;
       e.status = err.permanent || e.fails >= 3 ? 'failed' : 'idle';
       e.retryAt = performance.now() + 2500 * e.fails;
-      if (e.src === styleBase()) tileState.failed++;
+      if (e.src === styleBase()) {
+        tileState.failed++;
+        tileState.error ||= errorClass(err);
+      }
     }
   } finally {
     e.ctrl = null;
     loading.delete(e);
+  }
+}
+
+/** Gives tiles that failed (and are otherwise never asked for again) another chance. */
+export function resetFailedTiles() {
+  for (const e of texCache.values()) {
+    if (e.status !== 'failed' && !e.fails) continue;
+    if (e.status === 'failed') e.status = 'idle';
+    e.fails = 0;
+    e.retryAt = 0;
   }
 }
 

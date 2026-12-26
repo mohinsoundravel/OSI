@@ -456,6 +456,34 @@ async function main() {
       return null;
     });
 
+    await check('failed imagery falls back to the offline map, says why, and comes back on retry', async () => {
+      /* The imagery host is faked in the page: 403 until the test lets it through. */
+      const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', {
+        source: `(() => {
+          if (!location.search.includes('imagery=1')) return;
+          const real = window.fetch.bind(window);
+          const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0));
+          window.fetch = (url, opts) => {
+            if (!String(url).includes('arcgisonline.com')) return real(url, opts);
+            return Promise.resolve(window.__imageryUp ? new Response(png, { headers: { 'content-type': 'image/png' } }) : new Response('', { status: 403 }));
+          };
+        })();`
+      });
+      await page.navigate(`${origin}/index.html?imagery=1`);
+      await page.waitFor(`location.search === '?imagery=1' && document.body.classList.contains('booted')`, 20000, 'imagery page booted');
+      const said = await page.waitFor(`[...document.querySelectorAll('.toast')].map((t) => t.textContent).find((t) => /imagery/i.test(t)) || null`, 60000, 'imagery toast');
+      if (!/HTTP 403/.test(said) || !/Retry now/.test(said)) throw new Error(`toast: ${said}`);
+      await page.evaluate(click('#legendBtn'));
+      await page.waitFor(`/HTTP 403/.test(${text('#legend')})`, 5000, 'error in the legend');
+      await page.evaluate(click('#legendBtn'));
+      if (await page.evaluate(text('#mapStyleBtn')) !== 'Offline') throw new Error('not on the offline map');
+      await page.evaluate(`window.__imageryUp = true`);
+      await page.evaluate(click('.toast-action'));
+      await page.waitFor(`${text('#mapStyleBtn')} !== 'Offline'`, 10000, 'tiles back on');
+      await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+      return null;
+    });
+
     await check('demo mode loads synthetic events', async () => {
       await page.navigate(`${origin}/index.html?demo=1`);
       await page.waitFor(`location.search === '?demo=1' && document.body.classList.contains('booted')`, 20000, 'demo page booted');

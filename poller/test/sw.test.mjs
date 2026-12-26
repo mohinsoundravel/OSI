@@ -64,3 +64,58 @@ test('a slow link gets the saved copy, and the late response replaces it', async
   await slow.settled();
   assert.equal((await sw.get(`${RAW}?t=3`, offline)).body, 'new');
 });
+
+const TILE = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/0/0/0';
+
+/* A cache that keeps whole responses, and can refuse writes as a full disk does. */
+async function tileWorker({ full = false, seeded } = {}) {
+  const map = new Map(seeded ? [[TILE, seeded]] : []);
+  const on = {};
+  const env = {
+    URL, Response, Promise, Error, Math,
+    caches: { open: async () => ({
+      match: async (r) => map.get(r.url)?.clone(),
+      put: async (r, res) => { if (full) throw new Error('QuotaExceededError'); map.set(r.url, res); },
+      keys: async () => []
+    }) },
+    self: { location: { origin: 'https://me.github.io' }, addEventListener: (type, fn) => { on[type] = fn; } },
+    fetch: null
+  };
+  vm.runInNewContext(await readFile(new URL('../../sw.js', import.meta.url), 'utf8'), env);
+  const get = async (net, cache = 'default') => {
+    env.fetch = net;
+    let response = null;
+    on.fetch({ request: { url: TILE, method: 'GET', cache }, respondWith: (p) => { response = p; }, waitUntil: () => {} });
+    return response && (await response).text();
+  };
+  return { get, size: () => map.size };
+}
+
+const tile = (body) => new Response(body, { headers: { 'content-type': 'image/jpeg' } });
+const page = () => new Response('<html>sign in</html>', { headers: { 'content-type': 'text/html' } });
+
+test('a failed, opaque or non-image tile response is never cached', async () => {
+  const sw = await tileWorker();
+  await sw.get(async () => new Response('', { status: 403 }));
+  await sw.get(async () => ({ ok: false, status: 0, type: 'opaque', headers: new Headers(), text: async () => '' }));
+  await sw.get(async () => page());
+  assert.equal(sw.size(), 0);
+  assert.equal(await sw.get(async () => tile('img')), 'img');
+  assert.equal(sw.size(), 1);
+});
+
+test('a bad copy already cached is replaced, not served forever', async () => {
+  const sw = await tileWorker({ seeded: page() });
+  assert.equal(await sw.get(async () => tile('img')), 'img');
+  assert.equal(await sw.get(offline), 'img');
+});
+
+test('a full cache does not turn a good tile into a failed one', async () => {
+  const sw = await tileWorker({ full: true });
+  assert.equal(await sw.get(async () => tile('img')), 'img');
+});
+
+test('a no-store probe goes to the network, past the worker', async () => {
+  const sw = await tileWorker({ seeded: tile('old') });
+  assert.equal(await sw.get(offline, 'no-store'), null);
+});

@@ -6,7 +6,7 @@
  *  - Map tiles: cache first, capped, so revisited areas load instantly.
  * Nothing else is intercepted.
  */
-const VERSION = 'osi-v8';
+const VERSION = 'osi-v9';
 const SHELL = `${VERSION}-shell`;
 const DATA = `${VERSION}-data`;
 const TILES = `${VERSION}-tiles`;
@@ -18,7 +18,7 @@ const SHELL_FILES = [
   'poller/lib/news-core.mjs',
   'src/styles.css', 'src/main.js', 'src/sat-worker.js', 'src/pass-worker.js', 'src/app/sky.js',
   'src/app/app-state.js', 'src/app/boot.js', 'src/app/camera.js', 'src/app/core.js', 'src/app/demo.js',
-  'src/app/fetchers.js', 'src/app/globe.js', 'src/app/hazards.js', 'src/app/icons.js', 'src/app/index.js', 'src/app/layers.js',
+  'src/app/fetchers.js', 'src/app/globe.js', 'src/app/hazards.js', 'src/app/icons.js', 'src/app/imagery-recovery.js', 'src/app/index.js', 'src/app/layers.js',
   'src/app/map-controls.js', 'src/app/place-info.js', 'src/app/points.js', 'src/app/rules.js',
   'src/app/satellites.js', 'src/app/scheduler.js', 'src/app/snapshots.js', 'src/app/spots.js',
   'src/app/state.js', 'src/app/tags.js', 'src/app/texture-loader.js', 'src/app/tiles.js',
@@ -64,24 +64,31 @@ async function networkFirst(event, cacheName, timeoutMs) {
   }
 }
 
+/* Only real images are kept: a sign-in page or an error saved here would be served for good. */
+const isImage = (res) => res.ok && (res.headers.get('content-type') || '').startsWith('image/');
+
 async function cacheFirst(request, cacheName, cap) {
   const cache = await caches.open(cacheName);
   const hit = await cache.match(request);
-  if (hit) return hit;
+  if (hit && isImage(hit)) return hit;
   const res = await fetch(request);
-  if (res.ok) {
-    await cache.put(request, res.clone());
-    if (cap && Math.random() < 0.05) {
-      const keys = await cache.keys();
-      for (const k of keys.slice(0, Math.max(0, keys.length - cap))) await cache.delete(k);
-    }
+  if (isImage(res)) {
+    /* A full disk must not turn a tile that arrived into a failed one. */
+    try {
+      await cache.put(request, res.clone());
+      if (cap && Math.random() < 0.05) {
+        const keys = await cache.keys();
+        for (const k of keys.slice(0, Math.max(0, keys.length - cap))) await cache.delete(k);
+      }
+    } catch { /* served uncached */ }
   }
   return res;
 }
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET') return;
+  /* no-store is the page asking for the network itself (the imagery probe). */
+  if (req.method !== 'GET' || (req.cache === 'no-store' && new URL(req.url).hostname === 'server.arcgisonline.com')) return;
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
     event.respondWith(networkFirst(event, SHELL, 5000));
