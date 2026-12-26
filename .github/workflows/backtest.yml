@@ -95,12 +95,17 @@ jobs:
           in="$RUNNER_TEMP/in"
           fail() { echo "refused: $*" >&2; exit 1; }
           [ -z "$(find "$in" -mindepth 1 ! -type f ! -type d -print -quit)" ] || fail "a link or special file"
+          total=0 count=0
           while IFS= read -r -d '' f; do
             rel=${f#"$in"/}
             [[ $rel =~ ^scorecard\.json$|^fixtures/[a-z0-9-]+\.json$ ]] || fail "unexpected file: $rel"
-            [ "$(stat -c %s "$f")" -le $((2 * 1024 * 1024)) ] || fail "$rel is too large"
+            size=$(stat -c %s "$f")
+            [ "$size" -le $((2 * 1024 * 1024)) ] || fail "$rel is too large"
+            total=$((total + size)) count=$((count + 1))
             jq empty "$f" 2>/dev/null || fail "$rel is not valid JSON"
           done < <(find "$in" -type f -print0)
+          [ "$count" -le 16 ] || fail "$count files"
+          [ "$total" -le $((4 * 1024 * 1024)) ] || fail "$total bytes in all"
 
       - name: Push the branch
         env:

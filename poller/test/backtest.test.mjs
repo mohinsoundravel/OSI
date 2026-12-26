@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { EVENTS, addDays, daysBetween, loadContext, loadFixtures, score, scoreEvent, regressions } from '../../backtest/score.mjs';
 import { record } from '../../backtest/record.mjs';
 
@@ -54,13 +58,11 @@ test('scorer: an alert below the notification floor warns nobody', async () => {
 });
 
 test('regressions: a shorter lead, a lost event and a new false alert are each reported', async () => {
-  const card = await score({ fengal: stormFixture() }, context);
   const before = { events: { fengal: { kind: 'event', caught: true, leadHours: 40, veryHeavy: { warned: 0 }, falseAlerts: 0, cycloneAlerts: 0 } } };
   const now = { events: { fengal: { ...before.events.fengal, leadHours: 18, falseAlerts: 2 } } };
   assert.equal(regressions(before, now).length, 2);
   assert.match(regressions(before, { events: { fengal: { ...now.events.fengal, caught: false } } })[0], /no longer caught/);
   assert.match(regressions(before, { events: {} })[0], /no longer measured/);
-  assert.deepEqual(regressions({ events: {} }, card), []);
 });
 
 /* API-shaped answers for the recorder: a storm crossing the coast near Puducherry and 130 mm on 30 Nov. */
@@ -95,8 +97,8 @@ test('recorder: its fixture replays through the poller parsers and rules', async
   assert.equal(s.veryHeavy.observed, context.districts.length);
   assert.equal(s.veryHeavy.medianLeadDays, 2);
   assert.equal(s.coverage, 1);
-  /* First warning is the rain run of 28 Nov, 52 hours before the 30 Nov 12 UTC landfall. */
-  assert.equal(s.leadHours, 52);
+  /* First warning is the rain run of 28 Nov, 34.5 hours before the rain of 30 Nov began. */
+  assert.equal(s.leadHours, 34.5);
 });
 
 test('recorder: a missing ECMWF run records nothing rather than a hole that reads as a miss', async () => {
@@ -113,4 +115,90 @@ test('backtest workflow: only the job that runs no repository code can write', a
   assert.doesNotMatch(publishJob, /\b(node|npm|clone|checkout)\b|backtest\/|poller\//);
   assert.doesNotMatch(yml, /secrets\./);
   for (const m of yml.matchAll(/uses:\s*(\S+)/g)) assert.match(m[1], /^actions\/[\w-]+@[0-9a-f]{40}$/);
+});
+
+const measured = (over = {}) => ({
+  kind: 'event', caught: true, leadHours: 30, districtDays: 800, veryHeavy: { warned: 5, medianLeadDays: 2 },
+  falseAlerts: 0, cycloneAlerts: 3, riverAlerts: 24, coverage: 1, gaps: 0, ...over
+});
+const worse = (was, now) => regressions({ events: { x: measured(was) } }, { events: { x: measured({ ...was, ...now }) } });
+
+test('regressions: river, data-coverage and per-district lead losses are all reported', () => {
+  assert.deepEqual(worse({}, {}), []);
+  for (const [field, value] of [
+    ['riverAlerts', 0], ['districtDays', 1], ['coverage', 0.1], ['gaps', 50],
+    ['veryHeavy', { warned: 5, medianLeadDays: 1 }], ['veryHeavy', { warned: 5, medianLeadDays: null }]
+  ]) assert.equal(worse({}, { [field]: value }).length, 1, field);
+  assert.equal(worse({ caught: false, leadHours: -13.5 }, { leadHours: null }).length, 1, 'a late warning lost altogether');
+});
+
+test('regressions: more river or cyclone alerts in a routine window are noise', () => {
+  const quiet = { kind: 'noise', caught: null, leadHours: null, cycloneAlerts: 0, riverAlerts: 0 };
+  assert.equal(worse(quiet, { riverAlerts: 40 }).length, 1);
+  assert.equal(worse(quiet, { cycloneAlerts: 9 }).length, 1);
+});
+
+test('regressions: an event with a fixture but no baseline entry fails instead of passing unchecked', () => {
+  assert.deepEqual(regressions({ events: {} }, { events: { fengal: measured() } }), ['fengal: not in scorecard.json']);
+});
+
+test('--write prints what got worse before it replaces the baseline', (t) => {
+  /* A copy of the harness, so the committed baseline is not touched. */
+  const tmp = mkdtempSync(path.join(tmpdir(), 'osi-bt-'));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+  for (const dir of ['backtest', 'poller', 'config']) cpSync(new URL(dir, root).pathname, path.join(tmp, dir), { recursive: true });
+  const baseline = path.join(tmp, 'backtest/scorecard.json');
+  const card = JSON.parse(readFileSync(baseline, 'utf8'));
+  card.events.routine.coverage = 2;
+  writeFileSync(baseline, JSON.stringify(card));
+  const r = spawnSync(process.execPath, [path.join(tmp, 'backtest/score.mjs'), '--write'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /routine: forecast coverage 2 -> 1/);
+  assert.equal(JSON.parse(readFileSync(baseline, 'utf8')).events.routine.coverage, 1);
+});
+
+test('scorer: a rule the config holds back warns nobody, as in the poller', async () => {
+  for (const override of [{ enabled: false }, { minSeverity: 'high' }]) {
+    const held = { ...context, config: { ...context.config, ruleOverrides: { rain_imd_category: override } } };
+    const s = await scoreEvent(storm, stormFixture(), held);
+    assert.equal(s.veryHeavy.warned, 0, JSON.stringify(override));
+    assert.equal(s.caught, false);
+  }
+});
+
+test('scorer: a warning that arrives after the rain began is late, not a catch', async () => {
+  /* Only the run of the day itself sees the rain. */
+  const fx = stormFixture();
+  fx.rain.districts.Cuddalore.fc[fx.rain.dates.indexOf('2030-11-12')] = [160, 40, 40];
+  const s = await scoreEvent(storm, fx, context);
+  assert.equal(s.late, true);
+  assert.equal(s.caught, false);
+  assert.equal(s.leadHours, -13.5);
+  assert.equal(s.veryHeavy.warned, 0);
+  /* A later landfall does not make it timely: the rain had already started. */
+  assert.equal((await scoreEvent({ ...storm, landfall: '2030-11-13T00:00:00Z' }, fx, context)).caught, false);
+  assert.equal((await scoreEvent(storm, stormFixture(), context)).late, false);
+});
+
+test('scorecard: names the rules it does not replay', async () => {
+  const { notReplayed } = await score({}, context);
+  for (const rule of ['sachet_official', 'sea_state', 'reservoir_release', 'reservoir_full', 'heat_imd_criteria']) assert.ok(notReplayed?.includes(rule), rule);
+  for (const rule of ['rain_imd_category', 'river_discharge', 'cyclone_track']) assert.ok(!notReplayed.includes(rule), rule);
+});
+
+test('backtest publish: refuses too many files or too many bytes', async (t) => {
+  const yml = await readFile(new URL('.github/workflows/backtest.yml', root), 'utf8');
+  const step = yml.split('- name: Validate the recording')[1].split('      - name:')[0];
+  const script = step.split('run: |\n')[1].replace(/^ {10}/gm, '');
+  const run = (files) => {
+    const tmp = mkdtempSync(path.join(tmpdir(), 'osi-bt-'));
+    t.after(() => rmSync(tmp, { recursive: true, force: true }));
+    mkdirSync(path.join(tmp, 'in/fixtures'), { recursive: true });
+    for (const [name, size] of files) writeFileSync(path.join(tmp, 'in', name), JSON.stringify('x'.repeat(size)));
+    return spawnSync('bash', ['--noprofile', '--norc', '-euo', 'pipefail', '-c', script], { encoding: 'utf8', env: { PATH: process.env.PATH, RUNNER_TEMP: tmp } });
+  };
+  const good = run([['scorecard.json', 1], ['fixtures/routine.json', 1]]);
+  assert.equal(good.status, 0, good.stderr);
+  assert.match(run(Array.from({ length: 30 }, (_, i) => [`fixtures/e${i}.json`, 1])).stderr, /refused: .*files/);
+  assert.match(run(Array.from({ length: 4 }, (_, i) => [`fixtures/e${i}.json`, 1.5 * 1024 * 1024])).stderr, /refused: .*bytes in all/);
 });

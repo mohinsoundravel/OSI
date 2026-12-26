@@ -3,6 +3,7 @@
     "routine": {
       "kind": "noise",
       "caught": null,
+      "late": false,
       "leadHours": null,
       "districtDays": 800,
       "veryHeavy": {
@@ -32,5 +33,15 @@
     "fengal",
     "south-tn",
     "chennai-oct"
+  ],
+  "notReplayed": [
+    "sachet_official",
+    "heat_imd_criteria",
+    "reservoir_release",
+    "reservoir_full",
+    "usgs_quake",
+    "flight_squawk",
+    "sea_state",
+    "forest_fire"
   ]
 }
