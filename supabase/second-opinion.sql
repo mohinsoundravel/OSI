@@ -1,5 +1,6 @@
 -- Lets the nightly session ask the `second-opinion` Edge Function (another model family) about a
--- change, using SQL only. The Gemini key lives in the function's secrets, never in the database.
+-- shipped change, using SQL only. The session names two commits and the function fetches their diff
+-- from GitHub. The Gemini key lives in the function's secrets, never in the database.
 -- Requests are signed with a random Vault secret that nobody needs to read or copy.
 create extension if not exists pg_net with schema extensions;
 
@@ -22,18 +23,17 @@ grant execute on function public.second_opinion_verify(bigint, text, text) to se
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
 
--- Queues the request and returns its id, or null when it cannot be sent. It never raises on
--- bad input, because a failed statement, diff included, is written to the database log.
+-- Queues the request and returns its id, or null when it cannot be sent.
 -- pg_net sends after this statement commits, so read the answer in a later one.
-create or replace function private.second_opinion_ask(diff text, context text default '') returns bigint
+create or replace function private.second_opinion_ask(sha text, base text, intent text default '') returns bigint
   language plpgsql set search_path = '' as $$
 declare
-  payload jsonb := jsonb_build_object('diff', diff, 'context', coalesce(context, ''));
+  payload jsonb := jsonb_build_object('sha', sha, 'base', base, 'intent', coalesce(intent, ''));
   ts bigint := floor(extract(epoch from now()));
   secret text;
 begin
   select v.decrypted_secret into secret from vault.decrypted_secrets v where v.name = 'second_opinion_hmac';
-  if secret is null or coalesce(length(diff), 0) not between 1 and 60000 or coalesce(length(context), 0) > 4000 then
+  if secret is null or coalesce(sha, '') !~ '^[0-9a-f]{40}$' or coalesce(base, '') !~ '^[0-9a-f]{40}$' or coalesce(length(intent), 0) > 4000 then
     return null;
   end if;
   return net.http_post(
@@ -46,7 +46,7 @@ begin
       'x-so-sig', encode(extensions.hmac(
         convert_to(ts || '.' || encode(extensions.digest(convert_to(payload::text, 'UTF8'), 'sha256'), 'hex'), 'UTF8'),
         convert_to(secret, 'UTF8'), 'sha256'), 'hex')),
-    timeout_milliseconds := 70000);
+    timeout_milliseconds := 90000);
 end;
 $$;
 
@@ -58,7 +58,7 @@ declare
   answer jsonb;
 begin
   if request_id is null then
-    return jsonb_build_object('verdict', 'none', 'reasons', jsonb_build_array('not sent: not set up, or input empty or too large'));
+    return jsonb_build_object('verdict', 'none', 'reasons', jsonb_build_array('not sent: not set up, or bad sha or intent'));
   end if;
   select h.status_code, h.content, h.error_msg into r from net._http_response h where h.id = request_id;
   if not found then
@@ -76,4 +76,4 @@ begin
     coalesce(answer->'reasons', jsonb_build_array(coalesce(r.error_msg, 'HTTP ' || r.status_code, 'no response'))));
 end;
 $$;
-revoke all on function private.second_opinion_ask(text, text), private.second_opinion_read(bigint) from public;
+revoke all on function private.second_opinion_ask(text, text, text), private.second_opinion_read(bigint) from public;
