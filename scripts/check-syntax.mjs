@@ -25,7 +25,7 @@ async function walk(dir, ext) {
 
 let failed = 0;
 const dashboard = await walk('src', '.js');
-for (const file of [...await walk('poller', '.mjs'), ...await walk('scripts', '.mjs'), ...dashboard, 'sw.js']) {
+for (const file of [...await walk('poller', '.mjs'), ...await walk('scripts', '.mjs'), ...await walk('backtest', '.mjs'), ...dashboard, 'sw.js']) {
   const r = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
   if (r.status !== 0) {
     failed++;

@@ -16,7 +16,8 @@
         "poller/commands.mjs",
         "poller/digest.mjs",
         "poller/data/",
-        "config/"
+        "config/",
+        "backtest/"
       ],
       "evidence": [
         "health",

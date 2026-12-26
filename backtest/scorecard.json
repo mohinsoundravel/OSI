@@ -1,0 +1,47 @@
+{
+  "events": {
+    "routine": {
+      "kind": "noise",
+      "caught": null,
+      "late": false,
+      "leadHours": null,
+      "districtDays": 800,
+      "veryHeavy": {
+        "observed": 0,
+        "warned": 0,
+        "missed": 0,
+        "medianLeadDays": null
+      },
+      "alerts": 0,
+      "falseAlerts": 0,
+      "cycloneAlerts": 0,
+      "riverAlerts": 0,
+      "coverage": 1,
+      "gaps": 0
+    }
+  },
+  "overall": {
+    "eventsCaught": 0,
+    "eventsScored": 0,
+    "misses": [],
+    "medianLeadHours": null,
+    "veryHeavyObserved": 0,
+    "veryHeavyWarned": 0,
+    "falseAlertsPer100DistrictDays": 0
+  },
+  "unrecorded": [
+    "fengal",
+    "south-tn",
+    "chennai-oct"
+  ],
+  "notReplayed": [
+    "sachet_official",
+    "heat_imd_criteria",
+    "reservoir_release",
+    "reservoir_full",
+    "usgs_quake",
+    "flight_squawk",
+    "sea_state",
+    "forest_fire"
+  ]
+}
