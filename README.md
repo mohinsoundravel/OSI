@@ -142,10 +142,10 @@ poller/agents/             AI agents: model client, tool loop, read-only data to
 poller/lib/                Safe XML, allowlisted HTTP, WebSocket client, geometry, gazetteer
 poller/data/               District and India place gazetteers
 poller/test/               node:test suites and fixtures
-scripts/                   Static checks and the browser test
+scripts/                   Static checks, the browser test and the live-site check
 config/monitor.json        Zones, points, thresholds, digest time, rule overrides
-.github/workflows/         CI (tests, browser test, site publish), the scheduled Monitor and the
-                           daily Maintenance agent
+.github/workflows/         CI (tests, browser test, site publish), the scheduled Monitor, the
+                           6-hourly Site check and the daily Maintenance agent
 ```
 
 ## Known limits
