@@ -543,6 +543,25 @@ export async function run(options = {}) {
     gaveUp: Object.keys(state.undelivered).length
   };
 
+  /* Telegram is reachable again: forget that still-active critical and high alerts were given up,
+     so the next run queues them afresh. */
+  const requeueGivenUp = () => {
+    if (!reachable) return;
+    for (const c of candidates) {
+      if (SEVERITY_RANK[c.severity] < SEVERITY_RANK.high || !Object.hasOwn(state.undelivered, c.key) || (state.requeued[c.key] || 0) >= MAX_REQUEUES) continue;
+      state.requeued[c.key] = (state.requeued[c.key] || 0) + 1;
+      delete state.undelivered[c.key];
+    }
+  };
+  requeueGivenUp();
+
+  /* Save what was sent before the reporting steps below, so a crash in one of them cannot repeat
+     it on every run. The events go first: an alert saved as sent is never recorded again. */
+  if (notifier.live) {
+    await writeJsonAtomic(path.join(dataDir, 'events.json'), keptEvents);
+    await writeJsonAtomic(path.join(dataDir, 'state.json'), state);
+  }
+
   /* Outputs for the dashboard. */
   const failedSet = new Set(failures);
   const heatLayer = (data.heat ?? layerData.heat).map((p) => {
@@ -639,15 +658,8 @@ export async function run(options = {}) {
     state.digestAt = new Date(now).toISOString();
     scheduled.digest = true;
   }
-  /* Telegram is reachable again: forget that still-active critical and high alerts were given up,
-     so the next run queues them afresh. */
-  if (reachable) {
-    for (const c of candidates) {
-      if (SEVERITY_RANK[c.severity] < SEVERITY_RANK.high || !Object.hasOwn(state.undelivered, c.key) || (state.requeued[c.key] || 0) >= MAX_REQUEUES) continue;
-      state.requeued[c.key] = (state.requeued[c.key] || 0) + 1;
-      delete state.undelivered[c.key];
-    }
-  }
+  /* Again: the brief or digest may have been the first send to get through. */
+  requeueGivenUp();
   const pending = new Set([...candidates.map((c) => c.key), ...Object.keys(state.undelivered), ...state.outbox.flatMap((e) => e.keys)]);
   for (const k of Object.keys(state.requeued)) if (!pending.has(k) || Object.hasOwn(state.notified, k)) delete state.requeued[k];
   latest.notifications.scheduled = scheduled;

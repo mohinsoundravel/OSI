@@ -48,7 +48,7 @@ async function scenario(t, body) {
       for (const k of keys) delete state.notified[k];
       await writeFile(path.join(dataDir, 'state.json'), JSON.stringify(state));
     };
-    await body({ telegram, poll, read, refire });
+    await body({ dataDir, telegram, poll, read, refire });
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -177,3 +177,46 @@ for (const polls of [13, 60]) {
     assert.doesNotMatch(telegram.pings.at(-1).url, /\/fail$/);
   }));
 }
+
+/* A day entry of null makes the daily log step throw, after the alerts have gone out. */
+const breakReporting = (dir) => writeFile(path.join(dir, 'weekly-log.json'), '{"days":[null]}');
+
+test('a run that crashes after sending does not send the same alert again', (t) => scenario(t, async ({ dataDir, telegram, poll, read }) => {
+  await breakReporting(dataDir);
+  await assert.rejects(poll(15), TypeError);
+  await assert.rejects(poll(30), TypeError);
+  assert.equal(telegram.alerts.length, 1);
+  assert.ok(Object.hasOwn((await read('state.json')).notified, KEY));
+  assert.equal((await read('events.json')).filter((e) => e.id === KEY).length, 1);
+}));
+
+test('a run that crashes after a failed send keeps the alert queued', (t) => scenario(t, async ({ dataDir, telegram, poll }) => {
+  await breakReporting(dataDir);
+  telegram.reply = () => new Response('', { status: 502 });
+  await assert.rejects(poll(15), TypeError);
+  telegram.reply = null;
+  await assert.rejects(poll(30), TypeError);
+  await assert.rejects(poll(45), TypeError);
+  assert.equal(telegram.alerts.length, 2);
+  assert.match(telegram.alerts[1], /^\(delayed\) \[CRITICAL\] GDACS Red/);
+}));
+
+test('a given-up alert is queued again after a send, even if the run then crashes', (t) => scenario(t, async ({ dataDir, telegram, poll, refire }) => {
+  telegram.reply = () => new Response('', { status: 502 });
+  for (let i = 1; i <= 13; i++) await poll(15 * i);
+  assert.equal(telegram.alerts.length, 12);
+
+  telegram.reply = null;
+  await refire(['sachet:IN-1001_6']);
+  await breakReporting(dataDir);
+  await assert.rejects(poll(210), TypeError);
+  await assert.rejects(poll(225), TypeError);
+  assert.equal(telegram.alerts.length, 13);
+}));
+
+test('a dry run that crashes leaves state.json as it was', (t) => scenario(t, async ({ dataDir, poll }) => {
+  await breakReporting(dataDir);
+  const before = await readFile(path.join(dataDir, 'state.json'), 'utf8');
+  await assert.rejects(poll(15, { dryRun: true }), TypeError);
+  assert.equal(await readFile(path.join(dataDir, 'state.json'), 'utf8'), before);
+}));
