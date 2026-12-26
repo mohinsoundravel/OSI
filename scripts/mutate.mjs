@@ -50,11 +50,16 @@ const MUTATIONS = [
   ['rules', 'cyclone-near-tier', 'near.km <= 150 ? 150', 'near.km <= 50 ? 150'],
   ['rules', 'river-key-ignores-severity', 'key: `river:${r.id}:${verdict.severity}`', 'key: `river:${r.id}`'],
   ['rules', 'rain-key-ignores-date', 'key: `rain:${r.id}:${v.severity}:${r.peakDate}`', 'key: `rain:${r.id}:${v.severity}`'],
+  ['rules', 'rain-outside-zones-sent', 'if (!hit.length) continue;\n    out.push({\n      key: `rain:', 'out.push({\n      key: `rain:'],
+  ['rules', 'gdacs-green-by-default', "config.gdacs?.minLevel || 'Orange'", "config.gdacs?.minLevel || 'Green'"],
+  ['rules', 'cyclone-severe-default', 'config.cyclones?.severeKmh ?? 89', 'config.cyclones?.severeKmh ?? 119'],
+  ['rules', 'cyclone-range-default', 'config.cyclones?.withinKm ?? 400', 'config.cyclones?.withinKm ?? 200'],
 
   ['geo', 'disabled-zone-active', 'const active = zones.filter((z) => z.enabled !== false);', 'const active = zones;'],
   ['geo', 'polygon-around-zone', 'if (pointInRing(zone.lat, zone.lng, ring)) return true;', ''],
   ['geo', 'polygon-vertex-ignored', 'return ring.some(([lng, lat]) => haversineKm(zone.lat, zone.lng, lat, lng) <= zone.radiusKm);', 'return false;'],
   ['geo', 'circle-radius-ignored', '<= z.radiusKm + c.radiusKm', '<= z.radiusKm'],
+  ['geo', 'triangle-accepted', 'ring.length >= 4 ? ring : null', 'ring.length >= 3 ? ring : null'],
   ['places', 'aliases-ignored', '[d.name, ...(d.aliases || [])]', '[d.name]'],
 
   ['sachet', 'dam-kind-lost', 'releas(e|ed|ing) of water|outflow', 'releas(e|ed|ing) of water'],
@@ -81,12 +86,14 @@ const MUTATIONS = [
   ['notify', 'retry-after-not-stored', 'if (res.retryAfter) state.telegramRetryAt = now + res.retryAfter * 1000;', ''],
   ['notify', 'gave-up-stays-queued', '!delivered.includes(e) && !gaveUp.includes(e)', '!delivered.includes(e)'],
   ['notify', 'long-message-untruncated', 's.length > TELEGRAM_LIMIT ?', 'false ?'],
+  ['notify', 'rate-limit-keeps-sending', 'if (res.status === 429) break;', ''],
   ['notify', 'heartbeat-failure-as-success', "failed ? `${url.trim().replace(/\\/+$/, '')}/fail` : url.trim()", 'url.trim()'],
 
   ['feedback', 'mute-holds-critical', "a.severity !== 'critical' && Number.isFinite", 'Number.isFinite'],
   ['feedback', 'mute-never-ends', 'mutedUntil > now) held.push', 'mutedUntil > 0) held.push'],
   ['feedback', 'mute-unbounded', 'Math.min(MAX_MUTE_DAYS, Math.max', 'Math.min(3650, Math.max'],
   ['feedback', 'override-disable-ignored', "if (o.enabled === false) held.push", 'if (false) held.push'],
+  ['feedback', 'default-mute-long', 'Number(rawDays) || 7', 'Number(rawDays) || 30'],
 
   ['index', 'outbox-keys-requeued', ' && !queued.has(c.key));', ');'],
   ['index', 'active-key-expires', 'if (Object.hasOwn(seen, c.key)) seen[c.key] = now;', ''],
@@ -98,6 +105,7 @@ const MUTATIONS = [
   ['index', 'no-degraded-notice', 'const DEGRADED_AFTER_FAILURES = 3;', 'const DEGRADED_AFTER_FAILURES = 300;'],
   ['index', 'unreadable-cap-silent', 'if (lost) messages.push', 'if (false) messages.push'],
   ['index', 'schema-change-replays', 'state.initialized = false;\n    state.schema', 'state.schema'],
+  ['index', 'dedupe-default-off', 'config.notify?.dedupeDays ?? 3', 'config.notify?.dedupeDays ?? 0'],
   ['index', 'heartbeat-ignores-undelivered', 'allFailed || undelivered.waiting > 0 || undelivered.gaveUp > 0 ||', 'allFailed ||']
 ].map(([file, name, find, replace]) => ({ id: `${file}/${name}`, file: FILES[file], find, replace }));
 
