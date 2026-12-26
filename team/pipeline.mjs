@@ -3,11 +3,15 @@
  * Review pipeline for the OSI agent team. Every step that does not need judgement runs
  * here, without a model, so agents spend their tokens only on findings and votes.
  *
+ *   plan     <run> [--mode full] [--scorecard-drop]   tonight's mode (skip | light | full) and who wakes
  *   route    [--since <sha>] [--run <id>]   which teams to wake for what changed
  *   evidence <run>                          one evidence pack per woken team
  *   check    <run>                          verify citations, drop duplicates, early-stop test
  *   tally    <run>                          points vote against the capacity limit
- *   ledger   show | add <run> | set <id> <status> [sha] | reviewed <run>
+ *   ledger   show | add <run> | set <id> <status> [sha or reason] | reviewed <run>
+ *            triage <run> | confirm <id> <reason> | keep <id> <reason>
+ *   lessons  <agent>                        last lessons of the agent's team, from notes.json
+ *   runstats <run> --subagents <n> --tokens <n> --minutes <n>   prints the board SQL
  *   say      <agent> <status> <text>        one status line for the live board
  */
 import { execFileSync } from 'node:child_process';
@@ -26,6 +30,14 @@ const REPO = path.dirname(HERE);
 const LEDGER = path.join(SWARM, 'ledger.json');
 const SEVERITY = ['critical', 'high', 'medium', 'low'];
 const PACK_LIMIT = 20_000;
+/* A diff this size, or three touched teams, is no longer a small change. */
+const LIGHT_FILES = 12;
+const STALE_DATA_MS = 6 * 3600_000;
+const WONTFIX_DAYS = 14;
+const HISTORY = 30;
+/* Statuses that still need work. */
+const LIVE = ['open', 'regressed'];
+const URGENT = ['critical', 'high'];
 
 const sh = (cmd, args, opts = {}) => {
   try {
@@ -45,18 +57,32 @@ const runDir = (run) => {
   if (!/^[\w.-]+$/.test(run || '')) throw new Error('run id: letters, digits, dot, dash or underscore');
   return path.join(SWARM, 'runs', run);
 };
-/* Stored compactly: { head, issues: [{ id, t, s, f, l, sev, fx }] }. */
+/* Stored compactly: { head, trend, issues: [{ id, t, s, f, l, sev, fx, d, q, tm, p, why, nd }] }.
+   d: date the age counts from. q: cited text. tm: filing team. p: proposed status awaiting Rolex.
+   nd: proposals Rolex overturned, not to be made again. */
+const KEYS = { id: 'id', t: 'title', s: 'status', f: 'file', l: 'line', sev: 'severity', fx: 'fixedIn', d: 'since', q: 'quote', tm: 'team', p: 'proposed', why: 'why', nd: 'kept' };
 const loadLedger = () => {
   const raw = readJson(LEDGER, { head: null, issues: [] });
   return {
     lastReviewedHead: raw.head,
-    issues: raw.issues.map((i) => ({ id: i.id, title: i.t, status: i.s, file: i.f || null, line: i.l || null, severity: i.sev, fixedIn: i.fx || null }))
+    trend: raw.trend || [],
+    issues: raw.issues.map((i) => Object.fromEntries(Object.entries(KEYS).map(([short, long]) => [long, i[short] || null])))
   };
 };
 const saveLedger = (l) => writeJson(LEDGER, {
   head: l.lastReviewedHead && l.lastReviewedHead.slice(0, 7),
-  issues: l.issues.map((i) => Object.fromEntries(Object.entries({ id: i.id, t: String(i.title).slice(0, 140), s: i.status, f: i.file, l: i.line, sev: i.severity, fx: i.fixedIn && i.fixedIn.slice(0, 7) }).filter(([, v]) => v !== null && v !== undefined)))
+  trend: l.trend,
+  issues: l.issues.map((i) => Object.fromEntries(Object.entries(KEYS)
+    .map(([short, long]) => [short, short === 't' ? String(i.title).slice(0, 140) : short === 'fx' ? i.fixedIn && i.fixedIn.slice(0, 7) : i[long]])
+    .filter(([, v]) => v !== null && v !== undefined)))
 });
+
+function areaOf(file) {
+  const found = Object.entries(CONFIG.teams).find(([, t]) => !t.paths.includes('*') && file && matches(file, t.paths));
+  return found ? found[0] : 'security';
+}
+const teamOf = (issue) => issue.team || areaOf(issue.file);
+const openLows = (issues, team) => issues.filter((i) => LIVE.includes(i.status) && i.severity === 'low' && teamOf(i) === team).length;
 
 /* ---------- route ---------- */
 
@@ -75,6 +101,133 @@ export function route({ since, head = git('rev-parse', 'HEAD') }) {
     if (team.wakeWhenTeams && woken.length >= team.wakeWhenTeams) woken.push(name);
   }
   return { head, since: since || null, changed, teams: woken, agents: woken.flatMap((t) => CONFIG.teams[t].members) };
+}
+
+/* ---------- plan ---------- */
+
+/* Pure, so the choice can be tested and explained: facts in, mode and reasons out.
+   Anything unknown wakes someone rather than skipping, since a missed warning costs more than a run. */
+export function decidePlan({ since, changed, urgent = [], regressed = [], scorecardDrop = false, ciFailed = false, failingSources = [], undelivered = false, site = [], proposals = 0, weekday, force }) {
+  const names = Object.keys(CONFIG.teams).filter((t) => !CONFIG.teams[t].wakeWhenTeams);
+  const leads = Object.keys(CONFIG.teams).filter((t) => CONFIG.teams[t].wakeWhenTeams);
+  const cleanup = weekday === 'Sun' && proposals > 0;
+  const reasons = [];
+  let mode = 'light';
+  let teams = [];
+  if (force === 'full' || !since || !changed) {
+    mode = 'full';
+    teams = [...names, ...leads];
+    reasons.push(force === 'full' ? 'full run asked for' : !since ? 'no reviewed head yet' : 'the diff since the reviewed head could not be read');
+  } else {
+    const wake = new Set();
+    const touched = names.filter((t) => !CONFIG.teams[t].always && changed.some((f) => matches(f, CONFIG.teams[t].paths)));
+    touched.forEach((t) => wake.add(t));
+    if (changed.length) reasons.push(`${changed.length} files changed`);
+    for (const issue of urgent) wake.add(teamOf(issue));
+    if (urgent.length) reasons.push(`${urgent.length} open high or critical`);
+    if (scorecardDrop) {
+      wake.add('alerts');
+      reasons.push('alert scorecard dropped');
+    }
+    if (ciFailed !== false) {
+      wake.add('platform');
+      reasons.push(ciFailed ? 'a CI or Monitor run failed' : 'CI and Monitor results unreadable');
+    }
+    if (!failingSources || failingSources.length) {
+      wake.add('alerts');
+      reasons.push(failingSources ? `sources failing: ${failingSources.join(', ')}` : 'source health unreadable or old');
+    }
+    /* A revert leaves no diff behind, so the ledger is what remembers it. */
+    for (const issue of regressed) wake.add(teamOf(issue));
+    if (regressed.length) reasons.push(`${regressed.length} regressed`);
+    if (undelivered) {
+      wake.add('alerts');
+      reasons.push('Telegram messages undelivered or not set up');
+    }
+    for (const team of site) wake.add(team);
+    if (site.length) reasons.push('live site check failing');
+    if (cleanup) reasons.push(`cleanup night, ${proposals} proposals`);
+    if (!wake.size && !cleanup) {
+      mode = 'skip';
+      reasons.push('no commits, nothing urgent or regressed, no scorecard drop, delivery, sources, site and CI fine');
+    } else {
+      /* Keys, hooks and collaborators change without a commit, so no night that runs leaves Security out. */
+      names.filter((t) => CONFIG.teams[t].always).forEach((t) => wake.add(t));
+      if (changed.length > LIGHT_FILES || touched.length >= 3) mode = 'full';
+    }
+    teams = names.filter((t) => wake.has(t));
+    if (mode === 'full' || urgent.length) teams.push(...leads);
+  }
+  /* One subagent per team, except the critic: arguing against your own pick is no check on it. */
+  const batches = teams.flatMap((t) => {
+    const { members } = CONFIG.teams[t];
+    const critics = members.filter((m) => CONFIG.agents[m].critic);
+    return [members.filter((m) => !critics.includes(m)), critics].filter((m) => m.length).map((m) => ({ team: t, members: m }));
+  });
+  if (cleanup && !batches.some((b) => b.members.includes('ld2'))) batches.push({ team: 'lead', members: ['ld2'] });
+  /* Skip still collects the security pack: keys, hooks and collaborators can change without a commit. */
+  if (mode === 'skip') teams = names.filter((t) => CONFIG.teams[t].always);
+  return { mode, reasons, cleanup, teams, batches, agents: batches.flatMap((b) => b.members) };
+}
+
+function runsFailed(...queries) {
+  const outputs = queries.map((args) => gh('run', 'list', ...args, '--json', 'conclusion', '-q', '.[].conclusion'));
+  if (outputs.some((o) => o.startsWith('(failed'))) return null;
+  return outputs.some((o) => /^(failure|timed_out|startup_failure)$/m.test(o));
+}
+
+export function failing(latest, now = Date.now()) {
+  if (!latest?.health || !(now - Date.parse(latest.generatedAt) < STALE_DATA_MS)) return null;
+  return Object.entries(latest.health).filter(([, h]) => !h.ok && h.failures >= 3).map(([k]) => k);
+}
+
+/* Which teams the live-site check (data branch sitecheck.json) calls for. One bad check can be a
+   blip, so it takes two; no file means the check does not exist yet. */
+export function siteTeams(check, now = Date.now()) {
+  if (!check?.history) return [];
+  const last = check.history.slice(-2);
+  const twice = (bad) => last.length === 2 && last.every(bad);
+  const notOk = twice((h) => !h.ok);
+  return [
+    (notOk || twice((h) => !h.imageryOk)) && 'dashboard',
+    (notOk || twice((h) => h.live === null || h.live < h.configured) || !(now - Date.parse(check.checkedAt) <= 13 * 3600_000)) && 'platform'
+  ].filter(Boolean);
+}
+
+function plan(run, { force, scorecardDrop }) {
+  const ledger = loadLedger();
+  const head = git('rev-parse', 'HEAD');
+  const since = ledger.lastReviewedHead;
+  const diff = since ? git('diff', '--name-only', `${since}..${head}`) : '';
+  const changed = diff.startsWith('(failed') ? null : diff.split('\n').filter(Boolean);
+  const latest = dataBranch('latest.json');
+  const sent = latest?.notifications;
+  const decided = decidePlan({
+    since, changed, force, scorecardDrop,
+    urgent: ledger.issues.filter((i) => LIVE.includes(i.status) && URGENT.includes(i.severity)),
+    ciFailed: runsFailed(['-w', 'ci.yml', '-b', 'main', '-L', '1'], ['-w', 'monitor.yml', '-L', '8']),
+    failingSources: failing(latest),
+    undelivered: Boolean(sent && (sent.telegramConfigured === false || sent.undelivered?.waiting || sent.undelivered?.gaveUp)),
+    regressed: ledger.issues.filter((i) => i.status === 'regressed'),
+    site: siteTeams(dataBranch('sitecheck.json')),
+    proposals: ledger.issues.filter((i) => i.proposed).length,
+    weekday: new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(new Date())
+  });
+  const result = { run, head, since: since || null, changed: changed || [], ...decided };
+  writeJson(path.join(runDir(run), 'plan.json'), result);
+  return { ...result, changed: `${result.changed.length} files` };
+}
+
+/* ---------- lessons ---------- */
+
+export function lessons(agent, notes = readJson(path.join(SWARM, 'notes.json'), [])) {
+  const team = CONFIG.agents[agent]?.team;
+  if (!team) throw new Error(`unknown agent ${agent}`);
+  return notes
+    .filter((n) => String(n.note).startsWith('LESSON:') && CONFIG.agents[n.agent]?.team === team)
+    .sort((a, b) => String(a.at).localeCompare(String(b.at)))
+    .slice(-5)
+    .map((n) => `- ${CONFIG.agents[n.agent].name}: ${n.note.slice(7).trim()}`);
 }
 
 /* ---------- evidence ---------- */
@@ -140,11 +293,23 @@ export function evidence(run) {
     plan.changed.length ? `Changed files (${plan.changed.length}):\n${plan.changed.slice(0, 60).join('\n')}` : '',
     `Tests: ${sh('sh', ['-c', 'npm test 2>&1 | grep -E "^# (tests|pass|fail)" | tr "\\n" " "'])}`
   ].filter(Boolean).join('\n\n');
-  const open = loadLedger().issues.filter((i) => i.status === 'open').map((i) => `- ${i.id}: ${i.title}`).join('\n');
+  const issues = loadLedger().issues;
   const written = [];
   for (const team of plan.teams) {
     const slices = CONFIG.teams[team].evidence.map((s) => `## ${s}\n${SLICES[s](ctx)}`);
-    let text = `${common}\n\n## Known open issues (do not re-report; cite the id if you have new evidence)\n${open || '(none)'}\n\n${slices.join('\n\n')}\n`;
+    /* Only this team's area: the full list crowded the slices out of the size limit. The lead sees all urgent ones. */
+    const mine = issues.filter((i) => LIVE.includes(i.status) && (CONFIG.teams[team].wakeWhenTeams ? URGENT.includes(i.severity) : teamOf(i) === team))
+      .map((i) => `- ${i.id} [${i.severity || 'unrated'}]${i.file ? ` ${i.file}${i.line ? `:${i.line}` : ''}` : ''} ${i.title}`).join('\n');
+    const lows = openLows(issues, team);
+    const room = Math.max(0, CONFIG.openLowCap - lows);
+    const learnt = lessons(CONFIG.teams[team].members[0]).join('\n');
+    let text = [
+      common,
+      `## Open ledger items in your area (never re-file these; to fix one, claim it)\n${mine || '(none)'}`,
+      `## Low-severity findings\n${lows} open, cap ${CONFIG.openLowCap}: ${room ? `room for ${room} more` : 'file none'}.`,
+      learnt ? `## Lessons from rejected or reverted work\n${learnt}` : '',
+      ...slices
+    ].filter(Boolean).join('\n\n') + '\n';
     if (text.length > PACK_LIMIT) text = `${text.slice(0, PACK_LIMIT)}\n\n(pack cut at ${PACK_LIMIT} characters)\n`;
     const file = path.join(runDir(run), 'evidence', `${team}.md`);
     mkdirSync(path.dirname(file), { recursive: true });
@@ -175,26 +340,65 @@ function citation(head, f) {
   return window.includes(f.quote) ? null : `quote not found near ${f.file}:${f.line}`;
 }
 
+const titleMatch = (a, b) => {
+  const x = words(a);
+  const y = words(b);
+  return [...x].filter((w) => y.has(w)).length / Math.max(1, new Set([...x, ...y]).size);
+};
+
+/* Whether a finding is already on the ledger. Only the same file and quoted code, or the same line
+   under nearly the same title, sets it aside; anything looser is kept and linked, because a different
+   bug next door would otherwise never be seen. A fixed item does not count (it may be a regression),
+   nor does a worse severity than recorded. */
+function onLedger(issues, f) {
+  const file = f.file || null;
+  const quote = f.quote ? String(f.quote).slice(0, 120).trim() : null;
+  const near = (i, lines) => Boolean(file && i.line && Math.abs(i.line - f.line) <= lines);
+  const here = issues.filter((i) => i.status !== 'duplicate' && (i.file || null) === file);
+  const known = here.find((i) => [...LIVE, 'wontfix'].includes(i.status) &&
+    !(i.severity && SEVERITY.indexOf(f.severity) < SEVERITY.indexOf(i.severity)) &&
+    ((file && quote && i.quote?.trim() === quote) || ((!file || near(i, 2)) && titleMatch(i.title, f.title) >= 0.8)));
+  if (known) return { known };
+  const similarTo = here.find((i) => i.id === f.ledger) || here.find((i) => near(i, 10) && similar(i.title, f.title) >= 0.5);
+  return { similarTo: similarTo?.id };
+}
+
 export function check(run) {
   const dir = runDir(run);
   const plan = readJson(path.join(dir, 'plan.json'));
   const ledger = loadLedger();
   const accepted = [];
   const dropped = [];
+  const known = [];
+  const claims = [];
+  const lows = {};
   const top3 = {};
   let reporters = 0;
-  for (const name of readdirSync(path.join(dir, 'findings')).filter((n) => n.endsWith('.json')).sort()) {
+  /* A cleanup night can end with nobody filing anything. */
+  const findingsDir = path.join(dir, 'findings');
+  for (const name of existsSync(findingsDir) ? readdirSync(findingsDir).filter((n) => n.endsWith('.json')).sort() : []) {
     const doc = readJson(path.join(dir, 'findings', name));
     const agent = doc.agent || name.replace(/\.json$/, '');
+    const team = CONFIG.agents[agent]?.team || 'security';
     reporters++;
+    if (doc.claim) claims.push({ agent, id: doc.claim });
     for (const id of (doc.top3 || []).slice(0, 3)) top3[`${agent}/${id}`] = true;
     for (const f of (doc.findings || []).slice(0, CONFIG.maxFindings + 3)) {
-      const problem = !SEVERITY.includes(f.severity) ? `severity "${f.severity}"` : citation(plan.head, f);
+      if (!SEVERITY.includes(f.severity)) {
+        dropped.push({ agent, id: f.id, reason: `severity "${f.severity}"` });
+        continue;
+      }
+      /* Duplicates first: a finding already on the ledger needs no citation work and no second entry. */
+      const { known: old, similarTo } = onLedger(ledger.issues, f);
+      if (old) {
+        known.push({ agent, id: f.id, ledger: old.id, title: f.title });
+        continue;
+      }
+      const problem = citation(plan.head, f);
       if (problem) {
         dropped.push({ agent, id: f.id, reason: problem });
         continue;
       }
-      const known = ledger.issues.find((i) => i.id === f.ledger || (i.file && i.file === f.file && Math.abs((i.line || 0) - f.line) <= 10 && similar(i.title, f.title) >= 0.5));
       const dup = accepted.find((a) => (a.file === f.file && f.file !== null && Math.abs(a.line - f.line) <= 10) || similar(a.title, f.title) >= 0.6);
       if (dup) {
         dup.agents.push(agent);
@@ -202,7 +406,15 @@ export function check(run) {
         if (SEVERITY.indexOf(f.severity) < SEVERITY.indexOf(dup.severity)) dup.severity = f.severity;
         continue;
       }
-      accepted.push({ ...f, key: `${agent}/${f.id}`, agents: [agent], aliases: [`${agent}/${f.id}`], known: known?.id || null });
+      if (f.severity === 'low') {
+        lows[team] ??= openLows(ledger.issues, team);
+        if (lows[team] >= CONFIG.openLowCap) {
+          dropped.push({ agent, id: f.id, reason: `${team} already has ${lows[team]} open low items (cap ${CONFIG.openLowCap})` });
+          continue;
+        }
+        lows[team]++;
+      }
+      accepted.push({ ...f, ...(similarTo && { similarTo }), key: `${agent}/${f.id}`, team, agents: [agent], aliases: [`${agent}/${f.id}`] });
     }
   }
   /* Early stop: one finding in the top 3 of most reporters means the debate round adds little. */
@@ -210,7 +422,9 @@ export function check(run) {
   const lead = votes.sort((a, b) => b.n - a.n)[0];
   const earlyStop = Boolean(lead && reporters > 1 && lead.n / reporters >= CONFIG.earlyStopShare);
   accepted.sort((a, b) => SEVERITY.indexOf(a.severity) - SEVERITY.indexOf(b.severity) || b.agents.length - a.agents.length);
-  const result = { run, head: plan.head, reporters, earlyStop, leader: lead || null, accepted, dropped };
+  /* A new urgent finding brings in the lead even on a night the plan left them asleep. */
+  const wakeLead = accepted.some((a) => URGENT.includes(a.severity));
+  const result = { run, head: plan.head, reporters, wakeLead, earlyStop, leader: lead || null, accepted, known, claims, dropped };
   writeJson(path.join(dir, 'merged.json'), result);
   return result;
 }
@@ -246,41 +460,164 @@ export function tally(run) {
 
 /* ---------- ledger ---------- */
 
+/* How two items look like one problem. Only the same quoted code in the same file is certain;
+   titles and nearby lines also match look-alike bugs, so those go to Rolex. */
+function sameProblem(a, b) {
+  if (a.file && a.file === b.file && a.quote && a.quote === b.quote) return { how: `same quote in ${a.file}`, certain: true };
+  const overlap = titleMatch(a.title, b.title);
+  if (Math.min(words(a.title).size, words(b.title).size) >= 4 && overlap >= 0.7) return { how: 'near-identical titles' };
+  if (a.file && a.file === b.file && a.line && b.line && Math.abs(a.line - b.line) <= 3 && overlap >= 0.25) {
+    return { how: `same file, lines ${a.line} and ${b.line}` };
+  }
+  return null;
+}
+
+/* Changes the ledger in place and returns what it did. `read` gives a file at HEAD, or null. */
+export function triage(ledger, { today, read }) {
+  const report = { stale: [], duplicate: [], wontfix: [], flagged: [] };
+  const open = () => ledger.issues.filter((i) => i.status === 'open');
+  for (const i of open()) i.since ||= /\d{4}-\d{2}-\d{2}/.exec(i.id)?.[0] || today;
+
+  const overturned = (i, proposal) => String(i.kept || '').split(',').includes(proposal);
+  for (const i of open()) {
+    if (!i.file || overturned(i, 'stale')) continue;
+    const text = read(i.file);
+    const why = text === null ? `${i.file} no longer exists` : i.quote && !text.includes(i.quote) ? `quoted code is no longer in ${i.file}` : null;
+    if (!why) continue;
+    /* The code may only have moved, so nothing urgent is closed without a second look. */
+    if (URGENT.includes(i.severity)) {
+      Object.assign(i, { proposed: 'stale', why });
+      report.flagged.push({ id: i.id, why });
+    } else {
+      Object.assign(i, { status: 'stale', proposed: null, why });
+      report.stale.push({ id: i.id, why });
+    }
+  }
+
+  const rank = (i) => (i.severity ? SEVERITY.indexOf(i.severity) : SEVERITY.length);
+  const kept = [];
+  for (const i of open().sort((a, b) => rank(a) - rank(b) || a.since.localeCompare(b.since))) {
+    const matches = overturned(i, 'duplicate') ? [] : kept.map((k) => [k, sameProblem(k, i)]).filter(([, m]) => m);
+    const match = matches.find(([, m]) => m.certain) || matches[0];
+    if (!match) {
+      kept.push(i);
+      continue;
+    }
+    const [keeper, { how, certain }] = match;
+    const why = `duplicate of ${keeper.id}: ${how}`;
+    /* Closing an item drops it from briefs and counts, so nothing urgent goes unasked. */
+    if (certain && !URGENT.includes(i.severity) && !URGENT.includes(keeper.severity)) {
+      Object.assign(i, { status: 'duplicate', proposed: null, why });
+      report.duplicate.push({ id: i.id, why });
+    } else {
+      Object.assign(i, { proposed: 'duplicate', why });
+    }
+  }
+
+  for (const i of open()) {
+    const age = Math.floor((Date.parse(today) - Date.parse(i.since)) / 86_400_000);
+    if (i.severity !== 'low' || i.proposed || !(age > WONTFIX_DAYS)) continue;
+    Object.assign(i, { proposed: 'wontfix', why: `low severity, open ${age} days` });
+    report.wontfix.push({ id: i.id, why: i.why });
+  }
+  report.pending = ledger.issues.filter((i) => i.proposed).map((i) => ({ id: i.id, to: i.proposed, severity: i.severity, title: i.title, why: i.why }));
+  return report;
+}
+
+function counts(issues) {
+  const live = issues.filter((i) => LIVE.includes(i.status));
+  return {
+    open: live.length,
+    urgent: live.filter((i) => URGENT.includes(i.severity)).length,
+    low: live.filter((i) => i.severity === 'low').length,
+    fixed: issues.filter((i) => i.status === 'fixed' || i.status === 'verified').length
+  };
+}
+
 export function ledgerCommand([action, ...args]) {
   const ledger = loadLedger();
   const today = new Date().toISOString().slice(0, 10);
+  if (action === 'triage') {
+    if (git('rev-parse', '--verify', 'HEAD').startsWith('(failed')) throw new Error('no git HEAD: every file would look deleted');
+    const report = triage(ledger, {
+      today,
+      read: (file) => {
+        const text = git('show', `HEAD:${file}`);
+        return text.startsWith('(failed') ? null : text;
+      }
+    });
+    saveLedger(ledger);
+    writeJson(path.join(runDir(args[0]), 'triage.json'), report);
+    return `stale ${report.stale.length}, duplicate ${report.duplicate.length}, proposed wontfix ${report.wontfix.length}, awaiting Rolex ${report.pending.length}`;
+  }
+  if (action === 'confirm' || action === 'keep') {
+    const [id, ...rest] = args;
+    const reason = rest.join(' ');
+    const issue = ledger.issues.find((i) => i.id === id);
+    if (!issue?.proposed) throw new Error(`no proposal for ${id}`);
+    if (!reason) throw new Error('a reason is required');
+    const status = action === 'confirm' ? issue.proposed : issue.status;
+    /* Keeping one restarts its age, so it is not proposed again next week. */
+    const overturned = action === 'keep' ? [...new Set([...String(issue.kept || '').split(',').filter(Boolean), issue.proposed])] : [];
+    /* wontfix may be proposed again after another fortnight; the other two would return tonight. */
+    const kept = overturned.filter((p) => p !== 'wontfix').join(',') || issue.kept;
+    Object.assign(issue, { status, proposed: null, why: reason, since: action === 'keep' ? today : issue.since, kept });
+    saveLedger(ledger);
+    return `${id} → ${status}`;
+  }
   if (action === 'add') {
     const merged = readJson(path.join(runDir(args[0]), 'merged.json'));
     let added = 0;
     for (const f of merged.accepted) {
-      const known = ledger.issues.find((i) => i.id === f.known);
-      if (known) {
-        known.lastSeen = today;
-        continue;
-      }
-      ledger.issues.push({ id: `${args[0]}:${f.id}`, title: f.title, file: f.file, line: f.line, severity: f.severity, status: 'open', source: args[0], firstSeen: today, lastSeen: today, proposer: f.agents[0], outcome: null });
+      let id = `${args[0]}:${f.id}`;
+      if (ledger.issues.some((i) => i.id === id)) continue;
+      ledger.issues.push({
+        id, title: f.title, file: f.file, line: f.line, severity: f.severity, status: 'open',
+        since: today, quote: f.quote ? String(f.quote).slice(0, 120) : null, team: f.team
+      });
       added++;
     }
     saveLedger(ledger);
-    return `added ${added}, refreshed ${merged.accepted.length - added}`;
+    return `added ${added}, already known ${merged.known.length}`;
   }
   if (action === 'set') {
-    const [id, status, sha] = args;
+    const [id, status, ...rest] = args;
     const issue = ledger.issues.find((i) => i.id === id);
     if (!issue) throw new Error(`no ledger issue ${id}`);
-    if (!['open', 'fixed', 'verified', 'wontfix', 'regressed'].includes(status)) throw new Error(`status ${status}`);
-    Object.assign(issue, { status, fixedIn: sha || issue.fixedIn || null, lastSeen: today });
+    if (!['open', 'fixed', 'verified', 'wontfix', 'regressed', 'stale', 'duplicate'].includes(status)) throw new Error(`status ${status}`);
+    const sha = /^[0-9a-f]{7,40}$/.test(rest[0] || '') ? rest.shift() : null;
+    const reason = rest.join(' ');
+    if (['wontfix', 'stale', 'duplicate'].includes(status) && !reason) throw new Error(`${status} needs a reason`);
+    Object.assign(issue, { status, fixedIn: sha || issue.fixedIn, proposed: null, why: reason || null });
     saveLedger(ledger);
     return `${id} → ${status}`;
   }
   if (action === 'reviewed') {
     ledger.lastReviewedHead = readJson(path.join(runDir(args[0]), 'plan.json')).head;
+    ledger.trend = [...ledger.trend.filter((t) => t.run !== args[0]), { run: args[0], ...counts(ledger.issues) }].slice(-HISTORY);
     saveLedger(ledger);
     return `last reviewed head ${ledger.lastReviewedHead.slice(0, 7)}`;
   }
   const by = {};
   for (const i of ledger.issues) by[i.status] = (by[i.status] || 0) + 1;
   return `${ledger.issues.length} issues ${JSON.stringify(by)}, last reviewed ${String(ledger.lastReviewedHead).slice(0, 7)}`;
+}
+
+/* ---------- runstats ---------- */
+
+export function runstats(run, numbers) {
+  const planned = readJson(path.join(runDir(run), 'plan.json'));
+  const row = { run, at: new Date().toISOString().slice(0, 19) + 'Z', mode: planned.mode };
+  for (const key of ['subagents', 'tokens', 'minutes']) {
+    if (!/^\d+$/.test(numbers[key] ?? '')) throw new Error(`--${key} needs a whole number`);
+    row[key] = Number(numbers[key]);
+  }
+  const file = path.join(SWARM, 'runstats.json');
+  const history = [...(readJson(file, {})?.history || []).filter((h) => h.run !== run), row].slice(-HISTORY);
+  const doc = { latest: row, history, backlog: loadLedger().trend };
+  writeJson(file, doc);
+  return `insert into public.office_docs(collection,id,data) values ('meta','runstats','${JSON.stringify(doc).replace(/'/g, "''")}'::jsonb)
+on conflict (collection,id) do update set data = excluded.data, updated_at = now();`;
 }
 
 /* ---------- say ---------- */
@@ -302,6 +639,9 @@ function main(argv) {
     return i >= 0 ? rest[i + 1] : undefined;
   };
   switch (cmd) {
+    case 'plan': return plan(rest[0], { force: flag('mode'), scorecardDrop: rest.includes('--scorecard-drop') });
+    case 'lessons': return lessons(rest[0]).join('\n') || '(no lessons yet)';
+    case 'runstats': return runstats(rest[0], { subagents: flag('subagents'), tokens: flag('tokens'), minutes: flag('minutes') });
     case 'route': {
       /* --all wakes every team, for a full audit rather than a change review. */
       const plan = route({ since: rest.includes('--all') ? null : flag('since') || loadLedger().lastReviewedHead });
@@ -311,12 +651,12 @@ function main(argv) {
     case 'evidence': return evidence(rest[0]);
     case 'check': {
       const r = check(rest[0]);
-      return { accepted: r.accepted.length, dropped: r.dropped, earlyStop: r.earlyStop, leader: r.leader };
+      return { accepted: r.accepted.length, known: r.known.length, claims: r.claims, wakeLead: r.wakeLead, dropped: r.dropped, earlyStop: r.earlyStop, leader: r.leader };
     }
     case 'tally': return tally(rest[0]);
     case 'ledger': return ledgerCommand(rest);
     case 'say': return say(rest[0], rest[1], rest.slice(2).join(' '));
-    default: return 'usage: route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text>';
+    default: return 'usage: plan <run> | lessons <agent> | runstats <run> | route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text>';
   }
 }
 
