@@ -66,6 +66,10 @@ jobs:
           google-chrome --version
           CHROME_PATH="$(command -v google-chrome)" node scripts/browser-test.mjs
 
+      # The live-site check must report both a working site and a broken one.
+      - name: Site check in headless Chrome
+        run: SITE_CHECK_BROWSER=1 CHROME_PATH="$(command -v google-chrome)" node --test poller/test/site-check.test.mjs
+
   publish-site:
     needs: [test, browser]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
