@@ -512,6 +512,19 @@ test('rain: district forecasts come from ECMWF IFS (chosen by backtest), in Indi
   assert.equal(r.peakMm, 130);
 });
 
+test('rain: a reply with no values for most districts fails the source, a few gaps do not', async () => {
+  const { fetchDistrictRain } = await import('../sources/openmeteo.mjs');
+  const districts = ['A', 'B', 'C', 'D', 'E'].map((name) => ({ name, lat: 11, lng: 79 }));
+  const fetchWith = (empty) => fetchDistrictRain({ districts, http: { getJson: async () => ({ json: districts.map((_, i) => ({ daily: {
+    time: ['2026-11-22', '2026-11-23', '2026-11-24', '2026-11-25'],
+    /* Yesterday's value alone says nothing about what is coming. */
+    precipitation_sum: i < empty ? [3, null, null, null] : [null, null, 130, null]
+  } })) }) } });
+  await assert.rejects(fetchWith(5), /no values/);
+  await assert.rejects(fetchWith(3), /no values/);
+  assert.equal((await fetchWith(2)).length, 5);
+});
+
 test('telegram commands: only the owner chat is answered, offset advances, replies are bounded', async () => {
   const { handleCommands, answerCommand } = await import('../commands.mjs');
   const latest = {
