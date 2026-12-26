@@ -1,0 +1,3 @@
+# second-opinion is called from SQL with no JWT; it authorises each request itself.
+[functions.second-opinion]
+verify_jwt = false
