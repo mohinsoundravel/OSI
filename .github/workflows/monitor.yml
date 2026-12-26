@@ -182,10 +182,29 @@ jobs:
           if [ "$BRANCH" = diagnostics ]; then msg="${TASK}: run ${GITHUB_RUN_ID}"; else msg="data: $(date -u +%Y-%m-%dT%H:%M:%SZ) (run ${GITHUB_RUN_ID})"; fi
           cd "$RUNNER_TEMP/out"
           gitsafe init -q -b "$BRANCH"
-          gitsafe add -A
-          gitsafe -c user.name='github-actions[bot]' \
-              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit -q -m "$msg"
-          gitsafe -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
-              push -q -f "https://github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          url="https://github.com/${GITHUB_REPOSITORY}.git"
+          amend=()
+          for try in 1 2 3; do
+            force=-f
+            # The Site check workflow writes sitecheck.json to data at any time: take the copy
+            # that is there now, not the one the poll started with, and push only if the branch
+            # has not moved since. The last try pushes regardless, so a poll is never dropped.
+            if [ "$BRANCH" = data ]; then
+              old=""
+              if gitsafe -c http.extraheader="$auth" fetch -q --depth 1 --no-tags "$url" data; then
+                old=$(gitsafe rev-parse FETCH_HEAD)
+                if gitsafe cat-file -e "$old:sitecheck.json" 2>/dev/null; then gitsafe cat-file blob "$old:sitecheck.json" > sitecheck.json; fi
+              fi
+              if [ "$try" -lt 3 ]; then force="--force-with-lease=refs/heads/data:$old"; fi
+            fi
+            gitsafe add -A
+            gitsafe -c user.name='github-actions[bot]' \
+                -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                commit -q "${amend[@]}" -m "$msg"
+            if gitsafe -c http.extraheader="$auth" push -q "$force" "$url" "HEAD:refs/heads/${BRANCH}"; then break; fi
+            [ "$try" -lt 3 ] || exit 1
+            amend=(--amend)
+            sleep $((try * 2))
+          done
           echo "Published $(gitsafe ls-files | wc -l) files to ${BRANCH}."

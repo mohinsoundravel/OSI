@@ -282,6 +282,23 @@ const SLICES = {
     `- ${what}: ${gh('api', `repos/mohinsoundravel/OSI/${what}`, '-q', 'map(.login // .title // .name // .config.url // "item") | join(", ")').slice(0, 300)}`).join('\n')
 };
 
+/* Kept apart from SLICES: what a visitor saw on the live site (scripts/site-check.mjs). */
+SLICES.sitecheck = () => {
+  const s = dataBranch('sitecheck.json');
+  if (!s?.history) return 'Live site check: no sitecheck.json on the data branch. Say so: nothing has looked at the live site.';
+  const [before, last] = [s.history.at(-2), s.history.at(-1)];
+  const twice = (bad) => Boolean(before && bad(before) && bad(last));
+  const high = [
+    twice((h) => !h.imageryOk) && 'HIGH for Dashboard: imagery failed in the last 2 checks',
+    twice((h) => h.live === null || h.live < h.configured) && 'HIGH for Platform: sources not live in the last 2 checks',
+    twice((h) => !h.ok) && 'HIGH: the last 2 checks were not ok',
+    Date.now() - Date.parse(s.checkedAt) > 13 * 3600 * 1000 && 'HIGH for Platform: no check for over 13 hours'
+  ].filter(Boolean);
+  const rows = s.history.slice(-6).map((h) => `- ${h.checkedAt} ${h.ok ? 'ok' : `NOT OK: ${h.reasons.join('; ')}`}`);
+  const detail = JSON.stringify({ imagery: s.imagery, notLive: s.notLive, errors: [...s.pageErrors, ...s.consoleErrors, ...s.officeErrors] }).slice(0, 1500);
+  return `Live site check (data branch sitecheck.json, ${s.checkedAt}):\n${[...high, ...rows].join('\n')}\nLatest: ${detail}`;
+};
+
 export function evidence(run) {
   const plan = readJson(path.join(runDir(run), 'plan.json'));
   if (!plan) throw new Error(`no plan.json for ${run}: run "route --run ${run}" first`);

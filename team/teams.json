@@ -43,7 +43,8 @@
       ],
       "evidence": [
         "frontendFiles",
-        "browserTest"
+        "browserTest",
+        "sitecheck"
       ],
       "members": [
         "db1",
@@ -62,7 +63,8 @@
       "evidence": [
         "workflows",
         "ciRuns",
-        "agentUsage"
+        "agentUsage",
+        "sitecheck"
       ],
       "members": [
         "pf1",
