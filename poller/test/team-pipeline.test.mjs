@@ -47,6 +47,11 @@ test('a small change wakes only the affected teams; a broad one is full', () => 
   assert.ok(full.teams.includes('lead'));
 });
 
+test('the critic never shares a subagent with the one who decides', () => {
+  const p = decidePlan({ ...quiet, changed: ['poller/rules.mjs', 'src/app/core.js', 'office/index.html'] });
+  assert.deepEqual(p.batches.filter((b) => b.team === 'lead').map((b) => b.members), [['ld1'], ['ld2']]);
+});
+
 test('a Sunday with proposals wakes Rolex even with no commits', () => {
   const p = decidePlan({ ...quiet, weekday: 'Sun', proposals: 2 });
   assert.equal(p.mode, 'light');

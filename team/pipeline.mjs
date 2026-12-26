@@ -149,7 +149,12 @@ export function decidePlan({ since, changed, urgent = [], scorecardDrop = false,
     teams = names.filter((t) => wake.has(t));
     if (mode === 'full' || urgent.length) teams.push(...leads);
   }
-  const batches = teams.map((t) => ({ team: t, members: CONFIG.teams[t].members }));
+  /* One subagent per team, except the critic: arguing against your own pick is no check on it. */
+  const batches = teams.flatMap((t) => {
+    const { members } = CONFIG.teams[t];
+    const critics = members.filter((m) => CONFIG.agents[m].critic);
+    return [members.filter((m) => !critics.includes(m)), critics].filter((m) => m.length).map((m) => ({ team: t, members: m }));
+  });
   if (cleanup && !batches.some((b) => b.members.includes('ld2'))) batches.push({ team: 'lead', members: ['ld2'] });
   /* Skip still collects the security pack: keys, hooks and collaborators can change without a commit. */
   if (mode === 'skip') teams = names.filter((t) => CONFIG.teams[t].always);
