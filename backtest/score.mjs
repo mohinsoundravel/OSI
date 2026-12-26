@@ -1,23 +1,25 @@
 #!/usr/bin/env node
 /**
  * Offline alert scorecard: replays recorded fixtures through the poller's CURRENT fetch
- * parsers and rules (fetchDistrictRain, fetchRiverDischarge, fetchCyclones, evaluate),
- * with no network.
+ * parsers, rules and config overrides (fetchDistrictRain, fetchRiverDischarge,
+ * fetchCyclones, evaluate, filterForNotify), with no network. Mutes are not replayed.
  *
  *   node backtest/score.mjs [--fixtures <dir>] [--out <file>] [--write]
  *
- * Exit code 1 when any metric is worse than the committed backtest/scorecard.json;
- * --write accepts the new numbers as that baseline.
+ * Exit code 1 when any metric is worse than the committed backtest/scorecard.json, or an
+ * event is not in it; --write prints the same list, then accepts the new numbers.
  *
  * scorecard.json:
  * {
  *   "events": { "<id>": {
  *       "kind": "event" | "noise",
- *       "caught": bool | null,     // null: nothing observed to score against (and always for noise)
- *       "leadHours": number|null,  // first correct warning to landfall, else to 00:00 IST of the
- *                                  // first very-heavy day; negative = sent after it began
+ *       "caught": bool | null,     // warned before it began; null: nothing to score (and always for noise)
+ *       "late": bool,             // the only warnings came after it began
+ *       "leadHours": number|null,  // first correct warning to the onset: landfall or 00:00 IST of
+ *                                  // the first very-heavy day, whichever is earlier; negative = late
  *       "districtDays": n,         // district-days with an observation
- *       "veryHeavy": { "observed": n, "warned": n, "missed": n, "medianLeadDays": n|null },
+ *       "veryHeavy": { "observed": n, "warned": n, "missed": n,  // warned: before that day began
+ *                      "medianLeadDays": n|null },
  *       "alerts": n,               // rain district-day alerts for days inside the window
  *       "falseAlerts": n,          // of those, nothing heavy within a day of the alerted date
  *       "cycloneAlerts": n,
@@ -28,7 +30,8 @@
  *   "overall": { "eventsCaught": n, "eventsScored": n, "misses": [id], "medianLeadHours": n|null,
  *                "veryHeavyObserved": n, "veryHeavyWarned": n,
  *                "falseAlertsPer100DistrictDays": n|null },  // noise windows only
- *   "unrecorded": [id]             // events with no fixture, so not measured at all
+ *   "unrecorded": [id],            // events with no fixture, so not measured at all
+ *   "notReplayed": [rule]          // rules with no history here: nothing above measures them
  * }
  */
 import { readFile, writeFile } from 'node:fs/promises';
@@ -37,9 +40,12 @@ import { fileURLToPath } from 'node:url';
 import { fetchDistrictRain, fetchRiverDischarge, IMD_RAIN } from '../poller/sources/openmeteo.mjs';
 import { fetchCyclones } from '../poller/sources/cyclones.mjs';
 import { evaluate, SEVERITY_RANK } from '../poller/rules.mjs';
+import { filterForNotify, RULE_GROUPS } from '../poller/feedback.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BASELINE = path.join(HERE, 'scorecard.json');
+/* GDACS is replayed for cyclones only. */
+const REPLAYED = ['rain_imd_category', 'river_discharge', 'cyclone_track', 'gdacs_level'];
 
 export const EVENTS = [
   { id: 'fengal', kind: 'event', from: '2024-11-26', to: '2024-12-03', landfall: '2024-11-30T12:00:00Z' },
@@ -77,7 +83,8 @@ async function replay(ev, fx, { config, districts }) {
   const floor = SEVERITY_RANK[config.notify?.minSeverity ?? 'medium'];
   const seen = new Map();
   const send = (data, now) => {
-    for (const a of evaluate({ config, data, now })) {
+    const { notify } = filterForNotify(evaluate({ config, data, now }), { overrides: config.ruleOverrides || {}, now });
+    for (const a of notify) {
       if (SEVERITY_RANK[a.severity] >= floor && !seen.has(a.key)) seen.set(a.key, { ...a, at: now });
     }
   };
@@ -152,9 +159,11 @@ export async function scoreEvent(ev, fx, context) {
       if (rec.fc[dates.indexOf(day)]?.slice(0, 3).every(Number.isFinite)) covered++;
       if (seen < IMD_RAIN.veryHeavy) continue;
       /* One day of slack: the alert names only the wettest of the three days it looked at. */
-      const hits = mine.filter((a) => Math.abs(dayGap(a.date, day)) <= 1 && a.issued <= day);
+      const sent = mine.filter((a) => Math.abs(dayGap(a.date, day)) <= 1 && a.issued <= day);
+      /* A run of the day itself arrives after the rain began, so it warns nobody in time. */
+      const hits = sent.filter((a) => a.issued < day);
       veryHeavy.push({ date: day, leadDays: hits.length ? Math.max(...hits.map((a) => dayGap(day, a.issued))) : null });
-      correct.push(...hits.map((a) => a.at));
+      correct.push(...sent.map((a) => a.at));
     }
     for (const a of mine) {
       if (a.date < ev.from || a.date > ev.to) continue;
@@ -167,15 +176,16 @@ export async function scoreEvent(ev, fx, context) {
 
   const cyclone = alerts.filter((a) => a.kind === 'cyclone');
   const landfall = ev.landfall ? Date.parse(ev.landfall) : null;
-  const onset = landfall ?? (veryHeavy.length ? istMidnight(veryHeavy.map((v) => v.date).sort()[0]) : null);
-  const warnings = [...correct, ...(ev.kind === 'event' && fx.cyclones ? cyclone.map((a) => a.at) : [])]
-    .filter((at) => landfall === null || at < landfall);
+  const starts = [landfall, veryHeavy.length ? istMidnight(veryHeavy.map((v) => v.date).sort()[0]) : null].filter((t) => t !== null);
+  const onset = starts.length ? Math.min(...starts) : null;
+  const warnings = [...correct, ...(ev.kind === 'event' ? cyclone.map((a) => a.at) : [])];
   const first = warnings.length ? Math.min(...warnings) : null;
   const scorable = ev.kind === 'event' && onset !== null;
   const warned = veryHeavy.filter((v) => v.leadDays !== null);
   return {
     kind: ev.kind,
-    caught: scorable ? first !== null : null,
+    caught: scorable ? first !== null && first < onset : null,
+    late: scorable && first !== null && first >= onset,
     leadHours: scorable && first !== null ? round((onset - first) / 3600000) : null,
     districtDays,
     veryHeavy: { observed: veryHeavy.length, warned: warned.length, missed: veryHeavy.length - warned.length, medianLeadDays: median(warned.map((v) => v.leadDays)) },
@@ -209,21 +219,33 @@ export async function score(fixtures, context) {
       veryHeavyWarned: sum(all.map(([, e]) => e), (e) => e.veryHeavy.warned),
       falseAlertsPer100DistrictDays: noiseDays ? round((100 * sum(noise, (e) => e.falseAlerts)) / noiseDays, 2) : null
     },
-    unrecorded: EVENTS.filter((e) => !fixtures[e.id]).map((e) => e.id)
+    unrecorded: EVENTS.filter((e) => !fixtures[e.id]).map((e) => e.id),
+    notReplayed: Object.values(RULE_GROUPS).flatMap((g) => g.rules).filter((r) => !REPLAYED.includes(r))
   };
 }
 
-/** What got worse than the baseline, one line each. Events the baseline never measured are ignored. */
+/** What got worse than the baseline, and what has no baseline to be checked against. */
 export function regressions(baseline, current) {
-  const out = [];
-  for (const [id, was] of Object.entries(baseline.events || {})) {
+  const before = baseline.events || {};
+  const out = Object.keys(current.events).filter((id) => !before[id]).map((id) => `${id}: not in scorecard.json`);
+  /* A number that was there and now is not counts as a fall. */
+  const fell = (was, now) => was != null && (now === null || now < was);
+  for (const [id, was] of Object.entries(before)) {
     const now = current.events[id];
     if (!now) { out.push(`${id}: no longer measured`); continue; }
+    const say = (what, a, b) => out.push(`${id}: ${what} ${a} -> ${b}`);
     if (was.caught && !now.caught) out.push(`${id}: no longer caught`);
-    else if (was.leadHours !== null && now.leadHours < was.leadHours) out.push(`${id}: first warning lead ${was.leadHours} h -> ${now.leadHours} h`);
-    if (now.veryHeavy.warned < was.veryHeavy.warned) out.push(`${id}: very heavy district-days warned ${was.veryHeavy.warned} -> ${now.veryHeavy.warned}`);
-    if (now.falseAlerts > was.falseAlerts) out.push(`${id}: false alerts ${was.falseAlerts} -> ${now.falseAlerts}`);
-    if (now.cycloneAlerts < was.cycloneAlerts && was.kind === 'event') out.push(`${id}: cyclone alerts ${was.cycloneAlerts} -> ${now.cycloneAlerts}`);
+    else if (fell(was.leadHours, now.leadHours)) say('first warning lead (h)', was.leadHours, now.leadHours);
+    if (now.veryHeavy.warned < was.veryHeavy.warned) say('very heavy district-days warned', was.veryHeavy.warned, now.veryHeavy.warned);
+    if (fell(was.veryHeavy.medianLeadDays, now.veryHeavy.medianLeadDays)) say('median lead (days)', was.veryHeavy.medianLeadDays, now.veryHeavy.medianLeadDays);
+    if (now.falseAlerts > was.falseAlerts) say('false alerts', was.falseAlerts, now.falseAlerts);
+    for (const [field, what] of [['cycloneAlerts', 'cyclone alerts'], ['riverAlerts', 'river alerts']]) {
+      /* In a routine window more alerts are noise; in an event, fewer are lost warnings. */
+      if (was.kind === 'noise' ? now[field] > was[field] : now[field] < was[field]) say(what, was[field], now[field]);
+    }
+    if (now.districtDays < was.districtDays) say('district-days observed', was.districtDays, now.districtDays);
+    if (now.coverage < was.coverage) say('forecast coverage', was.coverage, now.coverage);
+    if (now.gaps > was.gaps) say('missing advisories', was.gaps, now.gaps);
   }
   return out;
 }
@@ -247,8 +269,10 @@ async function main(argv) {
   if (flag('out')) await writeFile(flag('out'), text);
   console.log(text);
   const worse = regressions(JSON.parse(await readFile(BASELINE, 'utf8').catch(() => '{}')), card);
-  if (argv.includes('--write')) await writeFile(BASELINE, text);
-  else if (worse.length) {
+  if (argv.includes('--write')) {
+    if (worse.length) console.error(`Accepting a new baseline despite:\n${worse.join('\n')}`);
+    await writeFile(BASELINE, text);
+  } else if (worse.length) {
     console.error(`SCORECARD DROP\n${worse.join('\n')}`);
     process.exitCode = 1;
   }
