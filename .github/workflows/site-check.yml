@@ -1,0 +1,118 @@
+name: Site check
+
+# Visits the live site in real Chrome with the network open, the way a user sees it, and
+# publishes the result as sitecheck.json on the data branch. Runs every 6 hours, after each
+# site publish, and by hand.
+on:
+  schedule:
+    - cron: '11 1,7,13,19 * * *'
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: site-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # After any CI run for a push to main: a failing checker test must not stop the check of a
+    # site that was published, and checking an unchanged site does no harm.
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion != 'cancelled' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out code and the previous result
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" clone --depth 1 --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" .
+          if git -c http.extraheader="$auth" fetch -q --depth 1 --no-tags origin data; then
+            git show FETCH_HEAD:sitecheck.json > "$RUNNER_TEMP/previous.json" || echo "No earlier result."
+          fi
+
+      # GitHub Pages deploys a short while after the site branch is pushed.
+      - name: Wait for the new site to be served
+        if: github.event_name == 'workflow_run'
+        run: sleep 180
+
+      - name: Check the live site
+        run: |
+          google-chrome --version
+          CHROME_PATH="$(command -v google-chrome)" node scripts/site-check.mjs \
+            --previous "$RUNNER_TEMP/previous.json" --out "$RUNNER_TEMP/out/sitecheck.json"
+          jq -r 'if .ok then empty else "::warning title=Site check::" + (.reasons | join("; ")) end' "$RUNNER_TEMP/out/sitecheck.json"
+
+      - name: Upload the result
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sitecheck
+          path: ${{ runner.temp }}/out/sitecheck.json
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true
+
+  # Fresh runner, no checkout: the result is checked as data, then added to the data branch.
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # only to push the data branch
+    defaults:
+      run:
+        shell: /usr/bin/bash --noprofile --norc -euo pipefail {0}
+    steps:
+      - name: Download the result
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sitecheck
+          path: ${{ runner.temp }}/in
+
+      - name: Validate the result
+        run: |
+          export PATH=/usr/bin:/bin
+          file="$RUNNER_TEMP/in/sitecheck.json"
+          fail() { echo "refused: $*" >&2; exit 1; }
+          [ -f "$file" ] && [ ! -L "$file" ] || fail "no result file"
+          [ "$(stat -c %s "$file")" -le $((200 * 1024)) ] || fail "result is too large"
+          jq -es 'length == 1 and (.[0] | .schema == 1 and (.ok | type) == "boolean" and (.history | type) == "array" and (.history | length) <= 20)' \
+            "$file" >/dev/null || fail "not a site check result"
+
+      # Keeps the data branch a single commit holding everything it held, plus this file.
+      - name: Add it to the data branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          export PATH=/usr/bin:/bin
+          gitsafe() { git -c core.hooksPath=/dev/null -c core.fsmonitor=false "$@"; }
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          url="https://github.com/${GITHUB_REPOSITORY}.git"
+          cd "$(mktemp -d)"
+          gitsafe init -q .
+          # Not in the Monitor's concurrency group: GitHub would cancel a waiting poll to queue
+          # this job. The Monitor may move the branch meanwhile, so push with a lease and retry.
+          for try in 1 2 3; do
+            gitsafe -c http.extraheader="$auth" fetch -q --depth 1 --no-tags "$url" data
+            old=$(gitsafe rev-parse FETCH_HEAD)
+            gitsafe read-tree "$old"
+            blob=$(gitsafe hash-object -w "$RUNNER_TEMP/in/sitecheck.json")
+            gitsafe update-index --add --cacheinfo "100644,$blob,sitecheck.json"
+            commit=$(gitsafe -c user.name='github-actions[bot]' \
+                -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                commit-tree "$(gitsafe write-tree)" -m "data: site check (run ${GITHUB_RUN_ID})")
+            if gitsafe -c http.extraheader="$auth" push -q --force-with-lease="refs/heads/data:$old" "$url" "$commit:refs/heads/data"; then
+              echo "Added sitecheck.json to data."
+              exit 0
+            fi
+            sleep $((try * 5))
+          done
+          echo "data kept moving; not added." >&2
+          exit 1
