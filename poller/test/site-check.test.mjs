@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -84,12 +84,14 @@ test('site check workflow: only a job that runs no repository code can write', a
   assert.doesNotMatch(check, /contents: write/);
   assert.match(publish, /contents: write/);
   assert.doesNotMatch(publish, /\b(node|npm|npx|clone|checkout)\b +\S|scripts\//);
-  assert.match(publish, /group: monitor/, 'never writes the data branch while the Monitor does');
+  assert.doesNotMatch(publish, /group: monitor/, 'joining that group cancels a waiting poll');
+  const ci = await readFile(path.join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(ci, /^ {4}needs: \[test, browser\]$/m, 'the checker tests never block publishing');
   for (const m of yml.matchAll(/uses:\s*(\S+)/g)) assert.match(m[1], /^actions\/[\w-]+@[0-9a-f]{40}$/);
 });
 
-test('site check workflow: publishing adds one file and keeps the rest of the data branch', (t) => {
-  const yml = readFileSync(path.join(root, '.github/workflows/site-check.yml'), 'utf8');
+/* A data branch in a local bare repo that the workflow scripts push to as if it were GitHub. */
+function dataRemote(t) {
   const tmp = mkdtempSync(path.join(tmpdir(), 'osi-sc-'));
   t.after(() => rmSync(tmp, { recursive: true, force: true }));
   const git = (cwd, ...args) => {
@@ -99,34 +101,67 @@ test('site check workflow: publishing adds one file and keeps the rest of the da
   };
   const remote = path.join(tmp, 'remote.git');
   const seed = path.join(tmp, 'seed');
-  for (const d of [remote, path.join(seed, 'briefs'), path.join(tmp, 'in')]) mkdirSync(d, { recursive: true });
+  for (const d of [remote, path.join(seed, 'briefs')]) mkdirSync(d, { recursive: true });
   git(remote, 'init', '-q', '--bare');
-  writeFileSync(path.join(seed, 'latest.json'), '{}');
-  writeFileSync(path.join(seed, 'briefs/index.json'), '{}');
   git(seed, 'init', '-q', '-b', 'data');
-  git(seed, 'add', '-A');
-  git(seed, 'commit', '-q', '-m', 'data');
+  const commit = (files) => {
+    for (const [name, text] of Object.entries(files)) writeFileSync(path.join(seed, name), text);
+    git(seed, 'add', '-A');
+    git(seed, 'commit', '-q', '-m', 'data');
+  };
+  commit({ 'latest.json': '{"poll":1}', 'briefs/index.json': '{}' });
   git(seed, 'push', '-q', remote, 'data');
-  const step = (name) => spawnSync('bash', ['--noprofile', '--norc', '-euo', 'pipefail', '-c', stepScript(yml, name)], {
+  /* The next push finds that another writer got there first. */
+  const race = (files) => {
+    commit(files);
+    git(seed, 'push', '-q', remote, 'HEAD:refs/heads/other');
+    const flag = path.join(tmp, 'raced');
+    writeFileSync(path.join(remote, 'hooks/pre-receive'),
+      `#!/bin/sh\n[ -e ${flag} ] && exit 0\ntouch ${flag}\nunset GIT_QUARANTINE_PATH\ngit update-ref refs/heads/data ${git(seed, 'rev-parse', 'HEAD')}\n`,
+      { mode: 0o755 });
+    return () => assert.ok(existsSync(flag), 'the race happened');
+  };
+  const run = (file, name, env = {}) => spawnSync('bash', ['--noprofile', '--norc', '-euo', 'pipefail', '-c',
+    stepScript(readFileSync(path.join(root, '.github/workflows', file), 'utf8'), name)], {
     encoding: 'utf8',
     env: {
       PATH: process.env.PATH, HOME: tmp, TMPDIR: tmp, RUNNER_TEMP: tmp, TOKEN: 'x', GITHUB_RUN_ID: '1', GITHUB_REPOSITORY: 'o/r',
-      GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.${remote}.insteadOf`, GIT_CONFIG_VALUE_0: 'https://github.com/o/r.git'
+      GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.${remote}.insteadOf`, GIT_CONFIG_VALUE_0: 'https://github.com/o/r.git', ...env
     }
   });
+  const read = (name) => git(remote, 'show', `data:${name}`);
+  const single = () => assert.equal(git(remote, 'rev-list', '--count', 'data'), '1', 'the data branch stays a single commit');
+  return { tmp, git, remote, commit, seed, race, run, read, single };
+}
 
-  const result = path.join(tmp, 'in/sitecheck.json');
+test('site check workflow: publishing adds one file and keeps the rest of the data branch', (t) => {
+  const d = dataRemote(t);
+  mkdirSync(path.join(d.tmp, 'in'));
+  const result = path.join(d.tmp, 'in/sitecheck.json');
   for (const junk of ['{oops', '{"a":1}', '{"schema":1,"ok":true,"history":[]} {}']) {
     writeFileSync(result, junk);
-    assert.notEqual(step('Validate the result').status, 0, `refuses ${junk}`);
+    assert.notEqual(d.run('site-check.yml', 'Validate the result').status, 0, `refuses ${junk}`);
   }
   writeFileSync(result, JSON.stringify(withHistory(summarise(seen(), NOW), null)));
-  const valid = step('Validate the result');
+  const valid = d.run('site-check.yml', 'Validate the result');
   assert.equal(valid.status, 0, valid.stderr);
-  const pushed = step('Add it to the data branch');
+  const pushed = d.run('site-check.yml', 'Add it to the data branch');
   assert.equal(pushed.status, 0, pushed.stderr);
-  assert.equal(git(remote, 'ls-tree', '-r', '--name-only', 'data'), 'briefs/index.json\nlatest.json\nsitecheck.json');
-  assert.equal(git(remote, 'rev-list', '--count', 'data'), '1', 'the data branch stays a single commit');
+  assert.equal(d.git(d.remote, 'ls-tree', '-r', '--name-only', 'data'), 'briefs/index.json\nlatest.json\nsitecheck.json');
+  d.single();
+});
+
+test('site check workflow: a poll published meanwhile is not overwritten', (t) => {
+  const d = dataRemote(t);
+  mkdirSync(path.join(d.tmp, 'in'));
+  writeFileSync(path.join(d.tmp, 'in/sitecheck.json'), '{"check":"new"}');
+  const raced = d.race({ 'latest.json': '{"poll":2}' });
+  const pushed = d.run('site-check.yml', 'Add it to the data branch');
+  assert.equal(pushed.status, 0, pushed.stderr);
+  raced();
+  assert.equal(d.read('latest.json'), '{"poll":2}');
+  assert.equal(d.read('sitecheck.json'), '{"check":"new"}');
+  d.single();
 });
 
 /* ---------- real browser, outside hosts faked ---------- */

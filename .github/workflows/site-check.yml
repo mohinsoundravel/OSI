@@ -20,8 +20,9 @@ concurrency:
 
 jobs:
   check:
-    # A successful CI run for a push to main is one whose publish-site job succeeded.
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    # After any CI run for a push to main: a failing checker test must not stop the check of a
+    # site that was published, and checking an unchanged site does no harm.
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion != 'cancelled' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -65,10 +66,6 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write   # only to push the data branch
-    # The Monitor rewrites the data branch; never at the same time as this job.
-    concurrency:
-      group: monitor
-      cancel-in-progress: false
     defaults:
       run:
         shell: /usr/bin/bash --noprofile --norc -euo pipefail {0}
@@ -100,13 +97,22 @@ jobs:
           url="https://github.com/${GITHUB_REPOSITORY}.git"
           cd "$(mktemp -d)"
           gitsafe init -q .
-          gitsafe -c http.extraheader="$auth" fetch -q --depth 1 --no-tags "$url" data
-          old=$(gitsafe rev-parse FETCH_HEAD)
-          gitsafe read-tree "$old"
-          blob=$(gitsafe hash-object -w "$RUNNER_TEMP/in/sitecheck.json")
-          gitsafe update-index --add --cacheinfo "100644,$blob,sitecheck.json"
-          commit=$(gitsafe -c user.name='github-actions[bot]' \
-              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit-tree "$(gitsafe write-tree)" -m "data: site check (run ${GITHUB_RUN_ID})")
-          gitsafe -c http.extraheader="$auth" push -q --force-with-lease="refs/heads/data:$old" "$url" "$commit:refs/heads/data"
-          echo "Added sitecheck.json to data."
+          # Not in the Monitor's concurrency group: GitHub would cancel a waiting poll to queue
+          # this job. The Monitor may move the branch meanwhile, so push with a lease and retry.
+          for try in 1 2 3; do
+            gitsafe -c http.extraheader="$auth" fetch -q --depth 1 --no-tags "$url" data
+            old=$(gitsafe rev-parse FETCH_HEAD)
+            gitsafe read-tree "$old"
+            blob=$(gitsafe hash-object -w "$RUNNER_TEMP/in/sitecheck.json")
+            gitsafe update-index --add --cacheinfo "100644,$blob,sitecheck.json"
+            commit=$(gitsafe -c user.name='github-actions[bot]' \
+                -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                commit-tree "$(gitsafe write-tree)" -m "data: site check (run ${GITHUB_RUN_ID})")
+            if gitsafe -c http.extraheader="$auth" push -q --force-with-lease="refs/heads/data:$old" "$url" "$commit:refs/heads/data"; then
+              echo "Added sitecheck.json to data."
+              exit 0
+            fi
+            sleep $((try * 5))
+          done
+          echo "data kept moving; not added." >&2
+          exit 1
