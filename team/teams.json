@@ -3,6 +3,7 @@
   "pointsPerAgent": 10,
   "earlyStopShare": 0.7,
   "maxFindings": 5,
+  "openLowCap": 5,
   "maxExtraReads": 5,
   "teams": {
     "alerts": {
@@ -14,6 +15,7 @@
         "poller/verify.mjs",
         "poller/index.mjs",
         "poller/commands.mjs",
+        "poller/feedback.mjs",
         "poller/digest.mjs",
         "poller/data/",
         "config/"

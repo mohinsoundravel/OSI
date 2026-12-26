@@ -2,6 +2,7 @@
 
 - Work only in your own worktree and branch (`fix/<agent>-<run>`). Never push; the orchestrator ships.
 - Smallest change that fully removes the problem. Zero-dependency Node ES modules, the repo's style, comments only for why.
+- Read the lessons in your brief (`node team/pipeline.mjs lessons <agent>`) before you start.
 - Write the test first and see it fail on the old code, then fix. `npm test` and `node scripts/check-syntax.mjs` must pass.
 - Update README.md or DESIGN.md only where your change makes a sentence untrue.
 - One commit: short imperative subject, blank line, two or three lines on why, then
