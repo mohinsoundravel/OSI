@@ -166,7 +166,7 @@ export async function fetchDistrictRain({ http, districts, lastFetchedAt = 0, no
   }));
   const results = asArray(json);
   if (results.length !== points.length) throw new Error(`rain forecast returned ${results.length} results for ${points.length} districts`);
-  return points.map((p, i) => {
+  const rows = points.map((p, i) => {
     const d = results[i]?.daily;
     if (!d || !Array.isArray(d.time)) throw new Error(`rain forecast: no daily data for ${p.name}`);
     const days = d.time.map((t, k) => ({ date: t, mm: round(d.precipitation_sum?.[k]) }));
@@ -181,6 +181,10 @@ export async function fetchDistrictRain({ http, districts, lastFetchedAt = 0, no
       peakMm: peak ? peak.mm : null, peakDate: peak ? peak.date : null
     };
   });
+  /* A mostly empty reply must not replace the last good forecast and read as all quiet. */
+  const empty = rows.filter((r) => r.peakMm === null).length;
+  if (empty * 2 > rows.length) throw new Error(`rain forecast: no values for ${empty} of ${rows.length} districts`);
+  return rows;
 }
 
 /** Derived alert level for one district's forecast peak day, by IMD 24-hour category. */
