@@ -27,6 +27,8 @@ Each specialist writes one JSON file: `runs/<run>/findings/<agent>.json`.
 
 Rules
 - At most 5 findings. Fewer, stronger findings beat many weak ones.
+- Never re-file an open ledger item. File a `low` finding only if the evidence pack shows room under the cap; the script drops the rest.
+- To fix an open item tonight, add `"claim": "<ledger id>"` at the top level.
 - `file`, `line` and `quote` are checked by script: the quote must appear on that line or within 3 lines of it, or the finding is dropped.
 - Findings with no file (repo settings, GitHub configuration) set `file` to `null` and must give a command in `evidence`.
 - Never put a secret value in a finding. Name where it is; show at most the first 4 characters.
