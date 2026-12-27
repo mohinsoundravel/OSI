@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -12,12 +12,17 @@ const { decidePlan } = await import('../../team/pipeline.mjs');
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const json = (file) => JSON.parse(readFileSync(path.join(ROOT, file), 'utf8'));
-const config = json('team/teams.json');
+/* Behaviour is tested on a frozen roster, so that a hire or retirement can ship without editing a test.
+   Only what must hold for any roster is asked of the live one. */
+const config = json('poller/test/fixtures/team-roster.json');
 const models = roster.modelNames(path.join(ROOT, 'office/assets'));
 
-test('teams.json is a valid roster and office/roster.json matches it', () => {
-  assert.deepEqual(roster.problems(config, models), []);
-  assert.deepEqual(json('office/roster.json'), roster.rosterOf(config), 'run: node team/pipeline.mjs roster sync');
+test('teams.json is a valid roster, and roster.json and the built-in copy match it', () => {
+  const live = json('team/teams.json');
+  assert.deepEqual(roster.problems(live, models), []);
+  assert.deepEqual(json('office/roster.json'), roster.rosterOf(live), 'run: node team/pipeline.mjs roster sync');
+  const html = readFileSync(path.join(ROOT, 'office/index.html'), 'utf8');
+  if (roster.hasMarkers(html)) assert.equal(roster.withBuiltIn(html, roster.rosterOf(live)), html, 'run: node team/pipeline.mjs roster sync');
 });
 
 test('HQ joins with a manager and three assistants', () => {
@@ -39,8 +44,8 @@ test('limits are enforced on the whole roster', () => {
 });
 
 const trend = (...missed) => missed.map((m, i) => ({ run: `night-${i}`, missed: m }));
-const facts = { trend: trend(['site'], ['site'], ['site']), issues: [{ id: 'x', status: 'project', stalls: 2 }, { id: 'y', status: 'project', stalls: 1 }] };
-const hire = { id: 'db3', name: 'Meena', role: 'Offline maps', team: 'dashboard', body: 'mini_female_d', head: 'mini_male_c', reason: 'site goal red three nights', evidence: 'goal:site' };
+const facts = { hires: [], trend: trend(['site'], ['site'], ['site']), issues: [{ id: 'x', status: 'project', stalls: 2 }, { id: 'y', status: 'project', stalls: 1 }] };
+const hire = { run: 'night-2', id: 'db3', name: 'Meena', role: 'Offline maps', team: 'dashboard', body: 'mini_female_d', head: 'mini_male_c', reason: 'site goal red three nights', evidence: 'goal:site' };
 const hireWith = (over, f = facts, c = config) => roster.hire(c, { ...hire, ...over }, f, models, '2026-12-27');
 
 test('a hire with evidence joins its team and building', () => {
@@ -72,24 +77,47 @@ test('a hire cannot break a limit or reuse an id', () => {
   assert.throws(() => hireWith({ head: 'mini_robot' }), /model/);
 });
 
+test('one hire a run, and evidence is not spent twice', () => {
+  const used = (over) => ({ ...facts, hires: [{ run: 'night-2', agent: 'pf3', evidence: 'goal:site', nights: ['night-0', 'night-1', 'night-2'], ...over }] });
+  assert.throws(() => hireWith({}, used({ evidence: 'goal:cost' })), /one hire a run/);
+  assert.throws(() => hireWith({ run: 'night-3' }, used({})), /already used/);
+  assert.ok(hireWith({}, used({ agent: 'db3' })).agents.db3, 'a rework of the same hire');
+  assert.ok(hireWith({ run: 'night-9' }, used({ run: 'old', nights: ['old-1'] })).agents.db3, 'missed three more nights since');
+  assert.throws(() => hireWith({ evidence: 'project:x', skill: 'tiles', run: 'night-9' }, used({ run: 'old', evidence: 'project:x', nights: [] })), /already used/);
+  assert.throws(() => hireWith({ run: undefined }), /--run/);
+});
+
 const noted = (...rows) => rows.map(([agent, at]) => ({ agent, at, note: 'checked' }));
 const today = '2027-01-20';
-const idle = noted(['mg4', '2027-01-01T00:00:00Z'], ['al1', '2027-01-19T00:00:00Z']);
+const seen = { notes: noted(['mg4', '2027-01-01T00:00:00Z'], ['al1', '2027-01-19T00:00:00Z']), history: [{ at: '2027-01-02T00:00:00Z' }] };
+const retire = (id, facts = seen, c = config, day = today) => roster.retire(c, { id, reason: 'no work' }, facts, models, day);
 
-test('only an idle agent without a duty of its own is retired', () => {
-  const next = roster.retire(config, { id: 'mg4', reason: 'no campus work' }, { notes: idle }, models, today);
+test('only an agent shown to be idle for two weeks is retired', () => {
+  const next = retire('mg4');
   assert.equal(next.agents.mg4, undefined);
   assert.deepEqual(next.teams.hq.members, ['mg1', 'mg2', 'mg3']);
   assert.deepEqual(next.retired, ['mg4']);
-  const gone = (id, notes = idle) => () => roster.retire(config, { id, reason: 'r' }, { notes }, models, today);
-  for (const id of ['chair', 'mg1', 'ld2']) assert.throws(gone(id), /cannot be retired/);
-  for (const id of ['alc', 'sc2']) assert.throws(gone(id), /duty of its own/);
-  assert.throws(gone('al1'), /idle/);
-  assert.throws(gone('mg4', []), /notes/);
-  assert.throws(() => roster.retire(config, { id: 'mg4', reason: '' }, { notes: idle }, models, today), /reason/);
-  assert.throws(() => roster.retire(config, { id: 'mg3', reason: 'r' }, { notes: idle }, models, '2027-01-05'), /idle/);
+  assert.throws(() => retire('al1'), /idle/);
+  assert.throws(() => retire('mg4', { ...seen, history: [{ at: '2026-12-01T00:00:00Z' }] }, config, '2027-01-05'), /idle/);
+  assert.throws(() => retire('mg4', { ...seen, history: [{ at: '2027-01-15T00:00:00Z' }] }), /14 days of run history/);
+  assert.throws(() => retire('mg4', { ...seen, history: [] }), /14 days of run history/);
+  assert.throws(() => retire('mg4', { ...seen, notes: [] }), /notes/);
+  assert.throws(() => roster.retire(config, { id: 'mg4', reason: '' }, seen, models, today), /reason/);
   const fresh = roster.hire(config, hire, facts, models, '2027-01-19');
-  assert.throws(() => roster.retire(fresh, { id: 'db3', reason: 'r' }, { notes: idle }, models, today), /idle/);
+  assert.throws(() => retire('db3', seen, fresh), /idle/);
+});
+
+test('an agent never seen is not idle', () => {
+  const chairOnly = { ...seen, notes: noted(['chair', '2027-01-19T00:00:00Z']) };
+  for (const id of ['al1', 'db1', 'db2', 'pf1', 'pf2', 'of1', 'of2']) assert.throws(() => retire(id, chairOnly), /never seen/, id);
+});
+
+test('required approvers and reviewers, and the last of a team, stay', () => {
+  for (const id of ['chair', 'mg1', 'ld1', 'ld2', 'sc1', 'sc2', 'alc', 'al2']) assert.throws(() => retire(id), /cannot be retired/, id);
+  const alone = structuredClone(config);
+  delete alone.agents.pf2;
+  alone.teams.platform.members = ['pf1'];
+  assert.throws(() => retire('pf1', seen, alone), /last of its team/);
 });
 
 const work = (picks, more = {}) => roster.assign(config, { run: 'night-1', picks, ...more });
@@ -121,10 +149,26 @@ test('the manager, the critic and the orchestrator never build', () => {
   assert.throws(() => work([pick('a', 'lead')]), /no builder/);
 });
 
-test('a workflow change is built outside Security and reviewed by both of it', () => {
-  const [a] = work([pick('a', 'security', '.github/workflows/ci.yml')]);
-  assert.deepEqual(a.reviewers, ['sc1', 'sc2']);
-  assert.equal(config.agents[a.builder].team, 'platform');
+test('a workflow change or a CI watch item is built outside Security and reviewed by both of it', () => {
+  for (const p of [pick('a', 'security', '.github/workflows/ci.yml'), pick('b', 'platform', './.github/workflows/ci.yml'), { id: 'ci', team: 'platform', kind: 'watch' }]) {
+    const [a] = work([p]);
+    assert.deepEqual(a.reviewers, ['sc1', 'sc2'], p.id);
+    assert.equal(config.agents[a.builder].team, 'platform');
+  }
+});
+
+test('a roster change is the manager\'s, and Rolex reviews it', () => {
+  for (const p of [{ id: 'roster-db3', team: 'hq', kind: 'roster' }, pick('hire', 'hq', './team/teams.json'), pick('h', 'security', 'office/roster.json')]) {
+    const [a] = work([p]);
+    assert.deepEqual([a.builder, a.reviewers, a.kind], ['mg1', ['ld2'], 'roster'], p.id);
+  }
+});
+
+test('a team of one is still reviewed by someone else', () => {
+  const next = retire('db1', { ...seen, notes: noted(['db1', '2027-01-01T00:00:00Z']) });
+  const [a] = roster.assign(next, { run: 'n', picks: [pick('a', 'dashboard')] });
+  assert.equal(a.builder, 'db2');
+  assert.ok(a.reviewers.length && !a.reviewers.includes('db2') && next.agents[a.reviewers[0]]);
 });
 
 test('campus files belong to HQ, the rest of office/ to the Office team', () => {
@@ -137,6 +181,7 @@ test('the commands assign a run, and a hire rewrites teams, roster and the page 
   const dir = mkdtempSync(path.join(tmpdir(), 'osi-roster-repo-'));
   cpSync(path.join(ROOT, 'team'), path.join(dir, 'team'), { recursive: true });
   cpSync(path.join(ROOT, 'office'), path.join(dir, 'office'), { recursive: true });
+  cpSync(path.join(ROOT, 'poller/test/fixtures/team-roster.json'), path.join(dir, 'team/teams.json'));
   writeFileSync(path.join(dir, 'office/index.html'), '<script>\n/* roster:start */\nconst BUILTIN = {"cast":[]};\n/* roster:end */\n</script>\n');
   const tw = mkdtempSync(path.join(tmpdir(), 'osi-roster-work-'));
   const put = (file, value) => {
@@ -153,12 +198,24 @@ test('the commands assign a run, and a hire rewrites teams, roster and the page 
   const out = JSON.parse(readFileSync(path.join(tw, 'runs/n1/assignments.json'), 'utf8')).assignments;
   assert.deepEqual(out.map((a) => [a.id, a.kind, a.team]), [['big', 'project', 'platform'], ['n1:a', 'pick', 'alerts'], ['old', 'pick', 'dashboard']]);
 
+  /* The pick's team comes from its code, not from who filed it; a project listed again is one job. */
+  put('runs/n2/merged.json', { accepted: [{ key: 'ld1/a', id: 'a', team: 'lead', file: 'poller/rules.mjs' }, { key: 'sc1/b', id: 'b', team: 'security', file: 'poller/rules.mjs' }] });
+  put('runs/n2/plan.json', { project: 'big' });
+  put('runs/n2/decision.json', { picks: [{ id: 'ld1/a' }, { id: 'n2:b' }, { id: 'big' }, { id: 'roster-db3', kind: 'roster' }, { id: 'n2:b', team: 'security' }] });
+  run('assign', 'n2');
+  const two = JSON.parse(readFileSync(path.join(tw, 'runs/n2/assignments.json'), 'utf8')).assignments;
+  assert.deepEqual(two.map((a) => [a.id, a.team]), [['big', 'platform'], ['ld1/a', 'alerts'], ['n2:b', 'alerts'], ['roster-db3', 'hq']]);
+  assert.ok(two[2].reviewers.every((r) => ['alc', 'al2'].includes(r)));
+  assert.deepEqual([two[3].builder, two[3].reviewers], ['mg1', ['ld2']]);
+  put('runs/n3/plan.json', { project: 'big' });
+  assert.throws(() => run('assign', 'n3'), /decision\.json/);
+
   put('runs/w1/watch.json', { decision: 'act', item: { key: 'ci', team: 'platform' } });
   run('assign', 'w1');
   assert.equal(JSON.parse(readFileSync(path.join(tw, 'runs/w1/assignments.json'), 'utf8')).assignments[0].kind, 'watch');
 
   const args = ['roster', 'hire', 'db3', '--name', 'Meena', '--role', 'Offline maps', '--team', 'dashboard', '--body', 'mini_female_d', '--head', 'mini_male_c',
-    '--evidence', 'project:big', '--skill', 'vector tiles', '--reason', "tiles aren't covered"];
+    '--run', 'n1', '--evidence', 'project:big', '--skill', 'vector tiles', '--reason', "tiles aren't covered"];
   const sql = run(...args);
   assert.match(sql, /insert into public\.team_notes.*'mg1'.*'HIRE: db3 .*tiles aren''t covered/);
   const teams = readFileSync(path.join(dir, 'team/teams.json'), 'utf8');
@@ -168,7 +225,16 @@ test('the commands assign a run, and a hire rewrites teams, roster and the page 
   const page = readFileSync(path.join(dir, 'office/index.html'), 'utf8');
   assert.deepEqual(JSON.parse(/const BUILTIN = ([\s\S]*?);\n\/\* roster:end/.exec(page)[1]), written);
   assert.throws(() => run(...args), /taken/);
-  assert.ok(existsSync(path.join(dir, 'office/roster.json')));
+  assert.deepEqual(JSON.parse(readFileSync(path.join(tw, 'ledger.json'), 'utf8')).hires, [{ run: 'n1', agent: 'db3', evidence: 'project:big', nights: [] }]);
+  run('ledger', 'set', 'old', 'open');
+  const second = args.map((a) => ({ db3: 'pf3', Meena: 'Kavin', dashboard: 'platform', n1: 'n2' })[a] || a);
+  assert.throws(() => run(...second), /already used/);
+  const review = JSON.parse(run('roster', 'review'));
+  assert.equal(review.daysSinceActive.al1, null);
+  assert.deepEqual(review.idle, []);
+
+  writeFileSync(path.join(dir, 'office/index.html'), '<script>const BUILTIN = {};</script>\n');
+  assert.throws(() => run('roster', 'sync'), /markers/);
 });
 
 test('a reviewed run remembers which goals it missed', () => {

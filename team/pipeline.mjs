@@ -76,12 +76,14 @@ const loadLedger = () => {
   return {
     lastReviewedHead: raw.head,
     trend: raw.trend || [],
+    hires: raw.hires || [],
     issues: raw.issues.map((i) => Object.fromEntries(Object.entries(KEYS).map(([short, long]) => [long, i[short] || null])))
   };
 };
 const saveLedger = (l) => writeJson(LEDGER, {
   head: l.lastReviewedHead && l.lastReviewedHead.slice(0, 7),
   trend: l.trend,
+  ...(l.hires.length && { hires: l.hires }),
   issues: l.issues.map((i) => Object.fromEntries(Object.entries(KEYS)
     .map(([short, long]) => [short, short === 't' ? String(i.title).slice(0, 140) : short === 'fx' ? i.fixedIn && i.fixedIn.slice(0, 7) : i[long]])
     .filter(([, v]) => v !== null && v !== undefined)))
@@ -1046,18 +1048,21 @@ function assignCommand(run) {
   const accepted = readJson(path.join(dir, 'merged.json'))?.accepted || [];
   const decision = readJson(path.join(dir, 'decision.json'));
   const watched = readJson(path.join(dir, 'watch.json'));
-  const picks = [];
   const project = readJson(path.join(dir, 'plan.json'))?.project;
+  if (!decision && watched?.decision !== 'act') throw new Error(`no decision.json for ${run}: write it, with "picks": [] if nothing was picked`);
+  const picks = [];
+  /* The team follows the code, not whoever filed the finding; decision.json may say otherwise. */
   const resolve = (pick, kind) => {
-    const found = accepted.find((a) => a.key === pick.id || a.key === pick.key || `${run}:${a.id}` === pick.id) ||
-      ledger.issues.find((i) => i.id === pick.id);
-    const file = pick.file || found?.file || undefined;
-    const team = pick.team || (found && teamOf(found));
-    if (!team) throw new Error(`no team for ${pick.id || pick.key}: give "team" in decision.json`);
-    picks.push({ id: pick.id || pick.key, team, file, kind });
+    const id = pick.id || pick.key;
+    const found = accepted.find((a) => a.key === id || `${run}:${a.id}` === id) || ledger.issues.find((i) => i.id === id);
+    if (picks.some((p) => p.id === id || (found && p.found === found))) return;
+    const file = roster.repoPath(pick.file || found?.file || undefined);
+    const team = kind === 'roster' ? 'hq' : pick.team || (file ? areaOf(file) : found && teamOf(found));
+    if (!team) throw new Error(`no team for ${id}: give "team" in decision.json`);
+    picks.push({ id, team, file, kind, found });
   };
   if (project) resolve({ id: project }, 'project');
-  for (const pick of decision?.picks || decision?.build || []) resolve(pick, 'pick');
+  for (const pick of decision?.picks || decision?.build || []) resolve(pick, pick.kind === 'roster' ? 'roster' : 'pick');
   if (watched?.decision === 'act') picks.push({ id: watched.item.key, team: watched.item.team, kind: 'watch' });
   const assignments = roster.assign(CONFIG, {
     run, picks,
@@ -1070,14 +1075,20 @@ function assignCommand(run) {
 
 const OFFICE = path.join(REPO, 'office');
 
+/* Checked before anything is written: a page without the markers would keep an old roster unnoticed. */
+function builtInPage() {
+  const file = path.join(OFFICE, 'index.html');
+  const html = readFileSync(file, 'utf8');
+  if (!roster.hasMarkers(html)) throw new Error('office/index.html has no roster:start and roster:end markers around its built-in roster');
+  return { file, html };
+}
+
 function syncRoster(config) {
+  const { file, html } = builtInPage();
   const out = roster.rosterOf(config);
   writeJson(path.join(OFFICE, 'roster.json'), out);
-  const page = path.join(OFFICE, 'index.html');
-  const html = readFileSync(page, 'utf8');
-  const next = roster.withBuiltIn(html, out);
-  if (next !== html) writeFileSync(page, next);
-  return `office/roster.json: ${out.cast.length} of ${config.limits.maxAgents} agents${next !== html ? '; built-in copy in office/index.html updated' : ''}`;
+  writeFileSync(file, roster.withBuiltIn(html, out));
+  return `office/roster.json and the built-in copy: ${out.cast.length} of ${config.limits.maxAgents} agents`;
 }
 
 /* A hire or retirement edits teams.json and roster.json here and ships like any fix. The reason goes
@@ -1097,13 +1108,23 @@ function rosterCommand([action, id, ...args]) {
     return syncRoster(CONFIG);
   }
   if (action === 'review') {
-    const { trend, issues, notes, history } = facts();
+    const known = facts();
+    const { trend, issues, notes, history } = known;
     const now = Date.now();
     return {
       agents: `${Object.keys(CONFIG.agents).length} of ${CONFIG.limits.maxAgents}`,
       teams: Object.fromEntries(Object.entries(CONFIG.teams).map(([name, t]) => [name, t.members.map((m) => CONFIG.agents[m].name).join(', ')])),
       missedEachOfLast3Nights: GOAL_IDS.filter((g) => trend.length >= 3 && trend.slice(-3).every((t) => t.missed?.includes(g))),
       stalledProjects: issues.filter((i) => i.status === 'project' && i.stalls >= 2).map((i) => ({ id: i.id, team: teamOf(i), title: i.title, nights: i.stalls })),
+      /* Who retire would accept today. */
+      idle: Object.keys(CONFIG.agents).filter((a) => {
+        try {
+          return Boolean(roster.retire(CONFIG, { id: a, reason: 'review' }, known, models, stamp().slice(0, 10)));
+        } catch {
+          return false;
+        }
+      }),
+      /* null: never seen (no note, build or hire date), which does not count as idle. */
       daysSinceActive: Object.fromEntries(Object.keys(CONFIG.agents).map((a) => {
         const at = roster.lastActive(CONFIG, a, { notes, history });
         return [a, at === null ? null : Math.floor((now - at) / 86_400_000)];
@@ -1111,10 +1132,17 @@ function rosterCommand([action, id, ...args]) {
     };
   }
   const today = stamp().slice(0, 10);
-  let next;
-  if (action === 'hire') next = roster.hire(CONFIG, { ...flags, id }, facts(), models, today);
-  else if (action === 'retire') next = roster.retire(CONFIG, { ...flags, id }, facts(), models, today);
-  else throw new Error('roster sync | review | hire <id> ... | retire <id> --reason <why>');
+  if (action !== 'hire' && action !== 'retire') throw new Error('roster sync | review | hire <id> ... | retire <id> --reason <why>');
+  builtInPage();
+  const spec = { ...flags, id };
+  const known = facts();
+  const next = roster[action](CONFIG, spec, known, models, today);
+  if (action === 'hire') {
+    const record = roster.hireRecord(CONFIG, spec, known);
+    const ledger = loadLedger();
+    ledger.hires = [...ledger.hires.filter((h) => h.agent !== id), record];
+    saveLedger(ledger);
+  }
   writeJson(path.join(HERE, 'teams.json'), next);
   const done = syncRoster(next);
   const note = action === 'hire'

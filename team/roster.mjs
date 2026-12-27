@@ -5,7 +5,9 @@
 import { readdirSync } from 'node:fs';
 
 const MAX_TEAM = 4;
-const PROTECTED = ['chair', 'mg1', 'ld2'];
+/* Vikram and Napoleon run the night, Prabhanjan and Rolex decide and attack, Amar and Tina approve
+   workflow changes, Jose and Uppiliappan review alert code. */
+const PROTECTED = ['chair', 'mg1', 'ld1', 'ld2', 'sc1', 'sc2', 'alc', 'al2'];
 const GOAL_NIGHTS = 3;
 const PROJECT_NIGHTS = 2;
 const IDLE_DAYS = 14;
@@ -46,8 +48,9 @@ export function rosterOf(config) {
 }
 
 /* The page's built-in copy sits between two markers, so a hire cannot leave it behind. */
-export const withBuiltIn = (html, roster) => html.replace(/(\/\* roster:start[^*]*\*\/\s*const \w+ = )[\s\S]*?(;\s*\/\* roster:end \*\/)/,
-  (_, before, after) => before + JSON.stringify(roster, null, 2) + after);
+const BUILT_IN = /(\/\* roster:start[^*]*\*\/\s*const \w+ = )[\s\S]*?(;\s*\/\* roster:end \*\/)/;
+export const hasMarkers = (html) => BUILT_IN.test(html);
+export const withBuiltIn = (html, roster) => html.replace(BUILT_IN, (_, before, after) => before + JSON.stringify(roster, null, 2) + after);
 
 function checked(config, models) {
   const bad = problems(config, models);
@@ -56,13 +59,18 @@ function checked(config, models) {
 }
 
 /* A goal missed every one of the last three nights, or a project two nights without a step for want
-   of a skill. trend and issues come from the private ledger. */
-function proveNeed(config, { evidence, skill }, { trend, issues }) {
+   of a skill. trend, issues and hires come from the private ledger. Returns the nights cited. */
+function proveNeed(config, { run, id: agent, evidence, skill }, { trend, issues, hires = [] }) {
   const [kind, ...rest] = String(evidence || '').split(':');
   const id = rest.join(':');
+  /* A rework of the same hire is not a second one. */
+  const others = hires.filter((h) => h.agent !== agent);
+  if (others.some((h) => h.run === run)) throw new Error('one hire a run');
+  let nights = [];
   if (kind === 'goal') {
     const last = trend.slice(-GOAL_NIGHTS);
     if (last.length < GOAL_NIGHTS || !last.every((t) => t.missed?.includes(id))) throw new Error(`goal ${id} has not been missed for ${GOAL_NIGHTS} nights running`);
+    nights = last.map((t) => t.run);
   } else if (kind === 'project') {
     const issue = issues.find((i) => i.id === id && i.status === 'project');
     if (!(issue?.stalls >= PROJECT_NIGHTS)) throw new Error(`project ${id} has not stalled for ${PROJECT_NIGHTS} nights`);
@@ -70,10 +78,17 @@ function proveNeed(config, { evidence, skill }, { trend, issues }) {
     const has = Object.values(config.agents).find((a) => a.role.toLowerCase().includes(skill.toLowerCase()));
     if (has) throw new Error(`${has.name} already covers ${skill}`);
   } else throw new Error('--evidence goal:<goal id> or project:<ledger id>');
+  /* A project buys one hire ever; a goal another only after three further missed nights. */
+  if (others.some((h) => h.evidence === evidence && (kind === 'project' || h.nights.some((n) => nights.includes(n))))) throw new Error(`${evidence} was already used for a hire`);
+  return nights;
 }
 
+/* What the ledger keeps about a hire, so the same evidence is not spent twice. */
+export const hireRecord = (config, spec, facts) => ({ run: spec.run, agent: spec.id, evidence: spec.evidence, nights: proveNeed(config, spec, facts) });
+
 export function hire(config, spec, facts, models, today) {
-  const { id, name, role, team, body, head, reason } = spec;
+  const { run, id, name, role, team, body, head, reason } = spec;
+  if (!/\S/.test(run || '')) throw new Error('--run is required');
   if (!/\S/.test(reason || '')) throw new Error('--reason is required');
   if (!/^[a-z][a-z0-9]{1,7}$/.test(id || '') || id === 'desk' || config.agents[id] || config.retired?.includes(id)) throw new Error(`id ${id} is taken or not 2 to 8 letters and digits`);
   /* Name and role are drawn on a public page. */
@@ -87,8 +102,7 @@ export function hire(config, spec, facts, models, today) {
   return checked(next, models);
 }
 
-/* Idle means no note, no build and not newly hired for two weeks. Without exported notes nobody
-   can be called idle. */
+/* The last note, build or hire date; null when never seen, which is not the same as idle. */
 export function lastActive(config, id, { notes = [], history = [] }) {
   const times = [
     config.agents[id].hired,
@@ -98,20 +112,17 @@ export function lastActive(config, id, { notes = [], history = [] }) {
   return times.length ? Math.max(...times) : null;
 }
 
-/* A duty nobody else in the team can take over. */
-const ownDuty = (config, id) => {
-  const a = config.agents[id];
-  return a.critic || a.checker || a.fixer || a.decides || config.teams[a.team].members.length < 2;
-};
-
 export function retire(config, { id, reason }, facts, models, today) {
   if (PROTECTED.includes(id)) throw new Error(`${id} cannot be retired`);
   if (!config.agents[id]) throw new Error(`no agent ${id}`);
   if (!/\S/.test(reason || '')) throw new Error('--reason is required');
-  if (ownDuty(config, id)) throw new Error(`${id} has a duty of its own`);
+  if (config.teams[config.agents[id].team].members.length < 2) throw new Error(`${id} is the last of its team`);
   if (!facts.notes?.length) throw new Error('export notes.json first: idleness is read from it');
+  const longAgo = (at) => Date.parse(today) - at >= IDLE_DAYS * DAY_MS;
+  if (!facts.history?.some((h) => longAgo(Date.parse(h.at)))) throw new Error(`export runstats.json first: ${IDLE_DAYS} days of run history are needed`);
   const active = lastActive(config, id, facts);
-  if (active !== null && !(Date.parse(today) - active >= IDLE_DAYS * DAY_MS)) throw new Error(`${id} has not been idle for ${IDLE_DAYS} days`);
+  if (active === null) throw new Error(`${id} was never seen, which does not show it is idle`);
+  if (!longAgo(active)) throw new Error(`${id} has not been idle for ${IDLE_DAYS} days`);
   const next = structuredClone(config);
   delete next.agents[id];
   for (const t of Object.values(next.teams)) {
@@ -126,6 +137,9 @@ export function retire(config, { id, reason }, facts, models, today) {
 /* ---------- assignments ---------- */
 
 const NIGHTS = 7;
+
+const ROSTER_FILES = ['team/teams.json', 'office/roster.json'];
+export const repoPath = (file) => file?.replace(/^(\.\/)+/, '');
 
 /* picks: [{ id, team, file?, kind? }], already in the order they are to be worked. */
 export function assign(config, { run, picks, history = [], notes = [], now = Date.now() }) {
@@ -145,10 +159,10 @@ export function assign(config, { run, picks, history = [], notes = [], now = Dat
 
   return picks.map(({ id, team, file, kind = 'pick' }) => {
     /* Roster changes are the manager's own, and the critic reviews them. */
-    const rosterChange = file === 'team/teams.json';
-    /* Both of Security approve a workflow change, so neither may write it. */
-    const workflow = file?.startsWith('.github/');
-    const owner = workflow && team === 'security' ? 'platform' : team;
+    const rosterChange = kind === 'roster' || ROSTER_FILES.includes(repoPath(file));
+    /* Both of Security approve a workflow change, so neither may write it. A CI fix may be one. */
+    const workflow = repoPath(file)?.startsWith('.github/') || (kind === 'watch' && id === 'ci');
+    const owner = rosterChange ? 'hq' : workflow && team === 'security' ? 'platform' : team;
     let builder = 'mg1';
     if (!rosterChange) {
       let able = (config.teams[owner]?.members || []).filter(free);
@@ -165,10 +179,11 @@ export function assign(config, { run, picks, history = [], notes = [], now = Dat
     else {
       const pool = (config.teams[owner].reviewers || config.teams[owner].members).filter((m) => m !== builder);
       const own = (m) => (config.agents[m].team === owner ? 0 : 1);
-      reviewers = [least(pool.length ? pool : ['db1'], reviewed, own)];
+      /* Retirements can leave a team of one: Security is always there to review it. */
+      reviewers = [least(pool.length ? pool : config.teams.security.reviewers.filter((m) => m !== builder), reviewed, own)];
     }
     for (const r of reviewers) reviewed[r] = (reviewed[r] || 0) + 1;
     const branch = `fix/${builder}-${run}${built[builder] > 1 ? `-${built[builder]}` : ''}`;
-    return { id, kind, team: owner, builder, reviewers, branch };
+    return { id, kind: rosterChange ? 'roster' : kind, team: owner, builder, reviewers, branch };
   });
 }
