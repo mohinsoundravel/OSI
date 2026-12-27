@@ -31,6 +31,18 @@
         "al1",
         "al2",
         "alc"
+      ],
+      "office": {
+        "color": "#f28c28",
+        "building": "office",
+        "at": [
+          -8.6,
+          -4.2
+        ]
+      },
+      "reviewers": [
+        "alc",
+        "al2"
       ]
     },
     "dashboard": {
@@ -47,6 +59,18 @@
         "sitecheck"
       ],
       "members": [
+        "db1",
+        "db2"
+      ],
+      "office": {
+        "color": "#2f9fd8",
+        "building": "office",
+        "at": [
+          8.6,
+          3.4
+        ]
+      },
+      "reviewers": [
         "db1",
         "db2"
       ]
@@ -69,6 +93,20 @@
       "members": [
         "pf1",
         "pf2"
+      ],
+      "office": {
+        "color": "#8a6bd1",
+        "building": "office",
+        "at": [
+          -8.6,
+          3.4
+        ]
+      },
+      "reviewers": [
+        "pf1",
+        "pf2",
+        "sc1",
+        "sc2"
       ]
     },
     "security": {
@@ -86,7 +124,19 @@
         "sc1",
         "sc2"
       ],
-      "always": true
+      "always": true,
+      "office": {
+        "color": "#d64045",
+        "building": "office",
+        "at": [
+          9.2,
+          -4.6
+        ]
+      },
+      "reviewers": [
+        "sc1",
+        "sc2"
+      ]
     },
     "office": {
       "label": "Office",
@@ -100,6 +150,21 @@
       "members": [
         "of1",
         "of2"
+      ],
+      "office": {
+        "color": "#d2559a",
+        "building": "office",
+        "at": [
+          -4.3,
+          4.4
+        ]
+      },
+      "reviewers": [
+        "of1",
+        "of2"
+      ],
+      "except": [
+        "office/campus"
       ]
     },
     "lead": {
@@ -110,82 +175,264 @@
         "ld1",
         "ld2"
       ],
-      "wakeWhenTeams": 3
+      "wakeWhenTeams": 3,
+      "office": {
+        "color": "#e0a800",
+        "building": "office",
+        "at": [
+          0,
+          4.4
+        ]
+      }
+    },
+    "hq": {
+      "label": "HQ",
+      "paths": [
+        "office/campus"
+      ],
+      "evidence": [
+        "officeBoard"
+      ],
+      "members": [
+        "mg1",
+        "mg2",
+        "mg3",
+        "mg4"
+      ],
+      "office": {
+        "color": "#3aa17e",
+        "building": "hq",
+        "at": [
+          0,
+          1
+        ]
+      },
+      "reviewers": [
+        "mg2",
+        "mg3",
+        "mg4",
+        "of2"
+      ]
     }
   },
   "agents": {
     "al1": {
       "name": "Lawrence",
       "role": "Data sources",
-      "team": "alerts"
+      "team": "alerts",
+      "office": {
+        "body": "mini_male_f",
+        "head": "mini_male_b",
+        "building": "office"
+      }
     },
     "al2": {
       "name": "Uppiliappan",
       "role": "Alert rules",
-      "team": "alerts"
+      "team": "alerts",
+      "office": {
+        "body": "mini_male_a",
+        "head": "mini_male_e",
+        "building": "office"
+      }
     },
     "alc": {
       "name": "Jose",
       "role": "Checker",
       "team": "alerts",
-      "checker": true
+      "checker": true,
+      "office": {
+        "body": "mini_male_c",
+        "head": "mini_male_b",
+        "building": "office"
+      }
     },
     "db1": {
       "name": "Gayathri",
       "role": "Design and mobile",
-      "team": "dashboard"
+      "team": "dashboard",
+      "office": {
+        "body": "mini_female_f",
+        "head": "mini_female_f",
+        "building": "office"
+      }
     },
     "db2": {
       "name": "Sandhanam",
       "role": "Performance",
-      "team": "dashboard"
+      "team": "dashboard",
+      "office": {
+        "body": "mini_male_b",
+        "head": "mini_male_b",
+        "building": "office"
+      }
     },
     "pf1": {
       "name": "Bejoy",
       "role": "Reliability",
-      "team": "platform"
+      "team": "platform",
+      "office": {
+        "body": "mini_male_c",
+        "head": "mini_male_c",
+        "building": "office"
+      }
     },
     "pf2": {
       "name": "Anbu",
       "role": "AI agents",
-      "team": "platform"
+      "team": "platform",
+      "office": {
+        "body": "mini_male_d",
+        "head": "mini_male_a",
+        "building": "office"
+      }
     },
     "ld1": {
       "name": "Prabhanjan",
       "role": "Product lead",
-      "team": "lead"
+      "team": "lead",
+      "decides": true,
+      "office": {
+        "body": "mini_male_f",
+        "head": "mini_male_f",
+        "building": "office"
+      }
     },
     "ld2": {
       "name": "Rolex",
       "role": "Critic",
       "team": "lead",
-      "critic": true
+      "critic": true,
+      "office": {
+        "body": "mini_male_d",
+        "head": "mini_male_d",
+        "building": "office"
+      }
     },
     "sc1": {
       "name": "Amar",
       "role": "Security scanner",
-      "team": "security"
+      "team": "security",
+      "office": {
+        "body": "mini_male_a",
+        "head": "mini_male_a",
+        "building": "office"
+      }
     },
     "sc2": {
       "name": "Tina",
       "role": "Security fixer",
       "team": "security",
-      "fixer": true
+      "fixer": true,
+      "office": {
+        "body": "mini_female_d",
+        "head": "mini_female_d",
+        "building": "office"
+      }
     },
     "chair": {
       "name": "Vikram",
       "role": "Orchestrator",
-      "team": "lead"
+      "team": "lead",
+      "orchestrator": true,
+      "office": {
+        "body": "mini_male_e",
+        "head": "mini_male_e",
+        "building": "office",
+        "roams": true
+      }
     },
     "of1": {
       "name": "Dilli",
       "role": "Office manager",
-      "team": "office"
+      "team": "office",
+      "office": {
+        "body": "mini_male_e",
+        "head": "mini_male_c",
+        "building": "office"
+      }
     },
     "of2": {
       "name": "Stephen",
       "role": "Office designer",
-      "team": "office"
+      "team": "office",
+      "office": {
+        "body": "mini_male_b",
+        "head": "mini_male_f",
+        "building": "office"
+      }
+    },
+    "mg1": {
+      "name": "Napoleon",
+      "role": "Manager: roster and assignments, no code area",
+      "team": "hq",
+      "manager": true,
+      "hired": "2026-12-27",
+      "office": {
+        "body": "mini_male_d",
+        "head": "mini_male_e",
+        "building": "hq"
+      }
+    },
+    "mg2": {
+      "name": "Adaikalam",
+      "role": "Campus architect: campus layout and new buildings (the office interior stays with the Office team)",
+      "team": "hq",
+      "hired": "2026-12-27",
+      "office": {
+        "body": "mini_female_d",
+        "head": "mini_female_f",
+        "building": "hq"
+      }
+    },
+    "mg3": {
+      "name": "Kamatchi",
+      "role": "Campus builder: buildings, roads and outdoor areas (the office board stays with the Office team)",
+      "team": "hq",
+      "hired": "2026-12-27",
+      "office": {
+        "body": "mini_female_f",
+        "head": "mini_female_d",
+        "building": "hq"
+      }
+    },
+    "mg4": {
+      "name": "Ruben",
+      "role": "Interiors and paths: fits out new buildings and routes between them",
+      "team": "hq",
+      "hired": "2026-12-27",
+      "office": {
+        "body": "mini_male_c",
+        "head": "mini_male_a",
+        "building": "hq"
+      }
+    }
+  },
+  "limits": {
+    "maxAgents": 22
+  },
+  "buildings": {
+    "office": {
+      "label": "Office",
+      "at": [
+        0,
+        0
+      ],
+      "size": [
+        28,
+        20
+      ]
+    },
+    "hq": {
+      "label": "HQ",
+      "at": [
+        0,
+        30
+      ],
+      "size": [
+        18,
+        14
+      ]
     }
   }
 }

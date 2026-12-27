@@ -4,6 +4,8 @@
  * here, without a model, so agents spend their tokens only on findings and votes.
  *
  *   goals    <run>                          each standing goal (team/GOALS.md) met or not, and the focus
+ *   assign   <run>                          a builder and a different reviewer for each pick, project and watch item
+ *   roster   sync | review | hire <id> ... | retire <id> --reason <why>   the team and office/roster.json
  *   projects                                open projects, latest PLAN note first in line tonight
  *   progress <id>                           a project step advanced, or the owner unblocked it
  *   ideas    [add <run> | approve <id> | reject <id>]   weekly ideas: list, take in, owner's answer
@@ -25,6 +27,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, append
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as roster from './roster.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 /* Run files (evidence, findings, votes, status) and the ledger copy live outside the repo:
@@ -84,8 +87,10 @@ const saveLedger = (l) => writeJson(LEDGER, {
     .filter(([, v]) => v !== null && v !== undefined)))
 });
 
+const owns = (team, file) => matches(file, team.paths) && !(team.except && matches(file, team.except));
+
 function areaOf(file) {
-  const found = Object.entries(CONFIG.teams).find(([, t]) => !t.paths.includes('*') && file && matches(file, t.paths));
+  const found = Object.entries(CONFIG.teams).find(([, t]) => !t.paths.includes('*') && file && owns(t, file));
   return found ? found[0] : 'security';
 }
 const teamOf = (issue) => issue.team || areaOf(issue.file);
@@ -102,7 +107,7 @@ export function route({ since, head = git('rev-parse', 'HEAD') }) {
   const woken = [];
   for (const [name, team] of Object.entries(CONFIG.teams)) {
     if (team.wakeWhenTeams) continue;
-    if (team.always || !since || changed.some((f) => matches(f, team.paths))) woken.push(name);
+    if (team.always || !since || changed.some((f) => owns(team, f))) woken.push(name);
   }
   for (const [name, team] of Object.entries(CONFIG.teams)) {
     if (team.wakeWhenTeams && woken.length >= team.wakeWhenTeams) woken.push(name);
@@ -128,7 +133,7 @@ export function decidePlan({ since, changed, urgent = [], regressed = [], scorec
     reasons.push(force === 'full' ? 'full run asked for' : !since ? 'no reviewed head yet' : 'the diff since the reviewed head could not be read');
   } else {
     const wake = new Set();
-    const touched = names.filter((t) => !CONFIG.teams[t].always && changed.some((f) => matches(f, CONFIG.teams[t].paths)));
+    const touched = names.filter((t) => !CONFIG.teams[t].always && changed.some((f) => owns(CONFIG.teams[t], f)));
     touched.forEach((t) => wake.add(t));
     if (changed.length) reasons.push(`${changed.length} files changed`);
     for (const issue of urgent) wake.add(teamOf(issue));
@@ -636,7 +641,7 @@ const SLICES = {
   pollRuns: () => `Last 30 poll runs (conclusion event):\n${gh('run', 'list', '-w', 'monitor.yml', '-L', '30', '--json', 'conclusion,event,createdAt', '-q', '.[]|"\\(.createdAt) \\(.event) \\(.conclusion)"')}`,
   frontendFiles: () => `Largest dashboard modules (lines):\n${sh('sh', ['-c', 'wc -l src/app/*.js src/app/ui/*.js | sort -rn | head -12'])}`,
   browserTest: () => `Last CI runs on main (browser test is the "browser" job of CI):\n${gh('run', 'list', '-w', 'ci.yml', '-b', 'main', '-L', '5', '--json', 'conclusion,headSha', '-q', '.[]|"\\(.headSha[0:7]) \\(.conclusion)"')}`,
-  officeBoard: () => `Office page: ${sh('sh', ['-c', 'wc -l office/index.html; ls office/assets | wc -l'])}\nCast in the page: ${sh('sh', ['-c', "grep -oE \"id: '[a-z0-9]+', name: '[A-Za-z]+'\" office/index.html | tr '\\n' ' '"])}\nRoster: ${Object.entries(CONFIG.agents).map(([id, a]) => `${id}=${a.name}`).join(' ')}\nBoard rows (live statuses, minutes, stats) are in office_docs in Supabase: read them with the connector, not from here.`,
+  officeBoard: () => `Office page: ${sh('sh', ['-c', 'wc -l office/index.html; ls office/assets | wc -l'])}\nCast in office/roster.json: ${readJson(path.join(REPO, 'office/roster.json'), { cast: [] }).cast.map((a) => `${a.id}=${a.name}`).join(' ')}\nRoster: ${Object.entries(CONFIG.agents).map(([id, a]) => `${id}=${a.name}`).join(' ')}\nBoard rows (live statuses, minutes, stats) are in office_docs in Supabase: read them with the connector, not from here.`,
   workflows: () => readdirSync(path.join(REPO, '.github/workflows')).map((f) => {
     const text = readFileSync(path.join(REPO, '.github/workflows', f), 'utf8');
     const keep = text.split('\n').filter((l) => /^\s*(on:|permissions:|\w[\w-]*: (read|write|none)|- uses:|uses:|workflow_dispatch|schedule|pull_request|push:|secrets\.)/.test(l));
@@ -1001,7 +1006,9 @@ export function ledgerCommand([action, ...args]) {
   }
   if (action === 'reviewed') {
     ledger.lastReviewedHead = readJson(path.join(runDir(args[0]), 'plan.json')).head;
-    ledger.trend = [...ledger.trend.filter((t) => t.run !== args[0]), { run: args[0], ...counts(ledger.issues) }].slice(-HISTORY);
+    /* A hire has to show a goal missed night after night, so each night keeps what it missed. */
+    const missed = readJson(path.join(runDir(args[0]), 'goals.json'))?.goals.filter((g) => g.met === false).map((g) => g.id) || [];
+    ledger.trend = [...ledger.trend.filter((t) => t.run !== args[0]), { run: args[0], ...counts(ledger.issues), ...(missed.length && { missed }) }].slice(-HISTORY);
     saveLedger(ledger);
     return `last reviewed head ${ledger.lastReviewedHead.slice(0, 7)}`;
   }
@@ -1020,6 +1027,8 @@ export function runstats(run, numbers) {
     row[key] = Number(numbers[key]);
   }
   if (planned.mode === 'watch') return watchStatsSql(row);
+  const given = readJson(path.join(runDir(run), 'assignments.json'))?.assignments;
+  if (given) row.builders = given.reduce((n, a) => ({ ...n, [a.builder]: (n[a.builder] || 0) + 1 }), {});
   const file = path.join(SWARM, 'runstats.json');
   const history = [...(readJson(file, {})?.history || []).filter((h) => h.run !== run), row].slice(-HISTORY);
   const doc = { latest: row, history, backlog: loadLedger().trend };
@@ -1027,6 +1036,92 @@ export function runstats(run, numbers) {
   return `insert into public.office_docs(collection,id,data) values ('meta','runstats','${JSON.stringify(doc).replace(/'/g, "''")}'::jsonb)
 on conflict (collection,id) do update set data = excluded.data
   || case when public.office_docs.data ? 'watches' then jsonb_build_object('watches', public.office_docs.data->'watches') else '{}'::jsonb end, updated_at = now();`;
+}
+
+/* ---------- assign and roster ---------- */
+
+function assignCommand(run) {
+  const dir = runDir(run);
+  const ledger = loadLedger();
+  const accepted = readJson(path.join(dir, 'merged.json'))?.accepted || [];
+  const decision = readJson(path.join(dir, 'decision.json'));
+  const watched = readJson(path.join(dir, 'watch.json'));
+  const picks = [];
+  const project = readJson(path.join(dir, 'plan.json'))?.project;
+  const resolve = (pick, kind) => {
+    const found = accepted.find((a) => a.key === pick.id || a.key === pick.key || `${run}:${a.id}` === pick.id) ||
+      ledger.issues.find((i) => i.id === pick.id);
+    const file = pick.file || found?.file || undefined;
+    const team = pick.team || (found && teamOf(found));
+    if (!team) throw new Error(`no team for ${pick.id || pick.key}: give "team" in decision.json`);
+    picks.push({ id: pick.id || pick.key, team, file, kind });
+  };
+  if (project) resolve({ id: project }, 'project');
+  for (const pick of decision?.picks || decision?.build || []) resolve(pick, 'pick');
+  if (watched?.decision === 'act') picks.push({ id: watched.item.key, team: watched.item.team, kind: 'watch' });
+  const assignments = roster.assign(CONFIG, {
+    run, picks,
+    history: readJson(path.join(SWARM, 'runstats.json'), null)?.history,
+    notes: readJson(path.join(SWARM, 'notes.json'), [])
+  });
+  writeJson(path.join(dir, 'assignments.json'), { run, assignments });
+  return { run, assignments };
+}
+
+const OFFICE = path.join(REPO, 'office');
+
+function syncRoster(config) {
+  const out = roster.rosterOf(config);
+  writeJson(path.join(OFFICE, 'roster.json'), out);
+  const page = path.join(OFFICE, 'index.html');
+  const html = readFileSync(page, 'utf8');
+  const next = roster.withBuiltIn(html, out);
+  if (next !== html) writeFileSync(page, next);
+  return `office/roster.json: ${out.cast.length} of ${config.limits.maxAgents} agents${next !== html ? '; built-in copy in office/index.html updated' : ''}`;
+}
+
+/* A hire or retirement edits teams.json and roster.json here and ships like any fix. The reason goes
+   to the private notebook only: this repo is public. */
+function rosterCommand([action, id, ...args]) {
+  const models = roster.modelNames(path.join(OFFICE, 'assets'));
+  const flags = {};
+  for (let i = 0; i < args.length; i += 2) flags[args[i].replace(/^--/, '')] = args[i + 1];
+  const facts = () => ({
+    ...loadLedger(),
+    notes: readJson(path.join(SWARM, 'notes.json'), []),
+    history: readJson(path.join(SWARM, 'runstats.json'), null)?.history || []
+  });
+  if (action === 'sync') {
+    const bad = roster.problems(CONFIG, models);
+    if (bad.length) throw new Error(bad.join('; '));
+    return syncRoster(CONFIG);
+  }
+  if (action === 'review') {
+    const { trend, issues, notes, history } = facts();
+    const now = Date.now();
+    return {
+      agents: `${Object.keys(CONFIG.agents).length} of ${CONFIG.limits.maxAgents}`,
+      teams: Object.fromEntries(Object.entries(CONFIG.teams).map(([name, t]) => [name, t.members.map((m) => CONFIG.agents[m].name).join(', ')])),
+      missedEachOfLast3Nights: GOAL_IDS.filter((g) => trend.length >= 3 && trend.slice(-3).every((t) => t.missed?.includes(g))),
+      stalledProjects: issues.filter((i) => i.status === 'project' && i.stalls >= 2).map((i) => ({ id: i.id, team: teamOf(i), title: i.title, nights: i.stalls })),
+      daysSinceActive: Object.fromEntries(Object.keys(CONFIG.agents).map((a) => {
+        const at = roster.lastActive(CONFIG, a, { notes, history });
+        return [a, at === null ? null : Math.floor((now - at) / 86_400_000)];
+      }))
+    };
+  }
+  const today = stamp().slice(0, 10);
+  let next;
+  if (action === 'hire') next = roster.hire(CONFIG, { ...flags, id }, facts(), models, today);
+  else if (action === 'retire') next = roster.retire(CONFIG, { ...flags, id }, facts(), models, today);
+  else throw new Error('roster sync | review | hire <id> ... | retire <id> --reason <why>');
+  writeJson(path.join(HERE, 'teams.json'), next);
+  const done = syncRoster(next);
+  const note = action === 'hire'
+    ? `HIRE: ${id} ${flags.name}, ${flags.team}. Evidence ${flags.evidence}${flags.skill ? `, skill ${flags.skill}` : ''}. ${flags.reason}`
+    : `RETIRE: ${id} ${CONFIG.agents[id].name}. ${flags.reason}`;
+  return `-- ${done}. Commit team/teams.json and office/, have Rolex review it, then run:
+insert into public.team_notes(agent,at,note) values ('mg1', now(), '${quote(note.slice(0, 400))}');`;
 }
 
 /* ---------- say ---------- */
@@ -1049,6 +1144,8 @@ function main(argv) {
   };
   switch (cmd) {
     case 'goals': return goalsCommand(rest[0]);
+    case 'assign': return assignCommand(rest[0]);
+    case 'roster': return rosterCommand(rest);
     case 'projects': return projects(loadLedger().issues, readJson(path.join(SWARM, 'notes.json'), []));
     case 'progress': return ledgerCommand(['progress', rest[0]]);
     case 'ideas': return ideasCommand(rest);
@@ -1071,7 +1168,7 @@ function main(argv) {
     case 'tally': return tally(rest[0]);
     case 'ledger': return ledgerCommand(rest);
     case 'say': return say(rest[0], rest[1], rest.slice(2).join(' '));
-    default: return 'usage: goals <run> | projects | progress <id> | ideas [add|approve|reject] | watch <run> | watched <key> <outcome> | plan <run> | lessons <agent> | runstats <run> | route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text>';
+    default: return 'usage: assign <run> | roster sync|review|hire|retire | goals <run> | projects | progress <id> | ideas [add|approve|reject] | watch <run> | watched <key> <outcome> | plan <run> | lessons <agent> | runstats <run> | route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text>';
   }
 }
 
