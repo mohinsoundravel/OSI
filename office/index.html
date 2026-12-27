@@ -1376,7 +1376,7 @@ class Person {
   }
   update(dt, now) {
     this.mixer.update(dt);
-    this.model.rotation.x = this.seated && now < this.nodUntil ? Math.sin(now / 90) * 0.12 : 0;
+    this.model.rotation.x = (this.seated || this.lounging /* town life */) && now < this.nodUntil ? Math.sin(now / 90) * 0.12 : 0;
     const t = now / 1000;
     this.plumbob.rotation.y += dt * 1.6;
     this.plumbob.position.y = (this.seated || this.lounging ? 1.42 : 1.78) + this.model.position.y + Math.sin(t * 2 + this.root.id) * 0.05;
@@ -1394,7 +1394,10 @@ class Person {
         p.x = target[0];
         p.z = target[1];
         this.path.shift();
-        if (!this.path.length) this.play(ACT.idle);
+        if (!this.path.length) {
+          this.play(ACT.idle);
+          this.away = false; /* town life: any finished walk ends the trip from town */
+        }
       } else {
         p.x += (dx / dist) * step;
         p.z += (dz / dist) * step;
@@ -1464,7 +1467,6 @@ class Person {
         this.place = task.place;
         this.seated = true;
         this.play(ACT.sit);
-        this.away = false; /* town life */
         break;
       }
       case 'walk': {
@@ -1488,7 +1490,6 @@ class Person {
         break;
       case 'at': {
         const { poi } = task;
-        this.away = false; /* town life */
         this.faceTarget = poi.rot;
         if (poi.act === 'sit') {
           this.root.position.set(poi.x, 0, poi.z);
@@ -1580,9 +1581,11 @@ function townDaylight(night) {
 /* The sign in the square: only what the board has given this page. */
 let runstats = null;
 let boardKnown = false;
+let townLines = [];
 function paintTownSign() {
   const all = Object.values(people);
-  town?.setSign(signLines({ known: boardKnown, sample: !$('sample').hidden, busy: all.filter((p) => ['working', 'debating', 'voting'].includes(p.status)).length, total: CAST.length, stats, runstats, meeting: latest }));
+  townLines = signLines({ known: boardKnown, sample: !$('sample').hidden, busy: all.filter((p) => ['working', 'debating', 'voting'].includes(p.status)).length, total: CAST.length, stats, runstats, meeting: latest });
+  town?.setSign(townLines);
 }
 
 /* ================= pod signs ================= */
@@ -1802,6 +1805,8 @@ $('panelBody').addEventListener('click', (e) => {
   const act = e.target.closest('[data-act]');
   if (act && selected) {
     const p = people[selected];
+    /* town life: the emote clips stand up, so someone on a bed or sofa only nods. */
+    if (p.lounging) { p.nodUntil = performance.now() + 1200; return; }
     const name = act.dataset.act === 'yes' ? ACT.yes : ACT.jump;
     p.waitUntil = performance.now() + p.play(name, { once: true }) * 1000;
     p.queue.unshift({ type: p.seated ? 'anim-sit' : 'anim-idle' });
@@ -2141,7 +2146,7 @@ async function boot() {
   /* Test hook: jump the camera to a spot (used by the screenshot checks). */
   window.__view = (target, dist, polar, az) => { flyTo(sphericalPos(target, dist, polar, az), target, 10); };
   window.__people = people;
-  window.__town = { spots: townSpots, life: townLife, isNight }; /* town life: test hook */
+  window.__town = { spots: townSpots, life: townLife, isNight, sign: () => townLines }; /* town life: test hook */
   window.__campus = { roster, rosterSource, plan, nav, seats, POIS, VIEWS, setView, renderer };
   $('load').remove();
   requestAnimationFrame(frame);

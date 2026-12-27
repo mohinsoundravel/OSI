@@ -49,17 +49,23 @@ export function createTownLife({ spots, cast, rng = Math.random }) {
   return { next, homeOf };
 }
 
-/* The five lines of the sign in the square. Only what the board gave: anything unread is "no data". */
+/* A board value fit to print: anything else in a row is as good as unread. */
+const shown = (v) => (typeof v === 'string' && v ? v : Number.isFinite(v) ? v : null);
+
+/* The five lines of the sign in the square. Only what the board gave: anything unread or malformed is
+   "no data", and no row can make this throw, or the page would take the whole board for unreadable. */
 export function signLines({ known, sample, busy, total, stats, runstats, meeting }) {
   const s = (known && stats) || {};
-  const none = 'no data';
+  const [merged, all, commit, tests, title] = [s.fixes?.merged, s.fixes?.total, s.fixes?.commit, s.tests, known ? meeting?.title : null].map(shown);
   const night = known && Array.isArray(runstats?.backlog) ? runstats.backlog.at(-1) : null;
+  const run = typeof night?.run === 'string' ? night.run : '';
+  const none = 'no data';
   return [
     `${sample ? 'Sample · ' : ''}Busy now: ${known ? `${busy} of ${total}` : none}`,
-    `Fixes merged: ${s.fixes ? `${s.fixes.merged ?? '—'}/${s.fixes.total ?? '—'}${s.fixes.commit ? ` at ${s.fixes.commit}` : ''}` : none}`,
-    `Tests: ${s.tests || none}`,
+    `Fixes merged: ${merged !== null || all !== null ? `${merged ?? '—'}/${all ?? '—'}${commit !== null ? ` at ${commit}` : ''}` : none}`,
+    `Tests: ${tests ?? none}`,
     /* A night's row lists only what was missed, so a goal left out may be met or unmeasured. */
-    `Warnings goal: ${night?.missed?.includes('warnings') ? `missed (${night.run})` : none}`,
-    `Last meeting: ${(known && meeting?.title) || none}`
+    `Warnings goal: ${Array.isArray(night?.missed) && night.missed.includes('warnings') ? `missed${run ? ` (${run})` : ''}` : none}`,
+    `Last meeting: ${title ?? none}`
   ];
 }

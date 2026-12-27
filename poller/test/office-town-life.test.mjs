@@ -125,3 +125,17 @@ test('a warnings goal that is not listed as missed is not reported as met', () =
 test('sample activity is marked as a sample on the sign', () => {
   assert.equal(signLines({ known: true, sample: true, busy: 10, total: 18 })[0], 'Sample · Busy now: 10 of 18');
 });
+
+test('a malformed board row reads as no data and never throws', () => {
+  const at = (extra) => signLines({ known: true, busy: 1, total: 2, ...extra });
+  for (const missed of [1, {}, 'warnings', 'no-warnings-here', true]) {
+    assert.equal(at({ runstats: { backlog: [{ run: 'n', missed }] } })[3], 'Warnings goal: no data', JSON.stringify(missed));
+  }
+  for (const run of [undefined, null, 7, {}]) assert.equal(at({ runstats: { backlog: [{ run, missed: ['warnings'] }] } })[3], 'Warnings goal: missed', String(run));
+  for (const junk of [1, 'x', {}, [], { merged: {}, total: [] }]) {
+    assert.equal(at({ stats: { fixes: junk, tests: junk === 'x' ? {} : junk } })[1], 'Fixes merged: no data', JSON.stringify(junk));
+  }
+  for (const tests of [{}, [], true]) assert.equal(at({ stats: { tests } })[2], 'Tests: no data', JSON.stringify(tests));
+  assert.equal(at({ stats: { fixes: { merged: 2, commit: {} } } })[1], 'Fixes merged: 2/—');
+  assert.equal(at({ meeting: { title: {} } })[4], 'Last meeting: no data');
+});
