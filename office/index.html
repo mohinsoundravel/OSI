@@ -696,7 +696,7 @@ sun.castShadow = true;
   const box3 = new THREE.Box3();
   for (const x of [x0 - 0.5, x1 + 0.5]) for (const y of [0, 3.4]) for (const z of [z0 - 0.5, z1 + 0.5]) box3.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(view));
   Object.assign(sun.shadow.camera, { left: box3.min.x, right: box3.max.x, bottom: box3.min.y, top: box3.max.y, near: Math.max(1, -box3.max.z - 2), far: -box3.min.z + 2 });
-  const size = (span) => Math.min(4096, Math.round(span * 64));
+  const size = (span) => Math.min(3072, Math.round(span * 64));
   sun.shadow.mapSize.set(size(box3.max.x - box3.min.x), size(box3.max.y - box3.min.y));
 }
 sun.shadow.bias = -0.0006;
@@ -1481,6 +1481,8 @@ class Person {
 }
 const people = {};
 let lifeReady = false;
+/* What buildCampus returns: night windows and lamps, and the sign in the square. */
+let town = null;
 
 /* ================= pod signs ================= */
 /* Page elements rather than floor paint: they stay one readable size at any zoom and camera angle. */
@@ -1578,9 +1580,9 @@ const CAMPUS = plan.bounds;
 const VIEWS = [
   { id: 'overview', label: 'Whole campus', target: [(CAMPUS.x0 + CAMPUS.x1) / 2, 0, (CAMPUS.z0 + CAMPUS.z1) / 2 + 0.6], polar: 0.8, az: 0, area: CAMPUS },
   /* The office keeps its old whole-room framing; other buildings are framed from their size. */
-  ...plan.sites.map((s) => ({ id: `b-${s.id}`, label: `${s.label} building`, target: [s.at[0], 0, s.at[1] + 0.6], dist: s.id === 'office' ? 40 : Math.max(18, s.size[0] * 1.8, s.size[1] * 2.3), polar: 0.8,
-    /* Look in from the door's side, so the wall facing it is in view. */
-    az: s.id === 'office' ? 0 : { n: Math.PI, s: 0, w: -Math.PI / 2, e: Math.PI / 2 }[s.door.side], area: s.rect })),
+  ...plan.sites.map((s) => ({ id: `b-${s.id}`, label: ['office', 'hq', 'plain'].includes(s.kind) ? `${s.label} building` : s.label, target: [s.at[0], 0, s.at[1] + 0.6], dist: s.id === 'office' ? 40 : Math.max(18, s.size[0] * 1.8, s.size[1] * 2.3), polar: 0.8,
+    /* Look in from the door's side, so the wall facing it is in view; the town's back walls face south. */
+    az: ['hq', 'plain'].includes(s.kind) ? { n: Math.PI, s: 0, w: -Math.PI / 2, e: Math.PI / 2 }[s.door.side] : 0, area: s.rect })),
   { id: 'table', label: 'Meeting table', target: [MEET.x, 0.6, MEET.z], dist: 15, polar: 0.9, az: 0 },
   { id: 'screen', label: 'Wall screen', target: [0, 1.8, -9.6], dist: 11, polar: 1.1, az: 0 },
   ...Object.entries(TEAMS).map(([id, t]) => ({ id, label: t.label, target: [t.at[0], 0.6, t.at[1]], dist: 13, polar: 0.85, az: t.local[0] > 0 ? 0.35 : -0.35 })),
@@ -1616,7 +1618,9 @@ function framed(v) {
     const band = Math.max(0.5, 1 - (chrome.top + chrome.bottom) / innerHeight);
     const along = v.id !== 'overview' || wide >= deep;
     const [up, across] = along ? [wide, deep] : [deep, wide];
-    const dist = Math.max(fit(across / 2 + 0.8), (up / 2) / (tan * band));
+    /* The town is deep enough that its near edge looks much bigger than the middle: stand back for it. */
+    const near = v.id === 'overview' ? (up / 2) * Math.sin(0.46) : 0;
+    const dist = Math.max(fit(across / 2 + 0.8) + near, (up / 2) / (tan * band));
     return { ...v, target: [v.target[0], 0, v.target[2] - 0.6], dist, polar: 0.46, az: along ? Math.PI / 2 : 0 };
   }
   if (v.id !== 'overview') return v;
@@ -1827,6 +1831,7 @@ function applyDaylight() {
   sun.color.set(night ? '#9fb3ff' : '#fff1d6');
   /* A lamp outside the office costs every pixel even when dark, so those only exist at night. */
   lampLights.forEach((l) => { l.intensity = night ? 14 : 0; if (l.userData.campus) l.visible = night; });
+  town?.setNight(night);
   skyTex.redraw(night);
   renderer.shadowMap.needsUpdate = true;
 }
@@ -2021,7 +2026,7 @@ async function boot() {
   const office = Promise.all([buildOffice(), buildCampus({ THREE, scene, box, prop, block, canvasTex, gltf, floorTex, plan, teams: TEAMS, pois: POIS, walls: siteWalls })]);
   const files = [...new Set(CAST.flatMap((a) => [a.body, a.head]))];
   const loaded = Object.fromEntries(await Promise.all(files.map(async (f) => [f, await gltf(f)])));
-  await office;
+  [, town] = await office;
   for (const a of CAST) people[a.id] = new Person(a, loaded[a.body], loaded[a.head]);
   pickList = pickables();
   applyDaylight();
