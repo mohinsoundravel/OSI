@@ -61,7 +61,7 @@ This is a personal context and cross-checking tool. It is **not** a primary warn
 | Open-Meteo Archive | 1991–2020 daily max | — | One-off monthly normals per heat point (`build-normals` task). |
 | GDACS | Global disaster alerts (`SEARCH` endpoint, current events only) | Official | Orange/Red inside zones. Re-fires on escalation. The `MAP` endpoint now rejects requests. |
 | USGS | Earthquakes M2.5+ (24 h) | Official | M4.5+ inside `usgs.zones` (Tamil Nadu by default); tsunami-flagged quakes inside any zone. A 2,200 km circle over India also covers Tibet, so it is not used for ordinary quakes. |
-| GDACS geometry | Cyclone track, cone, wind swaths | Forecast (JTWC) | Rule `cyclone_track`: forecast track within `cyclones.withinKm` (400 km) of a sea point; 150 km tier is high. GDACS level changes are left to the GDACS rule so one escalation is not sent twice. |
+| GDACS geometry | Cyclone track, cone, wind swaths | Forecast (JTWC) | Rule `cyclone_track`: forecast track within `cyclones.withinKm` (400 km) of a sea point; 150 km tier is high. Once the closest approach is over 6 h past, only a later return or stall is alerted. GDACS level changes are left to the GDACS rule so one escalation is not sent twice. |
 | Open-Meteo Marine | Significant wave height | Derived | Rule `sea_state`: WMO rough (2.5 m) medium, very rough (4 m) high, next 48 h. INCOIS high-wave alerts arrive through SACHET. |
 | NASA FIRMS | VIIRS hotspots, 24 h | Observed | Rule `forest_fire`: at least `fires.minDetections` (3) inside a watched forest area; three times that is high. |
 | GDELT DOC 2.0 | Headlines | Unverified | Dashboard, digest and weekly brief only. |

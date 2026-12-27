@@ -167,6 +167,46 @@ export function closestApproach(track, places) {
   return best;
 }
 
+/* A storm comes back when it closes by RETURN_KM after moving away (less is jitter). It lingers
+   when, LINGER_MS or more from now, it is no farther than now, or has turned back to within
+   LINGER_KM of that. A storm only ever moving away does neither, however slowly. */
+const RETURN_KM = 25;
+const LINGER_MS = 12 * 3600 * 1000;
+const LINGER_KM = 15;
+
+/**
+ * Closest approach still to come, for a storm whose overall closest approach is past: the
+ * nearest forecast position at which it has come back or is lingering. Null if it is leaving.
+ * Lingering counts only within ringKm, so it cannot widen the warning already given.
+ */
+export function approachAhead(track, places, now, ringKm) {
+  const next = track.findIndex((p) => Date.parse(p.t) > now);
+  if (next < 1) return null;
+  const a = track[next - 1];
+  const b = track[next];
+  const f = (now - Date.parse(a.t)) / (Date.parse(b.t) - Date.parse(a.t));
+  const ahead = [{ t: new Date(now).toISOString(), lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (b.lng - a.lng) * f }, ...track.slice(next)];
+  const distance = (p) => closestApproach([p], places);
+  const current = distance(ahead[0]).km;
+  let farthest = current;
+  let best = null;
+  for (let i = 0; i + 1 < ahead.length; i++) {
+    const from = ahead[i];
+    const to = ahead[i + 1];
+    for (let s = 1; s <= 10; s++) {
+      const g = s / 10;
+      const t0 = Date.parse(from.t);
+      const t = t0 + (Date.parse(to.t) - t0) * g;
+      const near = distance({ t: new Date(t).toISOString(), lat: from.lat + (to.lat - from.lat) * g, lng: from.lng + (to.lng - from.lng) * g });
+      farthest = Math.max(farthest, near.km);
+      const held = near.km <= current || (near.km < farthest && near.km - current <= LINGER_KM);
+      const threat = farthest - near.km >= RETURN_KM || (held && near.km <= ringKm && t - now >= LINGER_MS);
+      if (threat && (!best || near.km < best.km)) best = near;
+    }
+  }
+  return best;
+}
+
 /**
  * Current North Indian Ocean cyclones with geometry. Geometry is fetched when the episode
  * changes (GDACS issues a new episode with each advisory) and cached only if it has a track.

@@ -3,7 +3,7 @@ import { assessRiver, assessHeat, assessRain } from './sources/openmeteo.mjs';
 import { assessReservoir } from './sources/reservoirs.mjs';
 import { assessSea } from './sources/marine.mjs';
 import { assessFires } from './sources/fires.mjs';
-import { closestApproach } from './sources/cyclones.mjs';
+import { closestApproach, approachAhead } from './sources/cyclones.mjs';
 import { pointTrackRecord } from './verify.mjs';
 
 export const SEVERITY_RANK = { low: 0, medium: 1, high: 2, critical: 3 };
@@ -226,16 +226,20 @@ export function evaluate({ config, data, normals, now = Date.now() }) {
   const withinKm = config.cyclones?.withinKm ?? 400;
   for (const c of data.cyclones || []) {
     if (!c.track?.length || !coastPlaces.length) continue;
-    const near = closestApproach(c.track, coastPlaces);
+    const passed = now - 6 * 3600 * 1000;
+    const ringOf = (km) => (km <= 150 ? 150 : km <= 300 ? 300 : withinKm);
+    let near = closestApproach(c.track, coastPlaces);
+    /* Once the closest approach is more than 6 hours past, only a forecast return or stall counts. */
+    const returning = Boolean(near) && Date.parse(near.at) < passed;
+    if (returning) near = approachAhead(c.track, coastPlaces, now, ringOf(near.km));
     if (!near || near.km > withinKm) continue;
-    /* Once the closest approach is more than 6 hours past, the storm is no longer approaching. */
-    if (Date.parse(near.at) < now - 6 * 3600 * 1000) continue;
     /* Distance and wind decide severity; GDACS level changes are already alerted by the GDACS rule. */
-    const tier = near.km <= 150 ? 150 : near.km <= 300 ? 300 : withinKm;
+    const tier = ringOf(near.km);
     const severe = c.maxWindKmh >= (config.cyclones?.severeKmh ?? 89);
     const raised = severe && tier <= 300;
     const severity = tier === 150 ? (raised ? 'critical' : 'high') : raised ? 'high' : 'medium';
-    const landfall = c.landfall ? ` Estimated landfall near ${c.landfall.near} around ${istText(c.landfall.at)}.` : '';
+    /* A returning storm's first coast crossing may be long over. */
+    const landfall = c.landfall && !(returning && Date.parse(c.landfall.at) < passed) ? ` Estimated landfall near ${c.landfall.near} around ${istText(c.landfall.at)}.` : '';
     out.push({
       /* Marked only when wind raises the severity, so the upgrade is sent once. */
       key: `cyclone:${c.eventId}:${tier}${raised ? ':severe' : ''}`,
