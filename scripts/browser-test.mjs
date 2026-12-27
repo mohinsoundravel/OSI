@@ -138,8 +138,23 @@ async function openPage(browser) {
 
 const THREE_FILES = ['build/three.module.js', 'examples/jsm/controls/OrbitControls.js', 'examples/jsm/loaders/GLTFLoader.js',
   'examples/jsm/utils/BufferGeometryUtils.js', 'examples/jsm/utils/SkeletonUtils.js'];
-/* Signed out, the office only ever asks Supabase for a session. */
-const SUPABASE_STUB = `export const createClient = () => ({ auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange() {} } });`;
+/* Signed out, the office only ever asks Supabase for a session. With ?board= it is signed in to a
+   made-up board, and the page can be told of a row change (__change) or a sign-out (__auth). */
+const BOARD = [
+  { collection: 'meta', id: 'stats', data: { fixes: { merged: 2, total: 3, commit: 'abc1234' }, tests: '12/12' } },
+  { collection: 'meta', id: 'runstats', data: { backlog: [{ run: 'night-1', missed: 1 }] } },
+  { collection: 'meta', id: 'meeting-1', data: { title: 'Stub picks', at: '2026-12-01T00:00:00Z',
+    turns: ['al1', 'al2', 'db1', 'sc1', 'pf1', 'ld1', 'of1', 'mg1'].map((agent) => ({ agent, kind: 'present', text: 'Here.' })) } }
+];
+const SUPABASE_STUB = `export const createClient = () => {
+  const signedIn = location.search.startsWith('?board');
+  const channel = { on: (_e, _f, fn) => { globalThis.__change = fn; return channel; }, subscribe: (fn) => fn('SUBSCRIBED'), unsubscribe() {} };
+  return {
+    auth: { getSession: async () => ({ data: { session: signedIn ? {} : null } }), onAuthStateChange: (fn) => { globalThis.__auth = fn; } },
+    from: () => ({ select: async () => ({ data: ${JSON.stringify(BOARD)}, error: null }) }),
+    channel: () => channel
+  };
+};`;
 
 /* Chrome resolves no external host, so the page's three.js comes from THREE_DIR (an unpacked
    three@0.170.0 package) or is fetched once by node. Null when neither works. */
@@ -217,9 +232,9 @@ async function officeChecks(browser, origin, problems) {
   await check('office: every desk, seat and spot can be walked to without crossing a wall', async () => {
     answer.answer = null;
     await boot('roster=file');
-    const got = await page.evaluate(`(() => {
+    const got = await page.evaluate(`import('./campus.js').then(({ campusSpots }) => {
       const { nav, plan, seats, POIS, roster } = window.__campus;
-      const walls = plan.sites.flatMap((s) => s.walls.flatMap((w) => w.segments));
+      const walls = plan.sites.flatMap((s) => [...s.walls, ...s.lowWalls].flatMap((w) => w.segments));
       const hits = (a, b) => walls.some((r) => { for (let s = 0; s <= 100; s++) { const x = a[0] + (b[0] - a[0]) * s / 100; const z = a[1] + (b[1] - a[1]) * s / 100;
         if (Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.d / 2) return true; } return false; });
       const goals = [];
@@ -229,22 +244,180 @@ async function officeChecks(browser, origin, problems) {
         goals.push([a.id + ' ' + kind, s.out ? [s.out.x, s.out.z] : [s.x - Math.sin(s.rot) * 0.75, s.z - Math.cos(s.rot) * 0.75]]);
       }
       for (const p of POIS) if (p.act !== 'sit') goals.push([p.id, [p.x, p.z]]); else goals.push([p.id, [p.x + Math.sin(p.rot), p.z + Math.cos(p.rot)]]);
-      const from = [plan.sites[0].door.point[0] - 1, plan.sites[0].door.point[1]];
+      const spots = campusSpots(plan);
+      for (const s of spots) goals.push([s.id, nav.walkable(s.approach.x, s.approach.z) ? [s.approach.x, s.approach.z] : null]);
+      /* In front of an office desk. */
+      const from = [-6, 1];
       const bad = goals.filter(([, to]) => {
         if (!to || !nav.reachable(from, to)) return true;
         const pts = [from, ...nav.findPath(from, to)];
         /* The last hop onto a blocked spot is a step, not a walk through anything. */
         return pts.some((q, k) => k && hits(pts[k - 1], q));
       }).map(([name]) => name);
-      return { goals: goals.length, bad, sites: plan.sites.map((s) => s.id) };
-    })()`);
+      return { goals: goals.length, spots: spots.length, bad, sites: plan.sites.map((s) => s.id) };
+    })`);
     if (got.bad.length) throw new Error(got.bad.join(', '));
     await new Promise((r) => setTimeout(r, 1500));
     await page.shot('office-campus');
     await page.evaluate(`window.__campus.setView('b-hq')`);
     await new Promise((r) => setTimeout(r, 2500));
     await page.shot('office-hq');
-    return `${got.goals} goals in ${got.sites.join(' and ')}`;
+    return `${got.goals} goals, ${got.spots} of them town spots, in ${got.sites.join(', ')}`;
+  });
+
+  await check('office: idle agents live in the town and come straight back to their desks', async () => {
+    answer.answer = null;
+    await boot('town=life');
+    /* Each block is one synchronous run, so the page's own timers cannot re-apply the sample in between. */
+    const got = await page.evaluate(`(() => {
+      const people = Object.values(window.__people);
+      const { spots, life } = window.__town;
+      const now = new Date().toISOString();
+      const time = (mode) => { for (let i = 0; i < 4 && document.getElementById('timeBtn').textContent !== 'Time: ' + mode; i++) document.getElementById('timeBtn').click(); };
+      let clock = performance.now();
+      const bad = new Set();
+      const on = (p, s) => Math.hypot(p.root.position.x - s.x, p.root.position.z - s.z) < 0.05;
+      const sim = (seconds) => {
+        for (let t = 0; t < seconds * 20; t++) {
+          clock += 50;
+          for (const p of people) p.update(0.05, clock);
+          if (t % 10) continue;
+          const held = people.filter((p) => p.spot);
+          if (new Set(held.map((p) => p.spot.id)).size !== held.length) bad.add('two agents on one spot');
+          for (const p of held) if (!on(p, p.spot)) bad.add(p.agent.id + ' is off its spot');
+          for (const p of people) if (p.status !== 'waiting' && p.spot) bad.add(p.agent.id + ' is in town while busy');
+        }
+      };
+      const atDesk = (p) => p.seated && on(p, p.seatFor('desk'));
+      time('day');
+      const firstLoad = people.filter((p) => p.spot).map((p) => p.status);
+      for (const p of people) p.apply({ status: 'waiting', updatedAt: now });
+      const visited = new Set();
+      for (let i = 0; i < 40; i++) { sim(10); for (const p of people) if (p.spot) visited.add(p.spot.type); }
+      /* Pull back someone sitting in the park, and someone still on the way out. */
+      const idle = people.filter((p) => !p.agent.roams);
+      for (let i = 0; i < 600 && !idle.some((p) => p.spot && p.spot.building === 'park'); i++) sim(1);
+      const seatedOne = idle.find((p) => p.spot && p.spot.building === 'park');
+      for (let i = 0; i < 600 && !idle.some((p) => p !== seatedOne && p.path.length && p.away && p.root.position.z > 20); i++) sim(1);
+      const walker = idle.find((p) => p !== seatedOne && p.path.length && p.away && p.root.position.z > 20);
+      const pulled = [seatedOne, walker].filter(Boolean);
+      const held = pulled.map((p) => p.reserved);
+      for (const p of pulled) p.apply({ status: 'working', doing: 'Back to work', updatedAt: now });
+      const freed = held.every((s) => !s || !s.taken || !pulled.some((p) => p.agent.id === s.taken));
+      sim(1);
+      const paces = pulled.map((p) => p.pace);
+      let seconds = 1;
+      while (seconds < 60 && !pulled.every(atDesk)) { sim(1); seconds++; }
+      const back = pulled.filter(atDesk).length;
+      time('night');
+      for (const p of idle) p.apply({ status: 'waiting', updatedAt: now });
+      sim(60);
+      const astray = idle.filter((p) => !(p.spot && p.spot === life.homeOf(p.agent.id) && p.lounging)).map((p) => p.agent.id);
+      const labels = idle.map((p) => p.activity).filter((a) => a !== 'at home for the night');
+      /* A meeting still takes everyone to the table, from bed too. */
+      for (const p of people) p.apply({ status: 'debating', updatedAt: now });
+      sim(90);
+      const away = people.filter((p) => !(p.seated && on(p, p.seatFor('table')))).map((p) => p.agent.id);
+      const left = spots.filter((s) => s.taken).map((s) => s.id);
+      time('auto');
+      return { firstLoad, visited: [...visited], pulled: pulled.length, freed, paces, back, seconds, astray, labels, away, left, bad: [...bad] };
+    })()`);
+    if (!got.firstLoad.length || got.firstLoad.some((s) => s !== 'waiting')) got.bad.push('first load did not place the idle agents');
+    if (!['seat', 'chair', 'bench', 'stand'].every((t) => got.visited.includes(t))) got.bad.push(`visited ${got.visited}`);
+    if (got.pulled !== 2 || got.back !== 2 || !got.freed || got.paces.some((v) => v !== 4)) got.bad.push(`pull back: ${JSON.stringify(got)}`);
+    if (got.astray.length || got.labels.length) got.bad.push(`not at home: ${got.astray} ${got.labels}`);
+    if (got.away.length || got.left.length) got.bad.push(`meeting: ${got.away} ${got.left}`);
+    if (got.bad.length) throw new Error(got.bad.join('; '));
+    return `${got.firstLoad.length} placed at load, visited ${got.visited.join('/')}, 2 back at their desks in ${got.seconds} s`;
+  });
+
+  /* Runs the page's people forward in one go: its own timers cannot cut in. */
+  const SIM = `const people = Object.values(window.__people); window.__clock ||= performance.now();
+    const sim = (seconds) => { for (let t = 0; t < seconds * 20; t++) { window.__clock += 50; for (const p of people) p.update(0.05, window.__clock); } };
+    const idle = people.filter((p) => !p.agent.roams);
+    const time = (mode) => { for (let i = 0; i < 4 && document.getElementById('timeBtn').textContent !== 'Time: ' + mode; i++) document.getElementById('timeBtn').click(); };`;
+
+  await check('office: Nod and Cheer leave a sleeper in bed', async () => {
+    await boot('town=nod');
+    const got = await page.evaluate(`(() => { ${SIM}
+      time('night');
+      for (const p of people) p.apply({ status: 'waiting', updatedAt: new Date().toISOString() });
+      sim(60);
+      const p = idle.find((q) => q.spot?.type === 'bed');
+      p.tag.click();
+      const clips = ['yes', 'jump'].map((act) => { document.querySelector('#panelBody [data-act=' + act + ']').click(); sim(8); return p.current.getClip().name; });
+      time('auto');
+      return { clips, lounging: p.lounging };
+    })()`);
+    if (!got.lounging || got.clips.some((c) => c !== 'sit')) throw new Error(JSON.stringify(got));
+    return null;
+  });
+
+  await check('office: a chat from town leaves office walks at their old speed', async () => {
+    await boot('town=chat');
+    const got = await page.evaluate(`(() => { ${SIM}
+      time('day');
+      for (const p of people) p.apply({ status: 'waiting', updatedAt: new Date().toISOString() });
+      const [p, mate] = idle;
+      for (const q of [p, mate]) { if (q.reserved) q.reserved.taken = null; q.reserved = null; q.standUp(); q.queue = []; q.path = []; q.waitUntil = 0; q.idleUntil = 1e12; }
+      mate.root.position.set(-11, 0, 1);
+      const spot = window.__town.spots.find((s) => s.type === 'bench' && !s.taken);
+      p.settle(spot);
+      p.startChat(mate, window.__clock);
+      sim(1);
+      const there = p.pace;
+      /* Only as far as the chat: left longer, it would go back to town. */
+      for (let i = 0; i < 400 && p.path.length; i++) sim(0.1);
+      p.queue = [{ type: 'walk', to: { x: 12, z: -1 } }];
+      p.path = []; p.waitUntil = 0; p.chat = mate.chat = null;
+      sim(0.1);
+      const got = { there, after: p.pace, walking: p.path.length };
+      time('auto');
+      return got;
+    })()`);
+    if (got.there !== 4 || got.after !== 1.7 || !got.walking) throw new Error(JSON.stringify(got));
+    return null;
+  });
+
+  await check('office: the town sign follows the board, survives a bad row and forgets it on sign-out', async () => {
+    await boot('board=sign');
+    const read = `({ live: document.getElementById('liveText').textContent, sample: !document.getElementById('sample').hidden, sign: window.__town.sign() })`;
+    await page.waitFor(`document.getElementById('liveText').textContent === 'Live'`, 10000, 'signed in and live').catch(async () => {
+      throw new Error(JSON.stringify(await page.evaluate(read)));
+    });
+    const first = await page.evaluate(read);
+    await page.evaluate(`window.__change({ eventType: 'UPDATE', new: { collection: 'meta', id: 'runstats', data: { backlog: [{ run: 'night-2', missed: ['warnings'] }] } } })`);
+    const second = await page.evaluate(read);
+    await page.evaluate(`window.__auth('SIGNED_OUT')`);
+    await page.waitFor(`!document.getElementById('sample').hidden`, 5000, 'signed out');
+    const out = await page.evaluate(read);
+    const want = ['Busy now: 0 of 18', 'Fixes merged: 2/3 at abc1234', 'Tests: 12/12', 'Warnings goal: no data', 'Last meeting: Stub picks'];
+    if (first.sample || first.sign.join('|') !== want.join('|')) throw new Error(`first: ${JSON.stringify(first)}`);
+    if (second.sign[3] !== 'Warnings goal: missed (night-2)') throw new Error(`update: ${JSON.stringify(second)}`);
+    if (!out.sign[0]?.startsWith('Sample') || /abc1234|Stub|night-2|12\/12/.test(out.sign.join())) throw new Error(`signed out: ${JSON.stringify(out)}`);
+    return null;
+  });
+
+  await check('office: a replay brings the agents out in town to the table and lets them go again', async () => {
+    await boot('board=replay');
+    await page.waitFor(`document.getElementById('liveText').textContent === 'Live'`, 10000, 'signed in and live');
+    const got = await page.evaluate(`(() => { ${SIM}
+      time('day');
+      const ids = ['al1', 'al2', 'db1', 'sc1', 'pf1', 'ld1', 'of1', 'mg1'];
+      const seated = (p) => p.seated && Math.hypot(p.root.position.x - p.seatFor('table').x, p.root.position.z - p.seatFor('table').z) < 0.05;
+      sim(30);
+      const out = ids.filter((id) => window.__people[id].spot).length;
+      document.getElementById('meetPlay').click();
+      sim(35);
+      const missing = ids.filter((id) => !seated(window.__people[id]));
+      document.getElementById('meetStop').click();
+      sim(60);
+      const stayed = ids.filter((id) => seated(window.__people[id]));
+      time('auto');
+      return { out, missing, stayed };
+    })()`);
+    if (!got.out || got.missing.length || got.stayed.length) throw new Error(JSON.stringify(got));
+    return `${got.out} of 8 speakers were out in town`;
   });
 
   await check('office: a full roster of 22 all have their own desk and place at the table', async () => {
