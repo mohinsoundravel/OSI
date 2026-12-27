@@ -332,15 +332,17 @@ export function updateLayer(key) {
   const dirs = new Float32Array(n * 3);
   const base = hexToRgb(layer.color);
   items.forEach((it, i) => {
+    colors.set(it.color || base, i * 3);
+    const look = iconFor(key, it);
+    sizes[i] = look.size;
+    icons[i] = ICON[look.icon] ?? 0;
+    /* No position (SGP4 failed): the slot stays at the centre, hidden in the globe, so indices still line up. */
+    if (!Number.isFinite(it.lat) || !Number.isFinite(it.lng)) return;
     const r = displayRadius(it.altKm);
     const v = latLngToVector3(it.lat, it.lng, r);
     positions[i * 3] = v.x;
     positions[i * 3 + 1] = v.y;
     positions[i * 3 + 2] = v.z;
-    colors.set(it.color || base, i * 3);
-    const look = iconFor(key, it);
-    sizes[i] = look.size;
-    icons[i] = ICON[look.icon] ?? 0;
     if (Number.isFinite(look.heading)) {
       const ahead = destination(it.lat, it.lng, look.heading, 150);
       const w = latLngToVector3(ahead.lat, ahead.lng, r).sub(v).normalize().multiplyScalar(2);

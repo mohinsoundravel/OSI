@@ -606,6 +606,41 @@ async function main() {
       return null;
     });
 
+    await check('a satellite that cannot be propagated puts no NaN on the globe', async () => {
+      const bad = await page.evaluate(`(async () => {
+        const [icons, sats, { data }, { appState }] = await Promise.all(['icons', 'satellites', 'state', 'app-state'].map((m) => import('./src/app/' + m + '.js')));
+        /* No awaits from here on, so no keyframe or animation frame can interleave. */
+        const [it, other] = data.satellites;
+        const saved = { lat: it.lat, lng: it.lng, ref: appState.selectedRef, propagate: satellite.propagate };
+        const attr = () => icons.layerObjects.satellites.geometry.getAttribute('position');
+        const bad = [];
+        try {
+          for (const [name, lat, lng] of [['NaN lat', NaN, 0], ['NaN lng', 0, NaN], ['missing', undefined, undefined], ['text', 'x', 'x']]) {
+            Object.assign(it, { lat, lng });
+            icons.updateLayer('satellites');
+            const a = attr().array;
+            if (a.length !== data.satellites.length * 3) bad.push(name + ': slot count changed');
+            if (!a.every(Number.isFinite)) bad.push(name + ': NaN after a layer refresh');
+            if (!a.slice(3, 6).some((x) => x !== 0)) bad.push(name + ': ' + other.name + ' was not placed');
+          }
+          appState.selectedRef = { key: 'satellites', id: it.id };
+          satellite.propagate = () => ({ position: { x: NaN, y: NaN, z: NaN } });
+          const before = attr().version;
+          sats.updateSatPositions();
+          if (attr().version === before) bad.push('selected: positions were not updated');
+          if (!attr().array.every(Number.isFinite)) bad.push('selected: NaN after a frame');
+        } finally {
+          satellite.propagate = saved.propagate;
+          appState.selectedRef = saved.ref;
+          Object.assign(it, { lat: saved.lat, lng: saved.lng });
+          icons.updateLayer('satellites');
+        }
+        return bad.join('; ');
+      })()`);
+      if (bad) throw new Error(bad);
+      return null;
+    });
+
     await check('sky tab: location, visible passes and aircraft near you', async () => {
       await browser.send('Browser.grantPermissions', { origin, permissions: ['geolocation'] });
       await page.send('Emulation.setGeolocationOverride', { latitude: 10.0123, longitude: 77.4789, accuracy: 800 });

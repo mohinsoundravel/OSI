@@ -218,10 +218,12 @@ export function updateSatPositions() {
         it.lat = satellite.degreesLat(gd.latitude);
         it.lng = satellite.degreesLong(gd.longitude);
         it.altKm = gd.height;
-        const v = latLngToVector3(it.lat, it.lng, displayRadius(it.altKm));
-        out[idx * 3] = v.x;
-        out[idx * 3 + 1] = v.y;
-        out[idx * 3 + 2] = v.z;
+        if (Number.isFinite(it.lat) && Number.isFinite(it.lng)) {
+          const v = latLngToVector3(it.lat, it.lng, displayRadius(it.altKm));
+          out[idx * 3] = v.x;
+          out[idx * 3 + 1] = v.y;
+          out[idx * 3 + 2] = v.z;
+        }
       }
     }
   }
