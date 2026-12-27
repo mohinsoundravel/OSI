@@ -1,8 +1,8 @@
 /**
  * News events for the poller: one GDELT DOC request an hour, processed by the shared
  * lib/news-core.mjs. Dashboard, digest and weekly brief only; never an alert.
- * GitHub's shared runner addresses are often rate-limited by GDELT (HTTP 429), so the
- * dashboard also queries GDELT directly and this copy is best effort.
+ * GitHub's shared runner addresses are often rate-limited by GDELT (HTTP 429), so this copy
+ * is best effort: when it is missing, empty or old, the dashboard queries GDELT itself.
  */
 import { readFileSync } from 'node:fs';
 import { NEWS_REQUEST_GAP_MS, buildGazetteer, mergeNews, newsQueryUrls } from '../lib/news-core.mjs';

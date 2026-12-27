@@ -162,7 +162,7 @@ config/monitor.json        Zones, points, thresholds, digest time, rule override
 - **Ships (AIS)**: AISStream uses volunteer coastal receivers, so coverage is good near receivers and thin or absent in open sea; there is no satellite AIS. Each poll listens for 45 seconds and keeps ships heard in the last 3 hours, so slow or anchored ships appear after a few polls.
 - **Cyclone forecasts** are JTWC tracks as republished by GDACS, not IMD's; landfall is where the forecast track crosses a simplified coastline (about 40 points), so treat the place and time as indicative.
 - **Fire hotspots** are thermal anomalies: in late October most of South Asia's are crop-residue burning in the north-west. Alerts are limited to eight forest areas in Tamil Nadu.
-- **News** is machine-collected: GDELT's coverage, its tagging and the place named in a headline decide what appears. Headlines that name no known Indian place are dropped. GDELT also rate-limits shared addresses such as GitHub's runners, so the layer can lag by an hour.
+- **News** is machine-collected: GDELT's coverage, its tagging and the place named in a headline decide what appears. Headlines that name no known Indian place are dropped. GDELT also rate-limits shared addresses such as GitHub's runners, so the layer can lag by a few hours; once the poller's copy is over three hours old, the dashboard asks GDELT itself.
 - **Not a primary warning system.** Keep the official SACHET app and cell-broadcast alerts enabled.
 
 ## Data usage and ethics

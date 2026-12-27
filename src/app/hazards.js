@@ -258,37 +258,43 @@ const newsGazetteer = () => {
   return gazetteerPromise;
 };
 
+/* The poller fetches hourly; past three hours it has missed at least two fetches. */
+const NEWS_STALE_MS = 3 * 3600 * 1000;
+
 /**
- * Headlines: GDELT directly from this browser (it allows cross-origin reads, and a home
- * connection is not rate-limited the way GitHub's shared runners are), merged with the
- * poller's copy; the poller's copy alone if GDELT does not answer.
+ * Headlines: the poller's copy alone while it is recent. Only when it is missing, empty,
+ * undated or old is GDELT queried from this browser and merged with it, stopping at the first failure:
+ * GDELT's refusals carry no CORS header, so each one is a console error that cannot be caught.
  */
 export async function fetchNewsItems() {
   const base = backendBase();
-  const pollerItems = base
-    ? await getJson(`${base.replace(/\/+$/, '')}/news.json?t=${Math.floor(Date.now() / 600000)}`).then((s) => (Array.isArray(s?.items) ? s.items : [])).catch(() => [])
-    : [];
+  const snap = base
+    ? await getJson(`${base.replace(/\/+$/, '')}/news.json?t=${Math.floor(Date.now() / 600000)}`).catch(() => null)
+    : null;
+  const pollerItems = Array.isArray(snap?.items) ? snap.items : [];
   let raw = pollerItems;
   let direct = false;
-  try {
-    const gaz = await newsGazetteer();
-    const articles = [];
-    const urls = newsQueryUrls(12);
-    for (let q = 0; q < urls.length; q++) {
-      if (q) await new Promise((r) => setTimeout(r, NEWS_REQUEST_GAP_MS));
-      try {
-        const body = await getJson(urls[q]);
-        if (Array.isArray(body?.articles)) {
-          articles.push(...body.articles);
-          direct = true;
+  if (!pollerItems.length || !(Date.now() - Date.parse(snap.fetchedAt) <= NEWS_STALE_MS)) {
+    try {
+      const gaz = await newsGazetteer();
+      const articles = [];
+      const urls = newsQueryUrls(12);
+      for (let q = 0; q < urls.length; q++) {
+        if (q) await new Promise((r) => setTimeout(r, NEWS_REQUEST_GAP_MS));
+        try {
+          const body = await getJson(urls[q]);
+          if (Array.isArray(body?.articles)) {
+            articles.push(...body.articles);
+            direct = true;
+          }
+        } catch {
+          break; /* Busy or rejected: keep what has arrived and the poller's copy. */
         }
-      } catch {
-        /* Busy or rejected: the other queries and the poller's copy still count. */
       }
+      if (direct) raw = mergeNews(articles, gaz, pollerItems.filter((x) => x && typeof x.title === 'string'));
+    } catch {
+      /* Gazetteer unavailable: the poller's copy below. */
     }
-    if (direct) raw = mergeNews(articles, gaz, pollerItems.filter((x) => x && typeof x.title === 'string'));
-  } catch {
-    /* Gazetteer unavailable: the poller's copy below. */
   }
   if (!base && !direct) throw new Error('GDELT unreachable and no poller data URL set');
   raw = raw.slice(0, 400);
