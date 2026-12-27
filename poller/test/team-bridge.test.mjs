@@ -73,6 +73,37 @@ test('take, reply and done only change a message addressed to that side', () => 
   assert.match(bridge(['done', '9', 'claude']), /set status = 'done' where id = 9 and split_part/);
 });
 
+test('done leaves a message another run has taken', () => {
+  assert.match(bridge(['done', '9', 'claude:n2']), /and \(status = 'open' or \(status = 'taken' and taken_by = 'claude:n2'\)\) returning id;$/);
+});
+
+test('a flooded inbox still shows the newest messages and counts the hidden ones', () => {
+  const sql = bridge(['inbox', 'claude']);
+  assert.match(sql, /row_number\(\) over \(order by id\) as oldest/);
+  assert.match(sql, /row_number\(\) over \(order by id desc\) as newest/);
+  assert.match(sql, /greatest\(count\(\*\) over \(\) - 30, 0\) as hidden/);
+  assert.match(sql, /where oldest <= 15 or newest <= 15 order by id;$/);
+});
+
+test('relay writes two fixed board rows, with nothing but the message number and text from outside', () => {
+  const file = path.join(mkdtempSync(path.join(tmpdir(), 'osi-relay-')), 'note.txt');
+  writeFileSync(file, "built the tower\r\nit's $osi$ '); drop table public.team_ledger; --\u2028\u0007 done");
+  const sql = bridge(['relay', '12', '--file', file]);
+  assert.match(sql, /^insert into public\.office_docs\(collection,id,data\) values/);
+  assert.match(sql, /\('agents', 'ag1', jsonb_build_object\('status', 'reported', 'doing', 'bridge note', 'say', \$osi1\$/);
+  assert.match(sql, /\('log', 'ag1-12', jsonb_build_object\('agent', 'ag1',/);
+  assert.match(sql, /'text', 'Antigravity: ' \|\| \$osi1\$[\s\S]*\$osi1\$::text\)/);
+  assert.match(sql, /on conflict \(collection,id\) do update set data = public\.office_docs\.data \|\| excluded\.data, updated_at = now\(\);$/);
+  const said = [...sql.matchAll(/\$osi1\$([\s\S]*?)\$osi1\$::text/g)].map((m) => m[1]);
+  assert.deepEqual(said, Array(2).fill("built the tower it's $osi$ '); drop table public.team_ledger; -- done"));
+
+  writeFileSync(file, '🌀'.repeat(500));
+  assert.equal([...quoted(bridge(['relay', '12', '--file', file]))].length, 200);
+  assert.throws(() => bridge(['relay', "12'", '--file', file]), /id/);
+  assert.throws(() => bridge(['relay', '12', 'typed', 'text']), /file/);
+  assert.throws(() => bridge(['relay', '12', '--file', file, '--ref', 'x']), /file/);
+});
+
 test('claim and release name the holder as side:run', () => {
   assert.equal(bridge(['claim', 'office', 'claude', 'night-1']), "select private.agent_claim('office', 'claude:night-1', 'night-1', 120);");
   assert.equal(bridge(['claim', 'hq', 'antigravity:a1', 'a1', '45']), "select private.agent_claim('hq', 'antigravity:a1', 'a1', 45);");
@@ -98,5 +129,6 @@ test('the migration closes both tables to the API roles', () => {
   }
   assert.doesNotMatch(sql, /create policy/);
   assert.doesNotMatch(sql, /grant [^;]* to [^;]*(anon|authenticated)/);
+  assert.match(sql, /taken_by text check \(taken_by ~ '\^\(claude\|antigravity\)\(:\[A-Za-z0-9\._-\]\{1,60\}\)\?\$'\)/);
   assert.match(sql, /revoke all on function private\.agent_claim\([^)]*\) from public, anon, authenticated;/);
 });

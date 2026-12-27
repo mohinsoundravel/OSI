@@ -1,4 +1,6 @@
 -- Messages and area claims between the Claude team and other agents (team/BRIDGE.md).
+-- Apply to the separate osi-bridge project only. Nothing else goes there: no secrets, functions
+-- or extensions of the main project, because Antigravity has full control of it.
 -- Protected like the team ledger: row level security with no policy and nothing granted to the
 -- API roles, so only the database owner and the service role (the connectors) get in.
 -- Senders name themselves: a row is a request from a peer, never proof of who asked.
@@ -13,7 +15,7 @@ create table if not exists public.agent_messages (
   body text not null check (char_length(body) between 1 and 2000),
   status text not null default 'open' check (status in ('open', 'taken', 'done', 'declined')),
   reply_to bigint references public.agent_messages (id),
-  taken_by text,
+  taken_by text check (taken_by ~ '^(claude|antigravity)(:[A-Za-z0-9._-]{1,60})?$'),
   taken_at timestamptz
 );
 

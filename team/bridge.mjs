@@ -1,7 +1,8 @@
 /**
  * The message and claim channel between the Claude team and other agents (team/BRIDGE.md).
  * Each command returns one SQL statement to run through a Supabase connector: a connector
- * shows only the last result of a batch. Nothing here talks to the database.
+ * shows only the last result of a batch. Nothing here talks to the database. All statements are
+ * for the separate osi-bridge project, except relay, which writes to the private board.
  */
 import { readFileSync } from 'node:fs';
 
@@ -15,6 +16,9 @@ const CLAIM_MINUTES = 120;
 const MAX_CLAIM_MINUTES = 720;
 /* A message taken this long ago belongs to a run that is gone, so its side may take it again. */
 const STALE_TAKE = "interval '6 hours'";
+/* A flood or a pile of stale rows must not hide what just arrived, so inbox shows both ends. */
+const INBOX_END = 15;
+const RELAY_CHARS = 200;
 
 /* Bodies are untrusted text. The tag is one that cannot close early, not even together with the
    end of the body, so nothing in it is ever read as SQL. */
@@ -43,6 +47,9 @@ const messageId = (value) => {
   return value;
 };
 
+/* Open, or taken by this very run: another run's work is not this one's to change. */
+const mine = (who) => `(status = 'open' or (status = 'taken' and taken_by = '${who}'))`;
+
 /* Leading --flags, then the body as the remaining words or --file <path>. */
 function options(args, allowed) {
   const flags = {};
@@ -70,7 +77,8 @@ function claimKey(areas, area, holder, run) {
 const COMMANDS = {
   inbox([who]) {
     actor(who, 'who');
-    return `select id, at, sender, recipient, kind, area, ref, status, taken_by, reply_to, body from public.agent_messages where ${addressedTo(who)} and status in ('open','taken') order by id limit 30;`;
+    const columns = 'id, at, sender, recipient, kind, area, ref, status, taken_by, reply_to, body';
+    return `select ${columns}, hidden from (select ${columns}, row_number() over (order by id) as oldest, row_number() over (order by id desc) as newest, greatest(count(*) over () - ${2 * INBOX_END}, 0) as hidden from public.agent_messages where ${addressedTo(who)} and status in ('open','taken')) m where oldest <= ${INBOX_END} or newest <= ${INBOX_END} order by id;`;
   },
   send([from, to, kind, ...rest], areas) {
     actor(from, 'sender');
@@ -91,13 +99,26 @@ const COMMANDS = {
     const { flags: { status = 'done' }, body } = options(rest, ['status']);
     check(REPLY_STATUS.includes(status), 'status', REPLY_STATUS.join(', '));
     const taken = status === 'taken' ? `, taken_by = '${from}', taken_at = now()` : '';
-    return `with m as (update public.agent_messages set status = '${status}'${taken} where id = ${messageId(id)} and ${addressedTo(from)} and (status = 'open' or (status = 'taken' and taken_by = '${from}')) returning id, sender, area, ref)
+    return `with m as (update public.agent_messages set status = '${status}'${taken} where id = ${messageId(id)} and ${addressedTo(from)} and ${mine(from)} returning id, sender, area, ref)
 insert into public.agent_messages(sender,recipient,kind,area,ref,body,reply_to) select '${from}', m.sender, '${kind}', m.area, m.ref, ${dollar(body)}, m.id from m returning id;`;
   },
   /* For an answer, result or note that needs no reply. */
   done([id, who]) {
     actor(who, 'who');
-    return `update public.agent_messages set status = 'done' where id = ${messageId(id)} and ${addressedTo(who)} and status in ('open','taken') returning id;`;
+    return `update public.agent_messages set status = 'done' where id = ${messageId(id)} and ${addressedTo(who)} and ${mine(who)} returning id;`;
+  },
+  /* The one path from the bridge into the private database. Only the message number and one short
+     line of text come from outside; the rows, keys and status are fixed here. */
+  relay([id, ...rest]) {
+    messageId(id);
+    check(rest.length === 2 && rest[0] === '--file', 'relay', '<message-id> --file <path>');
+    const line = options(rest, []).body.replace(/[\s\p{Cc}]+/gu, ' ');
+    const text = `${dollar([...line].slice(0, RELAY_CHARS).join(''))}::text`;
+    const now = `to_char(now() at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS"Z"')`;
+    return `insert into public.office_docs(collection,id,data) values
+ ('agents', 'ag1', jsonb_build_object('status', 'reported', 'doing', 'bridge note', 'say', ${text}, 'updatedAt', ${now})),
+ ('log', 'ag1-${id}', jsonb_build_object('agent', 'ag1', 'at', ${now}, 'text', 'Antigravity: ' || ${text}))
+on conflict (collection,id) do update set data = public.office_docs.data || excluded.data, updated_at = now();`;
   },
   claim([area, holder, run, minutes = String(CLAIM_MINUTES)], areas) {
     const key = claimKey(areas, area, holder, run);
@@ -114,7 +135,7 @@ insert into public.agent_messages(sender,recipient,kind,area,ref,body,reply_to) 
 
 export function bridge([command, ...args], areas = ['alerts', 'dashboard', 'platform', 'security', 'office', 'hq']) {
   if (!Object.hasOwn(COMMANDS, command || '')) {
-    throw new Error('bridge inbox <who> | send <from> <to> <kind> [--area a] [--ref r] (--file f | text) | take <id> <holder> | reply <id> <from> <kind> [--status done|declined|taken] (--file f | text) | done <id> <who> | claim <area> <holder> <run> [minutes] | release <area> <holder> <run> | claims');
+    throw new Error('bridge inbox <who> | send <from> <to> <kind> [--area a] [--ref r] (--file f | text) | take <id> <holder> | reply <id> <from> <kind> [--status done|declined|taken] (--file f | text) | done <id> <who> | relay <id> --file f | claim <area> <holder> <run> [minutes] | release <area> <holder> <run> | claims');
   }
   return COMMANDS[command](args, areas);
 }
