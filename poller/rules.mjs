@@ -16,7 +16,7 @@ const KIND_LABEL = {
 
 /** Most specific kind first: a dam-release alert is also usually a flood alert. */
 const KIND_PRIORITY = ['tsunami', 'dam', 'flood', 'cyclone', 'heat', 'rain', 'thunderstorm', 'other'];
-const primaryKind = (kinds) => KIND_PRIORITY.find((k) => kinds.includes(k)) || 'other';
+export const primaryKind = (kinds) => KIND_PRIORITY.find((k) => kinds.includes(k)) || 'other';
 
 const zoneNames = (zs) => zs.map((z) => z.name);
 

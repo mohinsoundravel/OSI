@@ -328,3 +328,22 @@ test('maintain: the agent reads code, is refused outside its files, and reports 
   assert.match(toolResults[2], /may not be edited/);
   assert.match(toolResults[3], /not readable/);
 });
+
+test('view: the cut to 10 official warnings keeps the most severe', () => {
+  const warning = (identifier, severity, headline = 'Heavy rain likely', effective = '2026-10-23T06:00:00.000Z') =>
+    ({ identifier, severity, headline, effective, event: 'Rain', areaDesc: 'Theni', kinds: ['rain'], places: [] });
+  const sachet = [
+    ...Array.from({ length: 11 }, (_, i) => warning(`routine-${i}`, 'Severe')),
+    warning('moderate', 'Moderate'),
+    warning('unknown', 'Unknown'),
+    warning('missing', undefined),
+    warning('odd', 'constructor'),
+    warning('red-wording', 'Severe', 'Red alert: heavy rain', '2026-10-23T01:00:00.000Z'),
+    warning('extreme', 'Extreme')
+  ];
+  const run = (list) => buildDataTools({ sachet: list }).find((t) => t.name === 'official_warnings').run({}).warnings.map((w) => w.ref.slice(7));
+  assert.deepEqual(run(sachet).slice(0, 3), ['extreme', 'red-wording', 'routine-0']);
+  assert.equal(run(sachet).length, 10);
+  assert.deepEqual(run([sachet[13], sachet[12], sachet[14], sachet[11]]).slice(0, 1), ['moderate'], 'unrecognised severity goes last');
+  assert.deepEqual(run([warning('old', 'Severe', 'x', '2026-10-22T00:00:00.000Z'), warning('new', 'Severe')]), ['new', 'old']);
+});
