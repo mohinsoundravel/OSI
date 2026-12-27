@@ -250,6 +250,72 @@ async function officeChecks(browser, origin, problems) {
     return `${got.goals} goals, ${got.spots} of them town spots, in ${got.sites.join(', ')}`;
   });
 
+  await check('office: idle agents live in the town and come straight back to their desks', async () => {
+    answer.answer = null;
+    await boot('town=life');
+    /* Each block is one synchronous run, so the page's own timers cannot re-apply the sample in between. */
+    const got = await page.evaluate(`(() => {
+      const people = Object.values(window.__people);
+      const { spots, life } = window.__town;
+      const now = new Date().toISOString();
+      const time = (mode) => { for (let i = 0; i < 4 && document.getElementById('timeBtn').textContent !== 'Time: ' + mode; i++) document.getElementById('timeBtn').click(); };
+      let clock = performance.now();
+      const bad = new Set();
+      const on = (p, s) => Math.hypot(p.root.position.x - s.x, p.root.position.z - s.z) < 0.05;
+      const sim = (seconds) => {
+        for (let t = 0; t < seconds * 20; t++) {
+          clock += 50;
+          for (const p of people) p.update(0.05, clock);
+          if (t % 10) continue;
+          const held = people.filter((p) => p.spot);
+          if (new Set(held.map((p) => p.spot.id)).size !== held.length) bad.add('two agents on one spot');
+          for (const p of held) if (!on(p, p.spot)) bad.add(p.agent.id + ' is off its spot');
+          for (const p of people) if (p.status !== 'waiting' && p.spot) bad.add(p.agent.id + ' is in town while busy');
+        }
+      };
+      const atDesk = (p) => p.seated && on(p, p.seatFor('desk'));
+      time('day');
+      const firstLoad = people.filter((p) => p.spot).map((p) => p.status);
+      for (const p of people) p.apply({ status: 'waiting', updatedAt: now });
+      const visited = new Set();
+      for (let i = 0; i < 40; i++) { sim(10); for (const p of people) if (p.spot) visited.add(p.spot.type); }
+      /* Pull back someone sitting in the park, and someone still on the way out. */
+      const idle = people.filter((p) => !p.agent.roams);
+      for (let i = 0; i < 600 && !idle.some((p) => p.spot && p.spot.building === 'park'); i++) sim(1);
+      const seatedOne = idle.find((p) => p.spot && p.spot.building === 'park');
+      for (let i = 0; i < 600 && !idle.some((p) => p !== seatedOne && p.path.length && p.away && p.root.position.z > 20); i++) sim(1);
+      const walker = idle.find((p) => p !== seatedOne && p.path.length && p.away && p.root.position.z > 20);
+      const pulled = [seatedOne, walker].filter(Boolean);
+      const held = pulled.map((p) => p.reserved);
+      for (const p of pulled) p.apply({ status: 'working', doing: 'Back to work', updatedAt: now });
+      const freed = held.every((s) => !s || !s.taken || !pulled.some((p) => p.agent.id === s.taken));
+      sim(1);
+      const paces = pulled.map((p) => p.pace);
+      let seconds = 1;
+      while (seconds < 60 && !pulled.every(atDesk)) { sim(1); seconds++; }
+      const back = pulled.filter(atDesk).length;
+      time('night');
+      for (const p of idle) p.apply({ status: 'waiting', updatedAt: now });
+      sim(60);
+      const astray = idle.filter((p) => !(p.spot && p.spot === life.homeOf(p.agent.id) && p.lounging)).map((p) => p.agent.id);
+      const labels = idle.map((p) => p.activity).filter((a) => a !== 'at home for the night');
+      /* A meeting still takes everyone to the table, from bed too. */
+      for (const p of people) p.apply({ status: 'debating', updatedAt: now });
+      sim(90);
+      const away = people.filter((p) => !(p.seated && on(p, p.seatFor('table')))).map((p) => p.agent.id);
+      const left = spots.filter((s) => s.taken).map((s) => s.id);
+      time('auto');
+      return { firstLoad, visited: [...visited], pulled: pulled.length, freed, paces, back, seconds, astray, labels, away, left, bad: [...bad] };
+    })()`);
+    if (!got.firstLoad.length || got.firstLoad.some((s) => s !== 'waiting')) got.bad.push('first load did not place the idle agents');
+    if (!['seat', 'chair', 'bench', 'stand'].every((t) => got.visited.includes(t))) got.bad.push(`visited ${got.visited}`);
+    if (got.pulled !== 2 || got.back !== 2 || !got.freed || got.paces.some((v) => v !== 4)) got.bad.push(`pull back: ${JSON.stringify(got)}`);
+    if (got.astray.length || got.labels.length) got.bad.push(`not at home: ${got.astray} ${got.labels}`);
+    if (got.away.length || got.left.length) got.bad.push(`meeting: ${got.away} ${got.left}`);
+    if (got.bad.length) throw new Error(got.bad.join('; '));
+    return `${got.firstLoad.length} placed at load, visited ${got.visited.join('/')}, 2 back at their desks in ${got.seconds} s`;
+  });
+
   await check('office: a full roster of 22 all have their own desk and place at the table', async () => {
     const full = structuredClone(file);
     for (let n = 0; full.cast.length < 22; n++) {

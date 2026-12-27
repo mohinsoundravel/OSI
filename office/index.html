@@ -172,6 +172,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { loadRoster } from './roster.js';
 import { planCampus, createNav } from './campus.js';
 import { buildCampus } from './campus-build.js';
+import { campusSpots } from './campus.js'; /* town life */
+import { createTownLife, signLines, dwell, GOING } from './town-life.js'; /* town life */
 
 /* Live data: Supabase, readable only by the signed-in owner (row-level security). The publishable key
    is public by design; without a session it can read nothing. */
@@ -1240,6 +1242,8 @@ class Person {
     }
   }
   replan(celebrate = false) {
+    /* town life: the walk clip is only re-timed on a change of clip, so reset it here. */
+    this.setPace(1.7);
     this.endChat(performance.now());
     this.queue = [];
     this.path = [];
@@ -1261,13 +1265,57 @@ class Person {
     if (s.out) return s.out;
     return { x: s.x + Math.sin(s.rot) * d, z: s.z + Math.cos(s.rot) * d };
   }
+  /* ---- town life (office/town-life.js): idle agents only ---- */
+  nextTownLife() {
+    const night = isNight();
+    const current = this.reserved || (this.spot && !this.spot.taken ? this.spot : null);
+    const spot = townLife.next(this.agent.id, { night, current });
+    this.reserved = spot;
+    if (!spot) return false;
+    if (spot === this.spot) {
+      this.activity = spot.label;
+      this.queue.push({ type: 'stay', dur: dwell(spot) });
+    } else {
+      this.away = true;
+      this.activity = GOING[spot.type];
+      this.queue.push({ type: 'walk', to: spot.approach }, { type: 'settle', spot }, { type: 'stay', dur: dwell(spot) });
+    }
+    return true;
+  }
+  /* On to the spot itself, which is inside its furniture, so a step and not a walk. */
+  settle(spot) {
+    this.spot = spot;
+    this.away = true;
+    this.seated = false;
+    this.place = null;
+    this.root.position.set(spot.x, 0, spot.z);
+    this.root.rotation.y = spot.rot;
+    this.faceTarget = spot.rot;
+    this.lounging = spot.act === 'sit';
+    this.play(spot.act === 'sit' ? ACT.sit : spot.act === 'interact' ? ACT.interact : ACT.idle);
+    this.activity = spot.label;
+    lightHomes();
+  }
+  /* A long way back from town is run, so nobody shows as working while still strolling. */
+  setPace(pace) {
+    this.pace = pace;
+    this.actions[ACT.walk]?.setEffectiveTimeScale(pace > 1.7 ? 2.4 : 1.25);
+  }
+  paceFor(path) {
+    let from = [this.root.position.x, this.root.position.z];
+    let length = 0;
+    for (const to of path) { length += Math.hypot(to[0] - from[0], to[1] - from[1]); from = to; }
+    this.setPace(this.away && length > 15 ? 4 : 1.7);
+  }
+  /* ---- end town life ---- */
   nextLife(now) {
+    if (this.nextTownLife()) return; /* town life */
     /* Idle people do what people in an office do. */
     const r = Math.random();
     let poi;
     if (r < 0.3) poi = null;
     else if (r < 0.5) {
-      const mates = Object.values(people).filter((p) => p !== this && p.goal === 'life' && !p.agent.roams && !p.chat && !p.path.length && !p.reserved);
+      const mates = Object.values(people).filter((p) => p !== this && p.goal === 'life' && !p.agent.roams && !p.chat && !p.path.length && !p.reserved && !p.spot /* town life */);
       if (mates.length) return this.startChat(pick(mates), now);
     }
     if (!poi && r >= 0.3) poi = pick(POIS.filter((p) => !p.taken || p.taken === this));
@@ -1312,6 +1360,12 @@ class Person {
     }
   }
   standUp() {
+    /* town life: step off the spot first, as from a chair. */
+    if (this.spot) {
+      this.root.position.set(this.spot.approach.x, 0, this.spot.approach.z);
+      this.spot = null;
+      lightHomes();
+    }
     this.lounging = false;
     if (!this.seated) return;
     this.seated = false;
@@ -1335,7 +1389,7 @@ class Person {
       const dx = target[0] - p.x;
       const dz = target[1] - p.z;
       const dist = Math.hypot(dx, dz);
-      const step = 1.7 * dt;
+      const step = this.pace * dt; /* town life: 1.7, or 4 on a long way back */
       if (dist <= step) {
         p.x = target[0];
         p.z = target[1];
@@ -1399,6 +1453,7 @@ class Person {
         const a = this.approach(s);
         this.path = findPath([this.root.position.x, this.root.position.z], [a.x, a.z]);
         this.play(ACT.walk, { speed: 1.25 });
+        this.paceFor(this.path); /* town life */
         this.queue.unshift({ type: 'arrive', place: task.place });
         break;
       }
@@ -1409,20 +1464,31 @@ class Person {
         this.place = task.place;
         this.seated = true;
         this.play(ACT.sit);
+        this.away = false; /* town life */
         break;
       }
       case 'walk': {
         this.standUp();
         this.path = findPath([this.root.position.x, this.root.position.z], [task.to.x, task.to.z]);
         this.play(ACT.walk, { speed: 1.25 });
+        this.paceFor(this.path); /* town life */
         if (task.to.rot !== undefined) this.queue.unshift({ type: 'face', rot: task.to.rot });
         break;
       }
+      /* town life */
+      case 'settle':
+        this.settle(task.spot);
+        break;
+      /* town life: unlike `wait`, the spot stays reserved and the agent stays on it. */
+      case 'stay':
+        this.waitUntil = now + task.dur;
+        break;
       case 'face':
         this.faceTarget = task.rot;
         break;
       case 'at': {
         const { poi } = task;
+        this.away = false; /* town life */
         this.faceTarget = poi.rot;
         if (poi.act === 'sit') {
           this.root.position.set(poi.x, 0, poi.z);
@@ -1483,6 +1549,41 @@ const people = {};
 let lifeReady = false;
 /* What buildCampus returns: night windows and lamps, and the sign in the square. */
 let town = null;
+
+/* ================= town life ================= */
+const townSpots = campusSpots(plan);
+const townLife = createTownLife({ spots: townSpots, cast: CAST });
+/* Windows are lit where somebody is at home. */
+const lightHomes = () => town?.setOccupied(new Set(Object.values(people).filter((p) => p.spot?.type === 'bed').map((p) => p.spot.building)));
+let townPlaced = false;
+let townNight = null;
+/* The first time the board is read, idle agents are already where they would be, not all setting out at once. */
+function placeInTown() {
+  if (townPlaced || !lifeReady) return;
+  townPlaced = true;
+  for (const p of Object.values(people)) {
+    if (p.goal !== 'life') continue;
+    const spot = townLife.next(p.agent.id, { night: isNight(), current: null });
+    if (!spot) continue;
+    p.standUp();
+    p.reserved = spot;
+    p.settle(spot);
+    /* A part of the usual stay, so they do not all move on together. */
+    p.queue = [{ type: 'stay', dur: dwell(spot) * Math.random() }];
+  }
+}
+/* Dusk and dawn do not wait for a stay to run out. */
+function townDaylight(night) {
+  if (townNight !== null && night !== townNight) for (const p of Object.values(people)) if (p.goal === 'life') p.replan();
+  townNight = night;
+}
+/* The sign in the square: only what the board has given this page. */
+let runstats = null;
+let boardKnown = false;
+function paintTownSign() {
+  const all = Object.values(people);
+  town?.setSign(signLines({ known: boardKnown, sample: !$('sample').hidden, busy: all.filter((p) => ['working', 'debating', 'voting'].includes(p.status)).length, total: CAST.length, stats, runstats, meeting: latest }));
+}
 
 /* ================= pod signs ================= */
 /* Page elements rather than floor paint: they stay one readable size at any zoom and camera angle. */
@@ -1832,6 +1933,7 @@ function applyDaylight() {
   /* A lamp outside the office costs every pixel even when dark, so those only exist at night. */
   lampLights.forEach((l) => { l.intensity = night ? 14 : 0; if (l.userData.campus) l.visible = night; });
   town?.setNight(night);
+  townDaylight(night); /* town life */
   skyTex.redraw(night);
   renderer.shadowMap.needsUpdate = true;
 }
@@ -1841,6 +1943,8 @@ function applyAll() {
   for (const p of Object.values(people)) p.apply(state[p.agent.id] || {});
   latest = findLatest();
   if (replay && liveDebate()) stopReplay();
+  placeInTown(); /* town life */
+  paintTownSign(); /* town life */
   paintMeet();
   paintOps();
   if (selected) agentPanel(selected);
@@ -2037,6 +2141,7 @@ async function boot() {
   /* Test hook: jump the camera to a spot (used by the screenshot checks). */
   window.__view = (target, dist, polar, az) => { flyTo(sphericalPos(target, dist, polar, az), target, 10); };
   window.__people = people;
+  window.__town = { spots: townSpots, life: townLife, isNight }; /* town life: test hook */
   window.__campus = { roster, rosterSource, plan, nav, seats, POIS, VIEWS, setView, renderer };
   $('load').remove();
   requestAnimationFrame(frame);
@@ -2048,6 +2153,7 @@ async function boot() {
     Object.assign(state, SAMPLE.agents);
     stats = SAMPLE.stats;
     lifeReady = true;
+    boardKnown = true; /* town life */
     applyAll();
     screenTex.redraw();
   };
@@ -2061,6 +2167,7 @@ async function boot() {
     else if (r.collection === 'log') { if (gone) delete logMap[r.id]; else logMap[r.id] = r.data; minutes = Object.values(logMap); }
     else if (r.collection === 'meta' && r.id === 'phase' && !gone) $('phase').textContent = r.data.text || '';
     else if (r.collection === 'meta' && r.id === 'stats' && !gone) stats = r.data;
+    else if (r.collection === 'meta' && r.id === 'runstats') runstats = gone ? null : r.data; /* town life */
     else if (r.collection === 'meta' && r.id.startsWith('meeting-')) { if (gone) delete meetingRows[r.id]; else meetingRows[r.id] = r.data; }
   }
   let channel = null;
@@ -2072,6 +2179,8 @@ async function boot() {
     board = [];
     minutes = [];
     stats = {};
+    runstats = null; /* town life */
+    boardKnown = false; /* town life */
     seenLog = null;
     $('phase').textContent = '';
     $('tickText').textContent = idleTick;
@@ -2094,6 +2203,7 @@ async function boot() {
     for (const r of data) applyRow(r);
     $('sample').hidden = true;
     lifeReady = true;
+    boardKnown = true; /* town life */
     applyAll(); paintFeed(); screenTex.redraw();
     return true;
   }

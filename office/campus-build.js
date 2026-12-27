@@ -233,6 +233,9 @@ export async function buildCampus(ctx) {
   const faces = [];
   const panes = [];
   const sills = [];
+  /* Which home each window is in (null: not a home), by its place in its list. */
+  const paneHomes = [];
+  const sillHomes = [];
   const names = [];
   const tables = [];
   const shelves = [];
@@ -263,14 +266,18 @@ export async function buildCampus(ctx) {
         const count = backed && wall.side === 'n' ? 0 : Math.floor((across ? s.w : s.d) / 2.4);
         for (let k = 0; k < count; k++) {
           const at = ((k + 0.5) / count - 0.5) * (across ? s.w : s.d);
-          sills.push([s.x + (across ? at : 0), 0.65, s.z + (across ? 0 : at), across ? 0.7 : s.w + 0.04, 0.45, across ? s.d + 0.04 : 0.7]);
+          sillHomes.push(site.kind === 'homes' ? site.id : null);
+          sills.push([s.x + (across ? at : 0), 0.65, s.z + (across ? 0 : at), across ? 0.7 : s.w + 0.04, 0.45, across ? s.d + 0.04 : 0.7, '#ffffff']);
         }
       }
     }
     if (backed) {
       const z = site.rect.z0 - 0.1;
       faces.push([cx, FACADE_H / 2, z, w, FACADE_H, 0.16, look.face], [cx, FACADE_H + 0.1, z, w + 0.4, 0.2, 0.5, look.trim]);
-      for (const x of [-0.36, -0.14, 0.14, 0.36]) panes.push([cx + x * w, 1.35, z, 1, 0.8, 0.22]);
+      for (const x of [-0.36, -0.14, 0.14, 0.36]) {
+        paneHomes.push(site.kind === 'homes' ? site.id : null);
+        panes.push([cx + x * w, 1.35, z, 1, 0.8, 0.22, '#ffffff']);
+      }
       names.push({ label: site.label, x: cx, y: 2.13, z: z + 0.13 });
     }
     FURNISH[site.kind]?.({
@@ -323,9 +330,10 @@ export async function buildCampus(ctx) {
   const lampGlow = new THREE.MeshBasicMaterial({ toneMapped: false });
   const paneGlow = new THREE.MeshBasicMaterial({ toneMapped: false });
   instances(heads, BOX, lampGlow, { receive: false });
-  instances(sills, BOX, paneGlow, { receive: false });
+  const sillMesh = instances(sills, BOX, paneGlow, { receive: false });
   /* Back walls stand on the north side, so they fold with the office's north wall. */
-  const backs = [instances(faces, BOX, standard(), { cast: true }), instances(panes, BOX, paneGlow, { receive: false })];
+  const paneMesh = instances(panes, BOX, paneGlow, { receive: false });
+  const backs = [instances(faces, BOX, standard(), { cast: true }), paneMesh];
 
   /* Every building's name, on one texture and one mesh. */
   if (names.length) {
@@ -371,10 +379,25 @@ export async function buildCampus(ctx) {
   jobs.push(repeat('bookcaseOpen', shelves, () => [2.2, 2.2, 2.2]));
   await Promise.all(jobs);
 
+  /* At night a home's windows are lit only while somebody is in. One mesh, coloured per window. */
+  let dark = false;
+  let occupied = new Set();
+  function paintWindows() {
+    for (const [mesh, homes] of [[sillMesh, sillHomes], [paneMesh, paneHomes]]) {
+      if (!mesh) continue;
+      homes.forEach((home, i) => mesh.setColorAt(i, paint.set(!dark ? '#8fb7d6' : home && !occupied.has(home) ? '#2b3a55' : '#ffcf70')));
+      mesh.instanceColor.needsUpdate = true;
+    }
+  }
   const town = {
     setNight(night) {
       lampGlow.color.set(night ? '#ffe3a3' : '#e6e2d6');
-      paneGlow.color.set(night ? '#ffcf70' : '#8fb7d6');
+      dark = night;
+      paintWindows();
+    },
+    setOccupied(buildings) {
+      occupied = buildings;
+      paintWindows();
     },
     setSign(next) {
       lines = next;
