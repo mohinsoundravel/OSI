@@ -21,6 +21,7 @@
  *   lessons  <agent>                        last lessons of the agent's team, from notes.json
  *   runstats <run> --subagents <n> --tokens <n> --minutes <n>   prints the board SQL
  *   say      <agent> <status> <text>        one status line for the live board
+ *   bridge   inbox | send | take | reply | done | claim | release | claims   prints SQL (team/BRIDGE.md)
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
@@ -28,6 +29,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as roster from './roster.mjs';
+import { bridge } from './bridge.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 /* Run files (evidence, findings, votes, status) and the ledger copy live outside the repo:
@@ -1196,7 +1198,8 @@ function main(argv) {
     case 'tally': return tally(rest[0]);
     case 'ledger': return ledgerCommand(rest);
     case 'say': return say(rest[0], rest[1], rest.slice(2).join(' '));
-    default: return 'usage: assign <run> | roster sync|review|hire|retire | goals <run> | projects | progress <id> | ideas [add|approve|reject] | watch <run> | watched <key> <outcome> | plan <run> | lessons <agent> | runstats <run> | route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text>';
+    case 'bridge': return bridge(rest, Object.keys(CONFIG.teams).filter((t) => !CONFIG.teams[t].wakeWhenTeams));
+    default: return 'usage: assign <run> | roster sync|review|hire|retire | goals <run> | projects | progress <id> | ideas [add|approve|reject] | watch <run> | watched <key> <outcome> | plan <run> | lessons <agent> | runstats <run> | route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text> | bridge <command>';
   }
 }
 

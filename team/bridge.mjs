@@ -1,0 +1,120 @@
+/**
+ * The message and claim channel between the Claude team and other agents (team/BRIDGE.md).
+ * Each command returns one SQL statement to run through a Supabase connector: a connector
+ * shows only the last result of a batch. Nothing here talks to the database.
+ */
+import { readFileSync } from 'node:fs';
+
+const KINDS = ['task', 'question', 'answer', 'result', 'handoff', 'note'];
+/* Where a reply can leave the message it answers. */
+const REPLY_STATUS = ['done', 'declined', 'taken'];
+const SIDES = ['claude', 'antigravity'];
+const RUN = /^[A-Za-z0-9._-]{1,60}$/;
+const MAX_BODY = 2000;
+const CLAIM_MINUTES = 120;
+const MAX_CLAIM_MINUTES = 720;
+/* A message taken this long ago belongs to a run that is gone, so its side may take it again. */
+const STALE_TAKE = "interval '6 hours'";
+
+/* Bodies are untrusted text. The tag is one that cannot close early, not even together with the
+   end of the body, so nothing in it is ever read as SQL. */
+export function dollar(text) {
+  let tag = '$osi$';
+  for (let n = 1; (text + tag).indexOf(tag) !== text.length; n++) tag = `$osi${n}$`;
+  return `${tag}${text}${tag}`;
+}
+
+/* Everything that goes into a plain '...' literal has passed one of these checks. */
+const literal = (value) => (value === undefined ? 'null' : `'${value}'`);
+const check = (ok, name, rule) => {
+  if (!ok) throw new Error(`${name}: ${rule}`);
+};
+
+/* owner, claude, antigravity, or one of the last two with ':<run>'. */
+function actor(value, name, sides = [...SIDES, 'owner']) {
+  const [side, run, ...rest] = String(value).split(':');
+  check(sides.includes(side) && !rest.length && (run === undefined || (side !== 'owner' && RUN.test(run))), name, `${sides.join(', ')}, with :<run> if wanted`);
+  return value;
+}
+const sideOf = (who) => who.split(':')[0];
+const addressedTo = (who) => `split_part(recipient, ':', 1) = '${sideOf(who)}'`;
+const messageId = (value) => {
+  check(/^\d{1,18}$/.test(value), 'id', 'the number inbox shows');
+  return value;
+};
+
+/* Leading --flags, then the body as the remaining words or --file <path>. */
+function options(args, allowed) {
+  const flags = {};
+  let i = 0;
+  for (; args[i]?.startsWith('--'); i += 2) {
+    const name = args[i].slice(2);
+    check([...allowed, 'file'].includes(name) && args[i + 1] !== undefined, args[i], 'unknown flag or no value');
+    flags[name] = args[i + 1];
+  }
+  const body = (flags.file ? readFileSync(flags.file, 'utf8') : args.slice(i).join(' ')).trim();
+  check(body && !body.includes('\0'), 'body', 'some text, without NUL bytes');
+  check([...body].length <= MAX_BODY, 'body', `at most ${MAX_BODY} characters`);
+  return { flags, body };
+}
+
+/* An area is a team that owns files, so two names can never mean the same file. */
+function claimKey(areas, area, holder, run) {
+  check(areas.includes(area), 'area', areas.join(', '));
+  check(RUN.test(run || ''), 'run', 'letters, digits, dot, dash or underscore');
+  const [side] = String(holder).split(':');
+  check(SIDES.includes(side) && (holder === side || holder === `${side}:${run}`), 'holder', `${SIDES.join(' or ')}, alone or with the same run`);
+  return `${side}:${run}`;
+}
+
+const COMMANDS = {
+  inbox([who]) {
+    actor(who, 'who');
+    return `select id, at, sender, recipient, kind, area, ref, status, taken_by, reply_to, body from public.agent_messages where ${addressedTo(who)} and status in ('open','taken') order by id limit 30;`;
+  },
+  send([from, to, kind, ...rest], areas) {
+    actor(from, 'sender');
+    actor(to, 'recipient');
+    check(KINDS.includes(kind), 'kind', KINDS.join(', '));
+    const { flags: { area, ref }, body } = options(rest, ['area', 'ref']);
+    check(area === undefined || areas.includes(area), 'area', areas.join(', '));
+    check(ref === undefined || /^[A-Za-z0-9._:/#-]{1,120}$/.test(ref), 'ref', 'a commit, id or path, no spaces or quotes');
+    return `insert into public.agent_messages(sender,recipient,kind,area,ref,body) values (${literal(from)},${literal(to)},${literal(kind)},${literal(area)},${literal(ref)},${dollar(body)}) returning id;`;
+  },
+  take([id, holder]) {
+    actor(holder, 'holder', SIDES);
+    return `update public.agent_messages set status = 'taken', taken_by = '${holder}', taken_at = now() where id = ${messageId(id)} and ${addressedTo(holder)} and (status = 'open' or (status = 'taken' and taken_at < now() - ${STALE_TAKE})) returning id, sender, kind, body;`;
+  },
+  reply([id, from, kind, ...rest]) {
+    actor(from, 'sender');
+    check(KINDS.includes(kind), 'kind', KINDS.join(', '));
+    const { flags: { status = 'done' }, body } = options(rest, ['status']);
+    check(REPLY_STATUS.includes(status), 'status', REPLY_STATUS.join(', '));
+    const taken = status === 'taken' ? `, taken_by = '${from}', taken_at = now()` : '';
+    return `with m as (update public.agent_messages set status = '${status}'${taken} where id = ${messageId(id)} and ${addressedTo(from)} and (status = 'open' or (status = 'taken' and taken_by = '${from}')) returning id, sender, area, ref)
+insert into public.agent_messages(sender,recipient,kind,area,ref,body,reply_to) select '${from}', m.sender, '${kind}', m.area, m.ref, ${dollar(body)}, m.id from m returning id;`;
+  },
+  /* For an answer, result or note that needs no reply. */
+  done([id, who]) {
+    actor(who, 'who');
+    return `update public.agent_messages set status = 'done' where id = ${messageId(id)} and ${addressedTo(who)} and status in ('open','taken') returning id;`;
+  },
+  claim([area, holder, run, minutes = String(CLAIM_MINUTES)], areas) {
+    const key = claimKey(areas, area, holder, run);
+    check(/^\d+$/.test(minutes) && Number(minutes) >= 1 && Number(minutes) <= MAX_CLAIM_MINUTES, 'minutes', `1 to ${MAX_CLAIM_MINUTES}`);
+    return `select private.agent_claim('${area}', '${key}', '${run}', ${Number(minutes)});`;
+  },
+  release([area, holder, run], areas) {
+    return `delete from public.agent_claims where area = '${area}' and holder = '${claimKey(areas, area, holder, run)}' returning area;`;
+  },
+  claims() {
+    return 'select area, holder, claimed_at, expires_at from public.agent_claims where expires_at > now() order by area;';
+  }
+};
+
+export function bridge([command, ...args], areas = ['alerts', 'dashboard', 'platform', 'security', 'office', 'hq']) {
+  if (!Object.hasOwn(COMMANDS, command || '')) {
+    throw new Error('bridge inbox <who> | send <from> <to> <kind> [--area a] [--ref r] (--file f | text) | take <id> <holder> | reply <id> <from> <kind> [--status done|declined|taken] (--file f | text) | done <id> <who> | claim <area> <holder> <run> [minutes] | release <area> <holder> <run> | claims');
+  }
+  return COMMANDS[command](args, areas);
+}
