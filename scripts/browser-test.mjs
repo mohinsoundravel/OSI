@@ -446,6 +446,66 @@ async function officeChecks(browser, origin, problems) {
     await page.shot('office-table-full');
     return null;
   });
+  /* A phone held upright, with the render call watched so a check can ask the camera what it sees. */
+  const phone = async (width, height, tag) => {
+    await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true });
+    await boot(tag);
+    await page.evaluate(`(() => { const r = window.__campus.renderer; const draw = r.render.bind(r);
+      r.render = (scene, camera) => { window.__seen = { scene, camera }; draw(scene, camera); }; })()`);
+  };
+  const look = async (id) => {
+    await page.evaluate(`window.__campus.setView('${id}')`);
+    await new Promise((r) => setTimeout(r, 2500));
+  };
+
+  await check('office: on a phone the town views face south and the square shows its sign face-on', async () => {
+    answer.answer = null;
+    await phone(390, 844, 'phone=town');
+    const turned = [];
+    for (const id of ['cafe', 'library', 'homes-west', 'homes-east', 'park', 'square']) {
+      await look(`b-${id}`);
+      /* The azimuth about the target, read off the camera: 0 looks north, at everything that faces south. */
+      const az = await page.evaluate(`(() => { const d = window.__seen.camera.getWorldDirection(window.__seen.camera.position.clone()); return Math.atan2(-d.x, -d.z); })()`);
+      if (Math.abs(az) > 0.1) turned.push(`${id} ${az.toFixed(2)}`);
+    }
+    if (turned.length) throw new Error(`turned away: ${turned.join(', ')}`);
+    const sign = await page.evaluate(`(() => { const { scene, camera } = window.__seen; const m = scene.getObjectByName('town-sign');
+      const { width, height } = m.geometry.parameters;
+      const at = [-1, 1].flatMap((x) => [-1, 1].map((y) => { const v = camera.position.clone().set(x * width / 2, y * height / 2, 0).applyMatrix4(m.matrixWorld).project(camera);
+        return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }));
+      const xs = at.map((p) => p[0]); const ys = at.map((p) => p[1]);
+      return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys), w: innerWidth, h: innerHeight }; })()`);
+    await page.shot('office-phone-square');
+    const width = sign.right - sign.left;
+    if (width < 200 || sign.left < 0 || sign.right > sign.w || sign.top < 0 || sign.bottom > sign.h) throw new Error(JSON.stringify(sign));
+    return `sign ${Math.round(width)} px wide`;
+  });
+
+  await check('office: name tags do not pile up on the phone overview', async () => {
+    const counts = [];
+    for (const [width, height] of [[390, 844], [360, 800]]) {
+      await phone(width, height, `phone=${width}`);
+      await look('overview');
+      const got = await page.evaluate(`(() => {
+        const boxes = [...document.querySelectorAll('#labels .tag, #labels .sign:not(.meeting)')].filter((e) => e.offsetParent !== null && getComputedStyle(e).display !== 'none')
+          .map((e) => e.getBoundingClientRect());
+        let pairs = 0;
+        boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => { if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4) pairs++; }));
+        return { pairs, signs: [...document.querySelectorAll('#labels .sign:not(.meeting)')].filter((e) => e.style.display !== 'none').length };
+      })()`);
+      await page.shot(`office-phone-${width}`);
+      /* main, with no town, had 7 overlapping pairs on both screens. */
+      if (got.pairs > 7 || !got.signs) throw new Error(`${width}x${height}: ${JSON.stringify(got)}`);
+      counts.push(`${got.pairs} at ${width}x${height}`);
+    }
+    /* The one picked out keeps its name on the overview. */
+    await page.evaluate(`document.querySelector('#labels .tag').click()`);
+    await look('overview');
+    const shown = await page.evaluate(`[...document.querySelectorAll('#labels .tag')].filter((e) => e.style.display !== 'none').map((e) => e.classList.contains('sel'))`);
+    if (String(shown) !== 'true') throw new Error(`selected agent: ${JSON.stringify(shown)}`);
+    await page.send('Emulation.clearDeviceMetricsOverride');
+    return `overlapping pairs ${counts.join(', ')}`;
+  });
   problems.push(...page.problems);
 }
 

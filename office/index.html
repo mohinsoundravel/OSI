@@ -1686,7 +1686,8 @@ const VIEWS = [
   /* The office keeps its old whole-room framing; other buildings are framed from their size. */
   ...plan.sites.map((s) => ({ id: `b-${s.id}`, label: ['office', 'hq', 'plain'].includes(s.kind) ? `${s.label} building` : s.label, target: [s.at[0], 0, s.at[1] + 0.6], dist: s.id === 'office' ? 40 : Math.max(18, s.size[0] * 1.8, s.size[1] * 2.3), polar: 0.8,
     /* Look in from the door's side, so the wall facing it is in view; the town's back walls face south. */
-    az: ['hq', 'plain'].includes(s.kind) ? { n: Math.PI, s: 0, w: -Math.PI / 2, e: Math.PI / 2 }[s.door.side] : 0, area: s.rect })),
+    az: ['hq', 'plain'].includes(s.kind) ? { n: Math.PI, s: 0, w: -Math.PI / 2, e: Math.PI / 2 }[s.door.side] : 0, area: s.rect,
+    town: !['office', 'hq', 'plain'].includes(s.kind), sign: s.kind === 'square' })),
   { id: 'table', label: 'Meeting table', target: [MEET.x, 0.6, MEET.z], dist: 15, polar: 0.9, az: 0 },
   { id: 'screen', label: 'Wall screen', target: [0, 1.8, -9.6], dist: 11, polar: 1.1, az: 0 },
   ...Object.entries(TEAMS).map(([id, t]) => ({ id, label: t.label, target: [t.at[0], 0.6, t.at[1]], dist: 13, polar: 0.85, az: t.local[0] > 0 ? 0.35 : -0.35 })),
@@ -1709,6 +1710,11 @@ function framed(v) {
   const portrait = camera.aspect < 0.8;
   if (v.id === 'table') return portrait ? { ...v, dist: fit(2.7), polar: 0.6, az: Math.PI / 2 } : v;
   if (!v.area) return v;
+  /* The square is many times wider than its board: an upright phone frames the board, or it cannot be read. */
+  if (portrait && v.sign && town?.board) {
+    const { x, y, z, width } = town.board;
+    return { ...v, target: [x, y, z], dist: fit(width * 0.65), polar: 1.1 };
+  }
   const wide = v.area.x1 - v.area.x0;
   const deep = v.area.z1 - v.area.z0;
   /* The campus runs its long side along the screen's long side. */
@@ -1720,7 +1726,8 @@ function framed(v) {
   if (portrait) {
     /* The long side runs up the screen, between the header and the toolbar. */
     const band = Math.max(0.5, 1 - (chrome.top + chrome.bottom) / innerHeight);
-    const along = v.id !== 'overview' || wide >= deep;
+    /* Except the town's buildings, whose name plates face south: those are looked at from there. */
+    const along = !v.town && (v.id !== 'overview' || wide >= deep);
     const [up, across] = along ? [wide, deep] : [deep, wide];
     /* The town is deep enough that its near edge looks much bigger than the middle: stand back for it. */
     const near = v.id === 'overview' ? (up / 2) * Math.sin(0.46) : 0;
@@ -1967,6 +1974,8 @@ function placeLabels() {
   const far = labelMode === 'names' || (labelMode === 'auto' && camera.position.distanceTo(controls.target) > 24);
   const now = performance.now();
   const narrow = PHONE.matches;
+  /* The whole town on an upright phone has no room for names: only the one picked out keeps its own. */
+  const crowded = camera.aspect < 0.8 && camera.position.distanceTo(controls.target) > 80;
   /* Set towards the camera from its pod, so a sign sits below the desks from every side. */
   camDir.copy(camera.position).sub(controls.target).setY(0).normalize();
   for (const s of signs) {
@@ -1996,7 +2005,7 @@ function placeLabels() {
     v3.copy(p.root.position);
     v3.y += (p.seated || p.lounging ? 1.62 : 2.0) + p.model.position.y;
     v3.project(camera);
-    const vis = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
+    const vis = (!crowded || p.agent.id === selected) && v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
     p.tag.style.display = vis ? '' : 'none';
     if (!vis) continue;
     const tx = ((v3.x + 1) / 2) * w;
