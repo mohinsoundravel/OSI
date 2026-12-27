@@ -15,6 +15,7 @@ import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
 import { createHttpClient } from './lib/http.mjs';
+import { clampText } from './lib/xml.mjs';
 import { fetchSachet } from './sources/sachet.mjs';
 import { fetchRiverDischarge, fetchTemperatures, assessHeat, fetchDistrictRain } from './sources/openmeteo.mjs';
 import { loadGazetteer } from './lib/places.mjs';
@@ -470,7 +471,8 @@ export async function run(options = {}) {
     messages.push([
       reconfigured ? 'OSI monitor reconfigured (coverage or rules changed).' : 'OSI monitor started.',
       `${candidates.length} alert(s) currently active in your zones were recorded as baseline; from now on only new or escalated alerts are sent.`,
-      ...top.map((c) => `- [${c.severity}] ${c.title} (${c.origin})`)
+      /* Ten full area lists pass Telegram's 4096 limit, and these keys are marked notified even if it is rejected. */
+      ...top.map((c) => `- [${c.severity}] ${clampText(c.title, 200)} (${c.origin})`)
     ].join('\n'));
     state.initialized = true;
   } else {
