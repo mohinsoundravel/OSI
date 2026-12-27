@@ -7,13 +7,14 @@ import test from 'node:test';
 /* The pipeline reads TEAM_WORK when it loads. */
 const work = mkdtempSync(path.join(tmpdir(), 'osi-goals-test-'));
 process.env.TEAM_WORK = work;
-const { goals, projects, decidePlan, ledgerCommand, check, watchDecide, watched, runstats } = await import('../../team/pipeline.mjs');
+const { goals, projects, decidePlan, ledgerCommand, check, watchDecide, watched, runstats, tryScore, startStep } = await import('../../team/pipeline.mjs');
 
 const write = (file, value) => {
   mkdirSync(path.dirname(path.join(work, file)), { recursive: true });
   writeFileSync(path.join(work, file), JSON.stringify(value));
 };
 const read = (file) => JSON.parse(readFileSync(path.join(work, file), 'utf8'));
+const loadIssues = () => read('ledger.json').issues.map((i) => ({ id: i.id, title: i.t, status: i.s, severity: i.sev, team: i.tm, stalls: i.n }));
 
 const NOW = Date.parse('2026-12-27T08:00:00Z');
 const event = (caught, leadHours) => ({ kind: 'event', caught, leadHours, falseAlerts: 0, cycloneAlerts: 0, riverAlerts: 0 });
@@ -132,14 +133,14 @@ test('the most urgent red item wins and names its team', () => {
   assert.deepEqual([r.decision, r.item.key, r.item.team], ['act', 'monitor', 'platform']);
   assert.equal(r.others.length, 3);
   assert.equal(watchDecide({ ...calm, site: siteAt([bad, bad]) }).item.team, 'dashboard');
-  assert.equal(watchDecide({ ...calm, drop: ['x'] }).item.key, 'scorecard:bbbbbbb');
+  assert.equal(watchDecide({ ...calm, drop: ['x'] }).item.key, 'scorecard');
   assert.equal(watchDecide({ ...calm, latest: latest({ rain: { ok: false, failures: 3 } }) }).item.team, 'alerts');
   assert.equal(watchDecide({ ...calm, latest: latest({}, { generatedAt: '2026-12-27T01:00:00Z' }) }).item.key, 'stale-data');
 });
 
 test('an item already tried, or the owner\'s, is left alone until its cool-off ends', () => {
   const red = { ...calm, ci: { conclusion: 'failure', sha: 'aaaaaaa1111' } };
-  const state = (outcome, at) => ({ 'ci:aaaaaaa': { outcome, at } });
+  const state = (outcome, at) => ({ 'ci': { outcome, at } });
   for (const [outcome, at] of [['claimed', '2026-12-27T07:00:00Z'], ['dropped', '2026-12-26T12:00:00Z'], ['owner', '2026-12-26T12:00:00Z'], ['fixed', '2026-12-27T01:00:00Z']]) {
     assert.equal(watchDecide({ ...red, state: state(outcome, at) }).decision, 'quiet', outcome);
   }
@@ -172,6 +173,88 @@ test('watch outcomes and watch stats are written without rewriting nightly histo
 });
 
 test('a watch key is safe to quote in a shell, whatever the published check says', () => {
-  const nasty = siteAt([bad, { ...bad, reasons: ["2 errors'; rm -rf $(x) `y`"] }]);
-  assert.match(watchDecide({ ...calm, site: nasty }).item.key, /^[\w:,./ -]+$/);
+  const nasty = latest({ "x'; rm -rf $(y) `z`": { ok: false, failures: 3 } });
+  assert.match(watchDecide({ ...calm, latest: nasty }).item.key, /^[\w:,./ -]+$/);
+});
+
+/* From the review: what let a watch run work the same thing without end. */
+const redCi = (sha) => ({ ...calm, ci: { conclusion: 'failure', sha } });
+const HOUR = 3600_000;
+const at = (ago) => new Date(NOW - ago).toISOString();
+
+test('keys stay the same under a standing problem', () => {
+  assert.equal(watchDecide(redCi('aaaaaaa1')).item.key, watchDecide(redCi('ccccccc3')).item.key);
+  assert.equal(watchDecide({ ...calm, drop: ['x'], head: '1111111' }).item.key, watchDecide({ ...calm, drop: ['y'], head: '2222222' }).item.key);
+  const two = watchDecide({ ...calm, latest: latest({ a: { ok: false, failures: 3 }, b: { ok: false, failures: 3 } }) });
+  assert.deepEqual([two.item.key, two.others.map((o) => o.key)], ['source:a', ['source:b']]);
+  assert.equal(watchDecide({ ...calm, site: siteAt([bad, bad], { officeErrors: ['x'] }) }).item.key, 'site');
+});
+
+test('a claim holds for six hours, boundary included', () => {
+  const claimed = (ago) => watchDecide({ ...redCi('aaaaaaa1'), state: { ci: { outcome: 'claimed', at: at(ago), tries: 1 } } }).decision;
+  assert.deepEqual([claimed(3 * HOUR), claimed(6 * HOUR), claimed(6 * HOUR + 1000)], ['quiet', 'quiet', 'act']);
+});
+
+test('two tries, then the item waits until it has been seen green', () => {
+  const first = watchDecide(redCi('aaaaaaa1'));
+  assert.equal(first.state.ci.tries, 1);
+  const second = watchDecide({ ...redCi('bbbbbbb2'), now: NOW + 9 * HOUR, state: first.state, latest: latest({}, { generatedAt: at(-9 * HOUR) }), site: siteAt([good, good], { checkedAt: at(-9 * HOUR) }) });
+  assert.deepEqual([second.decision, second.state.ci.tries], ['act', 2]);
+  const spent = { ci: { outcome: 'fixed', at: at(30 * 24 * HOUR), tries: 2 } };
+  const third = watchDecide({ ...redCi('ccccccc3'), state: spent });
+  assert.deepEqual([third.decision, third.waiting, third.state.ci.tries], ['quiet', ['ci'], 2]);
+  assert.match(third.say, /nightly run or the owner/);
+  assert.equal(watchDecide({ ...calm, ci: null, state: { ci: { ...spent.ci, at: at(HOUR) } } }).state.ci.tries, 2);
+  assert.equal(watchDecide({ ...calm, state: { ci: { ...spent.ci, at: at(HOUR) } } }).state.ci.tries, 0);
+});
+
+test('old watch keys are pruned unless still red', () => {
+  const old = { outcome: 'dropped', at: at(8 * 24 * HOUR), tries: 1 };
+  assert.deepEqual(Object.keys(watchDecide({ ...redCi('aaaaaaa1'), state: { gone: old, ci: { ...old, tries: 2 } } }).state), ['ci']);
+});
+
+test('a watch can never start to act close to the nightly run', () => {
+  const when = (iso) => watchDecide({ ...redCi('aaaaaaa1'), now: Date.parse(iso), latest: latest({}, { generatedAt: iso }), site: siteAt([good, good], { checkedAt: iso }) }).decision;
+  assert.equal(when('2026-12-26T20:29:00Z'), 'quiet'); /* 01:59 IST */
+  assert.equal(when('2026-12-26T18:30:00Z'), 'quiet'); /* 00:00 IST */
+  assert.equal(when('2026-12-26T18:29:00Z'), 'act');
+  assert.equal(when('2026-12-26T23:00:00Z'), 'act'); /* 04:30 IST */
+});
+
+test('a scorecard that cannot run is a red item, not a crash', async () => {
+  const score = await tryScore(async () => { throw new SyntaxError("Unexpected token ';'"); });
+  assert.match(score.broken, /Unexpected token/);
+  const r = watchDecide({ ...calm, ...score });
+  assert.deepEqual([r.decision, r.item.key, r.item.team], ['act', 'scorecard', 'alerts']);
+});
+
+test('without the stored watch state nothing is acted on or overwritten', () => {
+  const r = watchDecide({ ...redCi('aaaaaaa1'), state: null });
+  assert.deepEqual([r.decision, r.state], ['quiet', null]);
+  assert.match(r.say, /watch state/);
+});
+
+test('recording an outcome keeps the try count', () => {
+  assert.match(watched('ci', 'fixed'), /office_docs\.data->'ci'/);
+});
+
+test('a goal or project night wakes the owning team alone, with security still collected', () => {
+  const p = decidePlan({ ...quiet, focus: { id: 'site', team: 'dashboard' } });
+  assert.deepEqual([p.teams, p.batches.map((b) => b.team), p.securityByHand], [['dashboard', 'security'], ['dashboard'], true]);
+  assert.equal(decidePlan({ ...quiet, project: { team: 'alerts' }, ciFailed: true }).securityByHand, false);
+});
+
+test('a project gets three nights without progress, then waits for the owner', () => {
+  write('ledger.json', { head: 'abc1234', issues: [{ id: 'p', t: 'p', s: 'project', sev: 'high', tm: 'alerts' }] });
+  for (const run of ['n1', 'n1', 'n2', 'n3']) assert.equal(startStep(run)?.id, 'p', run);
+  assert.equal(startStep('n4'), null);
+  assert.equal(projects(loadIssues(), [])[0].step, 'owner');
+  ledgerCommand(['progress', 'p']);
+  assert.equal(startStep('n5')?.id, 'p');
+});
+
+test('planning the same night again keeps its project', () => {
+  write('ledger.json', { head: 'abc1234', issues: [{ id: 'p', t: 'p', s: 'project', sev: 'high', n: 2 }, { id: 'q', t: 'q', s: 'project', sev: 'low' }] });
+  assert.deepEqual([startStep('m1').id, startStep('m1').id], ['p', 'p']);
+  assert.equal(loadIssues()[1].stalls, undefined);
 });

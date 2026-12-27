@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -68,6 +68,24 @@ test('at most three idea projects are open, and a finished one makes room', () =
   write('runs/s6/ideas.json', []);
   ideasCommand(['add', 's6']);
   assert.deepEqual([statuses().alerts, statuses().security], ['done', 'project']);
+});
+
+test('a weak idea waits for the owner instead of starting', () => {
+  reset('s8', [idea('alerts', { score: 5 }), idea('platform', { score: 6 })]);
+  ideasCommand(['add', 's8']);
+  assert.deepEqual(statuses(), { alerts: 'proposed', platform: 'project' });
+});
+
+test('adding merges into the stored list and drops nothing that is waiting', () => {
+  const stored = Array.from({ length: 150 }, (_, n) => ({ id: `idea-old:${n}`, team: 'alerts', title: `old entry number ${n}`, status: 'proposed' }));
+  reset('s9', [idea('office')]);
+  write('ideas.json', { items: stored });
+  const sql = ideasCommand(['add', 's9']);
+  assert.equal(read('ideas.json').items.length, 151);
+  assert.match(sql, /office_docs\.data->'items'/);
+  assert.doesNotMatch(sql, /old entry number/);
+  rmSync(path.join(work, 'ideas.json'));
+  assert.throws(() => ideasCommand(['add', 's9']), /export ideas\.json/);
 });
 
 test('the owner approves or rejects, and the list shows what is still open', () => {

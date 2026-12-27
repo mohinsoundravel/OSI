@@ -5,6 +5,7 @@
  *
  *   goals    <run>                          each standing goal (team/GOALS.md) met or not, and the focus
  *   projects                                open projects, latest PLAN note first in line tonight
+ *   progress <id>                           a project step advanced, or the owner unblocked it
  *   ideas    [add <run> | approve <id> | reject <id>]   weekly ideas: list, take in, owner's answer
  *   plan     <run> [--mode full] [--scorecard-drop]   tonight's mode (skip | light | full) and who wakes
  *   watch    <run>                          daytime check: quiet, or act on the most urgent red item
@@ -66,7 +67,7 @@ const runDir = (run) => {
 /* Stored compactly: { head, trend, issues: [{ id, t, s, f, l, sev, fx, d, q, tm, p, why, nd }] }.
    d: date the age counts from. q: cited text. tm: filing team. p: proposed status awaiting Rolex.
    nd: proposals Rolex overturned, not to be made again. */
-const KEYS = { id: 'id', t: 'title', s: 'status', f: 'file', l: 'line', sev: 'severity', fx: 'fixedIn', d: 'since', q: 'quote', tm: 'team', p: 'proposed', why: 'why', nd: 'kept' };
+const KEYS = { id: 'id', t: 'title', s: 'status', f: 'file', l: 'line', sev: 'severity', fx: 'fixedIn', d: 'since', q: 'quote', tm: 'team', p: 'proposed', why: 'why', nd: 'kept', n: 'stalls', nr: 'stalledRun' };
 const loadLedger = () => {
   const raw = readJson(LEDGER, { head: null, issues: [] });
   return {
@@ -120,6 +121,7 @@ export function decidePlan({ since, changed, urgent = [], regressed = [], scorec
   const reasons = [];
   let mode = 'light';
   let teams = [];
+  let securityByHand = false;
   if (force === 'full' || !since || !changed) {
     mode = 'full';
     teams = [...names, ...leads];
@@ -152,6 +154,8 @@ export function decidePlan({ since, changed, urgent = [], regressed = [], scorec
     }
     for (const team of site) wake.add(team);
     if (site.length) reasons.push('live site check failing');
+    if (cleanup) reasons.push(`cleanup night, ${proposals} proposals`);
+    const faults = wake.size > 0 || cleanup;
     /* Without these two a hard problem would wait for an unrelated commit. */
     if (project) {
       wake.add(project.team);
@@ -161,12 +165,13 @@ export function decidePlan({ since, changed, urgent = [], regressed = [], scorec
       wake.add(focus.team);
       reasons.push(`goal not met: ${focus.id}`);
     }
-    if (cleanup) reasons.push(`cleanup night, ${proposals} proposals`);
     if (!wake.size && !cleanup) {
       mode = 'skip';
       reasons.push('no commits, nothing urgent or regressed, no scorecard drop, delivery, sources, site and CI fine');
     } else {
       /* Keys, hooks and collaborators change without a commit, so no night that runs leaves Security out. */
+      /* A night run only for a goal or project wakes its owner alone; Vikram reads the security pack, as on a skip. */
+      securityByHand = !faults;
       names.filter((t) => CONFIG.teams[t].always).forEach((t) => wake.add(t));
       /* A wide diff inside one team's paths needs that team, not everyone. */
       if (touched.length >= 3 || (changed.length > LIGHT_FILES && touched.length > 1)) mode = 'full';
@@ -175,7 +180,7 @@ export function decidePlan({ since, changed, urgent = [], regressed = [], scorec
     if (mode === 'full' || urgent.length) teams.push(...leads);
   }
   /* One subagent per team, except the critic: arguing against your own pick is no check on it. */
-  const batches = teams.flatMap((t) => {
+  const batches = teams.filter((t) => !(securityByHand && CONFIG.teams[t].always)).flatMap((t) => {
     const { members } = CONFIG.teams[t];
     const critics = members.filter((m) => CONFIG.agents[m].critic);
     return [members.filter((m) => !critics.includes(m)), critics].filter((m) => m.length).map((m) => ({ team: t, members: m }));
@@ -183,7 +188,7 @@ export function decidePlan({ since, changed, urgent = [], regressed = [], scorec
   if (cleanup && !batches.some((b) => b.members.includes('ld2'))) batches.push({ team: 'lead', members: ['ld2'] });
   /* Skip still collects the security pack: keys, hooks and collaborators can change without a commit. */
   if (mode === 'skip') teams = names.filter((t) => CONFIG.teams[t].always);
-  return { mode, reasons, cleanup, ideas: weekday === 'Sun', teams, batches, agents: batches.flatMap((b) => b.members) };
+  return { mode, reasons, cleanup, ideas: weekday === 'Sun', securityByHand, teams, batches, agents: batches.flatMap((b) => b.members) };
 }
 
 function runsFailed(...queries) {
@@ -218,7 +223,7 @@ function plan(run, { force, scorecardDrop }) {
   const changed = diff.startsWith('(failed') ? null : diff.split('\n').filter(Boolean);
   const latest = dataBranch('latest.json');
   const sent = latest?.notifications;
-  const [project] = projects(ledger.issues, readJson(path.join(SWARM, 'notes.json'), []));
+  const project = startStep(run);
   const decided = decidePlan({
     since, changed, force, scorecardDrop, project,
     focus: readJson(path.join(runDir(run), 'goals.json'))?.focus,
@@ -231,7 +236,7 @@ function plan(run, { force, scorecardDrop }) {
     proposals: ledger.issues.filter((i) => i.proposed).length,
     weekday: new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(new Date())
   });
-  const result = { run, head, since: since || null, changed: changed || [], ...decided };
+  const result = { run, head, since: since || null, changed: changed || [], project: project?.id || null, ...decided };
   writeJson(path.join(runDir(run), 'plan.json'), result);
   return { ...result, changed: `${result.changed.length} files` };
 }
@@ -322,6 +327,9 @@ function goalsCommand(run) {
 
 const rank = (i) => (i.severity ? SEVERITY.indexOf(i.severity) : SEVERITY.length);
 
+/* Nights a project may be worked without progress before only the owner can restart it. */
+const PROJECT_STALLS = 3;
+
 /* The first one is tonight's: most severe, then longest without a step. */
 export function projects(issues, notes) {
   const plans = {};
@@ -330,8 +338,9 @@ export function projects(issues, notes) {
     if (m) plans[m[1]] = { plan: m[2].trim(), at: n.at, agent: n.agent };
   }
   return issues.filter((i) => i.status === 'project')
-    .map((i) => ({ id: i.id, severity: i.severity, team: teamOf(i), title: i.title, step: plans[i.id] ? 'build' : 'design', ...plans[i.id] }))
-    .sort((a, b) => rank(a) - rank(b) || String(a.at || '').localeCompare(String(b.at || '')) || a.id.localeCompare(b.id));
+    .map((i) => ({ id: i.id, severity: i.severity, team: teamOf(i), title: i.title, stalls: i.stalls || 0, ...plans[i.id],
+      step: i.stalls >= PROJECT_STALLS ? 'owner' : plans[i.id] ? 'build' : 'design' }))
+    .sort((a, b) => (a.step === 'owner') - (b.step === 'owner') || rank(a) - rank(b) || String(a.at || '').localeCompare(String(b.at || '')) || a.id.localeCompare(b.id));
 }
 
 /* ---------- ideas ---------- */
@@ -339,7 +348,8 @@ export function projects(issues, notes) {
 const GOAL_IDS = ['warnings', 'sources', 'site', 'backlog', 'cost'];
 /* Ideas share the one project step a night with dropped fixes, so only a few are open at once. */
 const IDEA_PROJECTS = 3;
-const IDEAS_KEPT = 100;
+/* Below this score an idea does not start unasked. */
+const IDEA_SCORE = 6;
 const sameTitle = (a, b) => titleMatch(a, b) >= 0.8;
 
 /* Only these start unasked. `needs` must say "nothing" out loud: silence goes to the owner. */
@@ -356,6 +366,7 @@ export function ideasCommand([action, arg]) {
   /* Saving over a ledger that was never exported would replace the real one with only the ideas. */
   if (action && !existsSync(LEDGER)) throw new Error('export ledger.json first');
   const file = path.join(SWARM, 'ideas.json');
+  if (action && !existsSync(file)) throw new Error('export ideas.json first ({"items":[]} when there is no row)');
   const items = readJson(file, {})?.items || [];
   const ledger = loadLedger();
   /* The ledger says how a started idea ended. */
@@ -369,6 +380,7 @@ export function ideasCommand([action, arg]) {
       .map((i) => `${i.id} [${i.status}] ${i.title} (${i.goal || i.need}; score ${i.score}; needs ${i.needs?.join(', ') ?? 'not said'})\n  benefit: ${i.benefit}; cost: ${i.cost}; risk: ${i.risk}`)
       .join('\n') || '(no open ideas)';
   }
+  const before = new Map(items.map((i) => [i.id, JSON.stringify(i)]));
   const skipped = [];
   if (action === 'add') {
     const run = path.basename(runDir(arg));
@@ -387,7 +399,7 @@ export function ideasCommand([action, arg]) {
         benefit: raw.benefit, cost: raw.cost, risk: raw.risk, attack: raw.attack, score: raw.score, needs: raw.needs ?? null,
         status: raw.score ? 'proposed' : 'rejected'
       };
-      if (raw.score && free(idea)) startProject(ledger, idea);
+      if (raw.score >= IDEA_SCORE && free(idea)) startProject(ledger, idea);
       items.push(idea);
     }
   } else if (action === 'approve' || action === 'reject') {
@@ -401,24 +413,71 @@ export function ideasCommand([action, arg]) {
     }
   } else throw new Error('ideas [add <run> | approve <id> | reject <id>]');
   saveLedger(ledger);
-  const doc = { items: items.slice(-IDEAS_KEPT) };
-  writeJson(file, doc);
+  writeJson(file, { items });
+  /* Only what changed is sent, and merged by id, so an old or partial export cannot erase the rest. */
+  const changed = { items: items.filter((i) => before.get(i.id) !== JSON.stringify(i)) };
   const count = (s) => items.filter((i) => i.status === s).length;
   return `-- ${count('proposed')} waiting for the owner, ${count('project')} projects, ${count('queued')} queued${skipped.length ? `; skipped ${skipped.join(', ')}` : ''}
-insert into public.office_docs(collection,id,data) values ('meta','ideas','${quote(JSON.stringify(doc))}'::jsonb)
-on conflict (collection,id) do update set data = excluded.data, updated_at = now();`;
+insert into public.office_docs(collection,id,data) values ('meta','ideas','${quote(JSON.stringify(changed))}'::jsonb)
+on conflict (collection,id) do update set data = jsonb_build_object('items',
+  coalesce((select jsonb_agg(o) from jsonb_array_elements(coalesce(public.office_docs.data->'items', '[]'::jsonb)) o
+    where not exists (select 1 from jsonb_array_elements(excluded.data->'items') c where c->>'id' = o->>'id')), '[]'::jsonb) || (excluded.data->'items')), updated_at = now();`;
+}
+
+/* Picks tonight's project and counts the night against it until `progress` says it advanced,
+   so a run that dies counts too. */
+export function startStep(run) {
+  const ledger = loadLedger();
+  const list = projects(ledger.issues, readJson(path.join(SWARM, 'notes.json'), []));
+  const counted = ledger.issues.find((i) => i.status === 'project' && i.stalledRun === run);
+  const next = counted ? list.find((p) => p.id === counted.id) : list[0];
+  if (!next) return null;
+  const issue = ledger.issues.find((i) => i.id === next.id);
+  if (issue.stalledRun !== run) {
+    /* Already at the limit and not this run's own count: nothing left to start. */
+    if (next.step === 'owner') return null;
+    Object.assign(issue, { stalls: (issue.stalls || 0) + 1, stalledRun: run });
+    saveLedger(ledger);
+  }
+  return next;
 }
 
 /* ---------- watch ---------- */
 
 /* Hours an item is left alone after a watch run has tried it, so one red is not worked over and over. */
-const COOL_HOURS = { claimed: 3, fixed: 8, dropped: 24, owner: 24 };
-/* IST. The nightly run is shipping then, and two shippers on main would trip over each other. */
-const NIGHT = [2 * 60, 4 * 60 + 30];
+const COOL_HOURS = { claimed: 6, fixed: 8, dropped: 24, owner: 24 };
+/* After this many tries without being seen green, watch runs stop: a revert, an outage or a dead
+   token would otherwise be worked every few hours for good. */
+const WATCH_TRIES = 2;
+const WATCH_KEEP_MS = 7 * 86_400_000;
+/* IST. From midnight, so that nothing still running can meet the nightly run shipping. */
+const NIGHT_END = 4 * 60 + 30;
+
+export async function tryScore(load = scoreNow) {
+  try {
+    return { drop: await load(), broken: null };
+  } catch (err) {
+    return { drop: [], broken: String(err?.message || err).split('\n')[0].slice(0, 160) };
+  }
+}
+
+/* Whether a key has been seen green: what cannot be read is not. */
+function seenGreen(key, { now, monitor, ci, siteRun, latest, site, drop, broken }) {
+  const sent = latest?.notifications;
+  if (key === 'monitor') return monitor === 'success';
+  if (key === 'ci') return ci?.conclusion === 'success';
+  if (key === 'scorecard') return !broken && !drop.length;
+  if (key === 'site') return Boolean(site?.history?.at(-1)?.ok);
+  if (key === 'site-check-run') return siteRun === 'success';
+  if (key === 'site-check-silent') return now - Date.parse(site?.checkedAt) <= SITE_SILENT_MS;
+  if (key === 'stale-data') return now - Date.parse(latest?.generatedAt) <= 90 * 60_000;
+  if (key === 'undelivered') return Boolean(sent && !sent.undelivered?.waiting && !sent.undelivered?.gaveUp);
+  return key.startsWith('source:') && failing(latest, now) !== null && Boolean(latest.health[key.slice(7)]?.ok);
+}
 
 /* Pure. Red items are listed most urgent first: a warning not going out, then wrong or missing
-   data, then what only hides or delays a later problem. */
-export function watchDecide({ now = Date.now(), monitor, ci, siteRun, latest, site, drop = [], head = '', state = {} }) {
+   data, then what only hides or delays a later problem. state null: it could not be read. */
+export function watchDecide({ now = Date.now(), monitor, ci, siteRun, latest, site, drop = [], broken = null, state = {} }) {
   const red = [];
   /* Keys are typed into a shell command, and their text comes from the public data branch. */
   const add = (key, team, what) => red.push({ key: key.replace(/[^\w:,./ -]/g, ''), team, what });
@@ -428,35 +487,45 @@ export function watchDecide({ now = Date.now(), monitor, ci, siteRun, latest, si
   else if (sent?.undelivered?.waiting || sent?.undelivered?.gaveUp) add('undelivered', 'alerts', 'Telegram messages are not being delivered');
   if (monitor === 'failure') add('monitor', 'platform', 'the last Monitor run failed');
   if (latest && !(now - Date.parse(latest.generatedAt) <= 90 * 60_000)) add('stale-data', 'platform', `poller data is from ${latest.generatedAt}`);
-  const down = failing(latest, now) || [];
-  if (down.length) add(`source:${down.join(',')}`, 'alerts', `sources failing: ${down.join(', ')}`);
-  if (drop.length) add(`scorecard:${head.slice(0, 7)}`, 'alerts', `scorecard drop: ${drop.join('; ')}`);
-  if (ci?.conclusion === 'failure') add(`ci:${ci.sha.slice(0, 7)}`, 'platform', `CI failed on main at ${ci.sha.slice(0, 7)}`);
+  for (const name of failing(latest, now) || []) add(`source:${name}`, 'alerts', `source failing: ${name}`);
+  if (broken) add('scorecard', 'alerts', `the scorecard would not run: ${broken}`);
+  else if (drop.length) add('scorecard', 'alerts', `scorecard drop: ${drop.join('; ')}`);
+  if (ci?.conclusion === 'failure') add('ci', 'platform', `CI failed on main at ${ci.sha.slice(0, 7)}`);
   const two = site?.history?.slice(-2) || [];
-  if (two.length === 2 && two.every((h) => !h.ok)) {
-    const why = (two[1].reasons || []).join('; ');
-    add(`site:${why.replace(/\d+/g, '')}`, siteOwner(site), `live-site check red twice: ${why}`);
-  }
+  if (two.length === 2 && two.every((h) => !h.ok)) add('site', siteOwner(site), `live-site check red twice: ${(two[1].reasons || []).join('; ')}`);
   if (siteRun === 'failure') add('site-check-run', 'platform', 'the Site check workflow failed');
   else if (site && !(now - Date.parse(site.checkedAt) <= SITE_SILENT_MS)) add('site-check-silent', 'platform', `no live-site check since ${site.checkedAt}`);
 
-  const unread = [[monitor, 'monitor runs'], [ci, 'CI runs'], [siteRun, 'Site check runs'], [latest, 'latest.json'], [site, 'sitecheck.json']]
+  const unread = [[monitor, 'monitor runs'], [ci, 'CI runs'], [siteRun, 'Site check runs'], [latest, 'latest.json'], [site, 'sitecheck.json'], [state, 'the watch state']]
     .filter(([v]) => v === null).map(([, name]) => name);
-  const cooling = (r) => now - Date.parse(state[r.key]?.at) < (COOL_HOURS[state[r.key]?.outcome] || 0) * 3600_000;
-  const waiting = red.filter(cooling);
-  const [item, ...others] = red.filter((r) => !cooling(r));
-  const ist = Math.floor(now / 60_000 + 330) % 1440;
-  const night = ist >= NIGHT[0] && ist < NIGHT[1];
-  const act = Boolean(item) && !night;
+
+  const facts = { now, monitor, ci, siteRun, latest, site, drop, broken };
+  const next = state && {};
+  for (const [key, entry] of Object.entries(state || {})) {
+    const isRed = red.some((r) => r.key === key);
+    if (!isRed && !(now - Date.parse(entry.at) <= WATCH_KEEP_MS)) continue;
+    next[key] = !isRed && seenGreen(key, facts) ? { ...entry, tries: 0 } : entry;
+  }
+  const spent = (r) => (state?.[r.key]?.tries || 0) >= WATCH_TRIES;
+  const cooling = (r) => now - Date.parse(state?.[r.key]?.at) <= (COOL_HOURS[state?.[r.key]?.outcome] || 0) * 3600_000;
+  const waiting = red.filter((r) => spent(r) || cooling(r));
+  const open = red.filter((r) => !waiting.includes(r));
+  const [item, ...others] = open;
+  const night = Math.floor(now / 60_000 + 330) % 1440 < NIGHT_END;
+  /* With no state there is no telling what was already tried. */
+  const act = Boolean(item) && !night && state !== null;
+  if (act) next[item.key] = { outcome: 'claimed', at: new Date(now).toISOString(), tries: (next[item.key]?.tries || 0) + 1 };
+  const givenUp = red.filter(spent).length;
   const say = [
     act ? `Watch: acting on ${item.what} (${item.team})`
-      : night && item ? `Watch: left ${item.what} to the nightly run`
-        : waiting.length ? `Watch: nothing new, ${waiting.length} red item(s) already tried`
-          : 'Watch: nothing red',
+      : item ? `Watch: left ${item.what}${night ? ' to the nightly run' : ''}`
+        : givenUp ? `Watch: ${givenUp} red item(s) tried ${WATCH_TRIES} times, left to the nightly run or the owner`
+          : waiting.length ? `Watch: nothing new, ${waiting.length} red item(s) already tried`
+            : 'Watch: nothing red',
     unread.length ? `could not read ${unread.join(', ')}` : '',
     owner.length ? `for the owner: ${owner.join(', ')}` : ''
   ].filter(Boolean).join('; ').slice(0, 300);
-  return { decision: act ? 'act' : 'quiet', item: act ? item : null, others, waiting: waiting.map((r) => r.key), owner, unread, say };
+  return { decision: act ? 'act' : 'quiet', item: act ? item : null, others, waiting: waiting.map((r) => r.key), owner, unread, say, state: next };
 }
 
 const quote = (s) => String(s).replace(/'/g, "''");
@@ -465,8 +534,10 @@ const stamp = () => new Date().toISOString().slice(0, 19) + 'Z';
 export function watched(key, outcome) {
   if (!key || !COOL_HOURS[outcome]) throw new Error(`outcome: ${Object.keys(COOL_HOURS).join(', ')}`);
   const row = JSON.stringify({ [key]: { outcome, at: stamp() } });
+  /* Merged into the key, so the try count survives. */
   return `insert into public.office_docs(collection,id,data) values ('meta','watch','${quote(row)}'::jsonb)
-on conflict (collection,id) do update set data = public.office_docs.data || excluded.data, updated_at = now();`;
+on conflict (collection,id) do update set data = public.office_docs.data || jsonb_build_object('${quote(key)}',
+  coalesce(public.office_docs.data->'${quote(key)}', '{}'::jsonb) || (excluded.data->'${quote(key)}')), updated_at = now();`;
 }
 
 /* Watch rows are appended in the database: a quiet run then needs no export of the run history. */
@@ -484,30 +555,46 @@ function lastRun(...args) {
   return done ? { conclusion: done.conclusion === 'success' ? 'success' : 'failure', sha: done.headSha } : { conclusion: 'success', sha: '' };
 }
 
-async function watch(run) {
-  const dir = runDir(run);
+async function scoreNow() {
   const { score, regressions, loadFixtures, loadContext } = await import('../backtest/score.mjs');
   const card = await score(await loadFixtures(path.join(REPO, 'backtest/fixtures')), await loadContext());
   writeJson(path.join(SWARM, 'scorecard.json'), card);
+  return regressions(readJson(path.join(REPO, 'backtest/scorecard.json'), {}), card);
+}
+
+/* One unreadable thing must not blind the rest. */
+const orNull = (read) => {
+  try {
+    return read() ?? null;
+  } catch {
+    return null;
+  }
+};
+
+async function watch(run) {
+  const dir = runDir(run);
   const head = git('rev-parse', 'HEAD');
   const result = watchDecide({
-    head,
-    monitor: lastRun('-w', 'monitor.yml')?.conclusion ?? null,
-    ci: lastRun('-w', 'ci.yml', '-b', 'main'),
-    siteRun: lastRun('-w', 'site-check.yml')?.conclusion ?? null,
-    latest: dataBranch('latest.json'),
-    site: dataBranch('sitecheck.json'),
-    drop: regressions(readJson(path.join(REPO, 'backtest/scorecard.json'), {}), card),
-    state: readJson(path.join(SWARM, 'watch.json'), {}) || {}
+    ...await tryScore(),
+    monitor: orNull(() => lastRun('-w', 'monitor.yml')?.conclusion),
+    ci: orNull(() => lastRun('-w', 'ci.yml', '-b', 'main')),
+    siteRun: orNull(() => lastRun('-w', 'site-check.yml')?.conclusion),
+    latest: orNull(() => dataBranch('latest.json')),
+    site: orNull(() => dataBranch('sitecheck.json')),
+    state: orNull(() => readJson(path.join(SWARM, 'watch.json'), null))
   });
   writeJson(path.join(dir, 'plan.json'), { run, head, mode: 'watch' });
   writeJson(path.join(dir, 'watch.json'), result);
+  if (result.state) writeJson(path.join(SWARM, 'watch.json'), result.state);
   const at = stamp();
   const board = `insert into public.office_docs(collection,id,data) values ('agents','chair','${quote(JSON.stringify({ status: result.decision === 'act' ? 'working' : 'waiting', doing: 'watch run', say: result.say, updatedAt: at }))}'::jsonb)
 on conflict (collection,id) do update set data = public.office_docs.data || excluded.data, updated_at = now();`;
-  const sql = result.decision === 'act' ? `${board}\n${watched(result.item.key, 'claimed')}`
-    : `${board}\n${watchStatsSql({ run, at, mode: 'watch', subagents: 0, tokens: 0, minutes: 0 })}`;
-  return { run, ...result, sql };
+  /* The whole state, with claims, green resets and pruning; never written when it was not read. */
+  const kept = result.state && `insert into public.office_docs(collection,id,data) values ('meta','watch','${quote(JSON.stringify(result.state))}'::jsonb)
+on conflict (collection,id) do update set data = excluded.data, updated_at = now();`;
+  const stats = result.decision === 'act' ? null : watchStatsSql({ run, at, mode: 'watch', subagents: 0, tokens: 0, minutes: 0 });
+  const { state, ...shown } = result;
+  return { run, ...shown, sql: [board, kept, stats].filter(Boolean).join('\n') };
 }
 
 /* ---------- lessons ---------- */
@@ -878,6 +965,13 @@ export function ledgerCommand([action, ...args]) {
     saveLedger(ledger);
     return `${id} → ${status}`;
   }
+  if (action === 'progress') {
+    const issue = ledger.issues.find((i) => i.id === args[0] && i.status === 'project');
+    if (!issue) throw new Error(`no project ${args[0]}`);
+    Object.assign(issue, { stalls: null, stalledRun: null });
+    saveLedger(ledger);
+    return `${issue.id}: progress recorded`;
+  }
   if (action === 'add') {
     const merged = readJson(path.join(runDir(args[0]), 'merged.json'));
     let added = 0;
@@ -901,7 +995,7 @@ export function ledgerCommand([action, ...args]) {
     const sha = /^[0-9a-f]{7,40}$/.test(rest[0] || '') ? rest.shift() : null;
     const reason = rest.join(' ');
     if (['wontfix', 'stale', 'duplicate', 'project'].includes(status) && !reason) throw new Error(`${status} needs a reason`);
-    Object.assign(issue, { status, fixedIn: sha || issue.fixedIn, proposed: null, why: reason || null });
+    Object.assign(issue, { status, fixedIn: sha || issue.fixedIn, proposed: null, why: reason || null, ...(status === 'project' && { stalls: null, stalledRun: null }) });
     saveLedger(ledger);
     return `${id} → ${status}`;
   }
@@ -956,6 +1050,7 @@ function main(argv) {
   switch (cmd) {
     case 'goals': return goalsCommand(rest[0]);
     case 'projects': return projects(loadLedger().issues, readJson(path.join(SWARM, 'notes.json'), []));
+    case 'progress': return ledgerCommand(['progress', rest[0]]);
     case 'ideas': return ideasCommand(rest);
     case 'watch': return watch(rest[0]);
     case 'watched': return watched(rest[0], rest[1]);
@@ -976,7 +1071,7 @@ function main(argv) {
     case 'tally': return tally(rest[0]);
     case 'ledger': return ledgerCommand(rest);
     case 'say': return say(rest[0], rest[1], rest.slice(2).join(' '));
-    default: return 'usage: goals <run> | projects | ideas [add|approve|reject] | watch <run> | watched <key> <outcome> | plan <run> | lessons <agent> | runstats <run> | route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text>';
+    default: return 'usage: goals <run> | projects | progress <id> | ideas [add|approve|reject] | watch <run> | watched <key> <outcome> | plan <run> | lessons <agent> | runstats <run> | route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text>';
   }
 }
 

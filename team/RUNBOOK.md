@@ -21,11 +21,12 @@ Private data lives in the Supabase project `dyklaljuissqkduwhksf` (connector too
    - `ledger.json`: `select data from team_ledger where id='ledger'`
    - `notes.json` (last 10 notes and last 10 lessons per agent, and the plans of each project): `select coalesce(jsonb_agg(jsonb_build_object('agent',agent,'at',at,'note',note) order by at),'[]') from (select *, row_number() over (partition by agent, coalesce(substring(note from '^PLAN: *[^ ]+'), (note like 'LESSON:%')::text) order by at desc) n from public.team_notes) x where n <= 10`
    - `runstats.json`: `select data from office_docs where collection='meta' and id='runstats'` (skip if no row)
-   - on Sundays, `ideas.json`: `select data from office_docs where collection='meta' and id='ideas'` (skip if no row)
+   - on Sundays, `ideas.json`: `select coalesce((select data from office_docs where collection='meta' and id='ideas'),'{"items":[]}'::jsonb)`
 
    Post phase "Nightly run started". Note the start time.
 2. **Plan.** First the alert scorecard: `node backtest/score.mjs --out $TEAM_WORK/scorecard.json`, and post it ("Posting to the board"). Exit code 1 ("SCORECARD DROP") is a **high** finding for Alerts: fix or revert the rule change; never run `--write` just to pass. If `origin/backtest-results` is missing, run `gh workflow run backtest.yml`; a fixture there that `backtest/fixtures/` lacks is a medium finding (copy it, `node backtest/score.mjs --write`, commit).
    Then `node team/pipeline.mjs goals night-<date>` (it needs that scorecard, and `plan` reads what it writes), `node team/pipeline.mjs ledger triage night-<date>` and `node team/pipeline.mjs plan night-<date>` (add `--scorecard-drop` after a drop). Follow its `mode` and `batches`; do not wake anyone it left out. `--mode full` wakes everyone, for an audit.
+   - `securityByHand: true` (only a goal or project woke a team): no Security subagent; after `evidence`, read the `secretsScan` and `repoAccess` sections of its pack yourself.
    - `skip`: run `evidence`, read the `secretsScan` and `repoAccess` sections of the security pack yourself, run `npm test`. If anything is unexpected, plan again with `--mode full`. Otherwise post one line, "Nothing to review: <reasons>", as phase and log, then do `ledger reviewed`, save the ledger, record run stats and stop.
 3. **Evidence.** `node team/pipeline.mjs evidence night-<date>`. Then read the live-site check, the `sitecheck` slice (from `origin/data:sitecheck.json`). Failed imagery or ok:false in the last 2 checks, or fewer sources live than configured in the last 2 checks, is a **high** finding: imagery for Dashboard, sources for Platform. No check for over 13 hours is high for Platform. Workspaces here block outside hosts, so an offline map seen locally says nothing; this file is the only view of the real site.
 4. **Specialists, one subagent per batch.** It plays every member of its batch in turn (roster: `team/teams.json`), with the team's evidence pack and the members' notes. Up to 20 reads for the team. It writes `findings/<agent>.json` for each member (format: `team/FINDINGS.md`, at most 5 each), may claim open ledger items (`"claim": "<ledger id>"`), and posts each member's status under that member's id. The pack lists the open items in its area: never re-file them. The `lead` batches have no pack of their own on some nights: they read `ledger.json` and the other packs. A member's top finding, or claim, is their `present` turn.
@@ -45,7 +46,8 @@ A fix dropped after its second rejection (in review or by the second opinion), o
 
 `insert into public.team_notes(agent,at,note) values ('<agent>', now(), 'PLAN: <ledger id> <goal; why the last try failed; steps; next step>');` (at most 400 characters, double any single quote, no secret values)
 
-- `node team/pipeline.mjs projects` lists them with their latest plan; the first is tonight's. `plan` wakes its team.
+- `node team/pipeline.mjs projects` lists them with their latest plan. Tonight's is `project` in `plan.json`; `plan` wakes its team.
+- `plan` counts each night against it. When the step really advanced (a design approved, a step shipped), run `node team/pipeline.mjs progress <ledger id>`. After 3 nights without that it shows `step: owner` and is no longer picked: list it for the owner. `progress` also restarts it once the owner has answered.
 - At most one project step a night. It does not count against the 4 fixes, and it never delays them.
 - `step: design` (no plan yet): the owner writes the plan, a different agent checks it, no code. `step: build`: build only the next step, with the same test, gate, review and ship rules as a fix.
 - Either way end with a new `PLAN:` note: what is done and what comes next. A rejected step goes into that note with the reason, and the next night tries differently.
@@ -57,7 +59,7 @@ On Sundays `plan` says `ideas: true`, in every mode, `skip` included. Do it afte
 1. That one subagent proposes, one team at a time, at most one new idea per team: a feature, data source or simplification for users in Tamil Nadu, or a cheaper way to run. Each is tied to a goal in `team/GOALS.md` or to a real user need. It reads `GOALS.md`, `goals.json` and `node team/pipeline.mjs ideas` (no repeats).
 2. Rolex attacks each, then Prabhanjan scores each from 0 (drop it) to 10. They do this in their own subagents if awake; if not, the same subagent plays both, after all proposals are written.
 3. The result is `runs/<run>/ideas.json`, an array of `{team, title, goal, need, benefit, cost, risk, attack, score, needs}`. `title` is one line. `goal` is one of the goal ids, else `null` with the user need in `need`. `needs` lists what the owner would have to provide, from `"secret"`, `"paid"`, `"setting"`; `[]` means nothing.
-4. `node team/pipeline.mjs ideas add <run>`, run the SQL it prints, and save the ledger. An idea that serves a goal and needs nothing becomes a project (at most 3 idea projects open; the rest queue). The others wait for the owner: post one board line saying how many.
+4. `node team/pipeline.mjs ideas add <run>`, run the SQL it prints, and save the ledger. An idea scored 6 or more that serves a goal and needs nothing becomes a project (at most 3 idea projects open; the rest queue). The others wait for the owner: post one board line saying how many.
 5. The owner's answer: with `ledger.json` and `ideas.json` exported, `ideas approve <id>` or `ideas reject <id>`, then run the SQL and save the ledger. Nobody else approves.
 
 A design step on an idea project reads its benefit, cost and risk from `ideas`.
@@ -65,7 +67,7 @@ A design step on an idea project reads its benefit, cost and risk from `ideas`.
 ## Watch run
 A short daytime session, started on a schedule. It acts on what is red now and nothing else.
 
-1. Pull `$REPO`, set `TEAM_WORK=$(mktemp -d)`, and save as `watch.json`: `select coalesce((select data from public.office_docs where collection='meta' and id='watch'),'{}'::jsonb)`
+1. In a fresh session, get the repo with push access: call `add_repo` (owner `mohinsoundravel`, repo `OSI`, access `push`) and run the clone command it returns as `$REPO`; with a clone already there, pull. Set `TEAM_WORK=$(mktemp -d)` and save as `watch.json`: `select coalesce((select data from public.office_docs where collection='meta' and id='watch'),'{}'::jsonb)`
 2. `node team/pipeline.mjs watch watch-<YYYY-MM-DD-HHMM>`, then run the `sql` it prints as one statement batch. It posts the board line and either records the quiet run or claims the item.
 3. `decision: quiet`: stop. No subagents, no other reads. `unread` or `owner` entries are already on the board line.
 4. `decision: act`: work on `item` only, never on `others` and never on anything listed under `owner`. Save `ledger.json` and `notes.json` (step 1 of the night).
@@ -76,7 +78,7 @@ A short daytime session, started on a schedule. It acts on what is red now and n
    - Save the ledger. Never run `ledger reviewed`: the night must still review what a watch run shipped.
 5. After `act`: run the SQL of `node team/pipeline.mjs watched '<item.key>' <fixed|dropped|owner>`, then `runstats <run> --subagents <n> --tokens <n> --minutes <n>` and run its SQL, post one minutes line, and stop. Quiet runs are already recorded.
 
-A claimed item is left alone for 3 h, a fixed one for 8 h (the checks need time to turn green), a dropped or owner one for 24 h. Between 02:00 and 04:30 IST a watch run only reports.
+A claimed item is left alone for 6 h, a fixed one for 8 h (the checks need time to turn green), a dropped or owner one for 24 h. After 2 tries an item is left to the nightly run or the owner until a watch run has seen it green; a run that dies counts as a try. Between 00:00 and 04:30 IST a watch run only reports. Entries older than 7 days that are no longer red are pruned.
 
 ## Sunday cleanup
 Part of step 6 when `plan` says `cleanup`: Rolex reads `runs/<run>/triage.json` (`pending`) and the cited code, and settles each proposal (`duplicate`, `stale` or `wontfix`; for a duplicate, read both items): `node team/pipeline.mjs ledger confirm <id> <reason>` or `ledger keep <id> <reason>`. Save the ledger. Nothing is ever deleted from it.
