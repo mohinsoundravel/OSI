@@ -43,11 +43,13 @@ export function weeklyDue(state, now, { digestHour = 7, weeklyDay = 'Sunday' } =
 
 const TN_STATES = new Set(['Tamil Nadu', 'Puducherry']);
 
-function cycloneLine(c, coast, now) {
+function cycloneLine(c, coast, now, stale) {
   const near = coast.length && c.track?.length ? closestApproach(c.track, coast) : null;
   const parts = [`${c.name} (GDACS ${c.alertLevel}${Number.isFinite(c.maxWindKmh) ? `, ${c.maxWindKmh} km/h` : ''}) at ${c.lat.toFixed(1)}N ${c.lng.toFixed(1)}E`];
   if (c.landfall) {
-    parts.push(Date.parse(c.landfall.at) > now
+    /* An old forecast time passing does not show that the storm crossed the coast. */
+    if (stale) parts.push(`landfall was forecast near ${c.landfall.near} about ${istText(c.landfall.at)}`);
+    else parts.push(Date.parse(c.landfall.at) > now
       ? `landfall near ${c.landfall.near} about ${istText(c.landfall.at)} (forecast)`
       : `track crossed the coast near ${c.landfall.near} about ${istText(c.landfall.at)}`);
   }
@@ -73,8 +75,16 @@ export function buildMorningDigest({ latest, events = [], state = {}, config = {
   const layers = latest.layers || {};
   const coast = config.sea?.points || [];
   const cyclones = layers.cyclones || [];
-  lines.push('', cyclones.length ? 'Cyclones (North Indian Ocean):' : 'Cyclones: none active in the North Indian Ocean.');
-  for (const c of cyclones) lines.push(`- ${cycloneLine(c, coast, now)}`);
+  /* While the source fails, the layer is the last snapshot: neither an empty nor a full one is current. */
+  const source = latest.health?.cyclones;
+  const stale = Boolean(source && !source.ok);
+  if (stale) {
+    lines.push('', `Cyclones: unknown, the cyclone source is failing${source.lastOk ? ` (last good check ${istText(source.lastOk)})` : ''}. Check IMD bulletins.`);
+    if (cyclones.length) lines.push('Last known, may be out of date:');
+  } else {
+    lines.push('', cyclones.length ? 'Cyclones (North Indian Ocean):' : 'Cyclones: none active in the North Indian Ocean.');
+  }
+  for (const c of cyclones) lines.push(`- ${cycloneLine(c, coast, now, stale)}`);
 
   const dams = (layers.reservoirs?.items || []).filter((d) => Number.isFinite(d.levelFt));
   if (dams.length) {
