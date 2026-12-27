@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OSI agent office</title>
+<link rel="icon" href="../icons/icon-192.png">
 <meta name="claude:search" content="A live, Sims-style 3D office where the OSI monitor's AI review agents work as little people: they sit at team desks, walk to the meeting table to debate and vote, grab coffee and chat when idle. Floating diamonds show each person's status, an ops panel shows findings, fixes and the ledger, and a wall screen shows the agreed build order. Also: agent war room, virtual office, team dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
@@ -168,6 +169,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm';
+import { loadRoster } from './roster.js';
+import { planCampus, createNav } from './campus.js';
+import { buildCampus } from './campus-build.js';
 
 /* Live data: Supabase, readable only by the signed-in owner (row-level security). The publishable key
    is public by design; without a session it can read nothing. */
@@ -175,31 +179,279 @@ const SUPABASE_URL = 'https://dyklaljuissqkduwhksf.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_gDMzbxZpy7EpORpRmDYtsA_9dGA58Za';
 
 /* ================= cast, teams, statuses ================= */
-const TEAMS = {
-  alerts:    { label: 'Alerts',    color: '#f28c28', at: [-8.6, -4.2] },
-  security:  { label: 'Security',  color: '#d64045', at: [9.2, -4.6] },
-  platform:  { label: 'Platform',  color: '#8a6bd1', at: [-8.6, 3.4] },
-  dashboard: { label: 'Dashboard', color: '#2f9fd8', at: [8.6, 3.4] },
-  lead:      { label: 'Lead',      color: '#e0a800', at: [0, 4.4] },
-  office:    { label: 'Office',    color: '#d2559a', at: [-4.3, 4.4] }
+/* The fallback for when roster.json cannot be read. `pipeline.mjs roster sync` rewrites it, so it stays
+   equal to the file (poller/test/office-campus.test.mjs). */
+/* roster:start */
+const BUILTIN_ROSTER = {
+  "teams": {
+    "alerts": {
+      "label": "Alerts",
+      "color": "#f28c28",
+      "building": "office",
+      "at": [
+        -8.6,
+        -4.2
+      ]
+    },
+    "dashboard": {
+      "label": "Dashboard",
+      "color": "#2f9fd8",
+      "building": "office",
+      "at": [
+        8.6,
+        3.4
+      ]
+    },
+    "platform": {
+      "label": "Platform",
+      "color": "#8a6bd1",
+      "building": "office",
+      "at": [
+        -8.6,
+        3.4
+      ]
+    },
+    "security": {
+      "label": "Security",
+      "color": "#d64045",
+      "building": "office",
+      "at": [
+        9.2,
+        -4.6
+      ]
+    },
+    "office": {
+      "label": "Office",
+      "color": "#d2559a",
+      "building": "office",
+      "at": [
+        -4.3,
+        4.4
+      ]
+    },
+    "lead": {
+      "label": "Lead",
+      "color": "#e0a800",
+      "building": "office",
+      "at": [
+        0,
+        4.4
+      ]
+    },
+    "hq": {
+      "label": "HQ",
+      "color": "#3aa17e",
+      "building": "hq",
+      "at": [
+        0,
+        1
+      ]
+    }
+  },
+  "cast": [
+    {
+      "id": "al1",
+      "name": "Lawrence",
+      "role": "Data sources",
+      "team": "alerts",
+      "body": "mini_male_f",
+      "head": "mini_male_b",
+      "building": "office"
+    },
+    {
+      "id": "al2",
+      "name": "Uppiliappan",
+      "role": "Alert rules",
+      "team": "alerts",
+      "body": "mini_male_a",
+      "head": "mini_male_e",
+      "building": "office"
+    },
+    {
+      "id": "alc",
+      "name": "Jose",
+      "role": "Checker",
+      "team": "alerts",
+      "body": "mini_male_c",
+      "head": "mini_male_b",
+      "building": "office"
+    },
+    {
+      "id": "db1",
+      "name": "Gayathri",
+      "role": "Design and mobile",
+      "team": "dashboard",
+      "body": "mini_female_f",
+      "head": "mini_female_f",
+      "building": "office"
+    },
+    {
+      "id": "db2",
+      "name": "Sandhanam",
+      "role": "Performance",
+      "team": "dashboard",
+      "body": "mini_male_b",
+      "head": "mini_male_b",
+      "building": "office"
+    },
+    {
+      "id": "pf1",
+      "name": "Bejoy",
+      "role": "Reliability",
+      "team": "platform",
+      "body": "mini_male_c",
+      "head": "mini_male_c",
+      "building": "office"
+    },
+    {
+      "id": "pf2",
+      "name": "Anbu",
+      "role": "AI agents",
+      "team": "platform",
+      "body": "mini_male_d",
+      "head": "mini_male_a",
+      "building": "office"
+    },
+    {
+      "id": "ld1",
+      "name": "Prabhanjan",
+      "role": "Product lead",
+      "team": "lead",
+      "body": "mini_male_f",
+      "head": "mini_male_f",
+      "building": "office"
+    },
+    {
+      "id": "ld2",
+      "name": "Rolex",
+      "role": "Critic",
+      "team": "lead",
+      "body": "mini_male_d",
+      "head": "mini_male_d",
+      "building": "office"
+    },
+    {
+      "id": "sc1",
+      "name": "Amar",
+      "role": "Security scanner",
+      "team": "security",
+      "body": "mini_male_a",
+      "head": "mini_male_a",
+      "building": "office"
+    },
+    {
+      "id": "sc2",
+      "name": "Tina",
+      "role": "Security fixer",
+      "team": "security",
+      "body": "mini_female_d",
+      "head": "mini_female_d",
+      "building": "office"
+    },
+    {
+      "id": "chair",
+      "name": "Vikram",
+      "role": "Orchestrator",
+      "team": "lead",
+      "body": "mini_male_e",
+      "head": "mini_male_e",
+      "building": "office",
+      "roams": true
+    },
+    {
+      "id": "of1",
+      "name": "Dilli",
+      "role": "Office manager",
+      "team": "office",
+      "body": "mini_male_e",
+      "head": "mini_male_c",
+      "building": "office"
+    },
+    {
+      "id": "of2",
+      "name": "Stephen",
+      "role": "Office designer",
+      "team": "office",
+      "body": "mini_male_b",
+      "head": "mini_male_f",
+      "building": "office"
+    },
+    {
+      "id": "mg1",
+      "name": "Napoleon",
+      "role": "Manager: roster and assignments, no code area",
+      "team": "hq",
+      "body": "mini_male_d",
+      "head": "mini_male_e",
+      "building": "hq"
+    },
+    {
+      "id": "mg2",
+      "name": "Adaikalam",
+      "role": "Campus architect: campus layout and new buildings (the office interior stays with the Office team)",
+      "team": "hq",
+      "body": "mini_female_d",
+      "head": "mini_female_f",
+      "building": "hq"
+    },
+    {
+      "id": "mg3",
+      "name": "Kamatchi",
+      "role": "Campus builder: buildings, roads and outdoor areas (the office board stays with the Office team)",
+      "team": "hq",
+      "body": "mini_female_f",
+      "head": "mini_female_d",
+      "building": "hq"
+    },
+    {
+      "id": "mg4",
+      "name": "Ruben",
+      "role": "Interiors and paths: fits out new buildings and routes between them",
+      "team": "hq",
+      "body": "mini_male_c",
+      "head": "mini_male_a",
+      "building": "hq"
+    }
+  ],
+  "buildings": {
+    "office": {
+      "label": "Office",
+      "at": [
+        0,
+        0
+      ],
+      "size": [
+        28,
+        20
+      ]
+    },
+    "hq": {
+      "label": "HQ",
+      "at": [
+        0,
+        30
+      ],
+      "size": [
+        18,
+        14
+      ]
+    }
+  }
 };
+/* roster:end */
+const { roster, source: rosterSource } = await loadRoster(BUILTIN_ROSTER);
+const BUILDINGS = roster.buildings;
+/* `at` is made a world position; `local` keeps the position inside the team's building. */
+const TEAMS = Object.fromEntries(Object.entries(roster.teams).map(([id, t]) => {
+  const b = BUILDINGS[t.building];
+  return [id, { ...t, local: t.at, at: [b.at[0] + t.at[0], b.at[1] + t.at[1]] }];
+}));
 /* Models are Kenney's CC0 Mini Characters; head and body come from different models for variety. */
-const CAST = [
-  { id: 'al1', name: 'Lawrence', role: 'Data sources', team: 'alerts', body: 'mini_male_f', head: 'mini_male_b' },
-  { id: 'al2', name: 'Uppiliappan', role: 'Alert rules', team: 'alerts', body: 'mini_male_a', head: 'mini_male_e' },
-  { id: 'alc', name: 'Jose', role: 'Checker', team: 'alerts', body: 'mini_male_c', head: 'mini_male_b' },
-  { id: 'sc1', name: 'Amar', role: 'Security scanner', team: 'security', body: 'mini_male_a', head: 'mini_male_a' },
-  { id: 'sc2', name: 'Tina', role: 'Security fixer', team: 'security', body: 'mini_female_d', head: 'mini_female_d' },
-  { id: 'pf1', name: 'Bejoy', role: 'Reliability', team: 'platform', body: 'mini_male_c', head: 'mini_male_c' },
-  { id: 'pf2', name: 'Anbu', role: 'AI agents', team: 'platform', body: 'mini_male_d', head: 'mini_male_a' },
-  { id: 'db1', name: 'Gayathri', role: 'Design and mobile', team: 'dashboard', body: 'mini_female_f', head: 'mini_female_f' },
-  { id: 'db2', name: 'Sandhanam', role: 'Performance', team: 'dashboard', body: 'mini_male_b', head: 'mini_male_b' },
-  { id: 'ld1', name: 'Prabhanjan', role: 'Product lead', team: 'lead', body: 'mini_male_f', head: 'mini_male_f' },
-  { id: 'ld2', name: 'Rolex', role: 'Critic', team: 'lead', body: 'mini_male_d', head: 'mini_male_d' },
-  { id: 'chair', name: 'Vikram', role: 'Orchestrator', team: 'lead', body: 'mini_male_e', head: 'mini_male_e', roams: true },
-  { id: 'of1', name: 'Dilli', role: 'Office manager', team: 'office', body: 'mini_male_e', head: 'mini_male_c' },
-  { id: 'of2', name: 'Stephen', role: 'Office designer', team: 'office', body: 'mini_male_b', head: 'mini_male_f' }
-];
+const CAST = roster.cast;
+/* One orchestrator has the desk by the wall screen; everyone else sits in their team's pod. */
+const BOSS_AGENT = CAST.find((a) => a.roams);
+const podSize = (team) => CAST.filter((a) => a.team === team && a !== BOSS_AGENT).length;
+const plan = planCampus(BUILDINGS);
 const STATUS = {
   working:  { label: 'Working',  color: '#2f8fd0' },
   debating: { label: 'Debating', color: '#ff7a1a' },
@@ -227,7 +479,9 @@ const SAMPLE = {
     db2: { status: 'working', doing: 'Tracing tag picking at TN zoom', say: '12 to 32 ms, five times a second.' },
     chair: { status: 'working', doing: 'Running the pipeline', say: 'Security wakes on every run.' },
     of1: { status: 'working', doing: 'Checking the board against the data', say: 'Every number needs a source.' },
-    of2: { status: 'working', doing: 'Laying out the Office pod', say: 'Name the desks and you can read the room.' }
+    of2: { status: 'working', doing: 'Laying out the Office pod', say: 'Name the desks and you can read the room.' },
+    mg1: { status: 'working', doing: 'Assigning the next round', say: 'Every desk has a job.' },
+    mg2: { status: 'working', doing: 'Planning the campus', say: 'Paths first, then walls.' }
   },
   stats: { findings: { critical: 0, high: 0, medium: 1, low: 4 }, fixes: { merged: 4, total: 4 }, ledger: { open: 25, fixed: 0 }, tests: '80/80', breachSigns: 'none', breach: 'Breach check: no sign of compromise.' }
 };
@@ -284,14 +538,26 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff1d6', 2.4);
 sun.position.set(-16, 26, 12);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 13, bottom: -13, near: 2, far: 70 });
+/* Fit the sun's shadow box round the whole campus, keeping about the old texel size. */
+{
+  const { x0, x1, z0, z1 } = plan.bounds;
+  const centre = new THREE.Vector3((x0 + x1) / 2, 0, (z0 + z1) / 2);
+  sun.target.position.copy(centre);
+  sun.position.add(centre);
+  const view = new THREE.Matrix4().lookAt(sun.position, centre, new THREE.Vector3(0, 1, 0)).setPosition(sun.position).invert();
+  const box3 = new THREE.Box3();
+  for (const x of [x0 - 0.5, x1 + 0.5]) for (const y of [0, 3.4]) for (const z of [z0 - 0.5, z1 + 0.5]) box3.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(view));
+  Object.assign(sun.shadow.camera, { left: box3.min.x, right: box3.max.x, bottom: box3.min.y, top: box3.max.y, near: Math.max(1, -box3.max.z - 2), far: -box3.min.z + 2 });
+  const size = (span) => Math.min(4096, Math.round(span * 64));
+  sun.shadow.mapSize.set(size(box3.max.x - box3.min.x), size(box3.max.y - box3.min.y));
+}
 sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.02;
 scene.add(sun);
-const lampLights = [[-8.6, -4.2], [8.6, 3.4], [0, -3.6], [-8.6, 3.4], [9.2, -4.6]].map(([x, z]) => {
+const lampLights = [[-8.6, -4.2], [8.6, 3.4], [0, -3.6], [-8.6, 3.4], [9.2, -4.6], ...plan.sites.filter((s) => s.id !== 'office').map((s) => s.at)].map(([x, z]) => {
   const l = new THREE.PointLight('#ffd9a0', 0, 9, 1.6);
   l.position.set(x, 3.0, z);
+  l.userData.campus = Math.abs(x) > 14 || Math.abs(z) > 10;
   scene.add(l);
   return l;
 });
@@ -369,74 +635,9 @@ async function prop(name, x, z, rot = 0, scale = S, y = 0) {
 }
 
 /* ================= navigation grid (A*) ================= */
-const NAV = { x0: -14, z0: -10, cell: 0.4, w: 70, h: 50 };
-NAV.blocked = new Uint8Array(NAV.w * NAV.h);
-const cellOf = (x, z) => [Math.floor((x - NAV.x0) / NAV.cell), Math.floor((z - NAV.z0) / NAV.cell)];
-const centreOf = (i, j) => [NAV.x0 + (i + 0.5) * NAV.cell, NAV.z0 + (j + 0.5) * NAV.cell];
-const inside = (i, j) => i >= 0 && j >= 0 && i < NAV.w && j < NAV.h;
-function block(cx, cz, w, d, pad = 0.15) {
-  const [i0, j0] = cellOf(cx - w / 2 - pad, cz - d / 2 - pad);
-  const [i1, j1] = cellOf(cx + w / 2 + pad, cz + d / 2 + pad);
-  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) if (inside(i, j)) NAV.blocked[j * NAV.w + i] = 1;
-}
-const free = (i, j) => inside(i, j) && !NAV.blocked[j * NAV.w + i];
-function lineFree(a, b) {
-  const steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (NAV.cell / 2));
-  for (let s = 1; s < steps; s++) {
-    const [i, j] = cellOf(a[0] + ((b[0] - a[0]) * s) / steps, a[1] + ((b[1] - a[1]) * s) / steps);
-    if (!free(i, j)) return false;
-  }
-  return true;
-}
-function nearestFree(i, j) {
-  for (let r = 0; r < 8; r++) for (let di = -r; di <= r; di++) for (let dj = -r; dj <= r; dj++) if (free(i + di, j + dj)) return [i + di, j + dj];
-  return [i, j];
-}
-function findPath(from, to) {
-  const [si, sj] = nearestFree(...cellOf(...from));
-  const [ti, tj] = nearestFree(...cellOf(...to));
-  const N = NAV.w * NAV.h;
-  const g = new Float32Array(N).fill(Infinity);
-  const came = new Int32Array(N).fill(-1);
-  const open = [[0, si, sj]];
-  g[sj * NAV.w + si] = 0;
-  const h = (i, j) => { const dx = Math.abs(i - ti); const dz = Math.abs(j - tj); return dx + dz + (Math.SQRT2 - 2) * Math.min(dx, dz); };
-  let found = false;
-  while (open.length) {
-    let best = 0;
-    for (let k = 1; k < open.length; k++) if (open[k][0] < open[best][0]) best = k;
-    const [, i, j] = open.splice(best, 1)[0];
-    if (i === ti && j === tj) { found = true; break; }
-    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
-      if (!di && !dj) continue;
-      const ni = i + di;
-      const nj = j + dj;
-      if (!free(ni, nj) || (di && dj && (!free(i + di, j) || !free(i, j + dj)))) continue;
-      const cost = g[j * NAV.w + i] + (di && dj ? Math.SQRT2 : 1);
-      const k = nj * NAV.w + ni;
-      if (cost < g[k]) {
-        g[k] = cost;
-        came[k] = j * NAV.w + i;
-        open.push([cost + h(ni, nj), ni, nj]);
-      }
-    }
-  }
-  if (!found) return [to];
-  const cells = [];
-  for (let k = tj * NAV.w + ti; k !== -1; k = came[k]) cells.push(centreOf(k % NAV.w, Math.floor(k / NAV.w)));
-  cells.reverse();
-  /* String-pull: keep only the corners that line of sight needs. */
-  const pts = [from];
-  let anchor = from;
-  for (let k = 1; k < cells.length; k++) {
-    if (!lineFree(anchor, cells[k])) {
-      anchor = cells[k - 1];
-      pts.push(anchor);
-    }
-  }
-  pts.push(to);
-  return pts.slice(1);
-}
+/* The grid covers the campus; see campus.js. */
+const nav = createNav(plan);
+const { block, findPath } = nav;
 
 /* ================= the room ================= */
 const ROOM = { x0: -14, x1: 14, z0: -10, z1: 10, h: 3.4 };
@@ -461,23 +662,25 @@ ground.position.y = -0.03;
 ground.receiveShadow = true;
 scene.add(ground);
 
-/* Walls fold down (Sims style) when they stand between the camera and the room. */
+/* Walls fold down (Sims style) when they stand between the camera and their room. */
 const walls = [];
-function wall(x, z, w, d, normal) {
-  const g = new THREE.Group();
-  g.position.set(x, 0, z);
-  const m = box(w, ROOM.h, d, '#eef0f2', 0, ROOM.h / 2, 0, g);
-  const trim = box(w + 0.02, 0.18, d + 0.02, '#c9b79c', 0, 0.09, 0, g);
-  scene.add(g);
-  walls.push({ g, m, trim, normal: new THREE.Vector3(...normal), low: false, extra: [] });
-  return walls.at(-1);
+const siteWalls = {};
+for (const site of plan.sites) {
+  siteWalls[site.id] = Object.fromEntries(site.walls.map(({ side, normal, segments, door }) => {
+    const g = new THREE.Group();
+    const parts = segments.map((s) => {
+      const m = box(s.w, ROOM.h, s.d, '#eef0f2', s.x, ROOM.h / 2, s.z, g);
+      box(s.w + 0.02, 0.18, s.d + 0.02, '#c9b79c', s.x, 0.09, s.z, g);
+      return m;
+    });
+    scene.add(g);
+    const w = { g, parts, normal: new THREE.Vector3(...normal), low: false, extra: [] };
+    if (door) w.extra.push(box(door.w, ROOM.h - 2.5, door.d, '#eef0f2', door.x, (ROOM.h + 2.5) / 2, door.z, g));
+    walls.push(w);
+    return [side, w];
+  }));
 }
-const wBack = wall(0, ROOM.z0 - 0.1, 28.4, 0.2, [0, 0, -1]);
-const wFront = wall(0, ROOM.z1 + 0.1, 28.4, 0.2, [0, 0, 1]);
-const wLeft = wall(ROOM.x0 - 0.1, 0, 0.2, 20, [-1, 0, 0]);
-const wRight = wall(ROOM.x1 + 0.1, 0, 0.2, 20, [1, 0, 0]);
-for (let i = 0; i < 70; i++) { NAV.blocked[i] = 1; NAV.blocked[(NAV.h - 1) * NAV.w + i] = 1; }
-for (let j = 0; j < 50; j++) { NAV.blocked[j * NAV.w] = 1; NAV.blocked[j * NAV.w + NAV.w - 1] = 1; }
+const { n: wBack, w: wLeft } = siteWalls.office;
 
 /* Windows on the left wall, with a sky that follows the time of day. */
 const skyTex = canvasTex(1024, 256, (ctx, c, night = false) => {
@@ -550,7 +753,7 @@ const screenTex = canvasTex(1280, 640, (ctx, c) => {
     ctx.fillText(stats.breach || 'Breach check: no data.', 52, 556);
   } else {
     Object.entries(TEAMS).forEach(([tid, t], i) => {
-      const y = 186 + i * 82;
+      const y = 186 + i * Math.min(82, 410 / Math.max(1, Object.keys(TEAMS).length - 1));
       ctx.fillStyle = t.color;
       ctx.font = '600 30px Outfit, sans-serif';
       ctx.fillText(t.label, 52, y);
@@ -633,7 +836,7 @@ for (const [x, z, w, d] of [[4.4, -5.3, 0.06, 9.4], [9.8, -0.6, 8.4, 0.06]]) {
   block(x, z, w, d, 0.1);
 }
 /* Door: clear the gap in the glass wall's nav block. */
-for (let x = 4.9; x <= 6.0; x += 0.2) { const [i, j] = cellOf(x, -0.6); for (let dj = -1; dj <= 1; dj++) if (inside(i, j + dj)) NAV.blocked[(j + dj) * NAV.w + i] = 0; }
+for (let x = 4.9; x <= 6.0; x += 0.2) { const [i, j] = nav.cellOf(x, -0.6); for (let dj = -1; dj <= 1; dj++) nav.set(i, j + dj, 0); }
 
 /* ================= furniture, pods, places ================= */
 /* Measured from the models at scale S, so re-measure if a model or a scale changes. Seat surfaces are
@@ -641,8 +844,9 @@ for (let x = 4.9; x <= 6.0; x += 0.2) { const [i, j] = cellOf(x, -0.6); for (let
 const SIT_LIFT = { desk: 0.70, sofa: 0.69 };
 const DESK = { col: 2.2, desk: 0.45, person: 1.24, chair: 1.38 };
 /* The meeting table is as high as a desk, so people sit at it the same way: 0.36 out from the edge, the
-   chair 0.14 further. Six seats 1.2 apart down each side and one at each end. */
-const MEET = { x: -0.6, z: -3.6, halfL: 3.6, halfD: 1.1, gap: 1.2, sit: 0.36, chair: 0.14 };
+   chair 0.14 further. Seats down both sides and one at each end: six a side, closer together when the roster needs more. */
+const PER_SIDE = Math.max(6, Math.ceil((CAST.length - 2) / 2));
+const MEET = { x: -0.6, z: -3.6, halfL: 3.6, halfD: 1.1, gap: Math.min(1.2, 6.6 / (PER_SIDE - 1)), sit: 0.36, chair: 0.14 };
 /* The orchestrator's desk, clear of the wall screen; its pod centre is where an opposite desk would meet it. */
 const BOSS = { x: -4.7, z: -8.45 };
 const seats = {};
@@ -693,7 +897,7 @@ async function buildOffice() {
     monitors[a.id] = tex;
   }
   for (const [team, t] of Object.entries(TEAMS)) {
-    const members = CAST.filter((a) => a.team === team && !a.roams);
+    const members = CAST.filter((a) => a.team === team && a !== BOSS_AGENT);
     const cols = Math.ceil(members.length / 2);
     const rugW = cols * DESK.col + 1.4;
     const rugTex = canvasTex(256, 256, (ctx) => {
@@ -714,7 +918,7 @@ async function buildOffice() {
       deskSet(a, t.color, t.at[0] + (col - (cols - 1) / 2) * DESK.col, t.at[1], k % 2 ? 1 : -1);
     });
   }
-  const boss = CAST.find((a) => a.roams);
+  const boss = BOSS_AGENT;
   deskSet(boss, TEAMS[boss.team].color, BOSS.x, BOSS.z, 1);
   box(2.0, 0.02, 2.3, TEAMS[boss.team].color, BOSS.x, 0.01, BOSS.z + 0.8).castShadow = false;
   /* Meeting table: people sit round it to debate and vote, the orchestrator at its head. */
@@ -736,11 +940,12 @@ async function buildOffice() {
     if (dx) block(cx, cz, 0.7, 0.74, 0);
     return { x, z, rot, out: dx ? { x: cx, z: cz + 0.8 } : { x, z: z - dz * 0.75 } };
   };
-  const side = (i, dz) => place(MEET.x + (i - 2.5) * MEET.gap, MEET.z - dz * (MEET.halfD + MEET.sit), 0, dz);
+  const side = (i, dz) => place(MEET.x + (i - (PER_SIDE - 1) / 2) * MEET.gap, MEET.z - dz * (MEET.halfD + MEET.sit), 0, dz);
   const end = (dx) => place(MEET.x - dx * (MEET.halfL + MEET.sit), MEET.z, dx, 0);
-  const spots = [...[0, 1, 2, 3, 4, 5].map((i) => side(i, 1)), end(-1), ...[5, 4, 3, 2, 1, 0].map((i) => side(i, -1))];
+  const row = Array.from({ length: PER_SIDE }, (_, i) => i);
+  const spots = [...row.map((i) => side(i, 1)), end(-1), ...[...row].reverse().map((i) => side(i, -1))];
   /* The leads sit either side of the head. */
-  const others = CAST.filter((a) => !a.roams).sort((a, b) => (b.id === 'ld1') - (a.id === 'ld1') || (a.id === 'ld2') - (b.id === 'ld2'));
+  const others = CAST.filter((a) => a !== boss).sort((a, b) => (b.id === 'ld1') - (a.id === 'ld1') || (a.id === 'ld2') - (b.id === 'ld2'));
   others.forEach((a, i) => { (seats[a.id] ||= {}).table = spots[i]; });
   seats[boss.id].table = end(1);
   /* Kitchen corner. */
@@ -775,8 +980,8 @@ async function buildOffice() {
     block(x, z, 0.5, 0.5);
   }
   for (const [team, t] of Object.entries(TEAMS)) {
-    const cols = Math.ceil(CAST.filter((a) => a.team === team && !a.roams).length / 2);
-    jobs.push(prop('plantSmall1', t.at[0] + ((cols - 1) * DESK.col) / 2 + 0.62, t.at[1] + 0.05, 0, 1.6, 0.845));
+    const cols = Math.ceil(podSize(team) / 2);
+    if (cols) jobs.push(prop('plantSmall1', t.at[0] + ((cols - 1) * DESK.col) / 2 + 0.62, t.at[1] + 0.05, 0, 1.6, 0.845));
   }
   await Promise.all(jobs);
 }
@@ -1003,7 +1208,7 @@ class Person {
       const other = chat.a === this ? chat.b : chat.a;
       if (chat.until === 0) {
         /* Waiting for the other person to walk over; give up if they never arrive. */
-        if (now - chat.started > 30000) this.endChat(now);
+        if (now - chat.started > 45000) this.endChat(now);
         else if (chat.b === this) {
           this.turnTo(Math.atan2(other.root.position.x - this.root.position.x, other.root.position.z - this.root.position.z), dt);
           return walking;
@@ -1138,7 +1343,7 @@ const signs = Object.entries(TEAMS).map(([id, t]) => {
   el.textContent = t.label;
   el.onclick = () => setView(id);
   $('labels').appendChild(el);
-  const halfW = (Math.ceil(CAST.filter((a) => a.team === id && !a.roams).length / 2) * DESK.col + 1.4) / 2;
+  const halfW = (Math.ceil(podSize(id) / 2) * DESK.col + 1.4) / 2;
   return { el, at: t.at, halfW };
 });
 
@@ -1162,7 +1367,7 @@ const liveDebate = () => Object.values(people).some((p) => p.status === 'debatin
 function startReplay() {
   const m = latest;
   if (!m || replay || liveDebate()) return;
-  replay = { m, ids: [...new Set(m.turns.map((t) => t.agent))], i: -1, until: 0, giveUp: performance.now() + 25000 };
+  replay = { m, ids: [...new Set(m.turns.map((t) => t.agent))], i: -1, until: 0, giveUp: performance.now() + 40000 };
   for (const id of replay.ids) {
     people[id].replaying = true;
     people[id].apply(state[id] || {});
@@ -1221,11 +1426,16 @@ $('meetNext').onclick = nextTurn;
 $('meetStop').onclick = stopReplay;
 
 /* ================= camera ================= */
+const CAMPUS = plan.bounds;
 const VIEWS = [
-  { id: 'overview', label: 'Whole office', target: [0, 0, 0.6], dist: 40, polar: 0.8, az: 0 },
+  { id: 'overview', label: 'Whole campus', target: [(CAMPUS.x0 + CAMPUS.x1) / 2, 0, (CAMPUS.z0 + CAMPUS.z1) / 2 + 0.6], polar: 0.8, az: 0, area: CAMPUS },
+  /* The office keeps its old whole-room framing; other buildings are framed from their size. */
+  ...plan.sites.map((s) => ({ id: `b-${s.id}`, label: `${s.label} building`, target: [s.at[0], 0, s.at[1] + 0.6], dist: s.id === 'office' ? 40 : Math.max(18, s.size[0] * 1.8, s.size[1] * 2.3), polar: 0.8,
+    /* Look in from the door's side, so the wall facing it is in view. */
+    az: s.id === 'office' ? 0 : { n: Math.PI, s: 0, w: -Math.PI / 2, e: Math.PI / 2 }[s.door.side], area: s.rect })),
   { id: 'table', label: 'Meeting table', target: [MEET.x, 0.6, MEET.z], dist: 15, polar: 0.9, az: 0 },
   { id: 'screen', label: 'Wall screen', target: [0, 1.8, -9.6], dist: 11, polar: 1.1, az: 0 },
-  ...Object.entries(TEAMS).map(([id, t]) => ({ id, label: t.label, target: [t.at[0], 0.6, t.at[1]], dist: 13, polar: 0.85, az: t.at[0] > 0 ? 0.35 : -0.35 })),
+  ...Object.entries(TEAMS).map(([id, t]) => ({ id, label: t.label, target: [t.at[0], 0.6, t.at[1]], dist: 13, polar: 0.85, az: t.local[0] > 0 ? 0.35 : -0.35 })),
   { id: 'kitchen', label: 'Kitchen', target: [-11, 0.6, 7.6], dist: 12, polar: 0.95, az: -0.5 },
   { id: 'lounge', label: 'Lounge', target: [11.4, 0.6, 7.8], dist: 12, polar: 0.95, az: 0.5 },
   { id: 'rack', label: 'Evidence desk', target: [-12.6, 1, -8.4], dist: 10, polar: 0.9, az: -0.6 }
@@ -1238,12 +1448,32 @@ function sphericalPos(target, dist, polar, az) {
 function flyTo(pos, target, ms = 1000) {
   fly = { t0: performance.now(), ms, p0: camera.position.clone(), q0: controls.target.clone(), p1: pos, q1: new THREE.Vector3(...target) };
 }
-/* A portrait screen cannot hold the room's 28 m width, so look along it and back off until the 20 m depth fits. */
+/* A portrait screen cannot hold a 28 m width, so look along it and back off until the depth fits. */
 function framed(v) {
-  if (camera.aspect >= 0.8 || (v.id !== 'overview' && v.id !== 'table')) return v;
-  const fit = (half) => half / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
-  if (v.id === 'table') return { ...v, dist: fit(2.7), polar: 0.6, az: Math.PI / 2 };
-  return { ...v, target: [0, 0, 0], dist: fit(10.8), polar: 0.46, az: Math.PI / 2 };
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const fit = (half) => half / (tan * camera.aspect);
+  const portrait = camera.aspect < 0.8;
+  if (v.id === 'table') return portrait ? { ...v, dist: fit(2.7), polar: 0.6, az: Math.PI / 2 } : v;
+  if (!v.area) return v;
+  const wide = v.area.x1 - v.area.x0;
+  const deep = v.area.z1 - v.area.z0;
+  /* The campus runs its long side along the screen's long side. */
+  if (v.id === 'overview' && !portrait && deep > wide) {
+    const free = PHONE.matches || $('ops').classList.contains('hide') ? innerWidth : innerWidth - 310;
+    /* The near edge looks bigger than the middle, so stand back by that much more. */
+    return { ...v, az: -Math.PI / 2, dist: Math.max(40, (deep / 2 + 1) / (tan * (free / innerHeight)) + (wide / 2) * Math.sin(v.polar), wide * 1.6) };
+  }
+  if (portrait) {
+    /* The long side runs up the screen, between the header and the toolbar. */
+    const band = Math.max(0.5, 1 - (chrome.top + chrome.bottom) / innerHeight);
+    const along = v.id !== 'overview' || wide >= deep;
+    const [up, across] = along ? [wide, deep] : [deep, wide];
+    const dist = Math.max(fit(across / 2 + 0.8), (up / 2) / (tan * band));
+    return { ...v, target: [v.target[0], 0, v.target[2] - 0.6], dist, polar: 0.46, az: along ? Math.PI / 2 : 0 };
+  }
+  if (v.id !== 'overview') return v;
+  const free = PHONE.matches || $('ops').classList.contains('hide') ? innerWidth : innerWidth - 310;
+  return { ...v, dist: Math.max(40, (wide / 2 + 1) / (tan * (free / innerHeight)), deep * 2) };
 }
 function setView(id) {
   const found = VIEWS.find((x) => x.id === id);
@@ -1447,7 +1677,8 @@ function applyDaylight() {
   hemi.color.set(night ? '#9fb3d9' : '#ffffff');
   sun.intensity = night ? 0.6 : 2.4;
   sun.color.set(night ? '#9fb3ff' : '#fff1d6');
-  lampLights.forEach((l) => { l.intensity = night ? 14 : 0; });
+  /* A lamp outside the office costs every pixel even when dark, so those only exist at night. */
+  lampLights.forEach((l) => { l.intensity = night ? 14 : 0; if (l.userData.campus) l.visible = night; });
   skyTex.redraw(night);
   renderer.shadowMap.needsUpdate = true;
 }
@@ -1605,14 +1836,16 @@ function frame(now) {
     camera.position.add(delta);
   }
   controls.update();
+  /* Fog starts behind whatever is being looked at, so the campus view is as clear as a close one. */
+  scene.fog.near = Math.max(55, camera.position.distanceTo(controls.target) + 18);
+  scene.fog.far = scene.fog.near + 65;
   /* Fold walls that face the camera. */
   camDir.copy(camera.position).sub(controls.target).setY(0).normalize();
   for (const w of walls) {
     const low = w.normal.dot(camDir) > 0.25;
     if (low !== w.low) {
       w.low = low;
-      w.m.scale.y = low ? 0.18 : ROOM.h;
-      w.m.position.y = low ? 0.09 : ROOM.h / 2;
+      for (const m of w.parts) { m.scale.y = low ? 0.18 : ROOM.h; m.position.y = low ? 0.09 : ROOM.h / 2; }
       w.extra.forEach((o) => { o.visible = !low; });
       renderer.shadowMap.needsUpdate = true;
     }
@@ -1637,7 +1870,7 @@ function frame(now) {
 
 /* ================= boot ================= */
 async function boot() {
-  const office = buildOffice();
+  const office = Promise.all([buildOffice(), buildCampus({ THREE, scene, box, prop, block, canvasTex, gltf, floorTex, plan, teams: TEAMS, pois: POIS, walls: siteWalls })]);
   const files = [...new Set(CAST.flatMap((a) => [a.body, a.head]))];
   const loaded = Object.fromEntries(await Promise.all(files.map(async (f) => [f, await gltf(f)])));
   await office;
@@ -1651,6 +1884,7 @@ async function boot() {
   /* Test hook: jump the camera to a spot (used by the screenshot checks). */
   window.__view = (target, dist, polar, az) => { flyTo(sphericalPos(target, dist, polar, az), target, 10); };
   window.__people = people;
+  window.__campus = { roster, rosterSource, plan, nav, seats, POIS, VIEWS, setView, renderer };
   $('load').remove();
   requestAnimationFrame(frame);
   applyAll();
