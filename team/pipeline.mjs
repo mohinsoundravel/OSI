@@ -3,7 +3,11 @@
  * Review pipeline for the OSI agent team. Every step that does not need judgement runs
  * here, without a model, so agents spend their tokens only on findings and votes.
  *
+ *   goals    <run>                          each standing goal (team/GOALS.md) met or not, and the focus
+ *   projects                                open projects, latest PLAN note first in line tonight
  *   plan     <run> [--mode full] [--scorecard-drop]   tonight's mode (skip | light | full) and who wakes
+ *   watch    <run>                          daytime check: quiet, or act on the most urgent red item
+ *   watched  <key> <claimed|fixed|dropped|owner>      prints the SQL that remembers a watch outcome
  *   route    [--since <sha>] [--run <id>]   which teams to wake for what changed
  *   evidence <run>                          one evidence pack per woken team
  *   check    <run>                          verify citations, drop duplicates, early-stop test
@@ -35,8 +39,9 @@ const LIGHT_FILES = 12;
 const STALE_DATA_MS = 6 * 3600_000;
 const WONTFIX_DAYS = 14;
 const HISTORY = 30;
-/* Statuses that still need work. */
+/* Statuses that still need work. A project is one too, but is worked a step a night, not picked as a fix. */
 const LIVE = ['open', 'regressed'];
+const UNFINISHED = [...LIVE, 'project'];
 const URGENT = ['critical', 'high'];
 
 const sh = (cmd, args, opts = {}) => {
@@ -107,7 +112,7 @@ export function route({ since, head = git('rev-parse', 'HEAD') }) {
 
 /* Pure, so the choice can be tested and explained: facts in, mode and reasons out.
    Anything unknown wakes someone rather than skipping, since a missed warning costs more than a run. */
-export function decidePlan({ since, changed, urgent = [], regressed = [], scorecardDrop = false, ciFailed = false, failingSources = [], undelivered = false, site = [], proposals = 0, weekday, force }) {
+export function decidePlan({ since, changed, urgent = [], regressed = [], scorecardDrop = false, ciFailed = false, failingSources = [], undelivered = false, site = [], proposals = 0, weekday, force, project, focus }) {
   const names = Object.keys(CONFIG.teams).filter((t) => !CONFIG.teams[t].wakeWhenTeams);
   const leads = Object.keys(CONFIG.teams).filter((t) => CONFIG.teams[t].wakeWhenTeams);
   const cleanup = weekday === 'Sun' && proposals > 0;
@@ -146,6 +151,15 @@ export function decidePlan({ since, changed, urgent = [], regressed = [], scorec
     }
     for (const team of site) wake.add(team);
     if (site.length) reasons.push('live site check failing');
+    /* Without these two a hard problem would wait for an unrelated commit. */
+    if (project) {
+      wake.add(project.team);
+      reasons.push('a project step is due');
+    }
+    if (focus?.team) {
+      wake.add(focus.team);
+      reasons.push(`goal not met: ${focus.id}`);
+    }
     if (cleanup) reasons.push(`cleanup night, ${proposals} proposals`);
     if (!wake.size && !cleanup) {
       mode = 'skip';
@@ -153,7 +167,8 @@ export function decidePlan({ since, changed, urgent = [], regressed = [], scorec
     } else {
       /* Keys, hooks and collaborators change without a commit, so no night that runs leaves Security out. */
       names.filter((t) => CONFIG.teams[t].always).forEach((t) => wake.add(t));
-      if (changed.length > LIGHT_FILES || touched.length >= 3) mode = 'full';
+      /* A wide diff inside one team's paths needs that team, not everyone. */
+      if (touched.length >= 3 || (changed.length > LIGHT_FILES && touched.length > 1)) mode = 'full';
     }
     teams = names.filter((t) => wake.has(t));
     if (mode === 'full' || urgent.length) teams.push(...leads);
@@ -202,8 +217,10 @@ function plan(run, { force, scorecardDrop }) {
   const changed = diff.startsWith('(failed') ? null : diff.split('\n').filter(Boolean);
   const latest = dataBranch('latest.json');
   const sent = latest?.notifications;
+  const [project] = projects(ledger.issues, readJson(path.join(SWARM, 'notes.json'), []));
   const decided = decidePlan({
-    since, changed, force, scorecardDrop,
+    since, changed, force, scorecardDrop, project,
+    focus: readJson(path.join(runDir(run), 'goals.json'))?.focus,
     urgent: ledger.issues.filter((i) => LIVE.includes(i.status) && URGENT.includes(i.severity)),
     ciFailed: runsFailed(['-w', 'ci.yml', '-b', 'main', '-L', '1'], ['-w', 'monitor.yml', '-L', '8']),
     failingSources: failing(latest),
@@ -216,6 +233,205 @@ function plan(run, { force, scorecardDrop }) {
   const result = { run, head, since: since || null, changed: changed || [], ...decided };
   writeJson(path.join(runDir(run), 'plan.json'), result);
   return { ...result, changed: `${result.changed.length} files` };
+}
+
+/* ---------- goals ---------- */
+
+const LEAD_HOURS = 12;
+const SITE_SILENT_MS = 13 * 3600_000;
+const runDay = (run) => Date.parse(/\d{4}-\d{2}-\d{2}/.exec(run)?.[0] || '');
+const noiseAlerts = (card) => Object.values(card?.events || {}).filter((e) => e.kind === 'noise')
+  .reduce((n, e) => n + e.falseAlerts + e.cycloneAlerts + e.riverAlerts, 0);
+
+/* Whose problem a red site check is, from what the latest check saw. */
+function siteOwner(check) {
+  if (check.imagery?.ok === false) return 'dashboard';
+  if (check.header?.live < check.header?.configured || check.poller?.ageMinutes === null || check.poller?.ageMinutes > 90) return 'platform';
+  return check.officeErrors?.length ? 'office' : 'dashboard';
+}
+
+/* Each goal is met (true), missed (false) or unmeasured (null); shortfall (0 to 1) ranks the missed
+   ones, ties going to the one listed first, which is the one nearer a lost warning. */
+export function goals({ scorecard, baseline, site, latest, trend = [], history = [], now = Date.now() }) {
+  const out = [];
+  const add = (id, met, value, shortfall = 0, team = null) =>
+    out.push({ id, met, value, shortfall: met === false ? Math.min(1, Math.max(0.01, shortfall)) : 0, team });
+
+  const events = Object.entries(scorecard?.events || {}).filter(([, e]) => e.kind === 'event');
+  if (events.length) {
+    const short = events.filter(([, e]) => !(e.caught && e.leadHours >= LEAD_HOURS)).map(([id]) => id);
+    const noise = noiseAlerts(scorecard);
+    const allowed = baseline?.events ? noiseAlerts(baseline) : null;
+    const noisier = allowed !== null && noise > allowed;
+    add('warnings', !short.length && !noisier,
+      `${events.length - short.length}/${events.length} recorded events warned ${LEAD_HOURS} h ahead${short.length ? ` (short: ${short.join(', ')})` : ''}; noise-window alerts ${noise} (baseline ${allowed ?? 'none'})`,
+      (short.length + (noisier ? 1 : 0)) / events.length, 'alerts');
+  } else add('warnings', null, 'no scorecard');
+
+  if (latest?.health && now - Date.parse(latest.generatedAt) < STALE_DATA_MS) {
+    const all = Object.entries(latest.health);
+    const down = all.filter(([, h]) => !h.ok && h.failures >= 2).map(([k]) => k);
+    add('sources', !down.length, `${down.length}/${all.length} sources failed two checks in a row${down.length ? `: ${down.join(', ')}` : ''}`,
+      down.length / all.length, 'alerts');
+  } else add('sources', null, 'source health unreadable or old');
+
+  if (site?.history?.length) {
+    const silent = !(now - Date.parse(site.checkedAt) <= SITE_SILENT_MS);
+    const green = [...site.history].reverse().findIndex((h) => h.ok);
+    const red = green < 0 ? site.history.length : green;
+    const recent = site.history.slice(-4);
+    add('site', !red && !silent, silent ? `no live-site check since ${site.checkedAt}` : `${red} red live-site checks in a row`,
+      silent ? 1 : recent.filter((h) => !h.ok).length / recent.length, silent ? 'platform' : siteOwner(site));
+  } else add('site', null, 'no live-site check');
+
+  const last = trend.at(-1);
+  const before = last && trend.filter((t) => runDay(last.run) - runDay(t.run) >= 7 * 86_400_000).at(-1);
+  if (before) {
+    add('backlog', last.open < before.open, `${last.open} open items, ${before.open} a week or more earlier`,
+      (last.open - before.open) / Math.max(1, before.open));
+  } else add('backlog', null, `${last ? `${last.open} open items, ` : ''}less than a week of history`);
+
+  const nights = history.filter((h) => h.mode !== 'watch');
+  const earlier = nights.slice(-8, -1).map((h) => h.tokens).sort((a, b) => a - b);
+  if (earlier.length) {
+    const median = (earlier[(earlier.length - 1) >> 1] + earlier[earlier.length >> 1]) / 2;
+    const { tokens } = nights.at(-1);
+    add('cost', tokens < median, `last night ${tokens} tokens, median of the ${earlier.length} before ${median}`, (tokens - median) / Math.max(1, median));
+  } else add('cost', null, `${nights.length ? `last night ${nights[0].tokens} tokens, ` : ''}no earlier night to compare`);
+
+  const worst = out.filter((g) => g.met === false).sort((a, b) => b.shortfall - a.shortfall)[0];
+  return { goals: out, focus: worst ? { id: worst.id, team: worst.team } : null };
+}
+
+function goalsCommand(run) {
+  const result = goals({
+    scorecard: readJson(path.join(SWARM, 'scorecard.json'), null),
+    baseline: readJson(path.join(REPO, 'backtest/scorecard.json'), null),
+    site: dataBranch('sitecheck.json'),
+    latest: dataBranch('latest.json'),
+    trend: loadLedger().trend,
+    history: readJson(path.join(SWARM, 'runstats.json'), null)?.history
+  });
+  writeJson(path.join(runDir(run), 'goals.json'), result);
+  const lines = result.goals.map((g) => `${g.id}: ${g.met === null ? 'no data' : g.met ? 'met' : 'NOT MET'} - ${g.value}`);
+  return [...lines, `focus: ${result.focus ? `${result.focus.id}${result.focus.team ? ` (${result.focus.team})` : ''}` : 'none'}`].join('\n');
+}
+
+/* ---------- projects ---------- */
+
+const rank = (i) => (i.severity ? SEVERITY.indexOf(i.severity) : SEVERITY.length);
+
+/* The first one is tonight's: most severe, then longest without a step. */
+export function projects(issues, notes) {
+  const plans = {};
+  for (const n of [...notes].sort((a, b) => String(a.at).localeCompare(String(b.at)))) {
+    const m = /^PLAN:\s*(\S+?):?(?:\s+|$)([\s\S]*)$/.exec(String(n.note));
+    if (m) plans[m[1]] = { plan: m[2].trim(), at: n.at, agent: n.agent };
+  }
+  return issues.filter((i) => i.status === 'project')
+    .map((i) => ({ id: i.id, severity: i.severity, team: teamOf(i), title: i.title, step: plans[i.id] ? 'build' : 'design', ...plans[i.id] }))
+    .sort((a, b) => rank(a) - rank(b) || String(a.at || '').localeCompare(String(b.at || '')) || a.id.localeCompare(b.id));
+}
+
+/* ---------- watch ---------- */
+
+/* Hours an item is left alone after a watch run has tried it, so one red is not worked over and over. */
+const COOL_HOURS = { claimed: 3, fixed: 8, dropped: 24, owner: 24 };
+/* IST. The nightly run is shipping then, and two shippers on main would trip over each other. */
+const NIGHT = [2 * 60, 4 * 60 + 30];
+
+/* Pure. Red items are listed most urgent first: a warning not going out, then wrong or missing
+   data, then what only hides or delays a later problem. */
+export function watchDecide({ now = Date.now(), monitor, ci, siteRun, latest, site, drop = [], head = '', state = {} }) {
+  const red = [];
+  /* Keys are typed into a shell command, and their text comes from the public data branch. */
+  const add = (key, team, what) => red.push({ key: key.replace(/[^\w:,./ -]/g, ''), team, what });
+  const owner = [];
+  const sent = latest?.notifications;
+  if (sent?.telegramConfigured === false) owner.push('Telegram is not set up (secrets)');
+  else if (sent?.undelivered?.waiting || sent?.undelivered?.gaveUp) add('undelivered', 'alerts', 'Telegram messages are not being delivered');
+  if (monitor === 'failure') add('monitor', 'platform', 'the last Monitor run failed');
+  if (latest && !(now - Date.parse(latest.generatedAt) <= 90 * 60_000)) add('stale-data', 'platform', `poller data is from ${latest.generatedAt}`);
+  const down = failing(latest, now) || [];
+  if (down.length) add(`source:${down.join(',')}`, 'alerts', `sources failing: ${down.join(', ')}`);
+  if (drop.length) add(`scorecard:${head.slice(0, 7)}`, 'alerts', `scorecard drop: ${drop.join('; ')}`);
+  if (ci?.conclusion === 'failure') add(`ci:${ci.sha.slice(0, 7)}`, 'platform', `CI failed on main at ${ci.sha.slice(0, 7)}`);
+  const two = site?.history?.slice(-2) || [];
+  if (two.length === 2 && two.every((h) => !h.ok)) {
+    const why = (two[1].reasons || []).join('; ');
+    add(`site:${why.replace(/\d+/g, '')}`, siteOwner(site), `live-site check red twice: ${why}`);
+  }
+  if (siteRun === 'failure') add('site-check-run', 'platform', 'the Site check workflow failed');
+  else if (site && !(now - Date.parse(site.checkedAt) <= SITE_SILENT_MS)) add('site-check-silent', 'platform', `no live-site check since ${site.checkedAt}`);
+
+  const unread = [[monitor, 'monitor runs'], [ci, 'CI runs'], [siteRun, 'Site check runs'], [latest, 'latest.json'], [site, 'sitecheck.json']]
+    .filter(([v]) => v === null).map(([, name]) => name);
+  const cooling = (r) => now - Date.parse(state[r.key]?.at) < (COOL_HOURS[state[r.key]?.outcome] || 0) * 3600_000;
+  const waiting = red.filter(cooling);
+  const [item, ...others] = red.filter((r) => !cooling(r));
+  const ist = Math.floor(now / 60_000 + 330) % 1440;
+  const night = ist >= NIGHT[0] && ist < NIGHT[1];
+  const act = Boolean(item) && !night;
+  const say = [
+    act ? `Watch: acting on ${item.what} (${item.team})`
+      : night && item ? `Watch: left ${item.what} to the nightly run`
+        : waiting.length ? `Watch: nothing new, ${waiting.length} red item(s) already tried`
+          : 'Watch: nothing red',
+    unread.length ? `could not read ${unread.join(', ')}` : '',
+    owner.length ? `for the owner: ${owner.join(', ')}` : ''
+  ].filter(Boolean).join('; ').slice(0, 300);
+  return { decision: act ? 'act' : 'quiet', item: act ? item : null, others, waiting: waiting.map((r) => r.key), owner, unread, say };
+}
+
+const quote = (s) => String(s).replace(/'/g, "''");
+const stamp = () => new Date().toISOString().slice(0, 19) + 'Z';
+
+export function watched(key, outcome) {
+  if (!key || !COOL_HOURS[outcome]) throw new Error(`outcome: ${Object.keys(COOL_HOURS).join(', ')}`);
+  const row = JSON.stringify({ [key]: { outcome, at: stamp() } });
+  return `insert into public.office_docs(collection,id,data) values ('meta','watch','${quote(row)}'::jsonb)
+on conflict (collection,id) do update set data = public.office_docs.data || excluded.data, updated_at = now();`;
+}
+
+/* Watch rows are appended in the database: a quiet run then needs no export of the run history. */
+function watchStatsSql(row) {
+  return `insert into public.office_docs(collection,id,data) values ('meta','runstats','${quote(JSON.stringify({ watches: [row] }))}'::jsonb)
+on conflict (collection,id) do update set data = public.office_docs.data || jsonb_build_object('watches',
+  (select jsonb_agg(e order by n) from (select e, n from jsonb_array_elements(coalesce(public.office_docs.data->'watches','[]'::jsonb) || (excluded.data->'watches')) with ordinality x(e,n) order by n desc limit 100) y)), updated_at = now();`;
+}
+
+/* The last finished run of a workflow; null when it cannot be read. Cancelled and running ones say nothing. */
+function lastRun(...args) {
+  const out = gh('run', 'list', ...args, '-L', '10', '--json', 'conclusion,headSha');
+  if (out.startsWith('(failed')) return null;
+  const done = JSON.parse(out).find((r) => /^(success|failure|timed_out|startup_failure)$/.test(r.conclusion));
+  return done ? { conclusion: done.conclusion === 'success' ? 'success' : 'failure', sha: done.headSha } : { conclusion: 'success', sha: '' };
+}
+
+async function watch(run) {
+  const dir = runDir(run);
+  const { score, regressions, loadFixtures, loadContext } = await import('../backtest/score.mjs');
+  const card = await score(await loadFixtures(path.join(REPO, 'backtest/fixtures')), await loadContext());
+  writeJson(path.join(SWARM, 'scorecard.json'), card);
+  const head = git('rev-parse', 'HEAD');
+  const result = watchDecide({
+    head,
+    monitor: lastRun('-w', 'monitor.yml')?.conclusion ?? null,
+    ci: lastRun('-w', 'ci.yml', '-b', 'main'),
+    siteRun: lastRun('-w', 'site-check.yml')?.conclusion ?? null,
+    latest: dataBranch('latest.json'),
+    site: dataBranch('sitecheck.json'),
+    drop: regressions(readJson(path.join(REPO, 'backtest/scorecard.json'), {}), card),
+    state: readJson(path.join(SWARM, 'watch.json'), {}) || {}
+  });
+  writeJson(path.join(dir, 'plan.json'), { run, head, mode: 'watch' });
+  writeJson(path.join(dir, 'watch.json'), result);
+  const at = stamp();
+  const board = `insert into public.office_docs(collection,id,data) values ('agents','chair','${quote(JSON.stringify({ status: result.decision === 'act' ? 'working' : 'waiting', doing: 'watch run', say: result.say, updatedAt: at }))}'::jsonb)
+on conflict (collection,id) do update set data = public.office_docs.data || excluded.data, updated_at = now();`;
+  const sql = result.decision === 'act' ? `${board}\n${watched(result.item.key, 'claimed')}`
+    : `${board}\n${watchStatsSql({ run, at, mode: 'watch', subagents: 0, tokens: 0, minutes: 0 })}`;
+  return { run, ...result, sql };
 }
 
 /* ---------- lessons ---------- */
@@ -318,11 +534,14 @@ export function evidence(run) {
     const mine = issues.filter((i) => LIVE.includes(i.status) && (CONFIG.teams[team].wakeWhenTeams ? URGENT.includes(i.severity) : teamOf(i) === team))
       .map((i) => `- ${i.id} [${i.severity || 'unrated'}]${i.file ? ` ${i.file}${i.line ? `:${i.line}` : ''}` : ''} ${i.title}`).join('\n');
     const lows = openLows(issues, team);
+    const big = projects(issues, readJson(path.join(SWARM, 'notes.json'), [])).filter((p) => CONFIG.teams[team].wakeWhenTeams || p.team === team)
+      .map((p) => `- ${p.id} [${p.severity || 'unrated'}] ${p.title}: ${p.plan || 'no design yet'}`).join('\n');
     const room = Math.max(0, CONFIG.openLowCap - lows);
     const learnt = lessons(CONFIG.teams[team].members[0]).join('\n');
     let text = [
       common,
       `## Open ledger items in your area (never re-file these; to fix one, claim it)\n${mine || '(none)'}`,
+      big ? `## Projects (worked one step a night; never re-file them)\n${big}` : '',
       `## Low-severity findings\n${lows} open, cap ${CONFIG.openLowCap}: ${room ? `room for ${room} more` : 'file none'}.`,
       learnt ? `## Lessons from rejected or reverted work\n${learnt}` : '',
       ...slices
@@ -372,7 +591,7 @@ function onLedger(issues, f) {
   const quote = f.quote ? String(f.quote).slice(0, 120).trim() : null;
   const near = (i, lines) => Boolean(file && i.line && Math.abs(i.line - f.line) <= lines);
   const here = issues.filter((i) => i.status !== 'duplicate' && (i.file || null) === file);
-  const known = here.find((i) => [...LIVE, 'wontfix'].includes(i.status) &&
+  const known = here.find((i) => [...UNFINISHED, 'wontfix'].includes(i.status) &&
     !(i.severity && SEVERITY.indexOf(f.severity) < SEVERITY.indexOf(i.severity)) &&
     ((file && quote && i.quote?.trim() === quote) || ((!file || near(i, 2)) && titleMatch(i.title, f.title) >= 0.8)));
   if (known) return { known };
@@ -542,7 +761,7 @@ export function triage(ledger, { today, read }) {
 }
 
 function counts(issues) {
-  const live = issues.filter((i) => LIVE.includes(i.status));
+  const live = issues.filter((i) => UNFINISHED.includes(i.status));
   return {
     open: live.length,
     urgent: live.filter((i) => URGENT.includes(i.severity)).length,
@@ -601,10 +820,10 @@ export function ledgerCommand([action, ...args]) {
     const [id, status, ...rest] = args;
     const issue = ledger.issues.find((i) => i.id === id);
     if (!issue) throw new Error(`no ledger issue ${id}`);
-    if (!['open', 'fixed', 'verified', 'wontfix', 'regressed', 'stale', 'duplicate'].includes(status)) throw new Error(`status ${status}`);
+    if (!['open', 'fixed', 'verified', 'wontfix', 'regressed', 'stale', 'duplicate', 'project'].includes(status)) throw new Error(`status ${status}`);
     const sha = /^[0-9a-f]{7,40}$/.test(rest[0] || '') ? rest.shift() : null;
     const reason = rest.join(' ');
-    if (['wontfix', 'stale', 'duplicate'].includes(status) && !reason) throw new Error(`${status} needs a reason`);
+    if (['wontfix', 'stale', 'duplicate', 'project'].includes(status) && !reason) throw new Error(`${status} needs a reason`);
     Object.assign(issue, { status, fixedIn: sha || issue.fixedIn, proposed: null, why: reason || null });
     saveLedger(ledger);
     return `${id} → ${status}`;
@@ -629,12 +848,14 @@ export function runstats(run, numbers) {
     if (!/^\d+$/.test(numbers[key] ?? '')) throw new Error(`--${key} needs a whole number`);
     row[key] = Number(numbers[key]);
   }
+  if (planned.mode === 'watch') return watchStatsSql(row);
   const file = path.join(SWARM, 'runstats.json');
   const history = [...(readJson(file, {})?.history || []).filter((h) => h.run !== run), row].slice(-HISTORY);
   const doc = { latest: row, history, backlog: loadLedger().trend };
   writeJson(file, doc);
   return `insert into public.office_docs(collection,id,data) values ('meta','runstats','${JSON.stringify(doc).replace(/'/g, "''")}'::jsonb)
-on conflict (collection,id) do update set data = excluded.data, updated_at = now();`;
+on conflict (collection,id) do update set data = excluded.data
+  || case when public.office_docs.data ? 'watches' then jsonb_build_object('watches', public.office_docs.data->'watches') else '{}'::jsonb end, updated_at = now();`;
 }
 
 /* ---------- say ---------- */
@@ -656,6 +877,10 @@ function main(argv) {
     return i >= 0 ? rest[i + 1] : undefined;
   };
   switch (cmd) {
+    case 'goals': return goalsCommand(rest[0]);
+    case 'projects': return projects(loadLedger().issues, readJson(path.join(SWARM, 'notes.json'), []));
+    case 'watch': return watch(rest[0]);
+    case 'watched': return watched(rest[0], rest[1]);
     case 'plan': return plan(rest[0], { force: flag('mode'), scorecardDrop: rest.includes('--scorecard-drop') });
     case 'lessons': return lessons(rest[0]).join('\n') || '(no lessons yet)';
     case 'runstats': return runstats(rest[0], { subagents: flag('subagents'), tokens: flag('tokens'), minutes: flag('minutes') });
@@ -673,13 +898,13 @@ function main(argv) {
     case 'tally': return tally(rest[0]);
     case 'ledger': return ledgerCommand(rest);
     case 'say': return say(rest[0], rest[1], rest.slice(2).join(' '));
-    default: return 'usage: plan <run> | lessons <agent> | runstats <run> | route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text>';
+    default: return 'usage: goals <run> | projects | watch <run> | watched <key> <outcome> | plan <run> | lessons <agent> | runstats <run> | route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text>';
   }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
-    const out = main(process.argv.slice(2));
+    const out = await main(process.argv.slice(2));
     console.log(typeof out === 'string' ? out : JSON.stringify(out, null, 2));
   } catch (err) {
     console.error(err.message);
