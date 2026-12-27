@@ -140,3 +140,33 @@ test('monitor: publishing keeps the sitecheck.json that is on data now, also whe
   assert.equal(publish('poll 3', 'check 2'), 'check 3');
   assert.ok(existsSync(flag), 'the race happened');
 });
+
+test('monitor: only a missing data branch counts as the first run', (t) => {
+  const script = stepScript(monitor, 'Check out code and data branch');
+  const run = (lsRemoteExit) => {
+    const tmp = mkdtempSync(path.join(tmpdir(), 'osi-wf-'));
+    t.after(() => rmSync(tmp, { recursive: true, force: true }));
+    writeFileSync(path.join(tmp, 'git'),
+      `#!/bin/sh\ncase " $* " in\n  *" ls-remote "*) exit ${lsRemoteExit} ;;\n  *" --branch data "*) mkdir data && touch data/state.json ;;\nesac\n`, { mode: 0o755 });
+    /* GitHub's default shell for a run step is `bash -e`. */
+    const r = spawnSync('bash', ['--noprofile', '--norc', '-e', '-c', script], {
+      cwd: tmp, encoding: 'utf8', env: { PATH: `${tmp}:${process.env.PATH}`, TOKEN: 'x', GITHUB_REPOSITORY: 'o/r', DATA_BRANCH: 'data' }
+    });
+    return { status: r.status, out: r.stdout, data: existsSync(path.join(tmp, 'data')), state: existsSync(path.join(tmp, 'data/state.json')) };
+  };
+
+  const found = run(0);
+  assert.equal(found.status, 0);
+  assert.ok(found.state, 'the data branch is cloned');
+
+  const missing = run(2);
+  assert.equal(missing.status, 0);
+  assert.ok(missing.data && !missing.state, 'starts from empty state');
+  assert.match(missing.out, /first run/);
+
+  for (const code of [1, 128]) {
+    const failed = run(code);
+    assert.equal(failed.status, 1, `exit ${code} fails the step`);
+    assert.ok(!failed.data, `exit ${code} leaves no data directory to publish`);
+  }
+});

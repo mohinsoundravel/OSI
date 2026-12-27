@@ -48,11 +48,18 @@ jobs:
         run: |
           auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
           git -c http.extraheader="$auth" clone --depth 1 --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" .
-          if git -c http.extraheader="$auth" ls-remote --exit-code --heads origin "$DATA_BRANCH" >/dev/null; then
+          # Only exit 2 means there is no such branch. A failed request must not start from
+          # empty state, which the publish job would then write over the data branch.
+          code=0
+          git -c http.extraheader="$auth" ls-remote --exit-code --heads origin "$DATA_BRANCH" >/dev/null || code=$?
+          if [ "$code" -eq 0 ]; then
             git -c http.extraheader="$auth" clone --depth 1 --no-tags --branch "$DATA_BRANCH" "https://github.com/${GITHUB_REPOSITORY}.git" data
-          else
+          elif [ "$code" -eq 2 ]; then
             echo "No $DATA_BRANCH branch yet; this is the first run."
             mkdir -p data
+          else
+            echo "Could not check for the $DATA_BRANCH branch (git exit $code)." >&2
+            exit 1
           fi
 
       - name: Poll sources and evaluate rules
