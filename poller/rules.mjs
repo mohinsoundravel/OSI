@@ -37,6 +37,12 @@ const SEA_AND_WIND = /\b(rough[\s-]+seas?|(strong|squally)[\s-]+winds?)\b/i;
 /* Some nowcast wordings ("Thunder storm", "moderate rain") are not classified as such. */
 const THUNDER_OR_RAIN = /\b(thunder|rain)/i;
 const RED_ALERT = /\bred[\s-]+(colou?r[\s-]+)?(alert|warning)\b/i;
+/* The only wording read from a rain alert's description, and only where it is not negated in the same clause. */
+const EXTREME_RAIN = new RegExp(`\\bextremely[\\s-]+heavy\\b|${RED_ALERT.source}`, 'gi');
+const NEGATED_BEFORE = /\b(no|not|nil|without)\s+([\w-]+\s+){0,3}$/i;
+const NEGATED_AFTER = /^[\w\s-]{0,30}?\b(withdrawn|cancelled|canceled|lifted|unlikely|not\s+(expected|likely|issued|in\s+force))\b/i;
+const saysExtremeRain = (text) => [...text.matchAll(EXTREME_RAIN)].some((m) =>
+  !NEGATED_BEFORE.test(text.slice(0, m.index)) && !NEGATED_AFTER.test(text.slice(m.index + m[0].length)));
 
 export function sachetSeverity(a, kind) {
   const base = CAP_SEVERITY[a.severity] || 'medium';
@@ -49,6 +55,7 @@ export function sachetSeverity(a, kind) {
     && !THUNDER_OR_RAIN.test(`${a.event} ${a.headline}`)) return base;
   if (a.severity !== 'Moderate' && a.severity !== 'Minor' && RED_ALERT.test(wording)) return 'high';
   if (a.severity === 'Extreme' || /extremely heavy/i.test(`${a.event} ${a.headline}`)) return 'high';
+  if (a.severity === 'Severe' && kind !== 'other' && saysExtremeRain(a.description || '')) return 'high';
   if (/very heavy/i.test(`${a.event} ${a.headline}`)) return 'medium';
   return 'low';
 }

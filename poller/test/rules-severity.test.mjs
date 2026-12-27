@@ -121,3 +121,33 @@ test('a cyclone re-alerts once when it becomes severe, and not while it stays at
 test('intensity alone does not change the key where it does not change the severity', () => {
   assert.equal(track(storm(70, 3.2)).key, track(storm(150, 3.2)).key);
 });
+
+const GENERIC = 'Rainfall warning for Tirunelveli';
+
+test('a Severe rain or thunderstorm warning saying extremely heavy or red alert only in its description is sent', () => {
+  for (const description of [
+    'Extremely heavy rainfall very likely at isolated places.',
+    'Red alert: intense spells very likely over the district.',
+    'Red colour warning for the ghat areas.',
+    'No change in the system. Red alert for Tirunelveli.',
+    'No red alert for Chennai; red alert for Tirunelveli.'
+  ]) {
+    assert.equal(rate('Severe', 'Heavy Rain', GENERIC, description), 'high', description);
+    assert.equal(rate('Severe', 'Thunderstorm', 'Thunderstorm warning', description), 'high', description);
+  }
+});
+
+test('negated wording, nowcast impact text and lesser CAP severities in the description stay low', () => {
+  for (const description of [
+    'No red alert for this district.',
+    'There is no red colour warning today.',
+    'Extremely heavy rainfall is not expected.',
+    'No heavy to extremely heavy rain likely.',
+    'The red alert has been withdrawn.',
+    'Extremely heavy rain is unlikely.',
+    'Moderate rain likely. Impact: landslides, gales and water logging in low lying areas.'
+  ]) assert.equal(rate('Severe', 'Heavy Rain', GENERIC, description), 'low', description);
+  for (const severity of ['Moderate', 'Minor', 'Unknown']) {
+    assert.equal(rate(severity, 'Heavy Rain', GENERIC, 'Red alert: extremely heavy rainfall very likely'), 'low', severity);
+  }
+});
