@@ -5,6 +5,7 @@
  *
  *   goals    <run>                          each standing goal (team/GOALS.md) met or not, and the focus
  *   projects                                open projects, latest PLAN note first in line tonight
+ *   ideas    [add <run> | approve <id> | reject <id>]   weekly ideas: list, take in, owner's answer
  *   plan     <run> [--mode full] [--scorecard-drop]   tonight's mode (skip | light | full) and who wakes
  *   watch    <run>                          daytime check: quiet, or act on the most urgent red item
  *   watched  <key> <claimed|fixed|dropped|owner>      prints the SQL that remembers a watch outcome
@@ -182,7 +183,7 @@ export function decidePlan({ since, changed, urgent = [], regressed = [], scorec
   if (cleanup && !batches.some((b) => b.members.includes('ld2'))) batches.push({ team: 'lead', members: ['ld2'] });
   /* Skip still collects the security pack: keys, hooks and collaborators can change without a commit. */
   if (mode === 'skip') teams = names.filter((t) => CONFIG.teams[t].always);
-  return { mode, reasons, cleanup, teams, batches, agents: batches.flatMap((b) => b.members) };
+  return { mode, reasons, cleanup, ideas: weekday === 'Sun', teams, batches, agents: batches.flatMap((b) => b.members) };
 }
 
 function runsFailed(...queries) {
@@ -331,6 +332,81 @@ export function projects(issues, notes) {
   return issues.filter((i) => i.status === 'project')
     .map((i) => ({ id: i.id, severity: i.severity, team: teamOf(i), title: i.title, step: plans[i.id] ? 'build' : 'design', ...plans[i.id] }))
     .sort((a, b) => rank(a) - rank(b) || String(a.at || '').localeCompare(String(b.at || '')) || a.id.localeCompare(b.id));
+}
+
+/* ---------- ideas ---------- */
+
+const GOAL_IDS = ['warnings', 'sources', 'site', 'backlog', 'cost'];
+/* Ideas share the one project step a night with dropped fixes, so only a few are open at once. */
+const IDEA_PROJECTS = 3;
+const IDEAS_KEPT = 100;
+const sameTitle = (a, b) => titleMatch(a, b) >= 0.8;
+
+/* Only these start unasked. `needs` must say "nothing" out loud: silence goes to the owner. */
+const free = (i) => GOAL_IDS.includes(i.goal) && Array.isArray(i.needs) && !i.needs.length;
+
+function startProject(ledger, idea) {
+  const open = ledger.issues.filter((i) => i.status === 'project' && i.id.startsWith('idea-')).length;
+  idea.status = open < IDEA_PROJECTS ? 'project' : 'queued';
+  if (idea.status !== 'project' || ledger.issues.some((i) => i.id === idea.id)) return;
+  ledger.issues.push({ id: idea.id, title: idea.title, status: 'project', severity: 'low', team: idea.team, since: stamp().slice(0, 10) });
+}
+
+export function ideasCommand([action, arg]) {
+  /* Saving over a ledger that was never exported would replace the real one with only the ideas. */
+  if (action && !existsSync(LEDGER)) throw new Error('export ledger.json first');
+  const file = path.join(SWARM, 'ideas.json');
+  const items = readJson(file, {})?.items || [];
+  const ledger = loadLedger();
+  /* The ledger says how a started idea ended. */
+  for (const idea of items.filter((i) => i.status === 'project')) {
+    const status = ledger.issues.find((i) => i.id === idea.id)?.status;
+    if (status === 'fixed' || status === 'verified') idea.status = 'done';
+    else if (status === 'wontfix') idea.status = 'rejected';
+  }
+  if (!action) {
+    return items.filter((i) => !['done', 'rejected'].includes(i.status))
+      .map((i) => `${i.id} [${i.status}] ${i.title} (${i.goal || i.need}; score ${i.score}; needs ${i.needs?.join(', ') ?? 'not said'})\n  benefit: ${i.benefit}; cost: ${i.cost}; risk: ${i.risk}`)
+      .join('\n') || '(no open ideas)';
+  }
+  const skipped = [];
+  if (action === 'add') {
+    const run = path.basename(runDir(arg));
+    for (const idea of items.filter((i) => i.status === 'queued')) startProject(ledger, idea);
+    for (const raw of readJson(path.join(runDir(arg), 'ideas.json'), [])) {
+      const id = `idea-${run}:${raw.team}`;
+      const complete = CONFIG.teams[raw.team] && !CONFIG.teams[raw.team].wakeWhenTeams &&
+        ['title', 'benefit', 'cost', 'risk', 'attack'].every((k) => /\S/.test(raw[k] || '')) && (GOAL_IDS.includes(raw.goal) || /\S/.test(raw.need || '')) &&
+        Number.isInteger(raw.score) && raw.score >= 0 && raw.score <= 10;
+      if (!complete || items.some((i) => i.id === id || sameTitle(i.title, raw.title))) {
+        skipped.push(`${raw.team}: ${complete ? 'one a team, and no repeats' : 'incomplete'}`);
+        continue;
+      }
+      const idea = {
+        id, team: raw.team, title: String(raw.title).slice(0, 140), goal: raw.goal || null, need: raw.need || null,
+        benefit: raw.benefit, cost: raw.cost, risk: raw.risk, attack: raw.attack, score: raw.score, needs: raw.needs ?? null,
+        status: raw.score ? 'proposed' : 'rejected'
+      };
+      if (raw.score && free(idea)) startProject(ledger, idea);
+      items.push(idea);
+    }
+  } else if (action === 'approve' || action === 'reject') {
+    const idea = items.find((i) => i.id === arg);
+    if (!idea) throw new Error(`no idea ${arg}`);
+    if (action === 'approve') startProject(ledger, idea);
+    else {
+      idea.status = 'rejected';
+      const issue = ledger.issues.find((i) => i.id === arg);
+      if (issue) Object.assign(issue, { status: 'wontfix', why: 'the owner said no' });
+    }
+  } else throw new Error('ideas [add <run> | approve <id> | reject <id>]');
+  saveLedger(ledger);
+  const doc = { items: items.slice(-IDEAS_KEPT) };
+  writeJson(file, doc);
+  const count = (s) => items.filter((i) => i.status === s).length;
+  return `-- ${count('proposed')} waiting for the owner, ${count('project')} projects, ${count('queued')} queued${skipped.length ? `; skipped ${skipped.join(', ')}` : ''}
+insert into public.office_docs(collection,id,data) values ('meta','ideas','${quote(JSON.stringify(doc))}'::jsonb)
+on conflict (collection,id) do update set data = excluded.data, updated_at = now();`;
 }
 
 /* ---------- watch ---------- */
@@ -761,7 +837,8 @@ export function triage(ledger, { today, read }) {
 }
 
 function counts(issues) {
-  const live = issues.filter((i) => UNFINISHED.includes(i.status));
+  /* A new idea being built is not a known fault, so it must not read as a growing backlog. */
+  const live = issues.filter((i) => UNFINISHED.includes(i.status) && !String(i.id).startsWith('idea-'));
   return {
     open: live.length,
     urgent: live.filter((i) => URGENT.includes(i.severity)).length,
@@ -879,6 +956,7 @@ function main(argv) {
   switch (cmd) {
     case 'goals': return goalsCommand(rest[0]);
     case 'projects': return projects(loadLedger().issues, readJson(path.join(SWARM, 'notes.json'), []));
+    case 'ideas': return ideasCommand(rest);
     case 'watch': return watch(rest[0]);
     case 'watched': return watched(rest[0], rest[1]);
     case 'plan': return plan(rest[0], { force: flag('mode'), scorecardDrop: rest.includes('--scorecard-drop') });
@@ -898,7 +976,7 @@ function main(argv) {
     case 'tally': return tally(rest[0]);
     case 'ledger': return ledgerCommand(rest);
     case 'say': return say(rest[0], rest[1], rest.slice(2).join(' '));
-    default: return 'usage: goals <run> | projects | watch <run> | watched <key> <outcome> | plan <run> | lessons <agent> | runstats <run> | route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text>';
+    default: return 'usage: goals <run> | projects | ideas [add|approve|reject] | watch <run> | watched <key> <outcome> | plan <run> | lessons <agent> | runstats <run> | route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text>';
   }
 }
 

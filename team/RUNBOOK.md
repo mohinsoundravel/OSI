@@ -21,6 +21,7 @@ Private data lives in the Supabase project `dyklaljuissqkduwhksf` (connector too
    - `ledger.json`: `select data from team_ledger where id='ledger'`
    - `notes.json` (last 10 notes and last 10 lessons per agent, and the plans of each project): `select coalesce(jsonb_agg(jsonb_build_object('agent',agent,'at',at,'note',note) order by at),'[]') from (select *, row_number() over (partition by agent, coalesce(substring(note from '^PLAN: *[^ ]+'), (note like 'LESSON:%')::text) order by at desc) n from public.team_notes) x where n <= 10`
    - `runstats.json`: `select data from office_docs where collection='meta' and id='runstats'` (skip if no row)
+   - on Sundays, `ideas.json`: `select data from office_docs where collection='meta' and id='ideas'` (skip if no row)
 
    Post phase "Nightly run started". Note the start time.
 2. **Plan.** First the alert scorecard: `node backtest/score.mjs --out $TEAM_WORK/scorecard.json`, and post it ("Posting to the board"). Exit code 1 ("SCORECARD DROP") is a **high** finding for Alerts: fix or revert the rule change; never run `--write` just to pass. If `origin/backtest-results` is missing, run `gh workflow run backtest.yml`; a fixture there that `backtest/fixtures/` lacks is a medium finding (copy it, `node backtest/score.mjs --write`, commit).
@@ -49,6 +50,17 @@ A fix dropped after its second rejection (in review or by the second opinion), o
 - `step: design` (no plan yet): the owner writes the plan, a different agent checks it, no code. `step: build`: build only the next step, with the same test, gate, review and ship rules as a fix.
 - Either way end with a new `PLAN:` note: what is done and what comes next. A rejected step goes into that note with the reason, and the next night tries differently.
 - Finished: `ledger set <id> fixed <sha>`. Not worth it, or waiting on the owner: `wontfix` with a reason, or back to `open` and list it for the owner.
+
+## Ideas session
+On Sundays `plan` says `ideas: true`, in every mode, `skip` included. Do it after step 6 (or before stopping), with at most one subagent beyond those already woken. Ideas are private: `ideas.json` and Supabase only, never the repo or a commit message.
+
+1. That one subagent proposes, one team at a time, at most one new idea per team: a feature, data source or simplification for users in Tamil Nadu, or a cheaper way to run. Each is tied to a goal in `team/GOALS.md` or to a real user need. It reads `GOALS.md`, `goals.json` and `node team/pipeline.mjs ideas` (no repeats).
+2. Rolex attacks each, then Prabhanjan scores each from 0 (drop it) to 10. They do this in their own subagents if awake; if not, the same subagent plays both, after all proposals are written.
+3. The result is `runs/<run>/ideas.json`, an array of `{team, title, goal, need, benefit, cost, risk, attack, score, needs}`. `title` is one line. `goal` is one of the goal ids, else `null` with the user need in `need`. `needs` lists what the owner would have to provide, from `"secret"`, `"paid"`, `"setting"`; `[]` means nothing.
+4. `node team/pipeline.mjs ideas add <run>`, run the SQL it prints, and save the ledger. An idea that serves a goal and needs nothing becomes a project (at most 3 idea projects open; the rest queue). The others wait for the owner: post one board line saying how many.
+5. The owner's answer: with `ledger.json` and `ideas.json` exported, `ideas approve <id>` or `ideas reject <id>`, then run the SQL and save the ledger. Nobody else approves.
+
+A design step on an idea project reads its benefit, cost and risk from `ideas`.
 
 ## Watch run
 A short daytime session, started on a schedule. It acts on what is red now and nothing else.
