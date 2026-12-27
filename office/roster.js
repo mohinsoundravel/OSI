@@ -10,6 +10,11 @@ export function checkRoster(r) {
   need(r && typeof r.teams === 'object' && typeof r.buildings === 'object' && Array.isArray(r.cast) && r.cast.length, 'wrong shape');
   for (const [id, b] of Object.entries(r.buildings)) {
     need(KEY.test(id) && typeof b.label === 'string' && pair(b.at) && pair(b.size) && b.size.every((n) => n >= 6 && n <= 60), `building ${id}`);
+    need((b.kind === undefined || KEY.test(b.kind)) && (b.open === undefined || typeof b.open === 'boolean'), `building ${id} kind`);
+    /* One door a side: a wall has one gap. */
+    const doors = b.doors ?? [];
+    need(Array.isArray(doors) && doors.every((d) => /^[nsew]$/.test(d?.side) && Number.isFinite(d.at)) && new Set(doors.map((d) => d.side)).size === doors.length, `building ${id} doors`);
+    need(Object.entries(b.spots ?? {}).every(([k, n]) => KEY.test(k) && Number.isInteger(n) && n >= 0 && n <= 30), `building ${id} spots`);
   }
   /* The office interior is laid out in world coordinates, so that building cannot move or change size. */
   need(r.buildings.office && String(r.buildings.office.at) === '0,0' && String(r.buildings.office.size) === '28,20', 'office building');

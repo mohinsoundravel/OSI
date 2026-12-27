@@ -1,6 +1,7 @@
 /* The campus ground plan and where people can walk on it. No three.js here, so node can test it.
-   A new building needs only an entry in `buildings` (team/teams.json): it gets walls, a door facing the
-   office and a path from the office. Furnish it in campus-build.js (FURNISH). */
+   A new building needs only an entry in `buildings` (team/teams.json). With `doors` it joins the town's
+   streets; without, it gets a door facing the office and a path from the office. An unknown `kind` gets
+   full walls. Furnish it in campus-build.js (FURNISH). */
 export const DOOR = 2;
 export const PATH = 2;
 const CELL = 0.4;
@@ -8,6 +9,15 @@ const CELL = 0.4;
 const OFFICE_DOOR = { side: 'e', at: 1.6 };
 const WALL = 0.2;
 const NORMALS = { n: [0, 0, -1], s: [0, 0, 1], w: [-1, 0, 0], e: [1, 0, 0] };
+/* Kinds walled at waist height, so their rooms can be seen into. */
+const LOW = ['cafe', 'library', 'homes'];
+/* The town's streets: a main street between the office and HQ, and an avenue down each side of HQ.
+   A building beyond the avenues needs a street of its own here. */
+const STREETS = [
+  { id: 'main-street', points: [[-11.5, 16.5], [11.5, 16.5]] },
+  { id: 'avenue-west', points: [[-11.5, 16.5], [-11.5, 47]] },
+  { id: 'avenue-east', points: [[11.5, 16.5], [11.5, 47]] }
+];
 
 export const rectOf = (b) => ({ x0: b.at[0] - b.size[0] / 2, x1: b.at[0] + b.size[0] / 2, z0: b.at[1] - b.size[1] / 2, z1: b.at[1] + b.size[1] / 2 });
 /* The point of a door, in the middle of its wall. */
@@ -49,6 +59,19 @@ function route(office, b, r, others) {
   return { from: OFFICE_DOOR, door, points: [east, [out, east[1]], [out, lane], [b.at[0], lane], doorPoint(r, door)] };
 }
 
+/* Straight out of a door to the nearest street in front of it, or null when there is none. */
+function stub(r, door) {
+  const p = doorPoint(r, door);
+  const [axis, along] = door.side === 'n' || door.side === 's' ? [1, 0] : [0, 1];
+  const sign = door.side === 'n' || door.side === 'w' ? -1 : 1;
+  const ahead = STREETS.map(({ points: [a, b] }) => (a[axis] === b[axis] && p[along] >= Math.min(a[along], b[along]) && p[along] <= Math.max(a[along], b[along]) ? a[axis] : null))
+    .filter((v) => v !== null && (v - p[axis]) * sign > 0).sort((a, b) => (a - b) * sign);
+  if (!ahead.length) return null;
+  const end = [...p];
+  end[axis] = ahead[0];
+  return [p, end];
+}
+
 /* A wall just outside the floor, in one piece or two either side of a door. */
 function wallsOf(r, doors) {
   return ['n', 's', 'w', 'e'].map((side) => {
@@ -64,22 +87,113 @@ function wallsOf(r, doors) {
 
 export function planCampus(buildings) {
   const office = rectOf(buildings.office);
-  const routes = Object.entries(buildings).filter(([id]) => id !== 'office').map(([id, b]) => ({
-    id, ...route(office, b, rectOf(b), Object.entries(buildings).filter(([o]) => o !== id && o !== 'office').map(([, o]) => rectOf(o)))
-  }));
-  const paths = routes.map(({ id, points }) => ({ id, points }));
+  const links = Object.entries(buildings).filter(([id]) => id !== 'office').map(([id, b]) => {
+    const r = rectOf(b);
+    const stubs = b.doors?.map((d) => stub(r, d));
+    if (stubs?.every(Boolean)) return { id, doors: b.doors, paths: stubs };
+    const others = Object.entries(buildings).filter(([o]) => o !== id && o !== 'office').map(([, o]) => rectOf(o));
+    const { from, door, points } = route(office, b, r, others);
+    return { id, from, doors: [door], paths: [points] };
+  });
+  /* The office has its own doors and one where each path starts: alone, it keeps its whole walls. */
+  const officeDoors = [...(buildings.office.doors || []), ...links.flatMap((l) => (l.from ? [l.from] : []))]
+    .filter((d, i, all) => all.findIndex((o) => o.side === d.side && o.at === d.at) === i);
+  const paths = links.flatMap(({ id, paths: ps }) => ps.map((points) => ({ id, points })));
+  if (links.some((l) => !l.from)) {
+    paths.push(...STREETS, ...(buildings.office.doors || []).map((d) => stub(office, d)).filter(Boolean).map((points) => ({ id: 'office', points })));
+  }
   const sites = Object.entries(buildings).map(([id, b]) => {
     const rect = rectOf(b);
-    /* The office has a door only where a path starts: alone, it keeps its whole walls. */
-    const doors = id === 'office' ? [...new Set(routes.map((r) => r.from))] : [routes.find((r) => r.id === id).door];
-    return { id, label: b.label, at: b.at, size: b.size, rect, door: doors[0] && { ...doors[0], point: doorPoint(rect, doors[0]) }, walls: wallsOf(rect, doors) };
+    const kind = b.kind || (id === 'office' || id === 'hq' ? id : 'plain');
+    const open = !!b.open;
+    const doors = (id === 'office' ? officeDoors : links.find((l) => l.id === id).doors).map((d) => ({ side: d.side, at: d.at, point: doorPoint(rect, d) }));
+    const walled = open ? [] : wallsOf(rect, doors);
+    const low = LOW.includes(kind);
+    return { id, kind, label: b.label, at: b.at, size: b.size, rect, open, doors, door: doors[0], spots: b.spots || {}, walls: low ? [] : walled, lowWalls: low ? walled : [] };
   });
   const xs = [...sites.flatMap((s) => [s.rect.x0, s.rect.x1]), ...paths.flatMap((p) => p.points.map((q) => q[0]))];
   const zs = [...sites.flatMap((s) => [s.rect.z0, s.rect.z1]), ...paths.flatMap((p) => p.points.map((q) => q[1]))];
   return { sites, paths, bounds: { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) } };
 }
 
-/* Everything is blocked except building floors (one cell in from the walls), the paths and the doorways. */
+/* ---------- what stands in the town: spots to use and things to walk round ---------- */
+
+const EAST = Math.PI / 2;
+const WEST = -Math.PI / 2;
+const SOUTH = 0;
+const NORTH = Math.PI;
+/* A spot and the walkable point `back` behind it (negative: in front), from where it is stepped into. */
+const spot = (x, z, rot, back = 0) => [x, z, rot, x - Math.sin(rot) * back, z - Math.cos(rot) * back];
+const range = (n, fn) => Array.from({ length: n }, (_, k) => fn(k));
+/* Chairs in pairs either side of each table, facing it. */
+const around = (tables) => tables.flatMap(([x, z]) => [spot(x - 0.9, z, EAST, 0.75), spot(x + 0.9, z, WEST, 0.75)]);
+
+const CAFE_TABLES = [[-2.2, -2.2], [-2.2, 2.2], [1.2, -2.2], [1.2, 2.2]];
+const LIBRARY_TABLES = [[-0.5, -2.6], [-0.5, 0], [-0.5, 2.6]];
+/* Two rows of six beds; a person sits on the foot of one, facing the aisle. */
+const BEDS = [[-3.5, SOUTH], [3.5, NORTH]].flatMap(([z, rot]) => range(6, (k) => [-3.75 + 1.5 * k, z, rot]));
+const BENCHES = [[-2.5, -3.5, SOUTH], [1.5, -3.5, SOUTH], [-0.5, 3.5, NORTH]];
+
+/* By building kind, measured from the building's centre. `solids` are [type, x, z, width, depth]. */
+const LAYOUT = {
+  cafe: {
+    spots: { seat: { at: around(CAFE_TABLES), act: 'sit', label: 'having tea' } },
+    solids: [...CAFE_TABLES.map(([x, z]) => ['table', x, z, 0.9, 0.9]), ['counter', -4.5, 0, 0.5, 1.6]]
+  },
+  library: {
+    spots: { chair: { at: around(LIBRARY_TABLES), act: 'sit', label: 'reading in the library' } },
+    solids: [...LIBRARY_TABLES.map(([x, z]) => ['desk', x, z, 0.9, 1.1]), ['shelves', 4.6, 0, 0.6, 6.4]]
+  },
+  homes: {
+    spots: { bed: { at: BEDS.map(([x, z, rot]) => spot(x, z, rot, -0.8)), act: 'sit', label: 'at home for the night' } },
+    solids: BEDS.map(([x, z, rot]) => ['bed', x, z - Math.cos(rot) * 0.85, 1, 1.5])
+  },
+  park: {
+    spots: {
+      bench: { at: BENCHES.flatMap(([x, z, rot]) => [-0.5, 0.5].map((dx) => spot(x + dx, z, rot, -1))), act: 'sit', label: 'on a park bench' },
+      stroll: { at: [[-3, 0], [0, -1], [0, 1], [3, 0]].map(([x, z]) => spot(x, z, SOUTH)), act: 'idle', label: 'walking in the park' }
+    },
+    solids: [...BENCHES.map(([x, z, rot]) => ['bench', x, z - Math.cos(rot) * 0.3, 1.8, 0.4]),
+      ...[[-4.2, -4.2], [4.2, -4.2], [-4.2, 4.2], [4.2, 4.2], [-4.2, -1.8], [4.2, 2.4]].map(([x, z]) => ['tree', x, z, 0.5, 0.5]),
+      ['flowers', -2.3, 1.8, 1, 0.8], ['flowers', 2.3, 1.6, 1, 0.8], ['lamp', 3.9, -2, 0.3, 0.3]]
+  },
+  square: {
+    spots: {
+      sign: { at: [spot(0, -4, SOUTH, -0.9)], act: 'interact', label: 'at the town sign' },
+      stand: { at: range(6, (k) => spot(-3.75 + 1.5 * k, -1.8, NORTH)), act: 'idle', label: 'reading the town sign' }
+    },
+    solids: [['sign', 0, -4, 4.4, 0.4], ...[[-7.6, -3.8], [7.6, -3.8], [-7.6, 4], [7.6, 4]].map(([x, z]) => ['flowers', x, z, 1.4, 1.4])]
+  }
+};
+
+/* Trees and street lamps, wherever they stand clear of every building and street. */
+const TREES = [[-21, 13], [-17, 15], [-13.5, 12.5], [21, 13], [17, 15], [13.5, 12.5], [-7.5, 13.3], [7.5, 13.3], [-6, 39], [-2.5, 39], [2.5, 39], [6, 39],
+  [14.5, 42.5], [18.5, 43.5], [21.5, 41.5], [15.5, 48], [20.5, 50], [13.8, 51]];
+const LAMPS = [[-4, 15.1], [4, 15.1], ...[-10.05, 10.05].flatMap((x) => [19.5, 28, 36.5, 44].map((z) => [x, z])), [-13.5, 40.5], [13.5, 40.5]];
+
+/* Spots are places to be: { id, building, type, x, z, rot, act, label, approach, taken }. Walk to
+   `approach`, then step onto x,z facing (sin rot, cos rot). The data gives how many of each type. */
+export function campusSpots(plan) {
+  return plan.sites.flatMap((site) => Object.entries(LAYOUT[site.kind]?.spots || {}).flatMap(([type, { at, act, label }]) =>
+    at.slice(0, site.spots[type] || 0).map(([x, z, rot, ax, az], n) => ({
+      id: `${site.id}-${type}-${n}`, building: site.id, type, x: site.at[0] + x, z: site.at[1] + z, rot, act, label,
+      approach: { x: site.at[0] + ax, z: site.at[1] + az }, taken: null
+    }))));
+}
+
+/* Footprints of furniture, trees and lamps: what the page draws and blocks. */
+export function campusSolids(plan) {
+  const inside = plan.sites.flatMap((site) => (LAYOUT[site.kind]?.solids || []).map(([type, x, z, w, d]) => ({ building: site.id, type, x: site.at[0] + x, z: site.at[1] + z, w, d })));
+  /* Only a town with streets is planted. */
+  if (!plan.paths.some((p) => p.id === 'main-street')) return inside;
+  const boxes = [...plan.sites.map((s) => s.rect), ...plan.paths.map(({ points: [a, b] }) => (
+    { x0: Math.min(a[0], b[0]) - PATH / 2, x1: Math.max(a[0], b[0]) + PATH / 2, z0: Math.min(a[1], b[1]) - PATH / 2, z1: Math.max(a[1], b[1]) + PATH / 2 }))];
+  const clear = ([x, z], by) => !boxes.some((r) => x > r.x0 - by && x < r.x1 + by && z > r.z0 - by && z < r.z1 + by);
+  const planted = (type, list, size, by) => list.filter((p) => clear(p, by)).map(([x, z]) => ({ building: null, type, x, z, w: size, d: size }));
+  return [...inside, ...planted('tree', TREES, 0.5, 0.8), ...planted('lamp', LAMPS, 0.3, 0.3)];
+}
+
+/* Everything is blocked except building floors (one cell in from the walls), open ground, the paths and the doorways. */
 export function createNav(plan) {
   const { bounds, sites, paths } = plan;
   /* Cells stay aligned with the office's corner, whatever else is on the campus. */
@@ -97,11 +211,14 @@ export function createNav(plan) {
   const onPath = (x, z) => paths.some(({ points }) => points.some((b, k) => k && within(x, z, {
     x0: Math.min(points[k - 1][0], b[0]), x1: Math.max(points[k - 1][0], b[0]), z0: Math.min(points[k - 1][1], b[1]), z1: Math.max(points[k - 1][1], b[1])
   }, reach)));
-  const inDoorway = (x, z) => sites.some((s) => s.walls.some((wl) => wl.door && Math.abs(x - wl.door.x) <= (wl.door.w > wl.door.d ? reach : 0.8) && Math.abs(z - wl.door.z) <= (wl.door.w > wl.door.d ? 0.8 : reach)));
+  const inDoorway = (x, z) => sites.some((s) => s.doors.some(({ side, point: [px, pz] }) => (side === 'n' || side === 's'
+    ? Math.abs(x - px) <= reach && Math.abs(z - pz - NORMALS[side][2] * (WALL / 2)) <= 0.8
+    : Math.abs(z - pz) <= reach && Math.abs(x - px - NORMALS[side][0] * (WALL / 2)) <= 0.8)));
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const [x, z] = centreOf(i, j);
-    const floor = sites.some((s) => within(x, z, s.rect, -0.4));
-    if (floor || inDoorway(x, z) || (onPath(x, z) && !sites.some((s) => within(x, z, s.rect, 0.4)))) blocked[j * w + i] = 0;
+    /* Open ground is floor to its edge: an inset would ring it off from its own path. */
+    const floor = sites.some((s) => within(x, z, s.rect, s.open ? 0 : -0.4));
+    if (floor || inDoorway(x, z) || (onPath(x, z) && !sites.some((s) => !s.open && within(x, z, s.rect, 0.4)))) blocked[j * w + i] = 0;
   }
   const set = (i, j, v) => { if (inside(i, j)) blocked[j * w + i] = v; };
   function block(cx, cz, bw, bd, pad = 0.15) {

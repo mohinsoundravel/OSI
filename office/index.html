@@ -415,6 +415,7 @@ const BUILTIN_ROSTER = {
   ],
   "buildings": {
     "office": {
+      "kind": "office",
       "label": "Office",
       "at": [
         0,
@@ -423,9 +424,16 @@ const BUILTIN_ROSTER = {
       "size": [
         28,
         20
+      ],
+      "doors": [
+        {
+          "side": "s",
+          "at": 0
+        }
       ]
     },
     "hq": {
+      "kind": "hq",
       "label": "HQ",
       "at": [
         0,
@@ -434,7 +442,147 @@ const BUILTIN_ROSTER = {
       "size": [
         18,
         14
+      ],
+      "doors": [
+        {
+          "side": "n",
+          "at": 0
+        }
       ]
+    },
+    "cafe": {
+      "kind": "cafe",
+      "label": "Tea shop",
+      "at": [
+        -18,
+        23
+      ],
+      "size": [
+        10,
+        9
+      ],
+      "doors": [
+        {
+          "side": "e",
+          "at": 23
+        }
+      ],
+      "spots": {
+        "seat": 8
+      }
+    },
+    "library": {
+      "kind": "library",
+      "label": "Library",
+      "at": [
+        18,
+        23
+      ],
+      "size": [
+        10,
+        9
+      ],
+      "doors": [
+        {
+          "side": "w",
+          "at": 23
+        }
+      ],
+      "spots": {
+        "chair": 6
+      }
+    },
+    "homes-west": {
+      "kind": "homes",
+      "label": "West homes",
+      "at": [
+        -18,
+        34.5
+      ],
+      "size": [
+        10,
+        11
+      ],
+      "doors": [
+        {
+          "side": "e",
+          "at": 34.5
+        }
+      ],
+      "spots": {
+        "bed": 12
+      }
+    },
+    "homes-east": {
+      "kind": "homes",
+      "label": "East homes",
+      "at": [
+        18,
+        34.5
+      ],
+      "size": [
+        10,
+        11
+      ],
+      "doors": [
+        {
+          "side": "w",
+          "at": 34.5
+        }
+      ],
+      "spots": {
+        "bed": 12
+      }
+    },
+    "square": {
+      "kind": "square",
+      "label": "Town square",
+      "at": [
+        0,
+        46.5
+      ],
+      "size": [
+        18,
+        11
+      ],
+      "open": true,
+      "doors": [
+        {
+          "side": "w",
+          "at": 47
+        },
+        {
+          "side": "e",
+          "at": 47
+        }
+      ],
+      "spots": {
+        "sign": 1,
+        "stand": 6
+      }
+    },
+    "park": {
+      "kind": "park",
+      "label": "Park",
+      "at": [
+        -18,
+        47
+      ],
+      "size": [
+        10,
+        10
+      ],
+      "open": true,
+      "doors": [
+        {
+          "side": "e",
+          "at": 47
+        }
+      ],
+      "spots": {
+        "bench": 6,
+        "stroll": 4
+      }
     }
   }
 };
@@ -554,7 +702,7 @@ sun.castShadow = true;
 sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.02;
 scene.add(sun);
-const lampLights = [[-8.6, -4.2], [8.6, 3.4], [0, -3.6], [-8.6, 3.4], [9.2, -4.6], ...plan.sites.filter((s) => s.id !== 'office').map((s) => s.at)].map(([x, z]) => {
+const lampLights = [[-8.6, -4.2], [8.6, 3.4], [0, -3.6], [-8.6, 3.4], [9.2, -4.6], ...plan.sites.filter((s) => s.kind === 'hq').map((s) => s.at)].map(([x, z]) => {
   const l = new THREE.PointLight('#ffd9a0', 0, 9, 1.6);
   l.position.set(x, 3.0, z);
   l.userData.campus = Math.abs(x) > 14 || Math.abs(z) > 10;

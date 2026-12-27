@@ -217,9 +217,9 @@ async function officeChecks(browser, origin, problems) {
   await check('office: every desk, seat and spot can be walked to without crossing a wall', async () => {
     answer.answer = null;
     await boot('roster=file');
-    const got = await page.evaluate(`(() => {
+    const got = await page.evaluate(`import('./campus.js').then(({ campusSpots }) => {
       const { nav, plan, seats, POIS, roster } = window.__campus;
-      const walls = plan.sites.flatMap((s) => s.walls.flatMap((w) => w.segments));
+      const walls = plan.sites.flatMap((s) => [...s.walls, ...s.lowWalls].flatMap((w) => w.segments));
       const hits = (a, b) => walls.some((r) => { for (let s = 0; s <= 100; s++) { const x = a[0] + (b[0] - a[0]) * s / 100; const z = a[1] + (b[1] - a[1]) * s / 100;
         if (Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.d / 2) return true; } return false; });
       const goals = [];
@@ -229,22 +229,25 @@ async function officeChecks(browser, origin, problems) {
         goals.push([a.id + ' ' + kind, s.out ? [s.out.x, s.out.z] : [s.x - Math.sin(s.rot) * 0.75, s.z - Math.cos(s.rot) * 0.75]]);
       }
       for (const p of POIS) if (p.act !== 'sit') goals.push([p.id, [p.x, p.z]]); else goals.push([p.id, [p.x + Math.sin(p.rot), p.z + Math.cos(p.rot)]]);
-      const from = [plan.sites[0].door.point[0] - 1, plan.sites[0].door.point[1]];
+      const spots = campusSpots(plan);
+      for (const s of spots) goals.push([s.id, nav.walkable(s.approach.x, s.approach.z) ? [s.approach.x, s.approach.z] : null]);
+      /* In front of an office desk. */
+      const from = [-6, 1];
       const bad = goals.filter(([, to]) => {
         if (!to || !nav.reachable(from, to)) return true;
         const pts = [from, ...nav.findPath(from, to)];
         /* The last hop onto a blocked spot is a step, not a walk through anything. */
         return pts.some((q, k) => k && hits(pts[k - 1], q));
       }).map(([name]) => name);
-      return { goals: goals.length, bad, sites: plan.sites.map((s) => s.id) };
-    })()`);
+      return { goals: goals.length, spots: spots.length, bad, sites: plan.sites.map((s) => s.id) };
+    })`);
     if (got.bad.length) throw new Error(got.bad.join(', '));
     await new Promise((r) => setTimeout(r, 1500));
     await page.shot('office-campus');
     await page.evaluate(`window.__campus.setView('b-hq')`);
     await new Promise((r) => setTimeout(r, 2500));
     await page.shot('office-hq');
-    return `${got.goals} goals in ${got.sites.join(' and ')}`;
+    return `${got.goals} goals, ${got.spots} of them town spots, in ${got.sites.join(', ')}`;
   });
 
   await check('office: a full roster of 22 all have their own desk and place at the table', async () => {
