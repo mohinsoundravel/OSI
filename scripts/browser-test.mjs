@@ -134,6 +134,148 @@ async function openPage(browser) {
   return { send, evaluate, waitFor, navigate, shot, problems, notes };
 }
 
+/* ---------- The 3D office's CDN modules, served from here ---------- */
+
+const THREE_FILES = ['build/three.module.js', 'examples/jsm/controls/OrbitControls.js', 'examples/jsm/loaders/GLTFLoader.js',
+  'examples/jsm/utils/BufferGeometryUtils.js', 'examples/jsm/utils/SkeletonUtils.js'];
+/* Signed out, the office only ever asks Supabase for a session. */
+const SUPABASE_STUB = `export const createClient = () => ({ auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange() {} } });`;
+
+/* Chrome resolves no external host, so the page's three.js comes from THREE_DIR (an unpacked
+   three@0.170.0 package) or is fetched once by node. Null when neither works. */
+async function officeVendor() {
+  try {
+    return new Map(await Promise.all(THREE_FILES.map(async (f) => {
+      if (process.env.THREE_DIR) return [f, await readFile(path.join(process.env.THREE_DIR, f), 'utf8')];
+      const res = await fetch(`https://cdn.jsdelivr.net/npm/three@0.170.0/${f}`, { signal: AbortSignal.timeout(20000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return [f, await res.text()];
+    })));
+  } catch (err) {
+    console.log(`skip office page checks: no three.js (${err.message}); set THREE_DIR`);
+    return null;
+  }
+}
+
+/* `roster` replaces what roster.json answers: { status, body }. */
+async function openOffice(browser, vendor, roster) {
+  const page = await openPage(browser);
+  browser.listeners.add(async (msg) => {
+    if (msg.method !== 'Fetch.requestPaused') return;
+    const { requestId, request } = msg.params;
+    let status = 200;
+    let type = 'text/javascript';
+    let body;
+    if (request.url.endsWith('/office/roster.json')) {
+      if (!roster.answer) return void page.send('Fetch.continueRequest', { requestId }).catch(() => {});
+      ({ status, body } = roster.answer);
+      type = 'application/json';
+    } else if (request.url.includes('supabase-js')) body = SUPABASE_STUB;
+    else body = vendor.get(THREE_FILES.find((f) => request.url.endsWith(`/${f}`)));
+    if (body === undefined) return void page.send('Fetch.failRequest', { requestId, errorReason: 'Failed' }).catch(() => {});
+    page.send('Fetch.fulfillRequest', {
+      requestId, responseCode: status, body: Buffer.from(body).toString('base64'),
+      responseHeaders: [{ name: 'content-type', value: type }, { name: 'access-control-allow-origin', value: '*' }]
+    }).catch(() => {});
+  });
+  await page.send('Fetch.enable', { patterns: [{ urlPattern: '*cdn.jsdelivr.net*' }, { urlPattern: '*/office/roster.json' }] });
+  return page;
+}
+
+async function officeChecks(browser, origin, problems) {
+  const vendor = await officeVendor();
+  if (!vendor) return;
+  const file = JSON.parse(await readFile(path.join(SITE, 'office', 'roster.json'), 'utf8'));
+  const answer = {};
+  const page = await openOffice(browser, vendor, answer);
+  const boot = async (tag) => {
+    await page.navigate(`${origin}/office/index.html?${tag}`);
+    await page.waitFor(`location.search === '?${tag}' && !!window.__campus && !document.getElementById('load')`, 90000, 'office booted');
+  };
+  const names = `[...document.querySelectorAll('#labels .tag b')].map((e) => e.textContent)`;
+
+  await check('office: the cast on the page is the one in roster.json', async () => {
+    const changed = structuredClone(file);
+    changed.cast[0].name = 'Renamed Person';
+    answer.answer = { status: 200, body: JSON.stringify(changed) };
+    await boot('roster=changed');
+    const got = await page.evaluate(`({ source: window.__campus.rosterSource, names: ${names} })`);
+    if (got.source !== 'roster.json' || got.names.join() !== changed.cast.map((a) => a.name).join()) throw new Error(JSON.stringify(got));
+    return `${got.names.length} people`;
+  });
+
+  await check('office: a missing roster.json falls back to the built-in cast', async () => {
+    answer.answer = { status: 404, body: 'not found' };
+    await boot('roster=missing');
+    const got = await page.evaluate(`({ source: window.__campus.rosterSource, names: ${names} })`);
+    /* The 404 itself is the point of this check. */
+    for (let i = page.problems.length - 1; i >= 0; i--) if (/roster\.json/.test(page.problems[i])) page.problems.splice(i, 1);
+    if (got.source !== 'built-in' || got.names.join() !== file.cast.map((a) => a.name).join()) throw new Error(JSON.stringify(got));
+    return null;
+  });
+
+  await check('office: every desk, seat and spot can be walked to without crossing a wall', async () => {
+    answer.answer = null;
+    await boot('roster=file');
+    const got = await page.evaluate(`(() => {
+      const { nav, plan, seats, POIS, roster } = window.__campus;
+      const walls = plan.sites.flatMap((s) => s.walls.flatMap((w) => w.segments));
+      const hits = (a, b) => walls.some((r) => { for (let s = 0; s <= 100; s++) { const x = a[0] + (b[0] - a[0]) * s / 100; const z = a[1] + (b[1] - a[1]) * s / 100;
+        if (Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.d / 2) return true; } return false; });
+      const goals = [];
+      for (const a of roster.cast) for (const kind of ['desk', 'table']) {
+        const s = seats[a.id]?.[kind];
+        if (!s) { goals.push([a.id + ' has no ' + kind, null]); continue; }
+        goals.push([a.id + ' ' + kind, s.out ? [s.out.x, s.out.z] : [s.x - Math.sin(s.rot) * 0.75, s.z - Math.cos(s.rot) * 0.75]]);
+      }
+      for (const p of POIS) if (p.act !== 'sit') goals.push([p.id, [p.x, p.z]]); else goals.push([p.id, [p.x + Math.sin(p.rot), p.z + Math.cos(p.rot)]]);
+      const from = [plan.sites[0].door.point[0] - 1, plan.sites[0].door.point[1]];
+      const bad = goals.filter(([, to]) => {
+        if (!to || !nav.reachable(from, to)) return true;
+        const pts = [from, ...nav.findPath(from, to)];
+        /* The last hop onto a blocked spot is a step, not a walk through anything. */
+        return pts.some((q, k) => k && hits(pts[k - 1], q));
+      }).map(([name]) => name);
+      return { goals: goals.length, bad, sites: plan.sites.map((s) => s.id) };
+    })()`);
+    if (got.bad.length) throw new Error(got.bad.join(', '));
+    await new Promise((r) => setTimeout(r, 1500));
+    await page.shot('office-campus');
+    await page.evaluate(`window.__campus.setView('b-hq')`);
+    await new Promise((r) => setTimeout(r, 2500));
+    await page.shot('office-hq');
+    return `${got.goals} goals in ${got.sites.join(' and ')}`;
+  });
+
+  await check('office: a full roster of 22 all have their own desk and place at the table', async () => {
+    const full = structuredClone(file);
+    for (let n = 0; full.cast.length < 22; n++) {
+      const team = Object.keys(full.teams)[n % Object.keys(full.teams).length];
+      full.cast.push({ id: `new${n}`, name: `Hire ${n}`, role: 'Hire', team, body: 'mini_male_a', head: 'mini_male_b', building: full.teams[team].building });
+    }
+    answer.answer = { status: 200, body: JSON.stringify(full) };
+    await boot('roster=full');
+    const got = await page.evaluate(`(() => {
+      const { nav, seats, roster } = window.__campus;
+      return ['desk', 'table'].map((kind) => {
+        const all = roster.cast.map((a) => seats[a.id]?.[kind]).filter(Boolean);
+        return { kind, seats: new Set(all.map((s) => s.x.toFixed(2) + ',' + s.z.toFixed(2))).size,
+          stuck: all.filter((s) => !nav.reachable([0, 1], s.out ? [s.out.x, s.out.z] : [s.x - Math.sin(s.rot) * 0.75, s.z - Math.cos(s.rot) * 0.75])).length };
+      });
+    })()`);
+    if (got.some((k) => k.seats !== 22 || k.stuck)) throw new Error(JSON.stringify(got));
+    await page.evaluate(`for (const p of Object.values(window.__people)) p.apply({ status: 'debating', updatedAt: new Date().toISOString() });
+      for (const p of Object.values(window.__people)) for (let i = 0; i < 2000; i++) p.update(0.05, performance.now());`);
+    const away = await page.evaluate(`Object.values(window.__people).filter((p) => !p.seated || Math.hypot(p.root.position.x - p.seatFor('table').x, p.root.position.z - p.seatFor('table').z) > 0.05).map((p) => p.agent.name)`);
+    if (away.length) throw new Error(`not at the table: ${away.join(', ')}`);
+    await page.evaluate(`window.__campus.setView('table')`);
+    await new Promise((r) => setTimeout(r, 2500));
+    await page.shot('office-table-full');
+    return null;
+  });
+  problems.push(...page.problems);
+}
+
 /* ---------- The checks ---------- */
 
 const results = [];
@@ -468,6 +610,8 @@ async function main() {
       if (kept !== 'Notify on') throw new Error(`after reload the button says ${kept}`);
       return shown;
     });
+
+    await officeChecks(browser, origin, page.problems);
 
     if (page.problems.length) {
       results.push({ name: 'no page errors', ok: false, detail: page.problems.slice(0, 20).join('\n  ') });
