@@ -362,6 +362,7 @@ export async function buildCampus(ctx) {
     });
     const board = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.1), new THREE.MeshBasicMaterial({ map: sign.texture, toneMapped: false }));
     board.position.set(signSpot.x, 1.95, signSpot.z + 0.09);
+    board.name = 'town-sign';
     scene.add(board);
     box(4.4, 2.3, 0.14, '#0d2a47', signSpot.x, 1.95, signSpot.z).receiveShadow = false;
     for (const x of [-1.8, 1.8]) box(0.18, 0.9, 0.18, '#3c4653', signSpot.x + x, 0.45, signSpot.z);
@@ -372,6 +373,8 @@ export async function buildCampus(ctx) {
   await Promise.all(jobs);
 
   const town = {
+    /* For framing the sign on a narrow screen. */
+    board: signSpot && { x: signSpot.x, y: 1.95, z: signSpot.z, width: 4.4 },
     setNight(night) {
       lampGlow.color.set(night ? '#ffe3a3' : '#e6e2d6');
       paneGlow.color.set(night ? '#ffcf70' : '#8fb7d6');
