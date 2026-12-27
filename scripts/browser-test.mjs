@@ -792,6 +792,20 @@ async function main() {
         const popped = seen.filter((k) => k.startsWith(`${name}|`)).length;
         if (popped !== (title ? 1 : 0)) throw new Error(`${name}: ${popped} pop-ups, expected ${title ? 1 : 0}`);
       }
+      /* Place info must use the same area and named-place matching as watch spots. */
+      const alertsRow = `[...document.querySelectorAll('#detail .kv')].find((r) => r.children[0]?.textContent === 'Alerts within 75 km')?.children[1]?.textContent || ''`;
+      for (const sp of spots) {
+        await page.evaluate(typeInto('#search', `${sp.lat}, ${sp.lng}`));
+        await page.waitFor(`document.querySelector('#searchResults [data-hit="0"]') && !document.getElementById('searchResults').hidden`, 8000, `search hit for ${sp.name}`);
+        await page.evaluate(click('#searchResults [data-hit="0"]'));
+        const coord = `${sp.lat.toFixed(4)}, ${sp.lng.toFixed(4)}`;
+        await page.waitFor(`${text('#detail')}.includes(${JSON.stringify(coord)})`, 8000, `place info for ${sp.name}`);
+        const got = await page.evaluate(alertsRow);
+        const title = expected[sp.name];
+        if (title ? !got.includes(title) : got !== 'none') {
+          throw new Error(`place info ${sp.name}: expected ${title || 'none'}, got "${got}"`);
+        }
+      }
       await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
       await page.evaluate(`localStorage.removeItem('gm.spots'); localStorage.removeItem('gm.spotSeen')`);
       return null;
