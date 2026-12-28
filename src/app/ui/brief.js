@@ -80,7 +80,8 @@ function briefRows() {
   /* Cyclones: the poller's tracks (landfall and closest approach) when present, else GDACS points. */
   const storms = (data.cyclones || []).filter((c) => c.kind === 'storm');
   for (const c of storms.slice(0, 2)) {
-    const near = c.nearCoast ? `, closest ${fmtInt(c.nearCoast.km)} km off ${c.nearCoast.place}` : '';
+    /* The pass can be days old: dated, and not called "passed", as a stalled storm is still there. */
+    const near = c.nearCoast ? `, closest ~${fmtInt(c.nearCoast.km)} km off ${c.nearCoast.place} at ${istText(c.nearCoast.at)}` : '';
     const landfall = c.landfall && Date.parse(c.landfall.at) > Date.now() ? `; landfall near ${c.landfall.near} ${istText(c.landfall.at)}` : '';
     add(GDACS_COLOR[c.alertLevel] || '#f5a623', `Cyclone ${c.name}${near}${landfall}`, { key: 'cyclones', id: c.id }, `GDACS ${c.alertLevel} \u00b7 forecast track`);
   }

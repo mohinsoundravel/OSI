@@ -797,6 +797,36 @@ async function main() {
       return null;
     });
 
+    await check('the brief dates a cyclone\'s closest pass, past or still to come', async () => {
+      const at = (hours) => new Date(Date.now() + hours * 3600 * 1000).toISOString();
+      const storm = (eventId, name, track) => ({ eventId, name, alertLevel: 'Orange', lat: track[0].lat, lng: track[0].lng, track });
+      const past = [{ t: at(-48), lat: 13.1, lng: 80.8 }, { t: at(-24), lat: 14, lng: 85 }];
+      const ahead = [{ t: at(-1), lat: 12, lng: 86 }, { t: at(30), lat: 13.1, lng: 80.9 }];
+      const feed = {
+        active: [], health: {},
+        layers: { sea: [{ name: 'Chennai', lat: 13.1, lng: 80.45 }], cyclones: [storm('1', 'GONE', past), storm('2', 'COMING', ahead)] }
+      };
+      const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', {
+        source: `(() => {
+          if (!location.search.includes('passes=1')) return;
+          const real = window.fetch.bind(window);
+          window.fetch = (url, opts) => (String(url).includes('/latest.json')
+            ? Promise.resolve(new Response(JSON.stringify({ generatedAt: new Date().toISOString(), ...${JSON.stringify(feed)} })))
+            : real(url, opts));
+        })();`
+      });
+      await page.navigate(`${origin}/index.html?passes=1`);
+      await page.waitFor(`location.search === '?passes=1' && document.body.classList.contains('booted')`, 20000, 'passes page booted');
+      const rows = await page.waitFor(`(() => { const t = [...document.querySelectorAll('#brief .brief-text')].map((e) => e.firstChild.textContent).filter((x) => /^Cyclone (GONE|COMING)/.test(x)); return t.length === 2 ? t : null; })()`, 20000, 'cyclone rows in the brief');
+      const [was, will] = await page.evaluate(`import('./src/app/hazards.js').then((m) => ${JSON.stringify([past[0].t, ahead[1].t])}.map((t) => m.istText(t)))`);
+      for (const [name, when] of [['GONE', was], ['COMING', will]]) {
+        const row = rows.find((t) => t.startsWith(`Cyclone ${name}`));
+        if (!new RegExp(`^Cyclone ${name}, closest ~\\d+ km off Chennai at ${when}$`).test(row)) throw new Error(`expected the pass dated ${when}, got "${row}"`);
+      }
+      await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+      return null;
+    });
+
     await check('failed imagery falls back to the offline map, says why, and comes back on retry', async () => {
       /* The imagery host is faked in the page: 403 until the test lets it through. */
       const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', {
