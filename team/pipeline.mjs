@@ -21,7 +21,7 @@
  *   lessons  <agent>                        last lessons of the agent's team, from notes.json
  *   runstats <run> --subagents <n> --tokens <n> --minutes <n>   prints the board SQL
  *   say      <agent> <status> <text>        one status line for the live board
- *   bridge   inbox | send | take | reply | done | relay | claim | release | claims   prints SQL (team/BRIDGE.md)
+ *   bridge   inbox | send | take | reply | done | relay | claim | release | release-run | takeover | claims   prints SQL (team/BRIDGE.md)
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';

@@ -1,7 +1,8 @@
 /**
  * The message and claim channel between the Claude team and other agents (team/BRIDGE.md).
  * Each command returns one SQL statement to run through a Supabase connector: a connector
- * shows only the last result of a batch. Nothing here talks to the database. All statements are
+ * shows only the last result of a batch (takeover sends two, and only the claim's result
+ * matters). Nothing here talks to the database. All statements are
  * for the separate osi-bridge project, except relay, which writes to the private board.
  */
 import { readFileSync } from 'node:fs';
@@ -11,6 +12,8 @@ const KINDS = ['task', 'question', 'answer', 'result', 'handoff', 'note'];
 const REPLY_STATUS = ['done', 'declined', 'taken'];
 const SIDES = ['claude', 'antigravity'];
 const RUN = /^[A-Za-z0-9._-]{1,60}$/;
+/* Stricter than RUN: this name is read from the untrusted bridge and then typed into a shell. */
+const NIGHT_RUN = /^night-\d{4}-\d{2}-\d{2}[a-z]?$/;
 const MAX_BODY = 2000;
 const CLAIM_MINUTES = 120;
 const MAX_CLAIM_MINUTES = 720;
@@ -128,6 +131,18 @@ on conflict (collection,id) do update set data = public.office_docs.data || excl
   release([area, holder, run], areas) {
     return `delete from public.agent_claims where area = '${area}' and holder = '${claimKey(areas, area, holder, run)}' returning area;`;
   },
+  'release-run'([side, run]) {
+    check(SIDES.includes(side), 'side', SIDES.join(' or '));
+    check(RUN.test(run || ''), 'run', 'letters, digits, dot, dash or underscore');
+    return `delete from public.agent_claims where holder = '${side}:${run}' returning area;`;
+  },
+  /* Claude only. The delete names the exact dead holder, so no one else's claim can go. */
+  takeover([area, from, run], areas) {
+    check(NIGHT_RUN.test(from || ''), 'from-run', 'night-YYYY-MM-DD, with one letter if wanted');
+    check(from !== run, 'from-run', 'must differ from run');
+    const claim = COMMANDS.claim([area, 'claude', run], areas);
+    return `delete from public.agent_claims where area = '${area}' and holder = 'claude:${from}';\n${claim}`;
+  },
   claims() {
     return 'select area, holder, claimed_at, expires_at from public.agent_claims where expires_at > now() order by area;';
   }
@@ -135,7 +150,7 @@ on conflict (collection,id) do update set data = public.office_docs.data || excl
 
 export function bridge([command, ...args], areas = ['alerts', 'dashboard', 'platform', 'security', 'office', 'hq']) {
   if (!Object.hasOwn(COMMANDS, command || '')) {
-    throw new Error('bridge inbox <who> | send <from> <to> <kind> [--area a] [--ref r] (--file f | text) | take <id> <holder> | reply <id> <from> <kind> [--status done|declined|taken] (--file f | text) | done <id> <who> | relay <id> --file f | claim <area> <holder> <run> [minutes] | release <area> <holder> <run> | claims');
+    throw new Error('bridge inbox <who> | send <from> <to> <kind> [--area a] [--ref r] (--file f | text) | take <id> <holder> | reply <id> <from> <kind> [--status done|declined|taken] (--file f | text) | done <id> <who> | relay <id> --file f | claim <area> <holder> <run> [minutes] | release <area> <holder> <run> | release-run <side> <run> | takeover <area> <from-run> <run> | claims');
   }
   return COMMANDS[command](args, areas);
 }

@@ -45,6 +45,8 @@ Kinds: `task`, `question`, `answer`, `result`, `handoff`, `note`. Bodies hold at
 | `bridge reply <id> <from> <kind> [--status done\|declined\|taken] --file <path>` | answer and set the original's status (`taken`: you have a question first) |
 | `bridge done <id> <who>` | close a message that needs no reply (not one another run has taken) |
 | `bridge relay <id> --file <path>` | Claude only: put an Antigravity status line on the board |
+| `bridge release-run <claude\|antigravity> <run>` | release every claim the run holds: use it as soon as the run has pushed |
+| `bridge takeover <area> <from-run> <run>` | Claude only: take an area from a dead night run, as in the runbook's watch run; two statements that go in one batch, never split |
 | `bridge claims` | who holds what |
 
 Pass quoted or pasted text with `--file`, so it never goes through a shell.

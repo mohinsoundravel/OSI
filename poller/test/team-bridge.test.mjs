@@ -116,6 +116,29 @@ test('claim and release name the holder as side:run', () => {
   for (const minutes of ['0', '721', '1.5', 'x']) assert.throws(() => bridge(['claim', 'office', 'claude', 'n1', minutes]), /minutes/);
 });
 
+test('release-run frees every claim of one run and no other', () => {
+  assert.equal(bridge(['release-run', 'claude', 'night-2026-12-28']), "delete from public.agent_claims where holder = 'claude:night-2026-12-28' returning area;");
+  assert.equal(bridge(['release-run', 'antigravity', 'a1']), "delete from public.agent_claims where holder = 'antigravity:a1' returning area;");
+  for (const side of ['owner', 'claude:n1', "claude' or '1'='1", undefined]) assert.throws(() => bridge(['release-run', side, 'n1']), /side/);
+  for (const run of ["n1' or '1'='1", 'a b', 'x'.repeat(61), undefined]) assert.throws(() => bridge(['release-run', 'claude', run]), /run/);
+});
+
+test('takeover moves an area only from the named night run to another Claude run', () => {
+  assert.equal(bridge(['takeover', 'alerts', 'night-2026-12-27', 'watch-2']),
+    "delete from public.agent_claims where area = 'alerts' and holder = 'claude:night-2026-12-27';\nselect private.agent_claim('alerts', 'claude:watch-2', 'watch-2', 120);");
+  assert.match(bridge(['takeover', 'alerts', 'night-2026-12-27b', 'watch-2']), /holder = 'claude:night-2026-12-27b';/);
+  const takeover = (...a) => () => bridge(['takeover', ...a]);
+  for (const from of ['night-1', 'night-1;x', 'night-$(x)', 'night-2026-12-28-extra', 'night-2026-12-28bb', 'night-2026-12-28B', 'night-2026-12-28\n']) assert.throws(takeover('alerts', from, 'watch-2'), /from-run/);
+  assert.throws(takeover('lead', 'night-2026-12-27', 'watch-2'), /area/);
+  assert.throws(takeover("alerts' or '1'='1", 'night-2026-12-27', 'watch-2'), /area/);
+  assert.throws(takeover('alerts', 'watch-1', 'watch-2'), /from-run/);
+  assert.throws(takeover('alerts', "night-2026-12-27' or '1'='1", 'watch-2'), /from-run/);
+  assert.throws(takeover('alerts', undefined, 'watch-2'), /from-run/);
+  assert.throws(takeover('alerts', 'night-2026-12-27', 'night-2026-12-27'), /differ/);
+  assert.throws(takeover('alerts', 'night-2026-12-27', "watch'2"), /run/);
+  assert.throws(takeover('alerts', 'night-2026-12-27'), /run/);
+});
+
 test('pipeline.mjs prints the bridge SQL', () => {
   const out = execFileSync(process.execPath, [path.join(ROOT, 'team/pipeline.mjs'), 'bridge', 'claim', 'office', 'claude', 'n1'], { encoding: 'utf8' });
   assert.equal(out.trim(), "select private.agent_claim('office', 'claude:n1', 'n1', 120);");
