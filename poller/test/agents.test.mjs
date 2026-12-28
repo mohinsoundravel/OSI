@@ -347,3 +347,18 @@ test('view: the cut to 10 official warnings keeps the most severe', () => {
   assert.deepEqual(run([sachet[13], sachet[12], sachet[14], sachet[11]]).slice(0, 1), ['moderate'], 'unrecognised severity goes last');
   assert.deepEqual(run([warning('old', 'Severe', 'x', '2026-10-22T00:00:00.000Z'), warning('new', 'Severe')]), ['new', 'old']);
 });
+
+test('view: the cut to 12 active alerts keeps the most severe, cyclone first among equals', () => {
+  const alert = (key, severity, kind = 'rain') => ({ key, severity, kind, title: 'Alert', summary: 'Theni' });
+  const active = [
+    ...Array.from({ length: 12 }, (_, i) => alert(`routine-${i}`, 'medium')),
+    alert('low', 'low'),
+    alert('high', 'high'),
+    alert('storm', 'high', 'cyclone'),
+    alert('severe', 'critical')
+  ];
+  const before = active.map((a) => a.key);
+  const shown = buildDataTools({ active }).find((t) => t.name === 'active_alerts').run({}).alerts.map((a) => a.ref.slice(6));
+  assert.deepEqual(shown, ['severe', 'storm', 'high', ...before.slice(0, 9)]);
+  assert.deepEqual(active.map((a) => a.key), before, 'the run\'s own list keeps its order');
+});

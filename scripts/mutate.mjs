@@ -77,8 +77,8 @@ const MUTATIONS = [
 
   ['notify', 'high-goes-to-digest', 'SEVERITY_RANK[a.severity] >= SEVERITY_RANK.high);\n  const rest = eligible.filter((a) => SEVERITY_RANK[a.severity] < SEVERITY_RANK.high)', 'SEVERITY_RANK[a.severity] > SEVERITY_RANK.high);\n  const rest = eligible.filter((a) => SEVERITY_RANK[a.severity] <= SEVERITY_RANK.high)'],
   ['notify', 'urgent-overflow-lost', 'buildDigests([...overflow, ...rest])', 'buildDigests(rest)'],
-  ['notify', 'least-severe-first', ".sort((x, y) => SEVERITY_RANK[y.severity] - SEVERITY_RANK[x.severity] || (y.kind === 'cyclone') - (x.kind === 'cyclone'));", ';'],
-  ['notify', 'cyclone-not-first', " || (y.kind === 'cyclone') - (x.kind === 'cyclone'));", ');'],
+  ['notify', 'least-severe-first', '.sort(bySeverityThenCyclone);', ';'],
+  ['rules', 'cyclone-not-first', " || (y.kind === 'cyclone') - (x.kind === 'cyclone');", ';'],
   ['notify', 'advice-dropped', 'if (a.instruction) lines.push', 'if (false) lines.push'],
   ['notify', 'unofficial-label-lost', "'Derived (not an official warning)'", "'Official'"],
   ['notify', 'few-send-attempts', 'const MAX_SEND_ATTEMPTS = 12;', 'const MAX_SEND_ATTEMPTS = 2;'],

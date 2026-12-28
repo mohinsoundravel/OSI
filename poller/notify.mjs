@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { SEVERITY_RANK } from './rules.mjs';
+import { SEVERITY_RANK, bySeverityThenCyclone } from './rules.mjs';
 import { formatCheck } from './agents/verifier.mjs';
 
 const TELEGRAM_LIMIT = 3900;
@@ -64,8 +64,8 @@ function buildDigests(alerts) {
 export function buildAlertMessages(alerts, { minSeverity = 'medium' } = {}) {
   const floor = SEVERITY_RANK[minSeverity] ?? 1;
   const eligible = alerts.filter((a) => SEVERITY_RANK[a.severity] >= floor)
-    /* Only cyclones move up among equals, so a big event cannot leave one as a digest line. */
-    .sort((x, y) => SEVERITY_RANK[y.severity] - SEVERITY_RANK[x.severity] || (y.kind === 'cyclone') - (x.kind === 'cyclone'));
+    /* Cyclones go first among equals, so a big event cannot leave one as a digest line. */
+    .sort(bySeverityThenCyclone);
   const urgent = eligible.filter((a) => SEVERITY_RANK[a.severity] >= SEVERITY_RANK.high);
   const rest = eligible.filter((a) => SEVERITY_RANK[a.severity] < SEVERITY_RANK.high);
 

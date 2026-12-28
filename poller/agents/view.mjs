@@ -5,7 +5,7 @@
  * sees at most a few thousand characters per call), and feed text is clipped.
  */
 
-import { SEVERITY_RANK, primaryKind, sachetSeverity } from '../rules.mjs';
+import { SEVERITY_RANK, bySeverityThenCyclone, primaryKind, sachetSeverity } from '../rules.mjs';
 
 /* CAP levels, so the cut to 10 cannot drop a worse warning; anything else sorts last. */
 const CAP_ORDER = ['Minor', 'Moderate', 'Severe', 'Extreme'];
@@ -31,11 +31,12 @@ export function buildDataTools(v) {
   return [
     {
       name: 'active_alerts',
-      description: 'Alerts currently active in the monitored zones (official SACHET alerts and derived alerts from forecasts and feeds).',
+      description: 'Alerts currently active in the monitored zones (official SACHET alerts and derived alerts from forecasts and feeds). At most 12, most severe first.',
       parameters: { type: 'object', properties: { district: districtParam } },
       run: ({ district } = {}) => ({
         alerts: (v.active || [])
           .filter((a) => nameMatches(`${a.title} ${a.summary}`, district))
+          .sort(bySeverityThenCyclone)
           .slice(0, 12)
           .map((a) => ({ ref: `alert:${a.key}`, rule: a.rule, origin: a.origin, severity: a.severity, title: clip(a.title, 120), summary: clip(a.summary, 240) }))
       })

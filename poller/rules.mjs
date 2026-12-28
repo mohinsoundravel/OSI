@@ -7,6 +7,8 @@ import { closestApproach, approachAhead } from './sources/cyclones.mjs';
 import { pointTrackRecord } from './verify.mjs';
 
 export const SEVERITY_RANK = { low: 0, medium: 1, high: 2, critical: 3 };
+/** Order for cuts and sends. Only cyclones move up among equals; all others keep their order. */
+export const bySeverityThenCyclone = (x, y) => SEVERITY_RANK[y.severity] - SEVERITY_RANK[x.severity] || (y.kind === 'cyclone') - (x.kind === 'cyclone');
 
 const CAP_SEVERITY = { Extreme: 'critical', Severe: 'high', Moderate: 'medium', Minor: 'low', Unknown: 'medium' };
 const KIND_LABEL = {
