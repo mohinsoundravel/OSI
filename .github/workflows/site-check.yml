@@ -2,31 +2,64 @@ name: Site check
 
 # Visits the live site in real Chrome with the network open, the way a user sees it, and
 # publishes the result as sitecheck.json on the data branch. Runs every 6 hours, after each
-# site publish, and by hand.
+# site publish, and by hand. GitHub drops scheduled runs, so it also runs after a Monitor poll
+# when the last check is over 7 hours old.
 on:
   schedule:
     - cron: '11 1,7,13,19 * * *'
   workflow_run:
-    workflows: [CI]
+    workflows: [CI, Monitor]
     types: [completed]
     branches: [main]
   workflow_dispatch:
 
 permissions: {}
 
-concurrency:
-  group: site-check
-  cancel-in-progress: false
-
+# No workflow-wide concurrency group: most runs end at the gate, and must neither wait for a
+# check nor cancel a waiting one.
 jobs:
-  check:
+  gate:
     # After any CI run for a push to main: a failing checker test must not stop the check of a
     # site that was published, and checking an unchanged site does no harm.
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion != 'cancelled' && github.event.workflow_run.event == 'push')
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Monitor' || (github.event.workflow_run.conclusion != 'cancelled' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    outputs:
+      due: ${{ steps.age.outputs.due }}
+    steps:
+      # Anything unreadable counts as stale.
+      - name: See whether a check is due
+        id: age
+        env:
+          TOKEN: ${{ github.token }}
+          TRIGGER: ${{ github.event.workflow_run.name }}
+        run: |
+          due=true
+          if [ "$TRIGGER" = Monitor ]; then
+            auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+            cd "$(mktemp -d)"
+            git init -q .
+            if git -c http.extraheader="$auth" fetch -q --depth 1 --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" data; then
+              age=$(git show FETCH_HEAD:sitecheck.json | jq '(now - (.checkedAt | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601)) | floor') || age=
+              if [[ $age =~ ^[0-9]+$ ]] && (( age < 7 * 3600 )); then due=false; fi
+            fi
+          fi
+          echo "due=$due" >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: gate
+    if: needs.gate.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
+    # Apart from other checks: a waiting one is cancelled by a newer one in its group, and the
+    # check of a new site must not give way to one that started only because the data is old.
+    concurrency:
+      group: ${{ github.event.workflow_run.name == 'Monitor' && 'site-check-stale' || 'site-check' }}
+      cancel-in-progress: false
     steps:
       - name: Check out code and the previous result
         env:
@@ -40,7 +73,7 @@ jobs:
 
       # GitHub Pages deploys a short while after the site branch is pushed.
       - name: Wait for the new site to be served
-        if: github.event_name == 'workflow_run'
+        if: github.event.workflow_run.name == 'CI'
         run: sleep 180
 
       - name: Check the live site
@@ -66,6 +99,9 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write   # only to push the data branch
+    concurrency:
+      group: site-check-publish
+      cancel-in-progress: false
     defaults:
       run:
         shell: /usr/bin/bash --noprofile --norc -euo pipefail {0}

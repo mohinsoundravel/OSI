@@ -564,6 +564,23 @@ function lastRun(...args) {
   return done ? { conclusion: done.conclusion === 'success' ? 'success' : 'failure', sha: done.headSha } : { conclusion: 'success', sha: '' };
 }
 
+/* The last Site check run that looked at the site; null when that cannot be read. A run its gate
+   ended (the data was fresh) concludes success too, and would hide a failed check. */
+export function siteCheckRun(call = gh) {
+  const out = call('run', 'list', '-w', 'site-check.yml', '-L', '100', '--json', 'conclusion,databaseId');
+  if (out.startsWith('(failed')) return null;
+  const done = JSON.parse(out).filter((r) => /^(success|failure|timed_out|startup_failure)$/.test(r.conclusion));
+  const failed = done.findIndex((r) => r.conclusion !== 'success');
+  if (failed < 0) return 'success';
+  /* Only the successes since a failure are worth a request each. */
+  for (const r of done.slice(0, failed)) {
+    const view = call('run', 'view', String(r.databaseId), '--json', 'jobs');
+    if (view.startsWith('(failed')) return null;
+    if (JSON.parse(view).jobs.some((j) => j.name === 'check' && j.conclusion === 'success')) return 'success';
+  }
+  return 'failure';
+}
+
 async function scoreNow() {
   const { score, regressions, loadFixtures, loadContext } = await import('../backtest/score.mjs');
   const card = await score(await loadFixtures(path.join(REPO, 'backtest/fixtures')), await loadContext());
@@ -587,7 +604,7 @@ async function watch(run) {
     ...await tryScore(),
     monitor: orNull(() => lastRun('-w', 'monitor.yml')?.conclusion),
     ci: orNull(() => lastRun('-w', 'ci.yml', '-b', 'main')),
-    siteRun: orNull(() => lastRun('-w', 'site-check.yml')?.conclusion),
+    siteRun: orNull(() => siteCheckRun()),
     latest: orNull(() => dataBranch('latest.json')),
     site: orNull(() => dataBranch('sitecheck.json')),
     state: orNull(() => readJson(path.join(SWARM, 'watch.json'), null))
@@ -651,7 +668,8 @@ const SLICES = {
     const keep = text.split('\n').filter((l) => /^\s*(on:|permissions:|\w[\w-]*: (read|write|none)|- uses:|uses:|workflow_dispatch|schedule|pull_request|push:|secrets\.)/.test(l));
     return `### ${f}\n${keep.map((l) => l.trimEnd()).join('\n')}`;
   }).join('\n'),
-  ciRuns: () => `Last 15 runs, all workflows:\n${gh('run', 'list', '-L', '15', '--json', 'workflowName,conclusion,event,headBranch', '-q', '.[]|"\\(.workflowName) \\(.headBranch) \\(.event) \\(.conclusion)"')}`,
+  /* Most Site check runs after a poll end at its gate; the sitecheck slice says what was seen. */
+  ciRuns: () => `Last 15 runs, all workflows (successful Site check follow-on runs left out):\n${gh('run', 'list', '-L', '15', '--json', 'workflowName,conclusion,event,headBranch', '-q', '.[]|select((.workflowName=="Site check" and .event=="workflow_run" and .conclusion=="success")|not)|"\\(.workflowName) \\(.headBranch) \\(.event) \\(.conclusion)"')}`,
   agentUsage: (ctx) => `latest.agents: ${JSON.stringify(ctx.latest?.agents || {}).slice(0, 900)}`,
   secretsScan() {
     const patterns = { google: 'AIza[0-9A-Za-z_-]{35}', anthropic: 'sk-ant-[0-9A-Za-z_-]{20,}', github: '(ghp|gho|github_pat)_[0-9A-Za-z_]{20,}', telegram: '[0-9]{8,10}:[A-Za-z0-9_-]{35}', privateKey: 'BEGIN [A-Z ]*PRIVATE KEY' };

@@ -7,7 +7,7 @@ import test from 'node:test';
 /* The pipeline reads TEAM_WORK when it loads. */
 const work = mkdtempSync(path.join(tmpdir(), 'osi-goals-test-'));
 process.env.TEAM_WORK = work;
-const { goals, projects, decidePlan, ledgerCommand, check, watchDecide, watched, runstats, tryScore, startStep } = await import('../../team/pipeline.mjs');
+const { goals, projects, decidePlan, ledgerCommand, check, watchDecide, watched, runstats, tryScore, startStep, siteCheckRun } = await import('../../team/pipeline.mjs');
 
 const write = (file, value) => {
   mkdirSync(path.dirname(path.join(work, file)), { recursive: true });
@@ -257,4 +257,18 @@ test('planning the same night again keeps its project', () => {
   write('ledger.json', { head: 'abc1234', issues: [{ id: 'p', t: 'p', s: 'project', sev: 'high', n: 2 }, { id: 'q', t: 'q', s: 'project', sev: 'low' }] });
   assert.deepEqual([startStep('m1').id, startStep('m1').id], ['p', 'p']);
   assert.equal(loadIssues()[1].stalls, undefined);
+});
+
+test('watch: a Site check run that only found the data fresh does not hide a failed check', () => {
+  const gh = (runs, jobs = {}) => (...args) => (args[1] === 'list'
+    ? JSON.stringify(runs.map(([databaseId, conclusion]) => ({ databaseId, conclusion })))
+    : jobs[args[2]] ?? `(failed: gh run: no run ${args[2]})`);
+  const jobs = (check) => JSON.stringify({ jobs: [{ name: 'gate', conclusion: 'success' }, { name: 'check', conclusion: check }] });
+  const gated = jobs('skipped');
+
+  assert.equal(siteCheckRun(gh([[3, 'success'], [2, 'success']])), 'success', 'nothing failed: no run is opened');
+  assert.equal(siteCheckRun(gh([[3, 'success'], [2, 'skipped'], [1, 'failure']], { 3: gated })), 'failure');
+  assert.equal(siteCheckRun(gh([[4, 'success'], [3, 'success'], [1, 'failure']], { 4: gated, 3: jobs('success') })), 'success');
+  assert.equal(siteCheckRun(gh([[3, 'success'], [1, 'failure']])), null, 'jobs that cannot be read are unknown');
+  assert.equal(siteCheckRun(() => '(failed: gh run: offline)'), null);
 });

@@ -164,6 +164,47 @@ test('site check workflow: a poll published meanwhile is not overwritten', (t) =
   d.single();
 });
 
+test('site check workflow: after a poll it checks only when the last check is stale', (t) => {
+  const d = dataRemote(t);
+  const output = path.join(d.tmp, 'gh-output');
+  const due = (trigger) => {
+    writeFileSync(output, '');
+    const r = d.run('site-check.yml', 'See whether a check is due', { TRIGGER: trigger, GITHUB_OUTPUT: output });
+    assert.equal(r.status, 0, r.stderr);
+    return readFileSync(output, 'utf8').trim();
+  };
+  const publish = (text) => {
+    d.commit({ 'sitecheck.json': text });
+    d.git(d.seed, 'push', '-q', d.remote, 'data');
+  };
+  const checked = (hoursAgo) => publish(JSON.stringify({ checkedAt: new Date(Date.now() - hoursAgo * 3600_000).toISOString() }));
+
+  assert.equal(due('Monitor'), 'due=true', 'never checked');
+  checked(6);
+  assert.equal(due('Monitor'), 'due=false');
+  assert.equal(due('CI'), 'due=true', 'a new site is always checked');
+  assert.equal(due(''), 'due=true', 'so is the schedule or a run by hand');
+  checked(8);
+  assert.equal(due('Monitor'), 'due=true');
+  for (const junk of ['{oops', '{}', '{"checkedAt":"soon"}', '{"checkedAt":"2999-01-01T00:00:00.000Z"}']) {
+    publish(junk);
+    assert.equal(due('Monitor'), 'due=true', junk);
+  }
+});
+
+test('site check workflow: a run the gate ends neither queues behind a check nor cancels one', async () => {
+  const yml = await readFile(path.join(root, '.github/workflows/site-check.yml'), 'utf8');
+  assert.match(yml, /^ {4}workflows: \[CI, Monitor\]$/m);
+  assert.doesNotMatch(yml, /^concurrency:/m, 'a workflow-wide group would hold the gate too');
+  const [, gate, check, publish] = yml.split(/^ {2}(?:gate|check|publish):$/m);
+  assert.doesNotMatch(gate, /concurrency:|: write/);
+  assert.match(check, /^ {4}needs: gate\n {4}if: needs\.gate\.outputs\.due == 'true'$/m);
+  assert.match(check, /group: \$\{\{ github\.event\.workflow_run\.name == 'Monitor' && 'site-check-stale' \|\| 'site-check' \}\}/,
+    'a stale-data check must not cancel the pending check of a new site');
+  assert.match(check, /if: github\.event\.workflow_run\.name == 'CI'\n {8}run: sleep 180/);
+  assert.match(publish, /group: site-check-publish/);
+});
+
 /* ---------- real browser, outside hosts faked ---------- */
 
 /* Set in CI's browser job; npm test stays browser-free. */
