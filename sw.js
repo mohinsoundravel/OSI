@@ -49,7 +49,9 @@ async function networkFirst(event, cacheName, timeoutMs) {
      and an offline match would return the oldest of them. */
   const url = new URL(event.request.url);
   const key = url.origin + url.pathname;
-  const fetched = fetch(event.request);
+  /* The site's own files are always checked with the server (a 304 when unchanged), so a deploy
+     shows on the next load instead of after the host's 10-minute cache, and never half old, half new. */
+  const fetched = cacheName === SHELL ? fetch(event.request, { cache: 'no-cache' }) : fetch(event.request);
   /* Saved even when it arrives after the timeout, so a slow link still refreshes the copy. */
   event.waitUntil(fetched.then((res) => res.ok && cache.put(key, res.clone())).catch(() => {}));
   try {
