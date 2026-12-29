@@ -8,8 +8,11 @@
 - Update README.md or DESIGN.md only where your change makes a sentence untrue.
 - One commit, authored as the owner: run `git config user.name "Mohin"` and
   `git config user.email "104252667+mohinsoundravel@users.noreply.github.com"` in your worktree first
-  (never put a personal email in a commit). Short imperative subject, blank line, two or three lines on why.
-  No `Co-Authored-By` or other trailers, and no model, tool or agent-product names in commit messages
-  (agent role names such as "reviewed by Sandhanam" are fine).
+  (never put a personal email in a commit). Short imperative subject, blank line, two or three lines on why,
+  blank line, then name the agents by their team names and roles:
+  `Built-by: Gayathri (Dashboard)` and, added by the orchestrator once approved, one
+  `Reviewed-by: Sandhanam (Dashboard)` per approving reviewer.
+  No `Co-Authored-By` lines and no model, tool or product names anywhere in commit messages (the agent name
+  `Antigravity (ag1)` is allowed).
 - Write notes to `$TEAM_WORK/runs/<run>/build-<agent>.md`: what changed, the test, how it failed first, what is unverified.
 - Post your status to the board as you go (statement in RUNBOOK.md).
