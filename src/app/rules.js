@@ -215,12 +215,20 @@ function flushToasts() {
 function showToast({ severity, html, onTap, action }) {
   const host = $('toasts');
   const el = document.createElement('div');
-  el.className = `toast${onTap ? ' tappable' : ''}${action ? ' has-action' : ''}`;
-  el.setAttribute('role', 'status');
+  /* A critical pop-up waits for the reader: it may appear while nobody is looking. */
+  const critical = severity === 'critical';
+  el.className = `toast${onTap ? ' tappable' : ''}${action ? ' has-action' : ''}${critical ? ' critical' : ''}`;
+  el.setAttribute('role', critical ? 'alert' : 'status');
   const color = SEV_COLOR[severity] || SEV_COLOR.medium;
-  el.innerHTML = `<span class="dot" style="background:${color};color:${color}"></span><span class="toast-text">${html}</span>${action ? `<button type="button" class="btn toast-action">${esc(action.label)}</button>` : ''}`;
+  el.innerHTML = `<span class="dot" style="background:${color};color:${color}"></span><span class="toast-text">${html}</span>${action ? `<button type="button" class="btn toast-action">${esc(action.label)}</button>` : ''}${critical ? '<button type="button" class="toast-close" aria-label="Dismiss">&times;</button>' : ''}`;
   host.prepend(el);
-  while (host.children.length > (isCompact() ? 2 : 3)) host.lastChild.remove();
+  /* Too many at once: the oldest goes, a critical one only to make room for another critical one. */
+  while (host.children.length > (isCompact() ? 2 : 3)) {
+    const others = [...host.children].filter((t) => t !== el && (critical || !t.classList.contains('critical')));
+    const drop = others.filter((t) => !t.classList.contains('critical')).pop() || others.pop();
+    if (!drop) break;
+    drop.remove();
+  }
   let gone = false;
   const dismiss = (dir = 0) => {
     if (gone) return;
@@ -238,8 +246,9 @@ function showToast({ severity, html, onTap, action }) {
   let startX = null;
   let dx = 0;
   if (action) el.querySelector('.toast-action').addEventListener('click', () => { action.run(); dismiss(); });
-  /* Capturing the pointer on the toast would take the click away from its button. */
-  el.addEventListener('pointerdown', (e) => { if (e.target.closest('.toast-action')) return; startX = e.clientX; dx = 0; el.setPointerCapture(e.pointerId); });
+  if (critical) el.querySelector('.toast-close').addEventListener('click', () => dismiss());
+  /* Capturing the pointer on the toast would take the click away from its buttons. */
+  el.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; startX = e.clientX; dx = 0; el.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove', (e) => {
     if (startX === null) return;
     dx = e.clientX - startX;
@@ -258,7 +267,7 @@ function showToast({ severity, html, onTap, action }) {
     }
   });
   el.addEventListener('pointercancel', () => { startX = null; el.style.transform = ''; el.style.opacity = ''; });
-  setTimeout(() => dismiss(), action ? 15000 : 7000);
+  if (!critical) setTimeout(() => dismiss(), action ? 15000 : 7000);
 }
 
 /** Runs this module's start-up code; index.js calls every module's init in order. */

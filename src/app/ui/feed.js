@@ -6,6 +6,7 @@ import { updateAlertLayer } from '../icons.js';
 import { closeDetail, selectedEventId, showEventDetail } from './detail.js';
 import { updateRuleCounts } from './rules-panel.js';
 
+const SEV_LABEL = { low: 'Low', medium: 'Medium', high: 'High', critical: 'Critical' };
 const renderedFeedIds = new Set();
 let lastUnread = 0;
 
@@ -14,20 +15,23 @@ export function renderFeed({ animate = true } = {}) {
   const hideBaseline = $('hideBaseline').checked;
   const list = appState.events.filter((e) => SEVERITY[e.severity] >= minSev && !(hideBaseline && e.baseline)).slice(0, 200);
   const firstRender = renderedFeedIds.size === 0;
+  const focused = document.activeElement?.closest('#feed .ev')?.dataset.ev;
   $('feed').innerHTML = list.length
     ? list.map((e) => {
       const isNew = animate && !firstRender && !renderedFeedIds.has(e.id);
       const cls = ['ev', e.baseline ? 'baseline' : '', isNew ? 'enter' : '', e.id === selectedEventId ? 'selected' : ''].filter(Boolean).join(' ');
       return `
-        <div class="${cls}" data-ev="${esc(e.id)}">
+        <button type="button" class="${cls}" data-ev="${esc(e.id)}">
           <span class="bar" style="background:${SEV_COLOR[e.severity]}"></span>
-          <div class="body">
-            <div class="title">${esc(e.title)}</div>
-            <div class="meta">${fmtTime(e.ts)} &middot; ${esc(e.ruleName)}${e.zone ? `<span class="tag">${esc(e.zone)}</span>` : ''}${e.baseline ? '<span class="tag">baseline</span>' : ''}</div>
-          </div>
-        </div>`;
+          <span class="body">
+            <span class="title">${esc(e.title)}</span>
+            <span class="meta"><span class="sev ${esc(e.severity)}">${SEV_LABEL[e.severity]}</span> &middot; ${fmtTime(e.ts)} &middot; ${esc(e.ruleName)}${e.zone ? `<span class="tag">${esc(e.zone)}</span>` : ''}${e.baseline ? '<span class="tag">baseline</span>' : ''}</span>
+          </span>
+        </button>`;
     }).join('')
     : '<div class="empty">No events yet. Rule matches appear here as sources poll.</div>';
+  /* The rows were just replaced: a keyboard user stays on the one they were on. */
+  if (focused) [...$('feed').children].find((n) => n.dataset.ev === focused)?.focus({ preventScroll: true });
   renderedFeedIds.clear();
   list.forEach((e) => renderedFeedIds.add(e.id));
   if (firstRender && !list.length) renderedFeedIds.add('__init__');

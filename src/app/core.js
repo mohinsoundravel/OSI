@@ -121,7 +121,8 @@ export const needsHomeScreen = () => /iPhone|iPad|iPod/.test(navigator.userAgent
   && !(window.navigator.standalone || matchMedia('(display-mode: standalone)').matches);
 
 export const SEVERITY = { low: 0, medium: 1, high: 2, critical: 3 };
-export const SEV_COLOR = { low: '#5a6472', medium: '#f0c75e', high: '#ff8a4c', critical: '#ff4d5e' };
+/* The same colours as --low to --critical in styles.css. */
+export const SEV_COLOR = { low: '#7c8594', medium: '#ffd60a', high: '#ff9f0a', critical: '#ff453a' };
 export const GDACS_TYPES = { EQ: 'Earthquake', TC: 'Tropical cyclone', FL: 'Flood', VO: 'Volcano', DR: 'Drought', WF: 'Wildfire' };
 export const GDACS_LEVEL = { Green: 0, Orange: 1, Red: 2 };
 export const GDACS_COLOR = { Green: '#4ade80', Orange: '#f5a623', Red: '#ff4d5e' };

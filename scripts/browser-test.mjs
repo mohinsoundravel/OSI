@@ -864,6 +864,48 @@ async function main() {
       return `${n} events`;
     });
 
+    await check('feed rows name their severity and work from the keyboard', async () => {
+      const row = `document.querySelector('#feed .ev')`;
+      const said = await page.evaluate(`${row}.querySelector('.meta').textContent`);
+      if (!/^(Low|Medium|High|Critical) /.test(said)) throw new Error(`row says "${said}"`);
+      await page.evaluate(`${row}.focus()`);
+      if (!(await page.evaluate(`document.activeElement === ${row}`))) throw new Error('a row cannot take focus');
+      const id = await page.evaluate(`${row}.dataset.ev`);
+      for (const type of ['rawKeyDown', 'char', 'keyUp']) {
+        await page.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: type === 'char' ? '\r' : undefined });
+      }
+      await page.waitFor(`document.getElementById('detailWrap').classList.contains('open')`, 5000, 'detail opened with Enter');
+      /* Opening an event redraws the feed: the focus must survive it. */
+      const kept = await page.evaluate(`document.activeElement.dataset.ev || document.activeElement.tagName`);
+      if (kept !== id) throw new Error(`focus went to ${kept}`);
+      await page.evaluate(click('[data-action="close-detail"]'));
+      return said.trim();
+    });
+
+    await check('a critical pop-up stays until it is dismissed, others leave', async () => {
+      const show = (severity, title) => page.evaluate(`import('/src/app/rules.js').then((m) => { m.toast({ severity: '${severity}', title: '${title}' }); })`);
+      const has = (title) => `[...document.querySelectorAll('.toast')].some((t) => t.textContent.includes('${title}'))`;
+      await show('critical', 'Stays');
+      await page.waitFor(has('Stays'), 5000, 'critical pop-up');
+      for (const n of [2, 3]) {
+        await show('critical', `Stays ${n}`);
+        await page.waitFor(has(`Stays ${n}`), 5000, `critical pop-up ${n}`);
+      }
+      /* More than fit at once: none of the critical ones may be pushed out. */
+      for (const n of [1, 2, 3]) {
+        await show('medium', `Leaves ${n}`);
+        await page.waitFor(has(`Leaves ${n}`), 5000, `pop-up ${n}`);
+      }
+      await page.waitFor(`!${has('Leaves')}`, 20000, 'medium pop-ups to leave');
+      const kept = await page.evaluate(`document.querySelectorAll('.toast.critical').length`);
+      if (kept !== 3) throw new Error(`${kept} of 3 critical pop-ups still there`);
+      const role = await page.evaluate(`document.querySelector('.toast').getAttribute('role')`);
+      if (role !== 'alert') throw new Error(`role ${role}`);
+      await page.evaluate(`document.querySelectorAll('.toast-close').forEach((b) => b.click())`);
+      await page.waitFor(`!${has('Stays')}`, 5000, 'dismissed');
+      return null;
+    });
+
     await check('offline cache installs every app file', async () => {
       /* The service worker registers on https or localhost only. */
       const local = origin.replace('127.0.0.1', 'localhost');
