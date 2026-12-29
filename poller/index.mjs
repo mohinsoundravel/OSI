@@ -503,7 +503,7 @@ export async function run(options = {}) {
     for (const m of buildAlertMessages(notify, config.notify)) {
       const id = feedbackId(m.alerts.map((a) => a.key));
       rememberRefs(state, id, m.alerts, now);
-      messages.push({ text: m.text, keyboard: feedbackKeyboard(id), keys: m.alerts.map((a) => a.key), rank: SEVERITY_RANK[m.alerts[0].severity] });
+      messages.push({ text: m.text, keyboard: feedbackKeyboard(id), keys: m.alerts.map((a) => a.key), rank: SEVERITY_RANK[m.alerts[0].severity], cyclone: m.alerts[0].kind === 'cyclone' });
     }
   }
 

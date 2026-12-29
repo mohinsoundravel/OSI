@@ -77,6 +77,12 @@ test('a failed send is retried, marked delayed, and only then counted as notifie
   assert.equal(telegram.alerts.length, 2, 'sent once');
 }));
 
+test('a queued cyclone message is marked so that it keeps its place', (t) => scenario(t, async ({ telegram, poll, read }) => {
+  telegram.reply = () => new Response('', { status: 502 });
+  await poll(15);
+  assert.equal((await read('state.json')).outbox.find((e) => e.keys.includes(KEY)).cyclone, true);
+}));
+
 test('a 429 is not retried before retry_after has passed', (t) => scenario(t, async ({ telegram, poll }) => {
   telegram.reply = () => new Response(JSON.stringify({ ok: false, parameters: { retry_after: 1200 } }), { status: 429 });
   await poll(15);

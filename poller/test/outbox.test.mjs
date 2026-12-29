@@ -7,7 +7,7 @@ const entry = (text, rank, queuedAt) => ({ text, rank, queuedAt, keys: [text], a
 
 for (const [name, failure] of [['a 5xx', { ok: false, status: 502 }], ['a network error', { ok: false }]]) {
   test(`${name} on one entry does not hold back the others, most severe first`, async () => {
-    const state = { outbox: [entry('medium', 1, 0), entry('poison', 3, 0), entry('critical', 3, 1), entry('high', 2, 0)] };
+    const state = { outbox: [entry('medium', 1, 0), entry('poison', 3, 1), entry('critical', 3, 0), entry('high', 2, 0)] };
     const tried = [];
     const notifier = {
       live: true,

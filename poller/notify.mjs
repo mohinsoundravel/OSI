@@ -115,6 +115,15 @@ export function createNotifier({ token, chatId, dryRun = false, log = () => {}, 
   return { enabled, live: enabled && !dryRun, send, deliver };
 }
 
+/* Which entry has waited longest for an attempt: the order for holding and for counting failures. */
+const byWait = (a, b) => b.rank - a.rank || a.attempts - b.attempts || a.queuedAt - b.queuedAt;
+
+/* Within a severity: cyclones, then the newest warning, so a backlog cannot hold back the latest one.
+   Monitor notices (no keys) stay oldest first, so "recovered" never arrives before "degraded".
+   A message Telegram refused goes behind its equals, so it cannot keep the slots. */
+const bySendOrder = (a, b) => b.rank - a.rank || !!a.refused - !!b.refused || !a.keys.length - !b.keys.length
+  || !!b.cyclone - !!a.cyclone || (a.keys.length ? b.queuedAt - a.queuedAt : a.queuedAt - b.queuedAt);
+
 /**
  * Sends the queued messages in state.outbox, most severe first. An entry leaves the
  * queue only when Telegram accepts it or after MAX_SEND_ATTEMPTS. A 429 applies to the
@@ -126,8 +135,8 @@ export function createNotifier({ token, chatId, dryRun = false, log = () => {}, 
 export async function flushOutbox(state, notifier, { now, log = () => {} }) {
   const delivered = [];
   const gaveUp = [];
-  const queue = [...state.outbox].sort((a, b) => b.rank - a.rank || a.attempts - b.attempts || a.queuedAt - b.queuedAt);
   if (!notifier.live) {
+    const queue = [...state.outbox].sort(byWait);
     for (const e of queue) log(`notify (not sending): ${e.text.split('\n')[0]}`);
     state.outbox = queue.slice(0, MAX_HELD_MESSAGES);
     return { delivered, gaveUp, dropped: queue.slice(MAX_HELD_MESSAGES) };
@@ -136,19 +145,22 @@ export async function flushOutbox(state, notifier, { now, log = () => {} }) {
   if (now < (state.telegramRetryAt || 0)) return { delivered, gaveUp, dropped };
   delete state.telegramRetryAt;
   const failed = [];
-  for (const entry of queue.slice(0, MAX_MESSAGES_PER_RUN)) {
+  for (const entry of [...state.outbox].sort(bySendOrder).slice(0, MAX_MESSAGES_PER_RUN)) {
     const late = entry.attempts > 0 || entry.queuedAt < now;
     const res = await notifier.deliver(late ? `(delayed) ${entry.text}` : entry.text, { keyboard: entry.keyboard });
     if (res.ok) {
       delivered.push(entry);
     } else {
       entry.failed = true;
+      if (res.status === 400) entry.refused = true;
       failed.push(entry);
       if (res.retryAfter) state.telegramRetryAt = now + res.retryAfter * 1000;
       if (res.status === 429) break;
     }
   }
-  for (const entry of delivered.length ? failed : failed.slice(0, 1)) {
+  /* In an outage the one attempt rotates, rather than always falling on the newest entry. */
+  const charged = delivered.length || !failed.length ? failed : [...state.outbox].sort(byWait).slice(0, 1);
+  for (const entry of charged) {
     entry.attempts += 1;
     if (entry.attempts >= MAX_SEND_ATTEMPTS) {
       gaveUp.push(entry);
