@@ -78,6 +78,14 @@ const COVERED_STATES = [
   { pattern: /\b(puducherry|pondicherry)\b/i, lat: 11.94, lng: 79.83 }
 ];
 
+const QUAKE_TIERS = ['medium', 'high', 'critical', 'tsunami'];
+
+/** Keys that already cover this alert: the same quake, sent at a higher tier before a downward revision. */
+export function higherKeys({ key }) {
+  const m = /^(usgs:.+):([a-z]+)$/.exec(key);
+  return m ? QUAKE_TIERS.slice(QUAKE_TIERS.indexOf(m[2]) + 1).map((t) => `${m[1]}:${t}`) : [];
+}
+
 /**
  * Every rule returns candidate alerts with a stable `key`. A key is notified at
  * most once per de-duplication window; escalations get a new key because the
@@ -208,10 +216,12 @@ export function evaluate({ config, data, normals, now = Date.now() }) {
   for (const q of data.quakes || []) {
     const hit = zonesForPoint(q.lat, q.lng, q.tsunami ? zones : quakeZones);
     if (!hit.length || (q.mag < minMag && !q.tsunami)) continue;
+    const severity = q.tsunami || q.mag >= 6.5 ? 'critical' : q.mag >= 5.5 ? 'high' : 'medium';
     out.push({
-      key: `usgs:${q.id}`,
+      /* The tier is in the key so that a revision upwards is sent again. */
+      key: `usgs:${q.id}:${q.tsunami ? 'tsunami' : severity}`,
       rule: 'usgs_quake', origin: 'official', kind: q.tsunami ? 'tsunami' : 'earthquake',
-      severity: q.tsunami || q.mag >= 6.5 ? 'critical' : q.mag >= 5.5 ? 'high' : 'medium',
+      severity,
       title: `M${q.mag.toFixed(1)} earthquake: ${q.place}`,
       summary: `Depth ${Number.isFinite(q.depthKm) ? q.depthKm.toFixed(0) : '?'} km.${q.tsunami ? ' USGS tsunami flag set.' : ''}`,
       source: 'USGS', sourceUrl: q.url, lat: q.lat, lng: q.lng, zones: zoneNames(hit)

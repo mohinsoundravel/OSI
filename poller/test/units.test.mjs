@@ -248,8 +248,8 @@ test('ordinary quakes use usgs.zones; tsunami-flagged quakes use every zone', ()
     config,
     data: { quakes: [quake('tibet', 31.5, 92, 5.2, false), quake('andaman', 12.4, 92.9, 6.8, true), quake('tn', 11.2, 78.4, 4.6, false)] }
   });
-  assert.deepEqual(out.map((a) => a.key).sort(), ['usgs:andaman', 'usgs:tn']);
-  assert.equal(out.find((a) => a.key === 'usgs:andaman').severity, 'critical');
+  assert.deepEqual(out.map((a) => a.key).sort(), ['usgs:andaman:tsunami', 'usgs:tn:medium']);
+  assert.equal(out.find((a) => a.key === 'usgs:andaman:tsunami').severity, 'critical');
 });
 
 /* ---------- District gazetteer and SACHET severity ---------- */

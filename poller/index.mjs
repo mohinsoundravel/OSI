@@ -29,7 +29,7 @@ import { fetchCyclones } from './sources/cyclones.mjs';
 import { fetchMarine } from './sources/marine.mjs';
 import { fetchFires, assessFires, FIRE_FIELDS } from './sources/fires.mjs';
 import { fetchNews } from './sources/news.mjs';
-import { evaluate, SEVERITY_RANK } from './rules.mjs';
+import { evaluate, higherKeys, SEVERITY_RANK } from './rules.mjs';
 import { buildAlertMessages, createNotifier, feedbackId, feedbackKeyboard, flushOutbox, heartbeat } from './notify.mjs';
 import { handleCommands, registerCommands } from './commands.mjs';
 import { filterForNotify, rememberRefs, recordFeedback, pruneFeedback, muteCommand, buildWeeklyReview } from './feedback.mjs';
@@ -429,12 +429,23 @@ export async function run(options = {}) {
   const dedupeMs = (config.notify?.dedupeDays ?? 3) * DAY_MS;
   /* An alert that is still active keeps its key alive, so it is sent once per episode rather
      than again every few days; the window only starts counting once it stops being active. */
+  /* Quake keys saved before they carried a tier count as sent at the current one, or every live quake would repeat. */
+  for (const c of candidates.filter((x) => x.rule === 'usgs_quake')) {
+    const old = c.key.slice(0, c.key.lastIndexOf(':'));
+    for (const bag of [state.notified, state.undelivered, state.held, state.requeued]) {
+      if (!Object.hasOwn(bag, old)) continue;
+      bag[c.key] = bag[old];
+      delete bag[old];
+    }
+    for (const e of state.outbox) e.keys = e.keys.map((k) => (k === old ? c.key : k));
+  }
   for (const seen of [state.notified, state.undelivered, state.held]) {
-    for (const c of candidates) if (Object.hasOwn(seen, c.key)) seen[c.key] = now;
+    for (const c of candidates) for (const k of [c.key, ...higherKeys(c)]) if (Object.hasOwn(seen, k)) seen[k] = now;
     for (const [k, ts] of Object.entries(seen)) if (now - ts > dedupeMs) delete seen[k];
   }
   const queued = new Set(state.outbox.flatMap((e) => e.keys));
-  const unsent = candidates.filter((c) => !Object.hasOwn(state.notified, c.key) && !Object.hasOwn(state.undelivered, c.key) && !queued.has(c.key));
+  const unsent = candidates.filter((c) => !Object.hasOwn(state.notified, c.key) && !Object.hasOwn(state.undelivered, c.key) && !queued.has(c.key)
+    && !higherKeys(c).some((k) => Object.hasOwn(state.notified, k) || queued.has(k)));
   /* Held alerts go through the filter again every run, but have their event and forecast record already. */
   const fresh = unsent.filter((c) => !Object.hasOwn(state.held, c.key));
   const firstRun = !state.initialized;
