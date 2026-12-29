@@ -12,6 +12,9 @@
  *   plan     <run> [--mode full] [--scorecard-drop]   tonight's mode (skip | light | full) and who wakes
  *   watch    <run>                          daytime check: quiet, or act on the most urgent red item
  *   watched  <key> <claimed|fixed|dropped|owner>      prints the SQL that remembers a watch outcome
+ *   shipped  [--reverted] <run> <sha> <ledger-id...>  record a push at once: ledger, log, phase
+ *   unfinished                              the night run that ended before its record, else none
+ *   wrapup   <run> [--since <iso>] [--by watch]       rebuild a night's minutes, phase and stats from facts
  *   route    [--since <sha>] [--run <id>]   which teams to wake for what changed
  *   evidence <run>                          one evidence pack per woken team
  *   check    <run>                          verify citations, drop duplicates, early-stop test
@@ -30,6 +33,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as roster from './roster.mjs';
 import { bridge } from './bridge.mjs';
+import { quote, shippedSql, startOf, unfinished, wrapupSql } from './record.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 /* Run files (evidence, findings, votes, status) and the ledger copy live outside the repo:
@@ -306,7 +310,8 @@ export function goals({ scorecard, baseline, site, latest, trend = [], history =
       (last.open - before.open) / Math.max(1, before.open));
   } else add('backlog', null, `${last ? `${last.open} open items, ` : ''}less than a week of history`);
 
-  const nights = history.filter((h) => h.mode !== 'watch');
+  /* A night rebuilt by wrapup has no token count: unknown is not zero. */
+  const nights = history.filter((h) => h.mode !== 'watch' && Number.isFinite(h.tokens));
   const earlier = nights.slice(-8, -1).map((h) => h.tokens).sort((a, b) => a - b);
   if (earlier.length) {
     const median = (earlier[(earlier.length - 1) >> 1] + earlier[earlier.length >> 1]) / 2;
@@ -537,7 +542,6 @@ export function watchDecide({ now = Date.now(), monitor, ci, siteRun, latest, si
   return { decision: act ? 'act' : 'quiet', item: act ? item : null, others, waiting: waiting.map((r) => r.key), owner, unread, say, state: next };
 }
 
-const quote = (s) => String(s).replace(/'/g, "''");
 const stamp = () => new Date().toISOString().slice(0, 19) + 'Z';
 
 export function watched(key, outcome) {
@@ -597,6 +601,18 @@ const orNull = (read) => {
   }
 };
 
+/* The status, one log line and the phase. An unfinished night's phase stays until it is wrapped up.
+   kind: these rows must not look like a night run that is still alive (takeover). */
+export function watchBoardSql({ decision, say }, run, at) {
+  const agent = { status: decision === 'act' ? 'working' : 'waiting', doing: 'watch run', say, updatedAt: at };
+  const line = { agent: 'chair', run, kind: 'watch', at, text: `Vikram: ${say}` };
+  const phase = { text: `${say} (${at.slice(11, 16)}Z)`, run, kind: 'watch' };
+  return `insert into public.office_docs(collection,id,data) values ('agents','chair','${quote(JSON.stringify(agent))}'::jsonb),
+ ('log','${quote(`chair-${run}`)}','${quote(JSON.stringify(line))}'::jsonb)
+on conflict (collection,id) do update set data = public.office_docs.data || excluded.data, updated_at = now();
+update public.office_docs set data = '${quote(JSON.stringify(phase))}'::jsonb, updated_at = now() where collection='meta' and id='phase' and not (data->>'text' like 'Nightly run started%' or (data->>'text' like 'Shipped %' and coalesce(data->>'run','') like 'night-%'));`;
+}
+
 async function watch(run) {
   const dir = runDir(run);
   const head = git('rev-parse', 'HEAD');
@@ -613,8 +629,7 @@ async function watch(run) {
   writeJson(path.join(dir, 'watch.json'), result);
   if (result.state) writeJson(path.join(SWARM, 'watch.json'), result.state);
   const at = stamp();
-  const board = `insert into public.office_docs(collection,id,data) values ('agents','chair','${quote(JSON.stringify({ status: result.decision === 'act' ? 'working' : 'waiting', doing: 'watch run', say: result.say, updatedAt: at }))}'::jsonb)
-on conflict (collection,id) do update set data = public.office_docs.data || excluded.data, updated_at = now();`;
+  const board = watchBoardSql(result, run, at);
   /* The whole state, with claims, green resets and pruning; never written when it was not read. */
   const kept = result.state && `insert into public.office_docs(collection,id,data) values ('meta','watch','${quote(JSON.stringify(result.state))}'::jsonb)
 on conflict (collection,id) do update set data = excluded.data, updated_at = now();`;
@@ -1060,6 +1075,76 @@ on conflict (collection,id) do update set data = excluded.data
   || case when public.office_docs.data ? 'watches' then jsonb_build_object('watches', public.office_docs.data->'watches') else '{}'::jsonb end, updated_at = now();`;
 }
 
+/* ---------- the record ---------- */
+
+const commitOf = (sha) => {
+  const out = git('log', '-1', '--format=%H%x00%s', `${sha}^{commit}`, '--');
+  if (!/^[0-9a-f]{7,40}$/.test(sha || '') || out.startsWith('(failed')) throw new Error(`no commit ${sha}`);
+  const [full, subject] = out.split('\0');
+  return { sha: full, subject };
+};
+
+export function shippedCommand(args) {
+  const reverted = args.includes('--reverted');
+  const [run, sha, ...ids] = args.filter((a) => a !== '--reverted');
+  const dir = runDir(run);
+  const commit = commitOf(sha);
+  if (ids.length && !existsSync(LEDGER)) throw new Error('export ledger.json first');
+  const ledger = loadLedger();
+  const accepted = readJson(path.join(dir, 'merged.json'))?.accepted || [];
+  const found = ids.map((id) => {
+    const issue = ledger.issues.find((i) => i.id === id);
+    if (issue) return { issue };
+    /* Tonight's own finding reaches the ledger at step 10, which a run may not live to see. */
+    const f = accepted.find((a) => a.key === id || `${run}:${a.id}` === id);
+    if (!f) throw new Error(`no ledger issue or finding ${id}`);
+    const same = ledger.issues.find((i) => i.id === `${run}:${f.id}`);
+    if (same) return { issue: same };
+    const added = {
+      id: `${run}:${f.id}`, title: f.title, file: f.file, line: f.line, severity: f.severity, team: f.team,
+      since: stamp().slice(0, 10), quote: f.quote ? String(f.quote).slice(0, 120) : null
+    };
+    ledger.issues.push(added);
+    return { issue: added, added: true };
+  });
+  /* The local copy changes too, or saving it at step 10 would undo the statement. */
+  for (const { issue } of found) Object.assign(issue, { status: reverted ? 'regressed' : 'fixed', ...(!reverted && { fixedIn: commit.sha.slice(0, 7) }), proposed: null, why: null });
+  if (ids.length) saveLedger(ledger);
+  const stored = ids.length ? readJson(LEDGER).issues : [];
+  return shippedSql({
+    run, ...commit, reverted,
+    ids: found.map((f) => f.issue.id),
+    add: found.filter((f) => f.added).map((f) => stored.find((i) => i.id === f.issue.id))
+  });
+}
+
+const boardRows = () => {
+  const board = readJson(path.join(SWARM, 'board.json'), null);
+  if (!board) throw new Error('export board.json first');
+  return board;
+};
+
+/* Commits on main as pushed. A failed read must not become "nothing shipped". */
+function commitsSince(since) {
+  git('fetch', '-q', 'origin', 'main');
+  const ref = git('rev-parse', '--verify', '-q', 'origin/main').startsWith('(failed') ? 'HEAD' : 'origin/main';
+  const out = git('log', ref, `--since=${since}`, '--format=%H%x00%ct%x00%s%x00%b%x01');
+  if (out.startsWith('(failed')) throw new Error(`git log: ${out}`);
+  return out.split('\x01').map((r) => r.replace(/^\n/, '')).filter(Boolean).map((r) => {
+    const [sha, at, subject, body] = r.split('\0');
+    return { sha, at: Number(at) * 1000, subject, body };
+  });
+}
+
+export function wrapupCommand(run, { since, by } = {}) {
+  runDir(run);
+  const board = boardRows();
+  if (!existsSync(LEDGER)) throw new Error('export ledger.json first');
+  const start = since || startOf(board, run);
+  if (!Number.isFinite(Date.parse(start))) throw new Error('wrapup: when did the run start? give --since <iso time>');
+  return wrapupSql({ run, since: start, by, board, issues: loadLedger().issues, commits: commitsSince(new Date(start).toISOString()) }).sql;
+}
+
 /* ---------- assign and roster ---------- */
 
 function assignCommand(run) {
@@ -1199,6 +1284,9 @@ function main(argv) {
     case 'ideas': return ideasCommand(rest);
     case 'watch': return watch(rest[0]);
     case 'watched': return watched(rest[0], rest[1]);
+    case 'shipped': return shippedCommand(rest);
+    case 'unfinished': return unfinished(boardRows()) || 'none';
+    case 'wrapup': return wrapupCommand(rest[0], { since: flag('since'), by: flag('by') });
     case 'plan': return plan(rest[0], { force: flag('mode'), scorecardDrop: rest.includes('--scorecard-drop') });
     case 'lessons': return lessons(rest[0]).join('\n') || '(no lessons yet)';
     case 'runstats': return runstats(rest[0], { subagents: flag('subagents'), tokens: flag('tokens'), minutes: flag('minutes') });
@@ -1217,7 +1305,7 @@ function main(argv) {
     case 'ledger': return ledgerCommand(rest);
     case 'say': return say(rest[0], rest[1], rest.slice(2).join(' '));
     case 'bridge': return bridge(rest, Object.keys(CONFIG.teams).filter((t) => !CONFIG.teams[t].wakeWhenTeams));
-    default: return 'usage: assign <run> | roster sync|review|hire|retire | goals <run> | projects | progress <id> | ideas [add|approve|reject] | watch <run> | watched <key> <outcome> | plan <run> | lessons <agent> | runstats <run> | route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text> | bridge <command>';
+    default: return 'usage: assign <run> | roster sync|review|hire|retire | goals <run> | projects | progress <id> | ideas [add|approve|reject] | watch <run> | watched <key> <outcome> | shipped [--reverted] <run> <sha> <id...> | unfinished | wrapup <run> [--since iso] [--by watch] | plan <run> | lessons <agent> | runstats <run> | route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text> | bridge <command>';
   }
 }
 
