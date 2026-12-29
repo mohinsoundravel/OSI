@@ -31,7 +31,8 @@ const SHELL_FILES = [
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL);
-    await cache.addAll(SHELL_FILES);
+    /* Fetched past the HTTP cache too, so a new worker never installs with last deploy's files. */
+    await cache.addAll(SHELL_FILES.map((f) => new Request(f, { cache: 'no-cache' })));
     await self.skipWaiting();
   })());
 });
@@ -50,7 +51,7 @@ async function networkFirst(event, cacheName, timeoutMs) {
   const url = new URL(event.request.url);
   const key = url.origin + url.pathname;
   /* The site's own files are always checked with the server (a 304 when unchanged), so a deploy
-     shows on the next load instead of after the host's 10-minute cache, and never half old, half new. */
+     shows on the next load instead of after the host's 10-minute cache. */
   const fetched = cacheName === SHELL ? fetch(event.request, { cache: 'no-cache' }) : fetch(event.request);
   /* Saved even when it arrives after the timeout, so a slow link still refreshes the copy. */
   event.waitUntil(fetched.then((res) => res.ok && cache.put(key, res.clone())).catch(() => {}));

@@ -119,3 +119,12 @@ test('a no-store probe goes to the network, past the worker', async () => {
   const sw = await tileWorker({ seeded: tile('old') });
   assert.equal(await sw.get(offline, 'no-store'), null);
 });
+
+test("the site's own files are checked with the server; data keeps the browser's caching", async () => {
+  const sw = await worker();
+  const seen = [];
+  const net = async (_req, init) => { seen.push(init?.cache); return new Response('x'); };
+  await (await sw.get('https://me.github.io/src/main.js', net)).settled();
+  await (await sw.get(`${RAW}?t=1`, net)).settled();
+  assert.deepEqual(seen, ['no-cache', undefined]);
+});
