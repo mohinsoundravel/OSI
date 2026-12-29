@@ -1118,17 +1118,17 @@ export function shippedCommand(args) {
   });
 }
 
-const boardRows = () => {
-  const board = readJson(path.join(SWARM, 'board.json'), null);
-  if (!board) throw new Error('export board.json first');
+const boardRows = (file = 'board.json') => {
+  const board = readJson(path.join(SWARM, file), null);
+  if (!board) throw new Error(`export ${file} first`);
   return board;
 };
 
 /* Commits on main as pushed. A failed read must not become "nothing shipped". */
 function commitsSince(since) {
-  git('fetch', '-q', 'origin', 'main');
-  const ref = git('rev-parse', '--verify', '-q', 'origin/main').startsWith('(failed') ? 'HEAD' : 'origin/main';
-  const out = git('log', ref, `--since=${since}`, '--format=%H%x00%ct%x00%s%x00%b%x01');
+  const fetched = git('fetch', '-q', 'origin', 'main');
+  if (fetched.startsWith('(failed')) throw new Error(`git fetch: ${fetched}`);
+  const out = git('log', 'origin/main', '--no-merges', `--since=${since}`, '--format=%H%x00%ct%x00%s%x00%b%x01');
   if (out.startsWith('(failed')) throw new Error(`git log: ${out}`);
   return out.split('\x01').map((r) => r.replace(/^\n/, '')).filter(Boolean).map((r) => {
     const [sha, at, subject, body] = r.split('\0');
@@ -1142,7 +1142,14 @@ export function wrapupCommand(run, { since, by } = {}) {
   if (!existsSync(LEDGER)) throw new Error('export ledger.json first');
   const start = since || startOf(board, run);
   if (!Number.isFinite(Date.parse(start))) throw new Error('wrapup: when did the run start? give --since <iso time>');
-  return wrapupSql({ run, since: start, by, board, issues: loadLedger().issues, commits: commitsSince(new Date(start).toISOString()) }).sql;
+  const ledger = loadLedger();
+  const result = wrapupSql({ run, since: start, by, board, issues: ledger.issues, commits: commitsSince(new Date(start).toISOString()) });
+  /* The local copy changes too, or saving it at step 10 would reopen what the statement closed. */
+  for (const { sha, ids } of result.repair) {
+    for (const issue of ledger.issues.filter((i) => ids.includes(i.id))) Object.assign(issue, { status: 'fixed', fixedIn: sha.slice(0, 7), proposed: null, why: null });
+  }
+  if (result.repair.length) saveLedger(ledger);
+  return result.sql;
 }
 
 /* ---------- assign and roster ---------- */
@@ -1285,7 +1292,7 @@ function main(argv) {
     case 'watch': return watch(rest[0]);
     case 'watched': return watched(rest[0], rest[1]);
     case 'shipped': return shippedCommand(rest);
-    case 'unfinished': return unfinished(boardRows()) || 'none';
+    case 'unfinished': return unfinished(boardRows('night.json')) || 'none';
     case 'wrapup': return wrapupCommand(rest[0], { since: flag('since'), by: flag('by') });
     case 'plan': return plan(rest[0], { force: flag('mode'), scorecardDrop: rest.includes('--scorecard-drop') });
     case 'lessons': return lessons(rest[0]).join('\n') || '(no lessons yet)';

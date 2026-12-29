@@ -33,13 +33,21 @@ export function shippedSql({ run, sha, subject, ids, add = [], reverted = false 
   const verb = reverted ? 'reverted' : 'shipped';
   const id = `chair-${reverted ? 'reverted-' : ''}${run}-${short(sha)}`;
   const data = { agent: 'chair', run, sha, ids, ...(reverted && { reverted: true }), text: `Vikram: ${verb} ${short(sha)} (${subject})` };
-  const count = `(select count(*) filter (where not data ? 'reverted') - count(*) filter (where data ? 'reverted') from public.office_docs where collection='log' and data->>'run' = '${quote(run)}' and data ? 'sha')`;
-  const since = `case when data->>'run' = '${quote(run)}' then data->>'since' when data->>'text' like 'Nightly run started%' then ${utc('updated_at')} end`;
+  const mine = `data->>'run' = '${quote(run)}'`;
+  /* The run's commits no line says were reverted, by it or by anyone. */
+  const count = `(select count(distinct s.data->>'sha') from public.office_docs s where s.collection='log' and s.data->>'run' = '${quote(run)}' and s.data ? 'sha' and not s.data ? 'reverted'
+    and not exists (select 1 from public.office_docs r where r.collection='log' and r.data ? 'reverted' and r.data->>'sha' = s.data->>'sha'))`;
+  const since = `case when ${mine} then data->>'since' when data->>'text' like 'Nightly run started%' then ${utc('updated_at')} end`;
+  /* A revert of another run's commit is no news about this run: its phase stays. */
+  const own = reverted
+    ? ` and ${mine} and exists (select 1 from public.office_docs s where s.collection='log' and s.data->>'run' = '${quote(run)}' and s.data ? 'sha' and not s.data ? 'reverted')`
+    : '';
   return [
     ids.length && ledgerSql({ ids, add, set: reverted ? { s: 'regressed' } : { s: 'fixed', fx: short(sha) } }),
     `insert into public.office_docs(collection,id,data) values ('log','${quote(id)}', ${json(data)} || jsonb_build_object('at', ${NOW}))
-on conflict (collection,id) do nothing;`,
-    `update public.office_docs set data = jsonb_build_object('text', 'Shipped ' || ${count} || '; verifying', 'run', '${quote(run)}', 'since', ${since}), updated_at = now() where collection='meta' and id='phase';`
+on conflict (collection,id) do update set data = public.office_docs.data || jsonb_build_object('ids',
+  (select coalesce(jsonb_agg(distinct v), '[]'::jsonb) from jsonb_array_elements((public.office_docs.data->'ids') || (excluded.data->'ids')) v)), updated_at = now();`,
+    `update public.office_docs set data = jsonb_build_object('text', 'Shipped ' || ${count} || '; verifying', 'run', '${quote(run)}', 'since', ${since}), updated_at = now() where collection='meta' and id='phase'${own};`
   ].filter(Boolean).join('\n');
 }
 
@@ -52,11 +60,15 @@ function hasMinutes(board, run) {
   return rows(board, 'log').some((r) => r.id === minutesId(run) || named.test(r.data?.text || ''));
 }
 
-/* The night run whose record was never finished, else null. */
+/* The night run whose record was never finished, else null. A night posts its phase rarely, so any
+   line it or its agents wrote lately also means it is alive. */
 export function unfinished(board, now = Date.now()) {
   const phase = rows(board, 'meta').find((r) => r.id === 'phase');
   const text = String(phase?.data?.text || '');
-  if (!/^(Nightly run started|Shipped)/.test(text) || !(now - Date.parse(phase.updated_at) > STALE_MS)) return null;
+  const stale = (at) => now - Date.parse(at) > STALE_MS;
+  const live = (r) => !['watch', 'wrapup'].includes(r.data?.kind);
+  if (!/^(Nightly run started|Shipped)/.test(text) || !stale(phase.updated_at)) return null;
+  if (rows(board, 'log').some((r) => live(r) && !stale(r.updated_at))) return null;
   const run = String(phase.data.run || /night-[\w-]+/.exec(text)?.[0] || '');
   return NIGHT.test(run) && !hasMinutes(board, run) ? run : null;
 }
@@ -80,21 +92,27 @@ export function wrapupSql({ run, since, commits, issues, board, by, now = Date.n
 
   const lines = rows(board, 'log').map((r) => r.data).filter((d) => d?.sha);
   const others = new Set(lines.filter((d) => d.run !== run).map((d) => d.sha));
-  const mine = commits.filter((c) => c.at >= start && c.at <= start + NIGHT_MS && !others.has(c.sha)).sort((a, b) => a.at - b.at);
+  const inWindow = commits.filter((c) => c.at >= start && c.at <= start + NIGHT_MS).sort((a, b) => a.at - b.at);
   const undoes = (c) => /This reverts commit ([0-9a-f]{7,40})/.exec(c.body || '')?.[1];
-  const gone = mine.map(undoes).filter(Boolean);
-  const reverted = mine.filter((c) => gone.some((g) => c.sha.startsWith(g)));
-  const shipped = mine.filter((c) => !undoes(c) && !reverted.includes(c));
+  const gone = [...inWindow.map(undoes).filter(Boolean), ...lines.filter((d) => d.reverted).map((d) => d.sha)];
+  /* Ship lines say what was this run's. Without one, all that is known is what landed on main. */
+  const own = lines.filter((d) => d.run === run && !d.reverted);
+  const recorded = own.length > 0;
+  const fromLine = (d) => commits.find((c) => c.sha === d.sha) || { sha: d.sha, subject: /\((.*)\)$/.exec(d.text || '')?.[1] || '' };
+  const candidates = recorded ? own.map(fromLine) : inWindow.filter((c) => !others.has(c.sha) && !undoes(c));
+  const reverted = candidates.filter((c) => gone.some((g) => c.sha.startsWith(g)));
+  const shipped = candidates.filter((c) => !reverted.includes(c));
 
   const names = (i) => i.fixedIn && i.status !== 'regressed' && shipped.some((c) => c.sha.startsWith(i.fixedIn));
-  const logged = lines.filter((d) => d.run === run && !d.reverted && shipped.some((c) => c.sha === d.sha));
+  const logged = own.filter((d) => shipped.some((c) => c.sha === d.sha));
   /* A later whole-row save can undo what `shipped` marked. */
   const repair = logged.map((d) => ({ sha: d.sha, ids: (d.ids || []).filter((id) => issues.some((i) => i.id === id && i.status === 'open')) }))
     .filter((d) => d.ids.length);
   const fixed = [...new Set([...issues.filter(names).map((i) => i.id), ...repair.flatMap((d) => d.ids)])];
   const picks = rows(board, 'meta').find((r) => r.id === `meeting-${run}`)?.data.decision || [];
 
-  const summary = `${shipped.length} shipped${reverted.length ? `, ${reverted.length} reverted` : ''}`;
+  const counted = recorded ? `${shipped.length} shipped` : `${shipped.length} commits on main in the window`;
+  const summary = `${counted}${reverted.length ? `, ${reverted.length} reverted` : ''}`;
   const text = [
     `Vikram: minutes ${run}: ${summary}${shipped.length ? ` (${shipped.map((c) => `${short(c.sha)} ${c.subject}`).join('; ')})` : ''}.`,
     `Fixed in ledger: ${fixed.join(', ') || 'none named'}.`,
@@ -103,7 +121,8 @@ export function wrapupSql({ run, since, commits, issues, board, by, now = Date.n
   ].join(' ');
   /* kind: these lines must not look like a night run that is still alive (watch run, takeover). */
   const minutes = { agent: 'chair', run, kind: 'wrapup', since: new Date(start).toISOString(), at: new Date(now).toISOString().slice(0, 19) + 'Z', text };
-  const stats = { run, at: minutes.at, mode: null, subagents: null, tokens: null, minutes: null, shipped: shipped.length, reverted: reverted.length };
+  const stats = { run, at: minutes.at, mode: null, subagents: null, tokens: null, minutes: null,
+    ...(recorded ? { shipped: shipped.length, reverted: reverted.length } : { shipped: null, reverted: null, commits: shipped.length }) };
   const phase = { text: `Night ${run.slice('night-'.length)} done: ${summary}`, run, since: minutes.since, kind: 'wrapup' };
 
   const sql = [
@@ -120,5 +139,5 @@ on conflict (collection,id) do update set data = public.office_docs.data || json
   (select jsonb_agg(e order by n) from (select e, n from jsonb_array_elements(coalesce(public.office_docs.data->'history','[]'::jsonb) || (excluded.data->'history')) with ordinality x(e,n) order by n desc limit ${HISTORY}) y)), updated_at = now()
 where not coalesce(public.office_docs.data->'history' @> '${quote(JSON.stringify([{ run }]))}', false);`
   ].filter(Boolean).join('\n');
-  return { run, shipped, reverted, fixed, sql };
+  return { run, shipped, reverted, fixed, repair, sql };
 }

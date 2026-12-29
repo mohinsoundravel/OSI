@@ -92,7 +92,7 @@ A design step on an idea project reads its benefit, cost and risk from `ideas`.
 ## Watch run
 A short daytime session, started on a schedule. It first finishes the record of a night run that ended early, then acts on what is red now and nothing else.
 
-0. **An unfinished night** (no subagents). Get the repo as in step 1, set `TEAM_WORK`, save `board.json` ("Board export") and run `node team/pipeline.mjs unfinished`. It names the latest night run if its phase still says started or shipped after 90 minutes and it has no minutes line. On `none`, go on. Otherwise also save `ledger.json` (step 1 of the night), run `node team/pipeline.mjs wrapup <that run> --by watch` and the SQL it prints, which also posts the one line saying so.
+0. **An unfinished night** (no subagents). Get the repo as in step 1, set `TEAM_WORK`, save `night.json` ("Night check", a few rows) and run `node team/pipeline.mjs unfinished`. It names the latest night run if its phase still says started or shipped, neither it nor any live log line is under 90 minutes old, and it has no minutes line. On `none`, go on. Otherwise also save `board.json` ("Board export") and `ledger.json` (step 1 of the night), run `node team/pipeline.mjs wrapup <that run> --by watch` and the SQL it prints, which also posts the one line saying so.
 1. In a fresh session, get the repo with push access: call `add_repo` (owner `mohinsoundravel`, repo `OSI`, access `push`) and run the clone command it returns as `$REPO`; with a clone already there, pull. Set `TEAM_WORK=$(mktemp -d)` (keep step 0's) and save as `watch.json`: `select coalesce((select data from public.office_docs where collection='meta' and id='watch'),'{}'::jsonb)`
 2. `node team/pipeline.mjs watch watch-<YYYY-MM-DD-HHMM>`, then run the `sql` it prints as one statement batch. It posts the board line, one log line and the phase (an unfinished night's phase stays), and either records the quiet run or claims the item.
 3. `decision: quiet`: stop. No subagents, no other reads. `unread` or `owner` entries are already on the board line.
@@ -139,10 +139,21 @@ insert into public.office_docs(collection,id,data) values
 on conflict (collection,id) do update set data = excluded.data, updated_at = now();
 ```
 
+Night check, saved as `$TEAM_WORK/night.json`: the phase, that run's minutes line if any, and the newest log line that is not a watch or wrap-up one.
+
+```sql
+with p as (select collection, id, data, updated_at, coalesce(data->>'run', substring(data->>'text' from 'night-[0-9a-z-]+')) run from public.office_docs where collection='meta' and id='phase')
+select coalesce(jsonb_agg(r), '[]'::jsonb) from (
+  select collection, id, data, updated_at from p
+  union all (select l.collection, l.id, jsonb_build_object('text', left(l.data->>'text', 100), 'kind', l.data->>'kind'), l.updated_at from public.office_docs l, p where l.collection='log' and (l.id = 'chair-minutes-' || p.run or l.data->>'text' ~ ('minutes ' || p.run || '(?![0-9a-z-])')) limit 1)
+  union all (select collection, id, '{}'::jsonb, updated_at from public.office_docs where collection='log' and coalesce(data->>'kind','') not in ('watch','wrapup') order by updated_at desc limit 1)
+) r;
+```
+
 Board export, saved as `$TEAM_WORK/board.json`:
 
 ```sql
-select coalesce(jsonb_agg(jsonb_build_object('collection',collection,'id',id,'data',data,'updated_at',updated_at) order by updated_at),'[]'::jsonb) from public.office_docs where (collection='meta' and (id='phase' or id like 'meeting-%')) or (collection='log' and (updated_at > now() - interval '48 hours' or id like 'chair-minutes-%'));
+select coalesce(jsonb_agg(jsonb_build_object('collection',collection,'id',id,'data',data,'updated_at',updated_at) order by updated_at),'[]'::jsonb) from public.office_docs where (collection='meta' and id='phase') or ((id like 'chair-minutes-%' or id like 'meeting-%') and updated_at > now() - interval '7 days') or (collection='log' and (updated_at > now() - interval '48 hours' or (data ? 'sha' and updated_at > now() - interval '7 days')));
 ```
 
 ## Recording the meeting
