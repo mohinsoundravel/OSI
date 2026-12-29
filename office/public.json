@@ -1,0 +1,307 @@
+{
+ "repo": "mohinsoundravel/OSI",
+ "updated": "2026-12-29T06:52Z",
+ "counts": {
+  "commits": 107,
+  "reviews": 8,
+  "tests": 379
+ },
+ "ships": [
+  {
+   "sha": "26d82eb",
+   "date": "2026-12-29T06:52Z",
+   "subject": "Show how review, guards and measurement work in practice",
+   "builtBy": "ld1",
+   "reviewedBy": [
+    "ld2"
+   ]
+  },
+  {
+   "sha": "debcdee",
+   "date": "2026-12-29T06:38Z",
+   "subject": "Name the agent that built and reviewed each commit",
+   "builtBy": "chair",
+   "reviewedBy": [
+    "ld2"
+   ]
+  },
+  {
+   "sha": "9e3a110",
+   "date": "2026-12-29T06:31Z",
+   "subject": "Say how the project is built and who does what",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "b299972",
+   "date": "2026-12-29T05:21Z",
+   "subject": "Keep the Sky chart's labels apart and the compass off when the tab is not shown",
+   "builtBy": "db1",
+   "reviewedBy": [
+    "db2"
+   ]
+  },
+  {
+   "sha": "94cb11e",
+   "date": "2026-12-29T05:12Z",
+   "subject": "Show where each visible pass appears and keep the Sky tab cheap to update",
+   "builtBy": "db1",
+   "reviewedBy": [
+    "db2"
+   ]
+  },
+  {
+   "sha": "95af32b",
+   "date": "2026-12-29T05:07Z",
+   "subject": "Skip only inside the assumed orbit, and require identical passes",
+   "builtBy": "db2",
+   "reviewedBy": [
+    "pf1"
+   ]
+  },
+  {
+   "sha": "2d67338",
+   "date": "2026-12-29T04:21Z",
+   "subject": "Search visible passes only in the dark and skip far-below-horizon samples",
+   "builtBy": "db2",
+   "reviewedBy": [
+    "pf1"
+   ]
+  },
+  {
+   "sha": "c6df9b1",
+   "date": "2026-12-29T04:14Z",
+   "subject": "Install the shell past the HTTP cache too, and test the revalidation",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "ce8fc4f",
+   "date": "2026-12-29T04:09Z",
+   "subject": "Check the site's own files with the server on every load",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "af57d0d",
+   "date": "2026-12-29T02:58Z",
+   "subject": "Make the dashboard's alerts readable, reachable and hard to miss",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "f090361",
+   "date": "2026-12-29T02:51Z",
+   "subject": "Sort place info alerts by severity and count overflow",
+   "builtBy": "ag1",
+   "reviewedBy": [
+    "db1"
+   ]
+  },
+  {
+   "sha": "2df7fdd",
+   "date": "2026-12-29T02:19Z",
+   "subject": "Do not wrap up a night that is still writing, and count only its ships",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "e69050e",
+   "date": "2026-12-29T02:13Z",
+   "subject": "Make the night's record survive a run that ends early",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "34ca943",
+   "date": "2026-12-29T02:11Z",
+   "subject": "Match place info alerts against areas and named places",
+   "builtBy": "ag1",
+   "reviewedBy": [
+    "db1"
+   ]
+  },
+  {
+   "sha": "9072862",
+   "date": "2026-12-28T21:10Z",
+   "subject": "Run the site check after a poll when the last one is stale",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "eb5e789",
+   "date": "2026-12-28T21:10Z",
+   "subject": "Date the cyclone's closest pass in the brief",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "9750ee6",
+   "date": "2026-12-28T21:10Z",
+   "subject": "Show agents the most severe active alerts first",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "1d2a66d",
+   "date": "2026-12-28T02:50Z",
+   "subject": "Let a run release all its bridge claims and take over a dead night run's",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "3d920d4",
+   "date": "2026-12-27T22:08Z",
+   "subject": "Point mutations at the new cyclone and send-order code",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "3ffa0cc",
+   "date": "2026-12-27T21:34Z",
+   "subject": "Give agents the most severe official warnings first",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "878b9f5",
+   "date": "2026-12-27T21:34Z",
+   "subject": "Send cyclone alerts first among equal severities",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "c94aad6",
+   "date": "2026-12-27T21:34Z",
+   "subject": "Skip globe positions for satellites without coordinates",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "f45708a",
+   "date": "2026-12-27T21:34Z",
+   "subject": "Warn when a cyclone stalls or loops back towards the coast",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "bde06ec",
+   "date": "2026-12-27T19:31Z",
+   "subject": "Keep the office live when a board row is malformed",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "ff4cb8d",
+   "date": "2026-12-27T19:20Z",
+   "subject": "Make the town views and overview readable on a phone",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "fbfa5e4",
+   "date": "2026-12-27T18:59Z",
+   "subject": "Send idle agents into the town",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "3956bf4",
+   "date": "2026-12-27T18:35Z",
+   "subject": "Draw the town and fit it on a phone",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "ed280c0",
+   "date": "2026-12-27T18:14Z",
+   "subject": "Keep the bridge in its own project and relay board posts through Claude",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "e154645",
+   "date": "2026-12-27T18:09Z",
+   "subject": "Lay the town out: buildings, doors, streets and spots",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "88acb53",
+   "date": "2026-12-27T18:05Z",
+   "subject": "Add a message and claim bridge for Claude and Antigravity agents",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "761d29a",
+   "date": "2026-12-27T14:23Z",
+   "subject": "Show cyclones as unknown in the digest when their source fails",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "c1c70c9",
+   "date": "2026-12-27T14:23Z",
+   "subject": "Read extreme rain wording in official alert descriptions",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "da47275",
+   "date": "2026-12-27T14:23Z",
+   "subject": "Keep the monitor start message within Telegram's limit",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "4859233",
+   "date": "2026-12-27T14:23Z",
+   "subject": "Start Monitor from empty state only when the data branch is missing",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "66581f8",
+   "date": "2026-12-27T10:18Z",
+   "subject": "Query GDELT from the browser only when the poller's news is unusable",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "1fb55ad",
+   "date": "2026-12-27T09:00Z",
+   "subject": "Turn the 3D office into a campus driven by roster.json",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "8b5caa2",
+   "date": "2026-12-27T08:52Z",
+   "subject": "Tighten roster changes and assignments after review",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "f37b62f",
+   "date": "2026-12-27T08:39Z",
+   "subject": "Add an HQ team that keeps the roster and assigns each night's work",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "a403aab",
+   "date": "2026-12-27T07:42Z",
+   "subject": "Bound watch retries, widen the night window and survive a broken scorecard",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "c521fd6",
+   "date": "2026-12-27T07:34Z",
+   "subject": "Add a weekly ideas session to the Sunday run",
+   "builtBy": null,
+   "reviewedBy": []
+  }
+ ]
+}

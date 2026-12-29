@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Scripts: this site's files and the two inline scripts by hash (`node scripts/office-csp.mjs --write`
+     after editing either). Data: this site, the Supabase project the owner's live view reads (https and
+     its realtime socket) and blob: for the models' textures. style-src keeps 'unsafe-inline' for the
+     style blocks and the style attributes the panels write: CSS runs no script, and with img, font and
+     connect limited it has nowhere else to send anything. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P3JYyN2hBP1I7lAfOVVoyckRE8Flro6ZyzXMZnAsahg=' 'sha256-U6h+K2PH+EVC3PBMImX1DbBB9uX89e0sWImQyqlR1qQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://dyklaljuissqkduwhksf.supabase.co wss://dyklaljuissqkduwhksf.supabase.co; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>OSI agent office</title>
 <link rel="icon" href="../icons/icon-192.png">
 <meta name="claude:search" content="A live, Sims-style 3D office where the OSI monitor's AI review agents work as little people: they sit at team desks, walk to the meeting table to debate and vote, grab coffee and chat when idle. Floating diamonds show each person's status, an ops panel shows findings, fixes and the ledger, and a wall screen shows the agreed build order. Also: agent war room, virtual office, team dashboard.">
@@ -32,13 +38,14 @@ button[aria-pressed=true]{background:#10223a;color:#fff;border-color:#10223a}
 .live{display:flex;align-items:center;gap:6px;font-size:12px;color:#c9d6e3}
 .live i{width:8px;height:8px;border-radius:50%;background:#2ecc71;animation:pulse 2s infinite}.live.off i{background:#9aa5b1;animation:none}
 @keyframes pulse{50%{opacity:.35}}
-.views{display:flex;gap:6px;overflow-x:auto;background:var(--panel);border-radius:14px;padding:6px;box-shadow:0 4px 18px #0003;scrollbar-width:none;max-width:100%}
+.views{order:2;display:flex;gap:6px;overflow-x:auto;background:var(--panel);border-radius:14px;padding:6px;box-shadow:0 4px 18px #0003;scrollbar-width:none;max-width:100%}
 .views button{flex:none;border:0;background:transparent;font-size:13px;min-height:32px}
 .views button[aria-pressed=true]{background:#10223a;color:#fff}
 </style>
 <div id="stage"></div>
 <div class="top">
   <div class="brand"><h1>OSI <span class="wide">agent </span>office</h1><span class="phase" id="phase">Connecting…</span><span class="live off" id="live"><i></i><span id="liveText">Waiting</span><span class="wide"> · <span id="clock"></span></span></span></div>
+  <div class="sample" id="sample" hidden><span>Showing the team's recent public work</span><button id="ownerBtn" aria-expanded="false" aria-controls="login">Owner sign-in</button></div>
   <nav class="views" id="views" aria-label="Camera views"></nav>
 </div>
 
@@ -78,11 +85,11 @@ button[aria-pressed=true]{background:#10223a;color:#fff;border-color:#10223a}
 .feed li.new{animation:flash 2s}@keyframes flash{0%{background:#ff7a1a33}}
 </style>
 <aside id="ops" aria-label="Ops panel">
-  <h2>Ops panel</h2>
+  <h2 id="opsTitle">Ops panel</h2>
   <div class="kpis" id="kpis"></div>
-  <section><h3 style="font-size:14px;margin-bottom:6px">Findings by severity</h3><div class="sev" id="sev"></div></section>
-  <section><h3 style="font-size:14px;margin-bottom:6px">Teams right now</h3><div class="teams" id="teamBars"></div></section>
-  <section><h3 style="font-size:14px;margin-bottom:6px">Happening now</h3><ul class="feed" id="feed"></ul></section>
+  <section class="private"><h3 style="font-size:14px;margin-bottom:6px">Findings by severity</h3><div class="sev" id="sev"></div></section>
+  <section class="private"><h3 style="font-size:14px;margin-bottom:6px">Teams right now</h3><div class="teams" id="teamBars"></div></section>
+  <section><h3 style="font-size:14px;margin-bottom:6px" id="feedTitle">Happening now</h3><ul class="feed" id="feed"></ul></section>
 </aside>
 
 <style>
@@ -107,7 +114,11 @@ button[aria-pressed=true]{background:#10223a;color:#fff;border-color:#10223a}
 #panel time{color:var(--soft);font-size:11px;margin-inline-end:6px}
 .load{position:fixed;inset:0;display:grid;place-items:center;background:#0b1726;color:#fff;font:600 18px Outfit,sans-serif;z-index:5}
 .load div{width:min(320px,70vw)}.load p{margin:0 0 10px}.load i{display:block;height:8px;border-radius:4px;background:var(--sky);width:0;transition:width .2s}
-.sample{position:fixed;z-index:2;right:10px;top:72px;background:#ff7a1a;color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600}
+.sample{order:1;margin-inline-start:auto;background:#10223aee;color:#e8eef5;border-radius:12px;padding:4px 4px 4px 12px;font-size:12.5px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 18px #0004}
+.sample[hidden]{display:none}.sample button{min-height:30px;padding:3px 12px;font-size:12.5px;background:transparent;color:#e8eef5;border-color:#4fb3e8}
+/* The public view has no live statuses to show, so nobody is labelled busy or idle there. */
+.public .tag em,.public #ops .private{display:none}
+#panel a{color:var(--sky)}
 /* Phones: panels open as sheets just above the toolbar, whatever height it wraps to (--dock-h, --top-h set by measureChrome). */
 .ctl{display:contents}
 @media(max-width:760px),(max-height:500px){
@@ -122,7 +133,7 @@ button[aria-pressed=true]{background:#10223a;color:#fff;border-color:#10223a}
 #panel{top:auto;left:10px;right:10px;width:auto;bottom:calc(var(--dock-h,110px) + 18px);max-height:calc(100% - var(--top-h,110px) - var(--dock-h,110px) - 36px);padding:14px}
 #panel h2{font-size:20px}#panel .row button{min-height:40px;padding:6px 12px}
 #ops{z-index:3}
-.sample{top:calc(var(--top-h,110px) + 16px);bottom:auto;left:10px;right:auto;font-size:11px;padding:2px 8px}
+.sample{margin-inline-start:0;font-size:11.5px;padding:2px 2px 2px 10px}
 .tag .bubble{max-width:min(230px,70vw)}
 }
 /* The rows scroll sideways on portrait phones; fade the edge so the cut-off buttons read as more. */
@@ -146,41 +157,19 @@ button[aria-pressed=true]{background:#10223a;color:#fff;border-color:#10223a}
 </style>
 <div id="meet" hidden><p id="meetLine" aria-live="polite"></p><div class="row"><button id="meetPlay">Replay meeting</button><button id="meetNext">Next</button><button id="meetStop">Stop</button></div></div>
 <aside id="panel" aria-live="polite"><button class="x" id="close">Close</button><div id="panelBody"></div></aside>
-<div class="sample" id="sample" hidden>Sample activity: sign in to see the live office</div>
 <style>
-#login{position:fixed;z-index:3;right:10px;top:110px;width:min(320px,calc(100% - 20px));background:var(--solid);border-radius:16px;box-shadow:0 10px 30px #0005;padding:16px;display:none}
-#login.open{display:block}#login h2{font-size:20px;margin-bottom:6px}#login p{margin:0 0 10px;color:var(--soft)}
+#login{position:fixed;z-index:3;right:10px;top:calc(var(--top-h,110px) + 8px);width:min(320px,calc(100% - 20px));background:var(--solid);border-radius:16px;box-shadow:0 10px 30px #0005;padding:16px;display:none}
+#login.open{display:block}#login .x{position:absolute;top:10px;right:10px}#login h2{font-size:20px;margin-bottom:6px}#login p{margin:0 0 10px;color:var(--soft)}
 #login form{display:flex;gap:8px;flex-wrap:wrap}#login input{flex:1;min-width:180px;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit}
 #login output{display:block;margin-top:8px;font-size:13px}
 @media(max-width:760px),(max-height:500px){#login{top:calc(var(--top-h,110px) + 16px);max-height:calc(100% - var(--top-h,110px) - var(--dock-h,110px) - 36px);overflow:auto}}
 </style>
-<section id="login" aria-label="Sign in"><h2>Sign in</h2><p>The live office is private. Get a sign-in link by email.</p><form id="loginForm"><input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com"><button>Send link</button></form><output id="loginMsg"></output></section>
+<section id="login" aria-label="Owner sign-in"><button class="x" id="loginClose">Close</button><h2>Owner sign-in</h2><p>The live office is private to the owner. Get a sign-in link by email.</p><form id="loginForm"><input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com"><button>Send link</button></form><output id="loginMsg"></output></section>
 <div class="load" id="load"><div><p id="loadText">Building the office…</p><i id="loadBar"></i></div></div>
 
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-} }
-</script>
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm';
-import { loadRoster } from './roster.js';
-import { planCampus, createNav } from './campus.js';
-import { buildCampus } from './campus-build.js';
-import { campusSpots } from './campus.js'; /* town life */
-import { createTownLife, signLines, dwell, GOING } from './town-life.js'; /* town life */
-
-/* Live data: Supabase, readable only by the signed-in owner (row-level security). The publishable key
-   is public by design; without a session it can read nothing. */
-const SUPABASE_URL = 'https://dyklaljuissqkduwhksf.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_gDMzbxZpy7EpORpRmDYtsA_9dGA58Za';
-
-/* ================= cast, teams, statuses ================= */
+<!-- The cast for when roster.json cannot be read: data, not script (the page reads it as text), so a
+     `pipeline.mjs roster sync` leaves the script hashes in the CSP above unchanged. -->
+<script type="text/plain" id="builtinRoster">
 /* The fallback for when roster.json cannot be read. `pipeline.mjs roster sync` rewrites it, so it stays
    equal to the file (poller/test/office-campus.test.mjs). */
 /* roster:start */
@@ -589,6 +578,37 @@ const BUILTIN_ROSTER = {
   }
 };
 /* roster:end */
+</script>
+<!-- Every script is served from this site (office/vendor: three 0.170.0 and supabase-js 2.119.2, unchanged
+     from their npm packages, licences beside them); the two inline ones are allowed by hash. -->
+<script src="vendor/supabase-js-2.119.2.js" defer></script>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three-0.170.0/build/three.module.min.js",
+  "three/addons/": "./vendor/three-0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { loadRoster } from './roster.js';
+import { checkPublic, publicSignLines, GUESTS } from './public-log.js';
+import { planCampus, createNav } from './campus.js';
+import { buildCampus } from './campus-build.js';
+import { campusSpots } from './campus.js'; /* town life */
+import { createTownLife, signLines, dwell, GOING } from './town-life.js'; /* town life */
+
+/* Live data: Supabase, readable only by the signed-in owner (row-level security). The publishable key
+   is public by design; without a session it can read nothing. */
+const SUPABASE_URL = 'https://dyklaljuissqkduwhksf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_gDMzbxZpy7EpORpRmDYtsA_9dGA58Za';
+/* Missing only if its file failed to load: the public view still works without it. */
+const createClient = globalThis.supabase?.createClient;
+const BUILTIN_ROSTER = JSON.parse(/const BUILTIN_ROSTER = ([\s\S]*?);\s*\/\* roster:end/.exec(document.getElementById('builtinRoster').textContent)[1]);
+
+/* ================= cast, teams, statuses ================= */
 const { roster, source: rosterSource } = await loadRoster(BUILTIN_ROSTER);
 const BUILDINGS = roster.buildings;
 /* `at` is made a world position; `local` keeps the position inside the team's building. */
@@ -619,22 +639,6 @@ const seenAs = (d = {}) => {
   return { status, note: '' };
 };
 const SEV = [['critical', '#8e1b2b'], ['high', '#d64045'], ['medium', '#ff7a1a'], ['low', '#8b97a5']];
-const SAMPLE = {
-  agents: {
-    sc1: { status: 'reported', doing: 'Scan done', finding: 'No leaked secrets, no breach signs.', say: 'All branches clean.' },
-    sc2: { status: 'working', doing: 'Checking every redirect hop', say: 'Last fix: redirects stay on allowed hosts.' },
-    al1: { status: 'debating', doing: 'SACHET CAP stage health', say: 'Zero accepted is normal when alerts expire.' },
-    ld2: { status: 'debating', doing: 'Arguing against the top four', say: 'Prove the outbox beats the publish fix.' },
-    al2: { status: 'voting', doing: 'Spending 10 points' },
-    db2: { status: 'working', doing: 'Tracing tag picking at TN zoom', say: '12 to 32 ms, five times a second.' },
-    chair: { status: 'working', doing: 'Running the pipeline', say: 'Security wakes on every run.' },
-    of1: { status: 'working', doing: 'Checking the board against the data', say: 'Every number needs a source.' },
-    of2: { status: 'working', doing: 'Laying out the Office pod', say: 'Name the desks and you can read the room.' },
-    mg1: { status: 'working', doing: 'Assigning the next round', say: 'Every desk has a job.' },
-    mg2: { status: 'working', doing: 'Planning the campus', say: 'Paths first, then walls.' }
-  },
-  stats: { findings: { critical: 0, high: 0, medium: 1, low: 4 }, fixes: { merged: 4, total: 4 }, ledger: { open: 25, fixed: 0 }, tests: '80/80', breachSigns: 'none', breach: 'Breach check: no sign of compromise.' }
-};
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -653,6 +657,8 @@ const state = {};
 let stats = {};
 let board = [];
 let minutes = [];
+/* Signed out: office/public.json, the team's recent commits from git history (never the board). */
+let publicLog = null;
 let selected = null;
 let follow = false;
 let labelMode = 'auto';
@@ -865,12 +871,21 @@ const screenTex = canvasTex(1280, 640, (ctx, c) => {
   const page = SCREEN_PAGES[screenPage];
   ctx.fillStyle = '#4fb3e8';
   ctx.font = '600 46px Outfit, sans-serif';
-  ctx.fillText({ build: 'Agreed build order', security: 'Security', teams: 'Who is doing what' }[page], 48, 76);
+  ctx.fillText((publicLog ? { build: 'Recent ships', security: 'Build log', teams: 'Who shipped what' } : { build: 'Agreed build order', security: 'Security', teams: 'Who is doing what' })[page], 48, 76);
   ctx.fillStyle = '#9fb0c4';
   ctx.font = '26px Inter, sans-serif';
   ctx.fillText($('phase').textContent.slice(0, 80), 48, 118);
   SCREEN_PAGES.forEach((_, i) => { ctx.fillStyle = i === screenPage ? '#4fb3e8' : '#2a3f58'; ctx.beginPath(); ctx.arc(c.width - 120 + i * 30, 66, 9, 0, 7); ctx.fill(); });
-  if (page === 'build') {
+  if (publicLog) {
+    ctx.font = '28px Inter, sans-serif';
+    const c = publicLog.counts;
+    const credited = publicLog.ships.filter((s) => s.builtBy);
+    const lines = page === 'build' ? (credited.length ? credited : publicLog.ships).slice(0, 7).map((s) => `${s.builtBy ? nameOf(s.builtBy) : s.sha}: ${s.subject}`)
+      : page === 'security' ? [`Commits on main: ${c.commits ?? 'no data'}`, `Reviewed by a named agent: ${c.reviews ?? 'no data'}`, `Test cases in the repo: ${c.tests ?? 'no data'}`, `Newest commit: ${publicLog.ships.length ? day(publicLog.updated) : 'no data'}`, 'Tap an agent to see their commits on GitHub.']
+      : Object.entries(TEAMS).map(([tid, t]) => `${t.label}: ${CAST.filter((a) => a.team === tid).map((a) => `${a.name} ${publicLog.ships.filter((s) => s.builtBy === a.id).length}/${publicLog.ships.filter((s) => s.reviewedBy.includes(a.id)).length}`).join('  ')}`);
+    if (page === 'teams') lines.push('shipped/reviewed among the recent commits');
+    lines.forEach((line, i) => { ctx.fillStyle = i === lines.length - 1 && page !== 'build' ? '#9fb0c4' : '#e8eef5'; ctx.fillText(wrap(ctx, line, 1170, 1)[0] || '', 52, 182 + i * 58); });
+  } else if (page === 'build') {
     const list = board.filter((b) => b.state === 'agreed').sort((a, b) => (a.rank || 99) - (b.rank || 99));
     list.slice(0, 8).forEach((it, i) => {
       const y = 182 + i * 56;
@@ -1584,7 +1599,7 @@ let boardKnown = false;
 let townLines = [];
 function paintTownSign() {
   const all = Object.values(people);
-  townLines = signLines({ known: boardKnown, sample: !$('sample').hidden, busy: all.filter((p) => ['working', 'debating', 'voting'].includes(p.status)).length, total: CAST.length, stats, runstats, meeting: latest });
+  townLines = publicLog ? publicSignLines(publicLog) : signLines({ known: boardKnown, sample: false, busy: all.filter((p) => ['working', 'debating', 'voting'].includes(p.status)).length, total: CAST.length, stats, runstats, meeting: latest });
   town?.setSign(townLines);
 }
 
@@ -1604,7 +1619,7 @@ const signs = Object.entries(TEAMS).map(([id, t]) => {
 /* ================= meeting replay ================= */
 /* The real debates run while the owner sleeps, so the last recorded one can be played back. It only
    ever plays what the meeting row holds, and a live debate always takes the table. */
-const KINDS = { present: 'Presents', argue: 'Argues', vote: 'Votes', decide: 'Decides' };
+const KINDS = { present: 'Presents', review: 'Reviews', argue: 'Argues', vote: 'Votes', decide: 'Decides' };
 const meetingRows = {};
 let replay = null;
 function readMeeting(d) {
@@ -1615,6 +1630,38 @@ function readMeeting(d) {
 }
 let latest;
 const findLatest = () => Object.values(meetingRows).map(readMeeting).filter(Boolean).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
+const meetText = (m) => (publicLog ? `Replay: ${m.title}` : `Last meeting: ${m.title}, ${ago(m.at)}`);
+
+/* ================= public view ================= */
+const inCast = (id) => CAST.some((a) => a.id === id);
+const nameOf = (id) => CAST.find((a) => a.id === id)?.name || GUESTS[id] || id;
+const day = (iso) => new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short' });
+/* The newest credited ships, acted out at the table from public.json alone: the builder presents,
+   each named reviewer reviews, and the orchestrator notes it on main. */
+function publicMeeting(log) {
+  const ships = log.ships.filter((s) => inCast(s.builtBy)).slice(0, 4);
+  if (!ships.length) return null;
+  const turns = [...ships].reverse().flatMap((s) => [
+    { agent: s.builtBy, kind: 'present', text: `Built ${s.sha}: ${s.subject}` },
+    ...s.reviewedBy.filter(inCast).map((r) => ({ agent: r, kind: 'review', text: `Reviewed ${s.sha} and approved it.` })),
+    ...(BOSS_AGENT ? [{ agent: BOSS_AGENT.id, kind: 'decide', text: `${s.sha} is on main since ${day(s.date)}.` }] : [])
+  ]);
+  return readMeeting({ title: `the last ${ships.length} ships`, at: ships[0].date, turns });
+}
+/* Each agent's newest credit; nothing about what they are doing now, which only the board knows. */
+function publicState(log) {
+  const out = {};
+  for (const a of CAST) {
+    const last = log.ships.find((s) => s.builtBy === a.id || s.reviewedBy.includes(a.id));
+    if (last) out[a.id] = { status: 'waiting', doing: `${last.builtBy === a.id ? 'Shipped' : 'Reviewed'}: ${last.subject}`, updatedAt: last.date };
+  }
+  return out;
+}
+const publicMinutes = (log) => log.ships.map((s) => ({
+  agent: inCast(s.builtBy) ? s.builtBy : null, at: s.date,
+  text: `${s.builtBy ? `${nameOf(s.builtBy)} shipped` : 'Commit'}: ${s.subject}${s.reviewedBy.length ? ` (reviewed by ${s.reviewedBy.map(nameOf).join(', ')})` : ''}`
+}));
+const commitLink = (s) => `<a href="https://github.com/${esc(publicLog.repo)}/commit/${esc(s.sha)}" target="_blank" rel="noopener">${esc(s.sha)}</a>`;
 /* By position: `place` still says table after someone has wandered off from an earlier meeting. */
 const atSeat = (p) => Math.hypot(p.root.position.x - p.seatFor('table').x, p.root.position.z - p.seatFor('table').z) < 0.05;
 const liveDebate = () => Object.values(people).some((p) => p.status === 'debating' || p.status === 'voting');
@@ -1665,7 +1712,7 @@ function paintMeet() {
   const turn = replay?.m.turns[replay.i];
   const who = turn && CAST.find((a) => a.id === turn.agent);
   $('meetLine').textContent = turn ? `${who.name} · ${KINDS[turn.kind]} (${replay.i + 1}/${replay.m.turns.length}): ${turn.text}`
-    : replay ? `Replaying “${m.title}”: walking to the table…` : `Last meeting: ${m.title}, ${ago(m.at)}`;
+    : replay ? `Replaying “${m.title}”: walking to the table…` : meetText(m);
   $('meetPlay').hidden = !!replay;
   $('meetNext').hidden = !turn;
   $('meetStop').hidden = !replay;
@@ -1799,10 +1846,18 @@ function agentPanel(id) {
   const i = order.indexOf(id);
   const doing = p?.note === 'done' ? `Done: ${d.doing || ''}` : p?.note === 'stale' ? `No recent update. Last: ${d.doing || d.status}` : d.doing;
   const said = minutes.filter((m) => m.agent === id || String(m.text).includes(a.name)).slice(0, 5);
-  openPanel(`<h2>${esc(a.name)}</h2><p class="role">${esc(a.role)} · ${esc(TEAMS[a.team].label)} team</p>
-    <span class="pill" style="background:${st.color}">${st.label}${d.updatedAt ? ` · ${esc(ago(d.updatedAt))}` : ''}</span>
+  const head = `<h2>${esc(a.name)}</h2><p class="role">${esc(a.role)} · ${esc(TEAMS[a.team].label)} team</p>`;
+  /* Public: what git credits them with, each linked to the commit. */
+  const credits = (list, who) => `<ul>${list.slice(0, 6).map((s) => `<li><time>${esc(day(s.date))}</time>${esc(s.subject)} · ${commitLink(s)}${who(s)}</li>`).join('')}</ul>`;
+  const built = publicLog?.ships.filter((s) => s.builtBy === id) || [];
+  const checked = publicLog?.ships.filter((s) => s.reviewedBy.includes(id)) || [];
+  const body = publicLog ? `<dl class="ships">${built.length ? `<dt>Shipped</dt><dd>${credits(built, (s) => (s.reviewedBy.length ? ` · reviewed by ${esc(s.reviewedBy.map(nameOf).join(', '))}` : ''))}</dd>` : ''}
+    ${checked.length ? `<dt>Reviewed</dt><dd>${credits(checked, (s) => (s.builtBy ? ` · built by ${esc(nameOf(s.builtBy))}` : ''))}</dd>` : ''}</dl>
+    ${built.length || checked.length ? '' : `<p>No commit among the last ${publicLog.ships.length} on main names ${esc(a.name)} yet.</p>`}`
+    : `<span class="pill" style="background:${st.color}">${st.label}${d.updatedAt ? ` · ${esc(ago(d.updatedAt))}` : ''}</span>
     <dl>${doing ? `<dt>${p?.note ? 'Last task' : 'Doing'}</dt><dd>${esc(doing)}</dd>` : ''}${d.say ? `<dt>Saying</dt><dd>“${esc(d.say)}”</dd>` : ''}${d.finding ? `<dt>Key point</dt><dd>${esc(d.finding)}</dd>` : ''}${p?.activity ? `<dt>Right now</dt><dd>${esc(p.activity)}</dd>` : ''}</dl>
-    ${said.length ? `<dt>In the minutes</dt><ul>${said.map((m) => `<li><time>${esc(ago(m.at))}</time>${esc(m.text)}</li>`).join('')}</ul>` : ''}
+    ${said.length ? `<dt>In the minutes</dt><ul>${said.map((m) => `<li><time>${esc(ago(m.at))}</time>${esc(m.text)}</li>`).join('')}</ul>` : ''}`;
+  openPanel(`${head}${body}
     <div class="row"><button id="followBtn" aria-pressed="${follow}">Follow</button><button data-act="yes">Nod</button><button data-act="jump">Cheer</button><button data-go="${order[(i + order.length - 1) % order.length]}">Previous</button><button data-go="${order[(i + 1) % order.length]}">Next</button></div>`);
 }
 $('panelBody').addEventListener('click', (e) => {
@@ -1885,7 +1940,15 @@ function paintOps() {
   const f = stats.findings;
   /* A number that was not read must never look like an all clear. */
   const none = ['—', 'no data'];
-  const kpis = [
+  const c = publicLog?.counts;
+  const kpis = publicLog ? [
+    ['Commits on main', `${c.commits ?? '—'}`, 'all time'],
+    ['Reviewed', `${c.reviews ?? '—'}`, 'by a named agent'],
+    ['Test cases', `${c.tests ?? '—'}`, 'in the repo'],
+    ['Last ship', publicLog.ships.length ? ago(publicLog.updated) : '—', ''],
+    ['Credited', publicLog.ships.length ? `${publicLog.ships.filter((s) => s.builtBy).length}/${publicLog.ships.length}` : '—', 'recent commits'],
+    ['Agents', `${CAST.length}`, 'on the roster']
+  ] : [
     ['Busy now', `${(counts.working || 0) + (counts.debating || 0) + (counts.voting || 0)}`, `of ${CAST.length} agents`],
     ['Findings', ...(f ? [`${SEV.reduce((s, [k]) => s + (f[k] || 0), 0)}`, stats.scanAt ? `scan ${ago(stats.scanAt)}` : 'latest scan'] : none)],
     ['Fixes merged', ...(stats.fixes ? [`${stats.fixes.merged ?? '—'}/${stats.fixes.total ?? '—'}`, stats.fixes.commit ? `at ${stats.fixes.commit}` : ''] : none)],
@@ -1914,9 +1977,10 @@ function paintFeed() {
     return `<li class="${fresh.includes(m) ? 'new' : ''}"><i style="background:${col}">${esc((a?.name || 'OSI')[0])}</i><span>${esc(m.text)}<time>${esc(ago(m.at))}</time></span></li>`;
   }).join('');
   const latest = minutes[0];
-  if (latest) { $('tickText').textContent = latest.text; $('tickTime').textContent = `Live · ${ago(latest.at)}`; }
+  if (latest) { $('tickText').textContent = latest.text; $('tickTime').textContent = `${tickLabel()} · ${ago(latest.at)}`; }
   if (fresh.length) toast(fresh[0], who(fresh[0]));
 }
+const tickLabel = () => (publicLog ? 'Build log' : 'Live');
 let toastTimer;
 function toast(m, a) {
   const el = $('toast');
@@ -1953,7 +2017,7 @@ function applyDaylight() {
 /* ================= live data ================= */
 function applyAll() {
   for (const p of Object.values(people)) p.apply(state[p.agent.id] || {});
-  latest = findLatest();
+  latest = publicLog ? publicMeeting(publicLog) : findLatest();
   if (replay && liveDebate()) stopReplay();
   placeInTown(); /* town life */
   paintTownSign(); /* town life */
@@ -1986,7 +2050,7 @@ function placeLabels() {
   const meeting = !replay && !liveDebate() && latest;
   meetSign.hidden = !meeting;
   if (meeting) {
-    const text = `Last meeting: ${meeting.title}, ${ago(meeting.at)}`;
+    const text = meetText(meeting);
     if (meetSign.textContent !== text) meetSign.textContent = text;
     v3.set(MEET.x, 2.1, MEET.z).project(camera);
     meetSign.style.display = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 ? '' : 'none';
@@ -2013,7 +2077,7 @@ function placeLabels() {
     const compact = far || (sitting.length > 6 && p.goal === 'table' && p !== floor && p.agent.id !== selected);
     p.tag.classList.toggle('far', compact);
     const small = p.tag.querySelector('small');
-    const line = p.replaying ? 'in the meeting replay' : p.status === 'waiting' ? p.activity || (p.note === 'stale' ? 'no recent update' : 'idle') : p.doing;
+    const line = p.replaying ? 'in the meeting replay' : p.status === 'waiting' ? p.activity || (publicLog ? '' : p.note === 'stale' ? 'no recent update' : 'idle') : p.doing;
     if (small.textContent !== (line || '')) small.textContent = line || '';
     small.hidden = !line || compact;
     const bubble = p.tag.querySelector('.bubble');
@@ -2160,17 +2224,47 @@ async function boot() {
   $('load').remove();
   requestAnimationFrame(frame);
   applyAll();
-  const sample = () => {
-    goLive(false);
-    $('sample').hidden = false;
-    $('phase').textContent = 'Sample activity';
-    Object.assign(state, SAMPLE.agents);
-    stats = SAMPLE.stats;
-    lifeReady = true;
-    boardKnown = true; /* town life */
-    applyAll();
-    screenTex.redraw();
+  /* Signed out: the team's recent public work, read once from public.json. `phase` replaces the
+     heading, for a signed-in read that failed. */
+  let signedIn = false;
+  let publicRead = null;
+  const readPublic = async () => {
+    try {
+      const res = await fetch('public.json', { cache: 'no-cache', signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return checkPublic(await res.json(), CAST.map((a) => a.id));
+    } catch (err) {
+      console.warn(`No public build log: ${err.message}`);
+      return null;
+    }
   };
+  const publicMode = async (phase) => {
+    const log = await (publicRead ||= readPublic());
+    if (signedIn) return;
+    $('live').classList.add('off');
+    $('liveText').textContent = 'Public view';
+    $('sample').hidden = false;
+    $('phase').textContent = phase || (log ? 'Recent work on main' : 'The build log could not be read');
+    $('opsTitle').textContent = 'Build log';
+    $('opsBtn').textContent = 'Build log';
+    $('feedTitle').textContent = 'Recent commits on main';
+    document.body.classList.add('public');
+    /* Unread counts stay unknown ('—'), never zero. */
+    publicLog = log || { repo: 'mohinsoundravel/OSI', updated: new Date(0).toISOString(), counts: {}, ships: [] };
+    for (const k of Object.keys(state)) delete state[k];
+    Object.assign(state, publicState(publicLog));
+    minutes = publicMinutes(publicLog);
+    lifeReady = true;
+    applyAll(); paintFeed(); screenTex.redraw();
+  };
+  const ownerCard = (open) => {
+    $('login').classList.toggle('open', open);
+    $('ownerBtn').setAttribute('aria-expanded', String(open));
+    if (open) $('loginEmail').focus();
+  };
+  $('ownerBtn').onclick = () => ownerCard(!$('login').classList.contains('open'));
+  $('loginClose').onclick = () => ownerCard(false);
+  if (!createClient) { publicMode(); return; }
   const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
   const boardMap = {};
   const logMap = {};
@@ -2196,6 +2290,11 @@ async function boot() {
     runstats = null; /* town life */
     boardKnown = false; /* town life */
     seenLog = null;
+    publicLog = null;
+    document.body.classList.remove('public');
+    $('opsTitle').textContent = 'Ops panel';
+    $('opsBtn').textContent = 'Ops panel';
+    $('feedTitle').textContent = 'Happening now';
     $('phase').textContent = '';
     $('tickText').textContent = idleTick;
     $('tickTime').textContent = 'Live';
@@ -2223,9 +2322,11 @@ async function boot() {
   }
   async function connect() {
     const { data: { session } } = await sb.auth.getSession();
-    if (!session) { $('login').classList.add('open'); sample(); return; }
-    $('login').classList.remove('open');
-    if (!await load(() => true)) { sample(); $('phase').textContent = 'Could not read the office data'; return; }
+    if (!session) { publicMode(); return; }
+    signedIn = true;
+    ownerCard(false);
+    goLive(false);
+    if (!await load(() => true)) { signedIn = false; publicMode('Could not read the office data'); return; }
     channel?.unsubscribe();
     const ch = channel = sb.channel('office')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'office_docs' }, (p) => {
@@ -2254,8 +2355,8 @@ async function boot() {
     closePanel();
     clearBoard();
     paintFeed();
-    $('login').classList.add('open');
-    sample();
+    signedIn = false;
+    publicMode();
   }
   sb.auth.onAuthStateChange((event) => {
     if (event === 'SIGNED_IN') setTimeout(connect, 0);
@@ -2266,11 +2367,11 @@ async function boot() {
     const { error } = await sb.auth.signInWithOtp({ email: $('loginEmail').value.trim(), options: { emailRedirectTo: location.href.split('#')[0] } });
     $('loginMsg').textContent = error ? `Could not send the link: ${error.message}` : 'Check your email for the sign-in link.';
   });
-  connect().catch(sample);
+  connect().catch(() => publicMode());
   setInterval(() => {
     $('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     applyAll();
-    if (minutes.length) $('tickTime').textContent = `Live · ${ago(minutes[0].at)}`;
+    if (minutes.length) $('tickTime').textContent = `${tickLabel()} · ${ago(minutes[0].at)}`;
     if (timeMode === 'auto') applyDaylight();
   }, 30000);
   $('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });

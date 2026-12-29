@@ -102,23 +102,33 @@ jobs:
         run: |
           auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
           git init -q .
+          # Full history of this commit (not --depth 1): the office's public build log is made from it.
           git -c http.extraheader="AUTHORIZATION: basic $auth" \
-            fetch -q --depth 1 --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+            fetch -q --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
           git checkout -q FETCH_HEAD
 
-      # Single-commit branch with only what the browser needs (no poller, tests or docs).
-      - name: Publish the site branch
-        env:
-          TOKEN: ${{ github.token }}
+      # Single-commit branch with only what the browser needs (no poller, tests or docs). Assembled and
+      # tested without the token: only the push below needs it.
+      - name: Assemble and test the site
         run: |
           out="$RUNNER_TEMP/site"
           mkdir -p "$out/poller/data" "$out/poller/lib"
           cp -r index.html manifest.webmanifest sw.js .nojekyll icons src office "$out/"
+          # The office's public build log, fresh from git history (no secrets or board data are read).
+          # The committed office/public.json, already copied above, stays if this fails.
+          node scripts/office-public.mjs --out "$out/office/public.json" \
+            || echo "::warning::office public log not regenerated; publishing the committed copy"
           # Shared with the dashboard: gazetteers and the headline module.
           cp poller/data/districts.json poller/data/india-places.json "$out/poller/data/"
           cp poller/lib/news-core.mjs "$out/poller/lib/"
           # The exact files about to go live must pass the browser test too.
           CHROME_PATH="$(command -v google-chrome)" node scripts/browser-test.mjs --site "$out"
+
+      - name: Publish the site branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          out="$RUNNER_TEMP/site"
           cd "$out"
           git init -q -b site
           git add -A

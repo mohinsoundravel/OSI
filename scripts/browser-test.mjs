@@ -134,10 +134,8 @@ async function openPage(browser) {
   return { send, evaluate, waitFor, navigate, shot, problems, notes };
 }
 
-/* ---------- The 3D office's CDN modules, served from here ---------- */
+/* ---------- The 3D office ---------- */
 
-const THREE_FILES = ['build/three.module.js', 'examples/jsm/controls/OrbitControls.js', 'examples/jsm/loaders/GLTFLoader.js',
-  'examples/jsm/utils/BufferGeometryUtils.js', 'examples/jsm/utils/SkeletonUtils.js'];
 /* Signed out, the office only ever asks Supabase for a session. With ?board= it is signed in to a
    made-up board, and the page can be told of a row change (__change) or a sign-out (__auth). */
 const BOARD = [
@@ -146,7 +144,8 @@ const BOARD = [
   { collection: 'meta', id: 'meeting-1', data: { title: 'Stub picks', at: '2026-12-01T00:00:00Z',
     turns: ['al1', 'al2', 'db1', 'sc1', 'pf1', 'ld1', 'of1', 'mg1'].map((agent) => ({ agent, kind: 'present', text: 'Here.' })) } }
 ];
-const SUPABASE_STUB = `export const createClient = () => {
+/* Stands in for office/vendor/supabase-js-*.js, a classic script that sets globalThis.supabase. */
+const SUPABASE_STUB = `globalThis.supabase = { createClient: () => {
   const signedIn = location.search.startsWith('?board');
   const channel = { on: (_e, _f, fn) => { globalThis.__change = fn; return channel; }, subscribe: (fn) => fn('SUBSCRIBED'), unsubscribe() {} };
   return {
@@ -154,30 +153,19 @@ const SUPABASE_STUB = `export const createClient = () => {
     from: () => ({ select: async () => ({ data: ${JSON.stringify(BOARD)}, error: null }) }),
     channel: () => channel
   };
-};`;
+} };`;
 
-/* Chrome resolves no external host, so the page's three.js comes from THREE_DIR (an unpacked
-   three@0.170.0 package) or is fetched once by node. Null when neither works. */
-async function officeVendor() {
-  try {
-    return new Map(await Promise.all(THREE_FILES.map(async (f) => {
-      if (process.env.THREE_DIR) return [f, await readFile(path.join(process.env.THREE_DIR, f), 'utf8')];
-      const res = await fetch(`https://cdn.jsdelivr.net/npm/three@0.170.0/${f}`, { signal: AbortSignal.timeout(20000) });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return [f, await res.text()];
-    })));
-  } catch (err) {
-    console.log(`skip office page checks: no three.js (${err.message}); set THREE_DIR`);
-    return null;
-  }
-}
-
-/* `roster` replaces what roster.json answers: { status, body }. */
-async function openOffice(browser, vendor, roster) {
+/* `roster` replaces what roster.json answers: { status, body }. Every script the office runs is its
+   own file now, so any request to the old CDN is recorded (and fails). */
+async function openOffice(browser, roster, cdn) {
   const page = await openPage(browser);
   browser.listeners.add(async (msg) => {
     if (msg.method !== 'Fetch.requestPaused') return;
     const { requestId, request } = msg.params;
+    if (request.url.includes('cdn.jsdelivr.net')) {
+      cdn.push(request.url);
+      return void page.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }).catch(() => {});
+    }
     let status = 200;
     let type = 'text/javascript';
     let body;
@@ -185,27 +173,31 @@ async function openOffice(browser, vendor, roster) {
       if (!roster.answer) return void page.send('Fetch.continueRequest', { requestId }).catch(() => {});
       ({ status, body } = roster.answer);
       type = 'application/json';
-    } else if (request.url.includes('supabase-js')) body = SUPABASE_STUB;
-    else body = vendor.get(THREE_FILES.find((f) => request.url.endsWith(`/${f}`)));
+    } else if (request.url.includes('/office/vendor/supabase-js-')) body = SUPABASE_STUB;
     if (body === undefined) return void page.send('Fetch.failRequest', { requestId, errorReason: 'Failed' }).catch(() => {});
     page.send('Fetch.fulfillRequest', {
       requestId, responseCode: status, body: Buffer.from(body).toString('base64'),
       responseHeaders: [{ name: 'content-type', value: type }, { name: 'access-control-allow-origin', value: '*' }]
     }).catch(() => {});
   });
-  await page.send('Fetch.enable', { patterns: [{ urlPattern: '*cdn.jsdelivr.net*' }, { urlPattern: '*/office/roster.json' }] });
+  await page.send('Fetch.enable', { patterns: [{ urlPattern: '*cdn.jsdelivr.net*' }, { urlPattern: '*/office/vendor/supabase-js-*' }, { urlPattern: '*/office/roster.json' }] });
   return page;
 }
 
 async function officeChecks(browser, origin, problems) {
-  const vendor = await officeVendor();
-  if (!vendor) return;
   const file = JSON.parse(await readFile(path.join(SITE, 'office', 'roster.json'), 'utf8'));
+  /* The public build log the page shows signed out. Its commit subjects are anyone's words, so they are
+     cut out of any text a check searches for words the page itself must not use. */
+  const log = JSON.parse(await readFile(path.join(SITE, 'office', 'public.json'), 'utf8'));
+  const own = (t) => log.ships.reduce((a, s) => a.split(s.subject).join(''), String(t));
   const answer = {};
-  const page = await openOffice(browser, vendor, answer);
+  const cdn = [];
+  const page = await openOffice(browser, answer, cdn);
   const boot = async (tag) => {
     await page.navigate(`${origin}/office/index.html?${tag}`);
     await page.waitFor(`location.search === '?${tag}' && !!window.__campus && !document.getElementById('load')`, 90000, 'office booted');
+    /* Signed out, the public build log is read after boot; checks start once it is on the page. */
+    if (!tag.startsWith('board')) await page.waitFor(`document.body.classList.contains('public')`, 10000, 'public view');
   };
   const names = `[...document.querySelectorAll('#labels .tag b')].map((e) => e.textContent)`;
 
@@ -263,6 +255,72 @@ async function officeChecks(browser, origin, problems) {
     await new Promise((r) => setTimeout(r, 2500));
     await page.shot('office-hq');
     return `${got.goals} goals, ${got.spots} of them town spots, in ${got.sites.join(', ')}`;
+  });
+
+  await check('office: signed out, it shows the public build log, with a sign-in button and no card over it', async () => {
+    answer.answer = null;
+    const inCast = (id) => file.cast.some((a) => a.id === id);
+    const acted = log.ships.filter((s) => inCast(s.builtBy)).slice(0, 4);
+    const ship = acted[0];
+    const look = async (width, height, name) => {
+      await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 800 });
+      await boot(`public=${width}`);
+      await page.waitFor(`document.body.classList.contains('public') && document.getElementById('phase').textContent === 'Recent work on main'`, 10000, 'public view');
+      const seen = await page.evaluate(`(() => {
+        const shown = (id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+        return { login: shown('login'), owner: shown('ownerBtn'), badge: document.getElementById('sample').innerText, live: document.getElementById('liveText').textContent,
+          text: document.body.innerText, sign: window.__town.sign() };
+      })()`);
+      if (seen.login || !seen.owner) throw new Error(`${width}: sign-in card ${seen.login}, button ${seen.owner}`);
+      if (!/recent public work/.test(seen.badge) || /Offline|Sample/i.test(own(`${seen.live} ${seen.badge} ${seen.sign.join('|')}`))) throw new Error(`${width}: ${seen.live} / ${seen.badge} / ${seen.sign}`);
+      /* What only the private board has: findings, the ledger, breach checks, and the old made-up numbers. */
+      if (/Findings|Ledger|Breach|80\/80|Busy now/.test(own(seen.text))) throw new Error(`${width}: private wording on the page`);
+      await new Promise((r) => setTimeout(r, 2500));
+      await page.shot(name);
+    };
+    await look(1440, 900, 'office-public-1440');
+    await page.evaluate(`document.getElementById('ownerBtn').click()`);
+    const opened = await page.evaluate(`document.getElementById('login').classList.contains('open')`);
+    await page.evaluate(`document.getElementById('loginClose').click()`);
+    const closed = !(await page.evaluate(`document.getElementById('login').classList.contains('open')`));
+    if (!opened || !closed) throw new Error(`Owner sign-in opened ${opened}, closed ${closed}`);
+    /* With no credited commit there is nothing to link or act out: the panel says so. */
+    if (!ship) {
+      await page.evaluate(`window.__people['${file.cast[0].id}'].tag.click()`);
+      await page.waitFor(`document.getElementById('panelBody').innerText.includes('No commit among the last')`, 5000, 'the no-credit line');
+      await page.send('Emulation.clearDeviceMetricsOverride');
+      if (cdn.length) throw new Error(`requests to the CDN: ${cdn.join(', ')}`);
+      return 'no credited commit in public.json';
+    }
+    /* Tapping an agent shows what they shipped and who reviewed it, linked to GitHub. */
+    await page.evaluate(`window.__people['${ship.builtBy}'].tag.click()`);
+    const panel = await page.waitFor(`(() => { const a = document.querySelector('#panelBody a[href$="/commit/${ship.sha}"]'); return a && { href: a.href, text: document.getElementById('panelBody').innerText }; })()`, 5000, 'a commit link in the panel');
+    if (panel.href !== `https://github.com/${log.repo}/commit/${ship.sha}` || !panel.text.includes(ship.subject)) throw new Error(JSON.stringify(panel));
+    if (ship.reviewedBy.length && !panel.text.includes('reviewed by')) throw new Error(`no reviewer: ${panel.text}`);
+    await page.shot('office-public-1440-agent');
+    await page.evaluate(`document.getElementById('close').click()`);
+    /* The replay acts out the newest credited ships from public.json. */
+    const turns = await page.evaluate(`(() => {
+      document.getElementById('meetPlay').click();
+      const lines = [];
+      /* Past the last turn the replay ends and Replay shows again. */
+      for (let i = 0; i < 40; i++) {
+        document.getElementById('meetNext').click();
+        if (!document.getElementById('meetPlay').hidden) break;
+        lines.push(document.getElementById('meetLine').textContent);
+      }
+      document.getElementById('meetStop').click();
+      return lines;
+    })()`);
+    if (!turns.some((t) => t.includes('Presents') && t.includes(ship.sha)) || (acted.some((s) => s.reviewedBy.some(inCast)) && !turns.some((t) => t.includes('Reviews')))) throw new Error(JSON.stringify(turns));
+    await look(390, 844, 'office-public-390');
+    await page.evaluate(`window.__people['${ship.builtBy}'].tag.click()`);
+    await page.waitFor(`!!document.querySelector('#panelBody a[href$="/commit/${ship.sha}"]')`, 5000, 'commit link on a phone');
+    await new Promise((r) => setTimeout(r, 1500));
+    await page.shot('office-public-390-agent');
+    await page.send('Emulation.clearDeviceMetricsOverride');
+    if (cdn.length) throw new Error(`requests to the CDN: ${cdn.join(', ')}`);
+    return `${turns.length} replay turns, ${ship.sha} linked`;
   });
 
   await check('office: idle agents live in the town and come straight back to their desks', async () => {
@@ -361,7 +419,10 @@ async function officeChecks(browser, origin, problems) {
       const [p, mate] = idle;
       for (const q of [p, mate]) { if (q.reserved) q.reserved.taken = null; q.reserved = null; q.standUp(); q.queue = []; q.path = []; q.waitUntil = 0; q.idleUntil = 1e12; }
       mate.root.position.set(-11, 0, 1);
-      const spot = window.__town.spots.find((s) => s.type === 'bench' && !s.taken);
+      /* Signed out, everyone is idle and in town, so every bench can be held: then borrow one. */
+      const benches = window.__town.spots.filter((s) => s.type === 'bench');
+      const spot = benches.find((s) => !s.taken) || benches[0];
+      spot.taken = null;
       p.settle(spot);
       p.startChat(mate, window.__clock);
       sim(1);
@@ -394,7 +455,7 @@ async function officeChecks(browser, origin, problems) {
     const want = ['Busy now: 0 of 18', 'Fixes merged: 2/3 at abc1234', 'Tests: 12/12', 'Warnings goal: no data', 'Last meeting: Stub picks'];
     if (first.sample || first.sign.join('|') !== want.join('|')) throw new Error(`first: ${JSON.stringify(first)}`);
     if (second.sign[3] !== 'Warnings goal: missed (night-2)') throw new Error(`update: ${JSON.stringify(second)}`);
-    if (!out.sign[0]?.startsWith('Sample') || /abc1234|Stub|night-2|12\/12/.test(out.sign.join())) throw new Error(`signed out: ${JSON.stringify(out)}`);
+    if (out.sign[0] !== 'Recent public work' || /abc1234|Stub|night-2|12\/12/.test(own(out.sign.join('|')))) throw new Error(`signed out: ${JSON.stringify(out)}`);
     return null;
   });
 
@@ -505,6 +566,10 @@ async function officeChecks(browser, origin, problems) {
     if (String(shown) !== 'true') throw new Error(`selected agent: ${JSON.stringify(shown)}`);
     await page.send('Emulation.clearDeviceMetricsOverride');
     return `overlapping pairs ${counts.join(', ')}`;
+  });
+  await check('office: no script or request goes to the old CDN', async () => {
+    if (cdn.length) throw new Error(cdn.join(', '));
+    return null;
   });
   problems.push(...page.problems);
 }
