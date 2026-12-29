@@ -141,12 +141,14 @@ function skipModel(rec) {
   if (!(c < 1)) return null;
   const psi = Math.acos(c) - SKIP_ELEV;
   const rate = (n * (1 + e) * (1 + e) / Math.pow(1 - e * e, 1.5) + OMEGA_EARTH) * RATE_MARGIN;
-  return { cosPsi: Math.cos(psi), psi, radPerStep: rate * STEP_S };
+  return { cosPsi: Math.cos(psi), psi, radPerStep: rate * STEP_S, apogee };
 }
 
 /** Grid steps ahead that are certainly below MIN_ELEV, given this sample. */
 function safeSteps(model, f, st) {
   const r = Math.hypot(st.ecf.x, st.ecf.y, st.ecf.z);
+  /* A stale or decaying TLE can put the satellite outside the orbit the bound assumes: no skip then. */
+  if (!(r <= model.apogee)) return 0;
   const cos = (st.ecf.x * f.ecf.x + st.ecf.y * f.ecf.y + st.ecf.z * f.ecf.z) / (r * f.r);
   if (!(cos < model.cosPsi)) return 0;
   return Math.floor((Math.acos(Math.max(-1, cos)) - model.psi) / model.radPerStep);

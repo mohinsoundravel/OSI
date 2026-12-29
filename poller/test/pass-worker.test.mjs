@@ -77,16 +77,10 @@ for (const r of results) {
     const b = r.new.passes;
     assert.ok(a.length > 0, 'the reference finds passes');
     assert.equal(b.length, a.length, 'pass count');
-    for (let i = 0; i < a.length; i++) {
-      const p = a[i];
-      const q = b.find((x) => x.id === p.id && Math.abs(x.start - p.start) <= 3000);
-      assert.ok(q, `pass of ${p.name} at ${new Date(p.start).toISOString()} found`);
-      assert.ok(Math.abs(q.end - p.end) <= 3000, `${p.name} end`);
-      assert.ok(Math.abs(q.maxEl - p.maxEl) <= 1, `${p.name} max elevation`);
-      for (const key of Object.keys(p)) assert.ok(key in q, `field ${key}`);
-      assert.equal(q.mag === null, p.mag === null, `${p.name} magnitude`);
-      if (p.mag !== null) assert.ok(Math.abs(q.mag - p.mag) <= 0.1, `${p.name} magnitude`);
-    }
+    /* The skip and the shared sky grid change no arithmetic, so the output is identical, not close
+       (compared as JSON: the two workers run in separate contexts). */
+    const strip = (list) => JSON.parse(JSON.stringify(list.map(({ fades, ...rest }) => rest)));
+    assert.deepEqual(strip(b), strip(a));
   });
 }
 
