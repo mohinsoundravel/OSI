@@ -16,7 +16,7 @@ const MAX_TILES = 600;
 const SHELL_FILES = [
   './', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'poller/data/districts.json', 'poller/data/india-places.json',
   'poller/lib/news-core.mjs',
-  'src/styles.css', 'src/main.js', 'src/sat-worker.js', 'src/pass-worker.js', 'src/app/sky.js',
+  'src/styles.css', 'src/main.js', 'src/sat-worker.js', 'src/pass-worker.js', 'src/app/sky.js', 'src/app/sky-plan.js',
   'src/app/app-state.js', 'src/app/boot.js', 'src/app/camera.js', 'src/app/core.js', 'src/app/demo.js',
   'src/app/fetchers.js', 'src/app/globe.js', 'src/app/hazards.js', 'src/app/icons.js', 'src/app/imagery-recovery.js', 'src/app/index.js', 'src/app/layers.js',
   'src/app/map-controls.js', 'src/app/place-info.js', 'src/app/points.js', 'src/app/rules.js',

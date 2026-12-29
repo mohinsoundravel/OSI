@@ -9,6 +9,8 @@ import { satCatalog, satrecFor, visualIds } from './satellites.js';
 import { data } from './state.js';
 import { toast } from './rules.js';
 import { flyTo } from './camera.js';
+import { LIST_COLLAPSED, brightOnly, compass, compassName, groupByNight, heroPass, heroText, icsFileName, lookAt, norm360,
+  passIcs, passKey, passWords, placeLabel, screenAngle, shortName, turnHint } from './sky-plan.js';
 
 const PASS_HOURS = 36;
 const RECOMPUTE_MS = 3 * 3600 * 1000;
@@ -18,16 +20,16 @@ const AIRCRAFT_OVERHEAD_EL = 40;
 const AIRCRAFT_MAX_AGE_MS = 20 * 60 * 1000;
 /* Always considered, even if the poller's naked-eye list is missing: ISS, Tiangong, Hubble. */
 const ALWAYS_BRIGHT = new Set(['25544', '48274', '20580']);
-const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
-
-const compass = (az) => COMPASS[Math.round((((az % 360) + 360) % 360) / 22.5) % 16];
-const when = (t) => new Date(t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
-const clock = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+/* Formatters are built once: toLocaleString with options builds a new one on every call. */
+const WHEN = new Intl.DateTimeFormat([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+const CLOCK = new Intl.DateTimeFormat([], { hour: '2-digit', minute: '2-digit' });
+const when = (t) => WHEN.format(t);
+const clock = (t) => CLOCK.format(t);
 
 /* ----- Location ----- */
 
 let observer = null;
-const settings = { passAlerts: true, aircraftAlerts: true };
+const settings = { passAlerts: true, aircraftAlerts: true, brightOnly: false };
 
 export function skyObserver() {
   return observer;
@@ -53,6 +55,7 @@ function locateMe() {
       };
       saveObserver();
       passes = [];
+      tracks.clear();
       requestPasses(true);
       renderSky();
       appState.briefDirty = true;
@@ -64,8 +67,10 @@ function locateMe() {
 }
 
 function forgetLocation() {
+  stopCompass('');
   observer = null;
   passes = [];
+  tracks.clear();
   store.set('observer', null);
   renderSky();
   appState.briefDirty = true;
@@ -96,6 +101,7 @@ function requestPasses(force = false) {
       computing = false;
       passes = m.passes;
       passesAt = Date.now();
+      tracks.clear();
       renderSky();
       appState.briefDirty = true;
     };
@@ -112,9 +118,9 @@ export function upcomingPasses() {
   return passes.filter((p) => p.end > now);
 }
 
-/** "Rises NW, highest 62 deg in the SW at 19:14, sets SE" */
+/** "Appears in the NW, low (10°) → climbs to 62° in the SW → sets in the SE", as in the Sky tab. */
 export function passPath(p) {
-  return `${compass(p.startAz)} ${p.startEl} deg → ${p.maxEl} deg ${compass(p.maxAz)} → ${compass(p.endAz)}`;
+  return passWords(p);
 }
 
 /* ----- Aircraft near you (poller snapshot, projected along track) ----- */
@@ -155,6 +161,22 @@ function sunlit(r, s) {
   return dot > 0 || Math.hypot(r.x - dot * s.x, r.y - dot * s.y, r.z - dot * s.z) > 6378.137;
 }
 
+/* The bright subset of the catalog, kept until the catalog or the naked-eye list changes,
+   so a tick does not walk thousands of satellites to find about 150. */
+let brightCache = { cat: null, n: -1, v: -1, list: [] };
+function brightRecs() {
+  if (brightCache.cat !== satCatalog || brightCache.n !== satCatalog.length || brightCache.v !== visualIds.size) {
+    const list = [];
+    for (const s of satCatalog) {
+      if (!ALWAYS_BRIGHT.has(s.noradId) && !visualIds.has(s.noradId)) continue;
+      const rec = satrecFor(s);
+      if (rec) list.push({ s, rec });
+    }
+    brightCache = { cat: satCatalog, n: satCatalog.length, v: visualIds.size, list };
+  }
+  return brightCache.list;
+}
+
 function satellitesUpNow() {
   if (!observer || typeof satellite === 'undefined') return [];
   const now = new Date();
@@ -163,10 +185,7 @@ function satellitesUpNow() {
   const sun = sunEci(now);
   const sunEl = satellite.ecfToLookAngles(obs, satellite.eciToEcf({ x: sun.x * 1.496e8, y: sun.y * 1.496e8, z: sun.z * 1.496e8 }, gmst)).elevation / DEG;
   const out = [];
-  for (const s of satCatalog) {
-    if (!ALWAYS_BRIGHT.has(s.noradId) && !visualIds.has(s.noradId)) continue;
-    const rec = satrecFor(s);
-    if (!rec) continue;
+  for (const { s, rec } of brightRecs()) {
     let pv;
     try { pv = satellite.propagate(rec, now); } catch { continue; }
     if (!pv || !pv.position || !Number.isFinite(pv.position.x)) continue;
@@ -178,21 +197,33 @@ function satellitesUpNow() {
   return out;
 }
 
-/** Sky positions along a pass, every 10 s, for the chart. */
+/* Sky positions along a pass every 10 s, computed once per pass (the old tab re-ran this every 5 s). */
+const tracks = new Map();
+function trackFor(p) {
+  const key = passKey(p);
+  if (tracks.has(key)) return tracks.get(key);
+  const pts = passTrack(p);
+  if (tracks.size >= 8) tracks.delete(tracks.keys().next().value);
+  tracks.set(key, pts);
+  return pts;
+}
+
 function passTrack(p) {
   const s = satCatalog.find((x) => x.noradId === p.id);
-  const rec = s && satrecFor(s);
+  const rec = s && typeof satellite !== 'undefined' && satrecFor(s);
   if (!rec) return [];
   const obs = { latitude: observer.lat * DEG, longitude: observer.lng * DEG, height: 0 };
   const pts = [];
-  for (let t = p.start; t <= p.end; t += 10000) {
+  const at = (t) => {
     const d = new Date(t);
     let pv;
-    try { pv = satellite.propagate(rec, d); } catch { continue; }
-    if (!pv || !pv.position) continue;
+    try { pv = satellite.propagate(rec, d); } catch { return; }
+    if (!pv || !pv.position) return;
     const la = satellite.ecfToLookAngles(obs, satellite.eciToEcf(pv.position, satellite.gstime(d)));
-    pts.push({ az: la.azimuth / DEG, el: la.elevation / DEG });
-  }
+    pts.push({ t, az: la.azimuth / DEG, el: la.elevation / DEG });
+  };
+  for (let t = p.start; t < p.end; t += 10000) at(t);
+  at(p.end);
   return pts;
 }
 
@@ -231,34 +262,260 @@ function checkAlerts() {
   }
 }
 
+
 /* ----- Sky tab ----- */
 
-let selectedPass = null;
+/* The tab is built once (renderSky) and then only its live parts change (tickSky), so a
+   focused row, the scroll position and an open "Show all" survive the 5 s updates. */
+let selectedKey = null;
+let showAll = false;
+let listSig = '';
+let heroSig = '';
+let view = { list: [], total: 0, byMag: 0, byEl: 0 };
 
-function skyChart(track, sats, planes) {
+/* Compass heading from "Point my phone": kept in memory only, like the location. */
+const compassState = { on: false, heading: null, msg: '', event: '', timer: 0, frame: 0 };
+
+function passView() {
+  const up = upcomingPasses();
+  if (!settings.brightOnly) return { list: up, total: up.length, byMag: 0, byEl: 0 };
+  const r = brightOnly(up);
+  return { list: r.kept, total: up.length, byMag: r.byMag, byEl: r.byEl };
+}
+
+const viewSig = (v) => `${settings.brightOnly}|${showAll}|${computing}|${satCatalog.length > 0}|${v.total}|${v.list.map(passKey).join(',')}`;
+
+function selectedPass() {
+  const now = Date.now();
+  return view.list.find((p) => passKey(p) === selectedKey) || heroPass(view.list, now) || null;
+}
+
+const isLive = (p, now) => p.start <= now && p.end > now;
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 'es'}`;
+
+/** Re-focuses the element that had focus before a rebuild (same data attribute), and keeps the scroll. */
+function keepFocus(host, rebuild) {
+  const tab = $('tab-sky');
+  const top = tab.scrollTop;
+  const a = document.activeElement;
+  const attr = a && host.contains(a) && ['data-pass', 'data-ics', 'data-sky', 'data-sky-set'].find((k) => a.hasAttribute(k));
+  const sel = attr ? `[${attr}="${CSS.escape(a.getAttribute(attr))}"]` : null;
+  rebuild();
+  if (sel) host.querySelector(sel)?.focus({ preventScroll: true });
+  tab.scrollTop = top;
+}
+
+function skyChart(track, sats, planes, sel, now) {
   const R = 100;
+  const C = R + 28;
+  const rot = compassState.on && compassState.heading !== null ? compassState.heading : 0;
   const pt = (az, el) => {
     const r = ((90 - Math.max(0, el)) / 90) * R;
-    return [R + 10 + r * Math.sin(az * DEG), R + 10 - r * Math.cos(az * DEG)];
+    return [C + r * Math.sin((az - rot) * DEG), C - r * Math.cos((az - rot) * DEG)].map((v) => Math.round(v * 10) / 10);
   };
-  const rings = [0, 30, 60].map((el) => `<circle cx="${R + 10}" cy="${R + 10}" r="${((90 - el) / 90) * R}" class="sky-ring"/>`).join('');
+  const rings = [0, 30, 60].map((el) => `<circle cx="${C}" cy="${C}" r="${((90 - el) / 90) * R}" class="sky-ring"/>`).join('');
   const labels = [['N', 0], ['E', 90], ['S', 180], ['W', 270]].map(([l, az]) => {
-    const [x, y] = pt(az, -6);
-    return `<text x="${x}" y="${y}" class="sky-label">${l}</text>`;
+    const [x, y] = pt(az, -8);
+    return `<text x="${x}" y="${y}" class="sky-label${l === 'N' ? ' north' : ''}">${l}</text>`;
   }).join('');
-  const path = track.length > 1 ? `<polyline class="sky-pass" points="${track.map((p) => pt(p.az, p.el).join(',')).join(' ')}"/>` : '';
-  const start = track.length ? `<circle class="sky-start" cx="${pt(track[0].az, track[0].el)[0]}" cy="${pt(track[0].az, track[0].el)[1]}" r="4"/>` : '';
+  const axes = [0, 90].map((az) => { const [x1, y1] = pt(az, 0); const [x2, y2] = pt(az + 180, 0); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="sky-ring"/>`; }).join('');
+  let pass = '';
+  if (track.length > 1) {
+    const pts = track.map((p) => pt(p.az, p.el));
+    const first = pts[0];
+    const top = track.reduce((a, b) => (b.el > a.el ? b : a));
+    const m = pt(top.az, top.el);
+    const showMax = Math.hypot(m[0] - first[0], m[1] - first[1]) > 12;
+    const live = sel && isLive(sel, now) ? lookAt(track, now) : null;
+    const lp = live && pt(live.az, live.el);
+    /* Labels go where they collide least with each other, the arrow, the dots and the chart edge. */
+    const bounds = { w: 2 * C, h: 2 * C };
+    const dot = (x, y, r) => ({ x: x - r, y: y - r, w: 2 * r, h: 2 * r });
+    const appearsText = `Appears here${Math.round(track[0].el) > 15 ? ` (${Math.round(track[0].el)}° up)` : ''}`;
+    const marks = [dot(first[0], first[1], 6), ...(showMax ? [dot(m[0], m[1], 6)] : [])];
+    const a = placeLabel(first[0], first[1], appearsText, 9, { bounds, avoid: marks.slice(1), points: pts, away: [C, C], gap: 8 });
+    const maxText = `${Math.round(top.el)}°`;
+    const b = showMax ? placeLabel(m[0], m[1], maxText, 9, { bounds, avoid: [a.box, marks[0]], points: pts, away: [C, C], gap: 8 }) : null;
+    pass = `<polyline class="sky-pass" marker-end="url(#skyArrow)" points="${pts.map((q) => q.join(',')).join(' ')}"/>
+      <circle class="sky-start" cx="${first[0]}" cy="${first[1]}" r="5"/>
+      ${showMax ? `<circle class="sky-max" cx="${m[0]}" cy="${m[1]}" r="5"/>` : ''}
+      ${lp ? `<circle class="sky-now" cx="${lp[0]}" cy="${lp[1]}" r="5"/>` : ''}
+      <text class="sky-appears" x="${a.x}" y="${a.y}" text-anchor="${a.anchor}">${appearsText}</text>
+      ${b ? `<text class="sky-max-label" x="${b.x}" y="${b.y}" text-anchor="${b.anchor}">${maxText}</text>` : ''}`;
+  }
   const dots = sats.map((s) => {
     const [x, y] = pt(s.az, s.el);
-    return `<g class="sky-sat${s.visible ? ' lit' : ''}"><circle cx="${x}" cy="${y}" r="3.5"/><text x="${x + 6}" y="${y + 3}">${esc(s.name.replace(/\s*\(.*\)/, '').slice(0, 14))}</text></g>`;
+    return `<g class="sky-sat${s.visible ? ' lit' : ''}"><circle cx="${x}" cy="${y}" r="3"/><text x="${x + 5}" y="${y + 3}">${esc(shortName(s.name).slice(0, 14))}</text></g>`;
   }).join('');
   const air = planes.map((a) => {
     const [x, y] = pt(a.az, a.el);
     return `<g class="sky-air"><rect x="${x - 3}" y="${y - 3}" width="6" height="6" transform="rotate(45 ${x} ${y})"/><text x="${x + 6}" y="${y + 3}">${esc(a.it.callsign)}</text></g>`;
   }).join('');
-  return `<svg class="sky-chart" viewBox="0 0 ${2 * R + 20} ${2 * R + 20}" role="img" aria-label="Sky chart: north up, east right, centre straight overhead">
-    ${rings}<line x1="${R + 10}" y1="10" x2="${R + 10}" y2="${2 * R + 10}" class="sky-ring"/><line x1="10" y1="${R + 10}" x2="${2 * R + 10}" y2="${R + 10}" class="sky-ring"/>
-    ${labels}${path}${start}${dots}${air}</svg>`;
+  const facing = rot ? `<path class="sky-facing" d="M${C - 6},4 L${C + 6},4 L${C},13 z"/><text class="sky-facing-label" x="${C + 10}" y="11">phone points here</text>` : '';
+  const what = sel ? `${shortName(sel.name)}: ${passWords(sel)}` : 'No pass selected';
+  return `<svg class="sky-chart" viewBox="0 0 ${2 * C} ${2 * C}" role="img" aria-label="Sky chart, ${rot ? `turned to the way the phone points (${compass(rot)})` : 'north up'}, centre straight overhead. ${esc(what)}">
+    <defs><marker id="skyArrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffd60a"/></marker></defs>
+    ${rings}${axes}${labels}${dots}${air}${pass}${facing}</svg>`;
+}
+
+/* The pass's own rise, top and end when the catalog cannot give a track that starts where the
+   worker said (missing elements, or elements replaced since the passes were computed). */
+function chartTrack(p) {
+  const t = trackFor(p);
+  if (t.length > 1 && Math.abs(t[0].el - p.startEl) < 3 && Math.abs(((t[0].az - p.startAz + 540) % 360) - 180) < 5) return t;
+  return [{ t: p.start, az: p.startAz, el: p.startEl }, { t: p.maxT, az: p.maxAz, el: p.maxEl }, { t: p.end, az: p.endAz, el: p.endEl }];
+}
+
+function drawChart(sats, planes) {
+  const box = $('skyChart');
+  if (!box) return;
+  const now = Date.now();
+  const sel = selectedPass();
+  if (sats) drawChart.sats = sats;
+  if (planes) drawChart.planes = planes;
+  box.innerHTML = skyChart(sel ? chartTrack(sel) : [], drawChart.sats || [], drawChart.planes || [], sel, now);
+  const legend = $('skyLegend');
+  const text = `${sel ? `Arrow: ${shortName(sel.name)} at ${when(sel.start)}, from where it appears (dot) to where it leaves; ring at its highest point. ` : ''}White dots: bright satellites visible now; grey: up but in Earth's shadow, in daylight or too low. Diamonds: aircraft. Centre is straight overhead.`;
+  if (legend && legend.textContent !== text) legend.textContent = text;
+  updateTurn(sel, now);
+}
+
+function updateTurn(sel, now) {
+  const box = $('skyTurn');
+  if (!box) return;
+  let text = compassState.msg;
+  if (compassState.on && compassState.heading !== null && sel) {
+    const live = isLive(sel, now) ? lookAt(chartTrack(sel), now) : null;
+    const az = live ? live.az : sel.startAz;
+    const h = turnHint(az, compassState.heading);
+    text = `${h.text} to face ${live ? `${shortName(sel.name)} now (${Math.round(live.el)}° up)` : `where ${shortName(sel.name)} appears`}, ${compassName(az)}. Facing ${compass(compassState.heading)}.`;
+  }
+  if (box.textContent !== text) box.textContent = text;
+  const btn = document.querySelector('#tab-sky [data-sky=compass]');
+  if (btn) {
+    btn.setAttribute('aria-pressed', String(compassState.on));
+    btn.textContent = compassState.on ? 'Stop pointing' : 'Point my phone';
+  }
+}
+
+function heroHtml() {
+  return `<section class="sky-hero" aria-labelledby="skyHeroLead">
+      <div class="sky-kicker" id="skyKicker"></div>
+      <div class="sky-lead" id="skyHeroLead"></div>
+      <div class="sky-path" id="skyHeroPath"></div>
+      <div class="sky-actions" id="skyHeroActions"></div>
+    </section>`;
+}
+
+/** Countdown and "Now" line; text only changes, so it is cheap to run every second. */
+function updateHero(now = Date.now()) {
+  const kicker = $('skyKicker');
+  if (!kicker) return;
+  const p = heroPass(view.list, now);
+  const set = (id, t) => { const n = $(id); if (n && n.textContent !== t) n.textContent = t; };
+  const actions = $('skyHeroActions');
+  if (!p) {
+    set('skyKicker', 'Next visible pass');
+    set('skyHeroLead', computing ? 'Computing passes…' : !satCatalog.length ? 'Waiting for satellite data…' : `No ${settings.brightOnly ? 'bright ' : ''}naked-eye passes in the next ${PASS_HOURS} h`);
+    set('skyHeroPath', 'Most passes happen within two hours after sunset or before sunrise.');
+    if (actions.dataset.key !== '') { actions.dataset.key = ''; actions.innerHTML = ''; }
+    heroSig = '';
+    return;
+  }
+  const live = isLive(p, now);
+  const h = heroText(p, now, live ? lookAt(chartTrack(p), now) : null);
+  set('skyKicker', live ? 'Pass in progress' : `Next visible pass · ${when(p.start)}`);
+  set('skyHeroLead', h.lead);
+  set('skyHeroPath', `${h.path}.${Number.isFinite(p.mag) ? ` Magnitude ${p.mag}.` : ''}`);
+  $('skyHeroLead').closest('.sky-hero').classList.toggle('live', live);
+  const key = passKey(p);
+  if (actions.dataset.key !== key) {
+    actions.dataset.key = key;
+    actions.innerHTML = `<button class="btn" type="button" data-ics="${esc(key)}">Add to calendar</button>`;
+  }
+  /* One polite announcement when a pass starts, never the ticking countdown. */
+  const sig = `${key}|${live}`;
+  if (heroSig && sig !== heroSig && live) {
+    const say = $('skyAnnounce');
+    if (say) say.textContent = h.lead;
+  }
+  heroSig = sig;
+}
+
+function rowHtml(p, sel, now) {
+  const key = passKey(p);
+  const name = shortName(p.name);
+  const on = sel && passKey(sel) === key;
+  const live = isLive(p, now);
+  return `<div class="sky-pass-item${live ? ' live' : ''}" data-row="${esc(key)}">
+      <button class="sky-pass-row${on ? ' on' : ''}" type="button" data-pass="${esc(key)}" aria-pressed="${on}">
+        <span class="sky-when">${esc(clock(p.start))}<small>${Math.max(1, Math.round(p.durationS / 60))} min</small></span>
+        <span class="sky-what"><span class="sky-name">${esc(name)}${Number.isFinite(p.mag) ? ` <small>mag ${p.mag}</small>` : ''}<em class="sky-live-badge"${live ? '' : ' hidden'}>Now</em></span><small class="sky-dir">${esc(passWords(p))}</small></span>
+      </button>
+      <button class="sky-ics" type="button" data-ics="${esc(key)}" aria-label="Add ${esc(name)} at ${esc(when(p.start))} to calendar" title="Add to calendar (.ics file)">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3M8 8.5v4M6 10.5h4"/></svg>
+      </button>
+    </div>`;
+}
+
+function renderPassList() {
+  const host = $('skyPasses');
+  if (!host) return;
+  const now = Date.now();
+  const sel = selectedPass();
+  const shown = showAll ? view.list : view.list.slice(0, LIST_COLLAPSED);
+  const status = computing ? 'Computing passes…' : !satCatalog.length ? 'Waiting for satellite data…'
+    : `${plural(view.total, 'visible pass')} in the next ${PASS_HOURS} h${settings.brightOnly ? `, ${view.list.length} bright` : ''}`;
+  const rule = settings.brightOnly
+    ? `<div class="note sky-rule">Bright only: magnitude 1.5 or brighter where there is an estimate (${view.byMag}), otherwise at least 40° up (${view.byEl} with no magnitude estimate).</div>` : '';
+  const totals = new Map(groupByNight(view.list, now).map((g) => [g.label, g.passes.length]));
+  const groups = groupByNight(shown, now).map((g) => `
+      <h3 class="sky-group">${esc(g.label)} <small>${g.passes.length < totals.get(g.label) ? `${g.passes.length} of ${totals.get(g.label)} passes` : plural(g.passes.length, 'pass')}</small></h3>
+      ${g.passes.map((p) => rowHtml(p, sel, now)).join('')}`).join('');
+  const more = view.list.length > LIST_COLLAPSED
+    ? `<button class="btn sky-more" type="button" data-sky="all" aria-expanded="${showAll}">${showAll ? 'Show fewer' : `Show all ${view.list.length}`}</button>` : '';
+  keepFocus(host, () => {
+    host.innerHTML = `
+      <div class="sky-list-head"><h2 class="sky-title" id="skyStatus">${esc(status)}</h2>
+        <label class="sky-toggle"><input type="checkbox" data-sky-set="brightOnly"${settings.brightOnly ? ' checked' : ''}> Bright only</label></div>
+      ${rule}
+      ${groups || `<div class="note">No ${settings.brightOnly ? 'bright ' : ''}naked-eye passes in this window. Most passes happen within two hours after sunset or before sunrise.</div>`}
+      ${more}`;
+  });
+  listSig = viewSig(view);
+}
+
+/* Moves the "Now" mark and the selection without rebuilding rows. */
+function updateRows(now) {
+  const sel = selectedPass();
+  const selKey = sel && passKey(sel);
+  for (const item of document.querySelectorAll('#skyPasses .sky-pass-item')) {
+    const p = view.list.find((x) => passKey(x) === item.dataset.row);
+    const live = !!p && isLive(p, now);
+    if (item.classList.contains('live') !== live) {
+      item.classList.toggle('live', live);
+      item.querySelector('.sky-live-badge').hidden = !live;
+    }
+    const btn = item.querySelector('.sky-pass-row');
+    const on = item.dataset.row === selKey;
+    if (btn.classList.contains('on') !== on) {
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', String(on));
+    }
+  }
+}
+
+function renderAircraft(planes) {
+  const host = $('skyAir');
+  if (!host) return;
+  const html = planes.slice(0, 8).map((a) => `
+      <div class="sky-air-row"><span>${esc(a.it.callsign)}</span><span>${num(a.it.baroAltM, 0)} m · ${num(a.d, 0)} km ${compass(a.az)} · ${Math.round(a.el)}° up</span>
+        <small>${a.it.regional ? 'regional feed' : 'global snapshot'}, position ${Math.round(a.ageMs / 60000)} min old, projected along its track</small></div>`).join('')
+    || '<div class="note">None in the latest data. Coverage depends on volunteer ADS-B receivers and is thin away from airports.</div>';
+  if (host.dataset.html !== html) {
+    host.dataset.html = html;
+    host.innerHTML = html;
+  }
 }
 
 export function renderSky() {
@@ -272,39 +529,109 @@ export function renderSky() {
     el.innerHTML = `
       <div class="sky-card">
         <div class="sky-title">Satellites and aircraft above you</div>
-        <div class="note">Uses this device's location to list satellite passes you can see with the naked eye in the next ${PASS_HOURS} hours, and aircraft near you, with an alert 5 minutes before each pass. The location is rounded to about 1 km and stays in this browser; it is never sent anywhere.</div>
+        <div class="note">Uses this device's location to list satellite passes you can see with the naked eye in the next ${PASS_HOURS} hours, which direction each one appears from, and aircraft near you, with an alert 5 minutes before each pass. The location is rounded to about 1 km and stays in this browser; it is never sent anywhere.</div>
         <button class="btn on" type="button" data-sky="locate">Use my location</button>
         <div class="sky-err" id="skyErr"></div>
       </div>`;
     return;
   }
-  const up = upcomingPasses();
-  const nowPlanes = aircraftNearMe();
-  const sel = selectedPass && up.find((p) => p.id === selectedPass.id && p.start === selectedPass.start) || up[0] || null;
-  const track = sel ? passTrack(sel) : [];
-  const status = computing ? 'Computing passes…' : !satCatalog.length ? 'Waiting for satellite data…' : `${up.length} visible pass${up.length === 1 ? '' : 'es'} in the next ${PASS_HOURS} h`;
-  el.innerHTML = `
-    <div class="sky-card">
+  view = passView();
+  keepFocus(el, () => {
+    el.innerHTML = `
+    ${heroHtml()}
+    <div class="sky-dial">
+      <div class="sky-compass"><button class="btn" type="button" data-sky="compass" aria-pressed="false">Point my phone</button><span class="sky-turn" id="skyTurn"></span></div>
+      <div id="skyChart"></div>
+      <div class="note sky-legend" id="skyLegend"></div>
+    </div>
+    <div id="skyPasses"></div>
+    <h2 class="sky-title">Aircraft near you (within ${AIRCRAFT_RANGE_KM} km)</h2>
+    <div id="skyAir"></div>
+    <div class="sky-card sky-settings">
       <div class="sky-row"><span>Your location ${num(observer.lat, 2)}, ${num(observer.lng, 2)} (about ${observer.accuracyKm} km)</span>
         <span><button class="btn" type="button" data-sky="locate">Update</button> <button class="btn" type="button" data-sky="forget">Forget</button></span></div>
       <label class="sky-toggle"><input type="checkbox" data-sky-set="passAlerts"${settings.passAlerts ? ' checked' : ''}> Alert 5 minutes before a visible pass</label>
       <label class="sky-toggle"><input type="checkbox" data-sky-set="aircraftAlerts"${settings.aircraftAlerts ? ' checked' : ''}> Alert when an aircraft is about overhead</label>
       <div class="note">For alerts with the page in the background, turn on Notify in the feed.</div>
     </div>
-    ${skyChart(track, satellitesUpNow(), nowPlanes)}
-    <div class="note sky-legend">${sel ? `Line: ${esc(sel.name)} ${when(sel.start)} (dot where it appears). ` : ''}White dots: bright satellites visible now; grey: above the horizon but in Earth's shadow, in daylight or too low. Diamonds: aircraft. Centre is straight overhead.</div>
-    <div class="sky-title">${esc(status)}</div>
-    ${up.slice(0, 10).map((p, i) => `
-      <button class="sky-pass-row${sel && p.id === sel.id && p.start === sel.start ? ' on' : ''}" type="button" data-pass="${i}">
-        <span class="sky-when">${esc(when(p.start))}<small>${Math.max(1, Math.round(p.durationS / 60))} min</small></span>
-        <span class="sky-what">${esc(p.name.replace(/\s*\(.*\)/, ''))}${Number.isFinite(p.mag) ? ` <small>mag ${p.mag}</small>` : ''}<small>${esc(passPath(p))}</small></span>
-      </button>`).join('') || '<div class="note">No naked-eye passes in this window. Most passes happen within two hours after sunset or before sunrise.</div>'}
-    <div class="sky-title">Aircraft near you (within ${AIRCRAFT_RANGE_KM} km)</div>
-    ${nowPlanes.slice(0, 8).map((a) => `
-      <div class="sky-air-row"><span>${esc(a.it.callsign)}</span><span>${num(a.it.baroAltM, 0)} m · ${num(a.d, 0)} km ${compass(a.az)} · ${Math.round(a.el)} deg up</span>
-        <small>${a.it.regional ? 'regional feed' : 'global snapshot'}, position ${Math.round(a.ageMs / 60000)} min old, projected along its track</small></div>`).join('')
-      || '<div class="note">None in the latest data. Coverage depends on volunteer ADS-B receivers and is thin away from airports.</div>'}
-    <div class="note">Passes: ISS, Tiangong, Hubble and CelesTrak's list of naked-eye satellites, at least 10 deg up, in sunlight while your sky is dark. Aircraft positions are up to 15 to 30 minutes old and projected forward, so treat them as a heads-up and look for the lights.</div>`;
+    <div class="note">Passes: ISS, Tiangong, Hubble and CelesTrak's list of naked-eye satellites, at least 10° up, in sunlight while your sky is dark. Directions are compass points from where you stand (N is north). Aircraft positions are up to 15 to 30 minutes old and projected forward, so treat them as a heads-up and look for the lights.</div>
+    <div class="sky-sr" id="skyAnnounce" aria-live="polite"></div>`;
+  });
+  heroSig = '';
+  renderPassList();
+  tickSky();
+}
+
+/** The 5 s update: countdown, "Now" marks, satellites up now and aircraft. No row is rebuilt unless the list changed. */
+function tickSky() {
+  if (!observer || DEMO || !$('skyPasses')) { renderSky(); return; }
+  const now = Date.now();
+  view = passView();
+  if (viewSig(view) !== listSig) renderPassList();
+  updateHero(now);
+  updateRows(now);
+  const planes = aircraftNearMe();
+  drawChart(satellitesUpNow(), planes);
+  renderAircraft(planes);
+}
+
+const skyShown = () => document.visibilityState === 'visible' && $('tab-sky').classList.contains('active');
+
+/* ----- "Point my phone": rotate the chart to the compass heading (stays in this browser) ----- */
+
+function onOrientation(e) {
+  if (!skyShown()) { stopCompass(''); return; }
+  let h = null;
+  if (Number.isFinite(e.webkitCompassHeading)) h = e.webkitCompassHeading;
+  else if ((e.absolute || e.type === 'deviceorientationabsolute') && Number.isFinite(e.alpha)) h = 360 - e.alpha;
+  if (h === null) return;
+  compassState.heading = norm360(h + screenAngle(screen, window));
+  if (compassState.msg) compassState.msg = '';
+  if (!compassState.frame) {
+    compassState.frame = setTimeout(() => { compassState.frame = 0; drawChart(); }, 120);
+  }
+}
+
+function stopCompass(msg) {
+  if (compassState.event) window.removeEventListener(compassState.event, onOrientation);
+  clearTimeout(compassState.timer);
+  clearTimeout(compassState.frame);
+  Object.assign(compassState, { on: false, heading: null, msg, event: '', timer: 0, frame: 0 });
+  drawChart();
+}
+
+async function startCompass() {
+  if (typeof DeviceOrientationEvent === 'undefined') {
+    stopCompass('This browser gives no compass reading, so the chart stays north-up.');
+    return;
+  }
+  /* iOS asks for permission, and only from a tap. */
+  if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+    let answer = 'denied';
+    try { answer = await DeviceOrientationEvent.requestPermission(); } catch { /* treated as denied */ }
+    if (answer !== 'granted') {
+      stopCompass('Compass access was not allowed, so the chart stays north-up.');
+      return;
+    }
+  }
+  compassState.event = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+  Object.assign(compassState, { on: true, heading: null, msg: 'Hold the phone flat, top edge pointing ahead…' });
+  window.addEventListener(compassState.event, onOrientation);
+  compassState.timer = setTimeout(() => {
+    if (compassState.on && compassState.heading === null) stopCompass('No compass reading from this device, so the chart stays north-up.');
+  }, 4000);
+  drawChart();
+}
+
+function downloadIcs(p) {
+  const url = URL.createObjectURL(new Blob([passIcs(p)], { type: 'text/calendar;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = icsFileName(p);
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 /** Runs this module's start-up code; index.js calls every module's init in order. */
@@ -323,12 +650,25 @@ export function init() {
       return;
     }
     if (action === 'forget') { forgetLocation(); return; }
+    if (action === 'all') { showAll = !showAll; renderPassList(); return; }
+    if (action === 'compass') {
+      if (compassState.on) stopCompass('');
+      else startCompass();
+      return;
+    }
+    const ics = e.target.closest('[data-ics]');
+    if (ics) {
+      const p = upcomingPasses().find((x) => passKey(x) === ics.dataset.ics);
+      if (p) downloadIcs(p);
+      return;
+    }
     const row = e.target.closest('[data-pass]');
     if (row) {
-      const p = upcomingPasses()[Number(row.dataset.pass)];
+      const p = view.list.find((x) => passKey(x) === row.dataset.pass);
       if (!p) return;
-      selectedPass = p;
-      renderSky();
+      selectedKey = passKey(p);
+      updateRows(Date.now());
+      drawChart();
       const s = (data.satellites || []).find((x) => x.id === p.id);
       if (s && Number.isFinite(s.lat)) flyTo(s.lat, s.lng);
     }
@@ -338,13 +678,27 @@ export function init() {
     if (!key) return;
     settings[key] = e.target.checked;
     store.set('skySettings', settings);
+    if (key === 'brightOnly') {
+      view = passView();
+      renderPassList();
+      updateHero();
+      drawChart();
+    }
   });
+  /* The compass stops when the tab is left or the page hidden, and starts again only from a tap. */
+  const stopIfAway = () => { if (compassState.on && !skyShown()) stopCompass(''); };
+  document.addEventListener('visibilitychange', stopIfAway);
+  new MutationObserver(stopIfAway).observe($('tab-sky'), { attributes: true, attributeFilter: ['class'] });
   setInterval(() => {
     requestPasses();
     checkAlerts();
   }, 15000);
   setInterval(() => {
-    if (document.visibilityState === 'visible' && $('tab-sky').classList.contains('active')) renderSky();
+    if (skyShown()) tickSky();
   }, 5000);
+  /* The countdown alone, every second: text only, no propagation. */
+  setInterval(() => {
+    if (skyShown() && observer) updateHero();
+  }, 1000);
   renderSky();
 }
