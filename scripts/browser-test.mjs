@@ -850,6 +850,8 @@ async function main() {
           const pass = (id, name, startIn, over) => ({ id, name, start: Date.now() + startIn, end: Date.now() + startIn + 5 * M, durationS: 300,
             startAz: 315, startEl: 10, maxT: Date.now() + startIn + 2.5 * M, maxEl: 30, maxAz: 225, endAz: 135, endEl: 10, mag: null, ...over });
           const passes = [pass('25544', 'ISS (ZARYA)', -M, { maxEl: 54, mag: -3.2 })];
+          /* Starts high with its top close by: the labels must not run into each other. */
+          passes.push(pass('20580', 'HST', 1.5 * H, { startAz: 0, startEl: 46, maxAz: 30, maxEl: 67, endAz: 120, endEl: 10 }));
           for (let i = 0; i < 15; i++) passes.push(pass('20580', 'HST', H + i * 2.2 * H, { maxEl: i % 3 ? 25 : 45, startAz: 200, endAz: 10, ...(i === 1 ? { fades: true, endEl: 35 } : {}) }));
           window.Worker = class {
             constructor(url, opts) { if (!/pass-worker/.test(url)) return new Real(url, opts); }
@@ -868,7 +870,7 @@ async function main() {
         await page.evaluate(click('[data-tab=sky]'));
         await page.waitFor(`!!document.querySelector('[data-sky=locate]')`, 5000, 'Update button');
         await page.evaluate(click('[data-sky=locate]'));
-        await page.waitFor(`/16 visible passes in the next 36 h/.test(${text('#skyStatus')})`, 15000, '16 passes listed');
+        await page.waitFor(`/17 visible passes in the next 36 h/.test(${text('#skyStatus')})`, 15000, '17 passes listed');
         const bad = [];
         /* Hero: the pass in progress, with the direction to look; its row is marked. */
         const hero = await page.evaluate(text('#skyHeroLead'));
@@ -881,24 +883,34 @@ async function main() {
         if (!dirs.some((d) => /fades into shadow at 35° in the N$/.test(d))) bad.push('no "fades into shadow" row');
         /* Grouped by night, 12 rows then "Show all". */
         const groups = await page.evaluate(`[...document.querySelectorAll('#skyPasses .sky-group')].map((e) => e.firstChild.textContent.trim())`);
-        if (groups.length < 2 || !groups.every((g) => /^(Tonight|This morning|Tomorrow (morning|evening)|[A-Z][a-z]+day (morning|evening))$/.test(g)) || new Set(groups).size !== groups.length) bad.push(`groups: ${groups}`);
+        if (groups.length < 2 || !groups.every((g) => /^(Tonight|This morning|This evening|Tomorrow (morning|night)|[A-Z][a-z]+day (morning|night))$/.test(g)) || new Set(groups).size !== groups.length) bad.push(`groups: ${groups}`);
         const rows = () => page.evaluate(`document.querySelectorAll('#skyPasses .sky-pass-row').length`);
         if (await rows() !== 12) bad.push(`collapsed rows: ${await rows()}`);
         await page.evaluate(click('[data-sky=all]'));
-        if (await rows() !== 16) bad.push(`after Show all: ${await rows()}`);
+        if (await rows() !== 17) bad.push(`after Show all: ${await rows()}`);
         /* The chart marks where the selected pass appears. */
         const dial = await page.evaluate(`(() => { const s = document.querySelector('#skyChart .sky-start'); const l = document.querySelector('#skyChart .sky-appears'); return !!s && /^Appears here/.test(l?.textContent || '') && !!document.querySelector('#skyChart .sky-pass[marker-end]'); })()`);
         if (!dial) bad.push('chart has no "Appears here" mark');
+        /* A pass that starts high: "Appears here (46° up)" and "67°" stay apart and inside the chart. */
+        const labelsApart = `(() => { const svg = document.querySelector('#skyChart svg'); const vb = svg.viewBox.baseVal;
+          const a = svg.querySelector('.sky-appears')?.getBBox(); const b = svg.querySelector('.sky-max-label')?.getBBox();
+          if (!a || !b) return 'missing label';
+          const inside = (r) => r.x >= 0 && r.y >= 0 && r.x + r.width <= vb.width && r.y + r.height <= vb.height;
+          const hit = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+          return hit ? 'labels overlap: ' + JSON.stringify([a, b]) : !inside(a) || !inside(b) ? 'label outside the chart' : ''; })()`;
+        await page.evaluate(`[...document.querySelectorAll('#skyPasses .sky-pass-row')].find((b) => /already 46° up/.test(b.textContent)).click()`);
+        const apart = await page.evaluate(labelsApart);
+        if (apart) bad.push(`north-up chart: ${apart}`);
         /* A focused row keeps focus and the list keeps its rows across a 5 s update. */
         await page.evaluate(`document.querySelectorAll('#skyPasses .sky-pass-row')[3].focus()`);
         const before = await page.evaluate(`(() => { const a = document.activeElement; window.__focused = a; return a.dataset.pass; })()`);
         await new Promise((r) => setTimeout(r, 5600));
         const kept = await page.evaluate(`document.activeElement === window.__focused && window.__focused.isConnected && document.querySelectorAll('#skyPasses .sky-pass-row').length`);
-        if (kept !== 16) bad.push(`focus or rows lost after a tick (${before}): ${kept}`);
+        if (kept !== 17) bad.push(`focus or rows lost after a tick (${before}): ${kept}`);
         /* Bright only: ISS by magnitude, HST passes 40 deg or higher; the rule is stated; saved. */
         await page.evaluate(click('[data-sky-set=brightOnly]'));
         const bright = await page.evaluate(`[document.querySelectorAll('#skyPasses .sky-pass-row').length, ${text('.sky-rule')}, localStorage.getItem('gm.skySettings')]`);
-        if (bright[0] !== 6 || !/magnitude 1\.5 or brighter .*\(1\), otherwise at least 40° up \(5/.test(bright[1]) || !/"brightOnly":true/.test(bright[2])) bad.push(`bright only: ${JSON.stringify(bright)}`);
+        if (bright[0] !== 7 || !/magnitude 1\.5 or brighter .*\(1\), otherwise at least 40° up \(6/.test(bright[1]) || !/"brightOnly":true/.test(bright[2])) bad.push(`bright only: ${JSON.stringify(bright)}`);
         await page.evaluate(click('[data-sky-set=brightOnly]'));
         /* Calendar file: built here, UTC, direction in the summary, 5-minute alarm. */
         await page.evaluate(click('#skyPasses [data-ics]'));
@@ -914,11 +926,19 @@ async function main() {
         await page.waitFor(`document.querySelector('[data-sky=compass]').getAttribute('aria-pressed') === 'true'`, 3000, 'compass on');
         await page.evaluate(`window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', { alpha: 90, beta: 0, gamma: 0, absolute: true }))`);
         const turn = await page.waitFor(`(() => { const t = ${text('#skyTurn')}; return /(Turn (left|right) \\d+°|Ahead of you|Behind you: turn around) to face .*Facing W\\.$/.test(t) ? t : null; })()`, 3000, 'turn hint');
+        const apartTurned = await page.evaluate(labelsApart);
+        if (apartTurned) bad.push(`turned chart: ${apartTurned}`);
         const rotated = await page.evaluate(`/turned to the way the phone points \\(W\\)/.test(document.querySelector('#skyChart svg').getAttribute('aria-label'))`);
         if (!rotated) bad.push('chart not turned to the heading');
         const overflow = await page.evaluate(`(() => { const t = document.getElementById('tab-sky'); return t.scrollWidth - t.clientWidth; })()`);
         if (overflow > 1) bad.push(`sky tab is ${overflow}px too wide on a phone`);
         await page.shot('sky-phone');
+        /* Leaving the tab stops the compass; it starts again only from a tap. */
+        await page.evaluate(click('[data-tab=rules]'));
+        await page.waitFor(`document.querySelector('[data-sky=compass]').getAttribute('aria-pressed') === 'false'`, 3000, 'compass stopped on leaving the tab');
+        await page.evaluate(click('[data-tab=sky]'));
+        await page.evaluate(`window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', { alpha: 90, beta: 0, gamma: 0, absolute: true }))`);
+        if (await page.evaluate(`document.querySelector('[data-sky=compass]').getAttribute('aria-pressed')`) !== 'false') bad.push('compass came back without a tap');
         await page.send('Emulation.clearDeviceMetricsOverride');
         /* No aria-live on ticking text: only the hidden announcer is live. */
         const lives = await page.evaluate(`[...document.querySelectorAll('#tab-sky [aria-live]')].map((e) => e.id)`);
@@ -1016,6 +1036,9 @@ async function main() {
     });
 
     await check('a critical pop-up stays until it is dismissed, others leave', async () => {
+      /* Not on the demo page the check before leaves open: its bursts of events merge pop-ups. */
+      await page.navigate(`${origin}/index.html`);
+      await page.waitFor(`location.search === '' && document.body.classList.contains('booted')`, 20000, 'live page booted');
       const show = (severity, title) => page.evaluate(`import('/src/app/rules.js').then((m) => { m.toast({ severity: '${severity}', title: '${title}' }); })`);
       const has = (title) => `[...document.querySelectorAll('.toast')].some((t) => t.textContent.includes('${title}'))`;
       await show('critical', 'Stays');

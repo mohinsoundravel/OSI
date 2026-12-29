@@ -10,7 +10,7 @@ import { data } from './state.js';
 import { toast } from './rules.js';
 import { flyTo } from './camera.js';
 import { LIST_COLLAPSED, brightOnly, compass, compassName, groupByNight, heroPass, heroText, icsFileName, lookAt, norm360,
-  passIcs, passKey, passWords, shortName, turnHint } from './sky-plan.js';
+  passIcs, passKey, passWords, placeLabel, screenAngle, shortName, turnHint } from './sky-plan.js';
 
 const PASS_HOURS = 36;
 const RECOMPUTE_MS = 3 * 3600 * 1000;
@@ -118,9 +118,9 @@ export function upcomingPasses() {
   return passes.filter((p) => p.end > now);
 }
 
-/** "Rises NW, highest 62 deg in the SW at 19:14, sets SE" */
+/** "Appears in the NW, low (10°) → climbs to 62° in the SW → sets in the SE", as in the Sky tab. */
 export function passPath(p) {
-  return `${compass(p.startAz)} ${p.startEl} deg → ${p.maxEl} deg ${compass(p.maxAz)} → ${compass(p.endAz)}`;
+  return passWords(p);
 }
 
 /* ----- Aircraft near you (poller snapshot, projected along track) ----- */
@@ -321,18 +321,27 @@ function skyChart(track, sats, planes, sel, now) {
   const axes = [0, 90].map((az) => { const [x1, y1] = pt(az, 0); const [x2, y2] = pt(az + 180, 0); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="sky-ring"/>`; }).join('');
   let pass = '';
   if (track.length > 1) {
-    const first = pt(track[0].az, track[0].el);
-    const anchor = first[0] < C - 20 ? 'start' : first[0] > C + 20 ? 'end' : 'middle';
-    const ly = first[1] < C ? first[1] + 14 : first[1] - 9;
+    const pts = track.map((p) => pt(p.az, p.el));
+    const first = pts[0];
     const top = track.reduce((a, b) => (b.el > a.el ? b : a));
     const m = pt(top.az, top.el);
+    const showMax = Math.hypot(m[0] - first[0], m[1] - first[1]) > 12;
     const live = sel && isLive(sel, now) ? lookAt(track, now) : null;
     const lp = live && pt(live.az, live.el);
-    pass = `<polyline class="sky-pass" marker-end="url(#skyArrow)" points="${track.map((p) => pt(p.az, p.el).join(',')).join(' ')}"/>
+    /* Labels go where they collide least with each other, the arrow, the dots and the chart edge. */
+    const bounds = { w: 2 * C, h: 2 * C };
+    const dot = (x, y, r) => ({ x: x - r, y: y - r, w: 2 * r, h: 2 * r });
+    const appearsText = `Appears here${Math.round(track[0].el) > 15 ? ` (${Math.round(track[0].el)}° up)` : ''}`;
+    const marks = [dot(first[0], first[1], 6), ...(showMax ? [dot(m[0], m[1], 6)] : [])];
+    const a = placeLabel(first[0], first[1], appearsText, 9, { bounds, avoid: marks.slice(1), points: pts, away: [C, C], gap: 8 });
+    const maxText = `${Math.round(top.el)}°`;
+    const b = showMax ? placeLabel(m[0], m[1], maxText, 9, { bounds, avoid: [a.box, marks[0]], points: pts, away: [C, C], gap: 8 }) : null;
+    pass = `<polyline class="sky-pass" marker-end="url(#skyArrow)" points="${pts.map((q) => q.join(',')).join(' ')}"/>
       <circle class="sky-start" cx="${first[0]}" cy="${first[1]}" r="5"/>
-      <text class="sky-appears" x="${first[0]}" y="${ly}" text-anchor="${anchor}">Appears here${Math.round(track[0].el) > 15 ? ` (${Math.round(track[0].el)}° up)` : ''}</text>
-      ${Math.hypot(m[0] - first[0], m[1] - first[1]) > 12 ? `<circle class="sky-max" cx="${m[0]}" cy="${m[1]}" r="5"/><text class="sky-max-label" x="${m[0] + (m[0] < C ? -8 : 8)}" y="${m[1] + 3}" text-anchor="${m[0] < C ? 'end' : 'start'}">${Math.round(top.el)}°</text>` : ''}
-      ${lp ? `<circle class="sky-now" cx="${lp[0]}" cy="${lp[1]}" r="5"/>` : ''}`;
+      ${showMax ? `<circle class="sky-max" cx="${m[0]}" cy="${m[1]}" r="5"/>` : ''}
+      ${lp ? `<circle class="sky-now" cx="${lp[0]}" cy="${lp[1]}" r="5"/>` : ''}
+      <text class="sky-appears" x="${a.x}" y="${a.y}" text-anchor="${a.anchor}">${appearsText}</text>
+      ${b ? `<text class="sky-max-label" x="${b.x}" y="${b.y}" text-anchor="${b.anchor}">${maxText}</text>` : ''}`;
   }
   const dots = sats.map((s) => {
     const [x, y] = pt(s.az, s.el);
@@ -566,14 +575,17 @@ function tickSky() {
   renderAircraft(planes);
 }
 
+const skyShown = () => document.visibilityState === 'visible' && $('tab-sky').classList.contains('active');
+
 /* ----- "Point my phone": rotate the chart to the compass heading (stays in this browser) ----- */
 
 function onOrientation(e) {
+  if (!skyShown()) { stopCompass(''); return; }
   let h = null;
   if (Number.isFinite(e.webkitCompassHeading)) h = e.webkitCompassHeading;
   else if ((e.absolute || e.type === 'deviceorientationabsolute') && Number.isFinite(e.alpha)) h = 360 - e.alpha;
   if (h === null) return;
-  compassState.heading = norm360(h + ((screen.orientation && screen.orientation.angle) || 0));
+  compassState.heading = norm360(h + screenAngle(screen, window));
   if (compassState.msg) compassState.msg = '';
   if (!compassState.frame) {
     compassState.frame = setTimeout(() => { compassState.frame = 0; drawChart(); }, 120);
@@ -673,11 +685,14 @@ export function init() {
       drawChart();
     }
   });
+  /* The compass stops when the tab is left or the page hidden, and starts again only from a tap. */
+  const stopIfAway = () => { if (compassState.on && !skyShown()) stopCompass(''); };
+  document.addEventListener('visibilitychange', stopIfAway);
+  new MutationObserver(stopIfAway).observe($('tab-sky'), { attributes: true, attributeFilter: ['class'] });
   setInterval(() => {
     requestPasses();
     checkAlerts();
   }, 15000);
-  const skyShown = () => document.visibilityState === 'visible' && $('tab-sky').classList.contains('active');
   setInterval(() => {
     if (skyShown()) tickSky();
   }, 5000);

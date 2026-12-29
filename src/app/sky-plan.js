@@ -69,14 +69,82 @@ const localDay = (t) => {
 
 let weekdayFormat = null;
 const weekday = () => (weekdayFormat ||= new Intl.DateTimeFormat([], { weekday: 'long' }));
+/* Until this local hour, a pass after midnight still belongs to the night before: at 20:00, a
+   00:30 or 05:00 pass is "Tonight", not "Tomorrow morning". */
+export const DAWN_HOUR = 6;
+
+/** Which night (local date of its evening) or morning a time falls in. */
+function slot(t) {
+  const h = new Date(t).getHours();
+  if (h < DAWN_HOUR) return { day: localDay(t) - 1, night: true };
+  return { day: localDay(t), night: h >= 12 };
+}
 
 /** Label for when a pass happens, in the browser's local time: "Tonight", "Tomorrow morning", ... */
 export function nightLabel(t, now) {
-  const days = localDay(t) - localDay(now);
-  const evening = new Date(t).getHours() >= 12;
-  if (days <= 0) return evening ? 'Tonight' : 'This morning';
-  if (days === 1) return evening ? 'Tomorrow evening' : 'Tomorrow morning';
-  return `${weekday().format(t)} ${evening ? 'evening' : 'morning'}`;
+  const a = slot(t);
+  const b = slot(now);
+  const days = a.day - b.day;
+  if (a.night) {
+    if (days <= 0) return 'Tonight';
+    /* After midnight, the coming evening is "This evening", not "Tomorrow night". */
+    if (days === 1) return b.night && new Date(now).getHours() < DAWN_HOUR ? 'This evening' : 'Tomorrow night';
+    return `${weekday().format(Date.UTC(1970, 0, 1) + a.day * DAY + 12 * 3600000)} night`;
+  }
+  /* A morning after the current night is "Tomorrow morning" until midnight, "This morning" after. */
+  const cal = localDay(t) - localDay(now);
+  if (cal <= 0) return 'This morning';
+  if (cal === 1) return 'Tomorrow morning';
+  return `${weekday().format(t)} morning`;
+}
+
+/** Screen rotation in degrees (clockwise screen turn as screen.orientation.angle reports it); iOS before 16.4 has only window.orientation. */
+export function screenAngle(scr, win) {
+  const a = scr && scr.orientation && scr.orientation.angle;
+  if (Number.isFinite(a)) return norm360(a);
+  const w = win && win.orientation;
+  return Number.isFinite(Number(w)) && w !== null && w !== '' ? norm360(Number(w)) : 0;
+}
+
+/* ----- Chart labels: pick a spot that stays in the chart and off the other marks ----- */
+
+/** Rough text box at a baseline point, for a sans-serif font of the given size. */
+export function textBox(x, y, text, size, anchor) {
+  const w = String(text).length * size * 0.56;
+  const left = anchor === 'end' ? x - w : anchor === 'middle' ? x - w / 2 : x;
+  return { x: left, y: y - size * 0.8, w, h: size };
+}
+
+const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+export const boxesOverlap = overlap;
+
+/**
+ * Places a label near point (px, py): tries the sides away from `away` (the chart centre) first,
+ * and keeps the one with fewest collisions with `avoid` boxes, `points` (the drawn track) and the edges.
+ */
+export function placeLabel(px, py, text, size, { bounds, avoid = [], points = [], away = null, gap = 7 }) {
+  const out = away ? [px - away[0], py - away[1]] : [0, -1];
+  const len = Math.hypot(out[0], out[1]) || 1;
+  const ux = out[0] / len;
+  const uy = out[1] / len;
+  const spots = [
+    [px + ux * gap, py + uy * gap + size * 0.35, ux > 0.35 ? 'start' : ux < -0.35 ? 'end' : 'middle'],
+    [px + gap, py + size * 0.35, 'start'], [px - gap, py + size * 0.35, 'end'],
+    [px, py - gap, 'middle'], [px, py + gap + size * 0.8, 'middle'],
+    [px + gap, py - gap * 0.7, 'start'], [px + gap, py + gap + size * 0.5, 'start'],
+    [px - gap, py - gap * 0.7, 'end'], [px - gap, py + gap + size * 0.5, 'end']
+  ];
+  let best = null;
+  spots.forEach(([x, y, anchor], i) => {
+    const box = textBox(x, y, text, size, anchor);
+    let score = i * 0.01;
+    if (box.x < 1 || box.y < 1 || box.x + box.w > bounds.w - 1 || box.y + box.h > bounds.h - 1) score += 1000;
+    for (const a of avoid) if (overlap(box, a)) score += 100;
+    const pad = { x: box.x - 2, y: box.y - 2, w: box.w + 4, h: box.h + 4 };
+    for (const [qx, qy] of points) if (qx >= pad.x && qx <= pad.x + pad.w && qy >= pad.y && qy <= pad.y + pad.h) score += 1;
+    if (!best || score < best.score) best = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, anchor, box, score };
+  });
+  return best;
 }
 
 /** Consecutive passes sharing a label, in time order: [{ label, passes }]. */

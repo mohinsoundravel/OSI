@@ -24,21 +24,50 @@ test('a pass that fades into shadow says so; without the field it sets or leaves
   assert.match(plan.passWords(pass({ fades: false, endEl: 10 })), /→ sets in the SE$/);
 });
 
-test('passes group by night in local time', () => {
+test('passes group by night in local time; after midnight but before dawn is still the same night', () => {
   const ps = [
     pass({ id: 'a', start: at('2026-12-29T13:10:00Z'), end: at('2026-12-29T13:15:00Z') }), // 18:40 today
-    pass({ id: 'b', start: at('2026-12-29T23:30:00Z'), end: at('2026-12-29T23:35:00Z') }), // 05:00 tomorrow
-    pass({ id: 'c', start: at('2026-12-30T00:10:00Z'), end: at('2026-12-30T00:15:00Z') }), // 05:40 tomorrow
-    pass({ id: 'd', start: at('2026-12-30T13:00:00Z'), end: at('2026-12-30T13:04:00Z') }), // 18:30 tomorrow
-    pass({ id: 'e', start: at('2026-12-31T00:00:00Z'), end: at('2026-12-31T00:04:00Z') }) // 05:30 Thursday
+    pass({ id: 'b', start: at('2026-12-29T19:00:00Z'), end: at('2026-12-29T19:05:00Z') }), // 00:30 tomorrow
+    pass({ id: 'c', start: at('2026-12-29T23:30:00Z'), end: at('2026-12-29T23:35:00Z') }), // 05:00 tomorrow
+    pass({ id: 'd', start: at('2026-12-30T01:00:00Z'), end: at('2026-12-30T01:05:00Z') }), // 06:30 tomorrow
+    pass({ id: 'e', start: at('2026-12-30T13:00:00Z'), end: at('2026-12-30T13:04:00Z') }), // 18:30 tomorrow
+    pass({ id: 'f', start: at('2026-12-31T00:00:00Z'), end: at('2026-12-31T00:04:00Z') }), // 05:30 Thursday, still Wednesday night
+    pass({ id: 'g', start: at('2026-12-31T13:00:00Z'), end: at('2026-12-31T13:04:00Z') }) // 18:30 Thursday
   ];
   const groups = plan.groupByNight(ps.slice().reverse(), NOW);
   assert.deepEqual(groups.map((g) => [g.label, g.passes.map((p) => p.id).join('')]),
-    [['Tonight', 'a'], ['Tomorrow morning', 'bc'], ['Tomorrow evening', 'd'], ['Thursday morning', 'e']]);
-  /* After midnight, the same morning is "This morning". */
+    [['Tonight', 'abc'], ['Tomorrow morning', 'd'], ['Tomorrow night', 'ef'], ['Thursday night', 'g']]);
+  /* At 20:00, a 00:30 pass is tonight. */
+  const evening = at('2026-12-29T14:30:00Z'); // 20:00
+  assert.equal(plan.nightLabel(at('2026-12-29T19:00:00Z'), evening), 'Tonight');
+  assert.equal(plan.nightLabel(at('2026-12-30T01:00:00Z'), evening), 'Tomorrow morning');
+  /* At 01:30, the rest of the night is "Tonight", the next evening "This evening". */
   const late = at('2026-12-29T20:00:00Z'); // 01:30 on the 30th
-  assert.equal(plan.nightLabel(at('2026-12-29T23:30:00Z'), late), 'This morning');
-  assert.equal(plan.nightLabel(at('2026-12-30T13:00:00Z'), late), 'Tonight');
+  assert.equal(plan.nightLabel(at('2026-12-29T23:30:00Z'), late), 'Tonight');
+  assert.equal(plan.nightLabel(at('2026-12-30T01:00:00Z'), late), 'This morning');
+  assert.equal(plan.nightLabel(at('2026-12-30T13:00:00Z'), late), 'This evening');
+});
+
+test('screen angle falls back to window.orientation (iOS before 16.4)', () => {
+  assert.equal(plan.screenAngle({ orientation: { angle: 90 } }, { orientation: -90 }), 90);
+  assert.equal(plan.screenAngle({}, { orientation: -90 }), 270);
+  assert.equal(plan.screenAngle({}, { orientation: 90 }), 90);
+  assert.equal(plan.screenAngle({}, {}), 0);
+});
+
+test('chart labels for a pass that starts high do not overlap each other or leave the chart', () => {
+  const bounds = { w: 256, h: 256 };
+  /* Start at 46 deg in the N, highest 67 deg just beside it: the case that read "Appears67°(46° up)". */
+  const start = [128, 128 - 48];
+  const top = [138, 128 - 26];
+  const pts = [start, [133, 92], top, [150, 120], [170, 150]];
+  const a = plan.placeLabel(start[0], start[1], 'Appears here (46° up)', 9, { bounds, avoid: [{ x: top[0] - 6, y: top[1] - 6, w: 12, h: 12 }], points: pts, away: [128, 128], gap: 8 });
+  const b = plan.placeLabel(top[0], top[1], '67°', 9, { bounds, avoid: [a.box, { x: start[0] - 6, y: start[1] - 6, w: 12, h: 12 }], points: pts, away: [128, 128], gap: 8 });
+  assert.ok(!plan.boxesOverlap(a.box, b.box), JSON.stringify([a, b]));
+  for (const box of [a.box, b.box]) assert.ok(box.x >= 1 && box.y >= 1 && box.x + box.w <= 255 && box.y + box.h <= 255, JSON.stringify(box));
+  /* Near the edge it turns inward instead of running off the chart. */
+  const edge = plan.placeLabel(250, 128, 'Appears here', 9, { bounds, away: [128, 128] });
+  assert.equal(edge.anchor, 'end');
 });
 
 test('Bright only keeps magnitude 1.5 or brighter, else 40 deg up, and counts which rule kept each', () => {
