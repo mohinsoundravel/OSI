@@ -720,6 +720,21 @@ SLICES.sitecheck = () => {
   return `Live site check (data branch sitecheck.json, ${s.checkedAt}):\n${[...high, ...rows].join('\n')}\nLatest: ${detail}`;
 };
 
+export function changedList(changed, range) {
+  if (!changed.length) return '';
+  /* Third-party copies would take the places of our own files, but they run on our origin, so they are still named. */
+  const isVendored = (f) => /(^|\/)vendor\//.test(f);
+  const ours = changed.filter((f) => !isVendored(f));
+  const vendored = changed.filter(isVendored);
+  const unnamed = vendored.length - 20;
+  return [
+    `Changed files (${changed.length}):`,
+    ...ours.slice(0, 60),
+    ours.length > 60 ? `(and ${ours.length - 60} more not listed)` : '',
+    vendored.length ? `Vendored files changed (${vendored.length}): ${vendored.slice(0, 20).join(', ')}${unnamed > 0 ? `, and ${unnamed} more: git diff --name-only ${range} -- '*vendor/*'` : ''}` : ''
+  ].filter(Boolean).join('\n');
+}
+
 export function evidence(run) {
   const plan = readJson(path.join(runDir(run), 'plan.json'));
   if (!plan) throw new Error(`no plan.json for ${run}: run "route --run ${run}" first`);
@@ -728,7 +743,7 @@ export function evidence(run) {
     `# Evidence pack, run ${run}`,
     `Frozen at ${plan.head}. Read code with \`git -C ${REPO} show ${plan.head.slice(0, 7)}:<path>\`.`,
     plan.since ? `Commits since the last review:\n${git('log', '--oneline', `${plan.since}..${plan.head}`)}` : 'First review: no earlier head.',
-    plan.changed.length ? `Changed files (${plan.changed.length}):\n${plan.changed.slice(0, 60).join('\n')}` : '',
+    changedList(plan.changed, `${plan.since}..${plan.head}`),
     `Tests: ${sh('sh', ['-c', 'npm test 2>&1 | grep -E "^# (tests|pass|fail)" | tr "\\n" " "'])}`
   ].filter(Boolean).join('\n\n');
   const issues = loadLedger().issues;

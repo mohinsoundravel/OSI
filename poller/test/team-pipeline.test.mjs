@@ -269,3 +269,18 @@ test('the site check counts only when two in a row fail, or it stops running', (
   assert.deepEqual(pipeline.siteTeams({ ...at(good), checkedAt: '2026-12-25T07:00:00Z' }, now), ['platform']);
   assert.deepEqual(pipeline.siteTeams(null, now), []);
 });
+
+test('an evidence pack list names vendored files apart from the 60 places and says what it cut', () => {
+  const vendored = Array.from({ length: 9 }, (_, i) => `office/vendor/lib/${i}.js`);
+  const ours = Array.from({ length: 59 }, (_, i) => `src/${i}.js`);
+  const list = pipeline.changedList([...vendored, ...ours, 'team/pipeline.mjs'], 'abc1234..def5678');
+  assert.match(list, /^Changed files \(69\):$/m);
+  assert.match(list, /^team\/pipeline\.mjs$/m);
+  assert.ok(list.split('\n').includes(`Vendored files changed (9): ${vendored.join(', ')}`));
+  assert.doesNotMatch(list, /more/);
+  assert.match(pipeline.changedList([...ours, 'a', 'team/BUILD.md'], 'abc1234..def5678'), /\n\(and 1 more not listed\)$/);
+  const many = pipeline.changedList(Array.from({ length: 23 }, (_, i) => `src/vendor/${i}.js`), 'abc1234..def5678');
+  assert.match(many, /src\/vendor\/19\.js, and 3 more: git diff --name-only abc1234\.\.def5678 -- '\*vendor\/\*'$/);
+  /* evidence() runs the whole test suite, so its use of the list is read from the source. */
+  assert.match(String(pipeline.evidence), /changedList\(plan\.changed,/);
+});
