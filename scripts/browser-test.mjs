@@ -792,8 +792,49 @@ async function main() {
         const popped = seen.filter((k) => k.startsWith(`${name}|`)).length;
         if (popped !== (title ? 1 : 0)) throw new Error(`${name}: ${popped} pop-ups, expected ${title ? 1 : 0}`);
       }
+      /* Place info must use the same area and named-place matching as watch spots. */
+      const alertsRow = `[...document.querySelectorAll('#detail .kv')].find((r) => r.children[0]?.textContent === 'Alerts within 75 km')?.children[1]?.textContent || ''`;
+      for (const sp of spots) {
+        await page.evaluate(typeInto('#search', `${sp.lat}, ${sp.lng}`));
+        await page.waitFor(`document.querySelector('#searchResults [data-hit="0"]') && !document.getElementById('searchResults').hidden`, 8000, `search hit for ${sp.name}`);
+        await page.evaluate(click('#searchResults [data-hit="0"]'));
+        const coord = `${sp.lat.toFixed(4)}, ${sp.lng.toFixed(4)}`;
+        await page.waitFor(`${text('#detail')}.includes(${JSON.stringify(coord)})`, 8000, `place info for ${sp.name}`);
+        const got = await page.evaluate(alertsRow);
+        const title = expected[sp.name];
+        if (title ? !got.includes(title) : got !== 'none') {
+          throw new Error(`place info ${sp.name}: expected ${title || 'none'}, got "${got}"`);
+        }
+      }
       await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
       await page.evaluate(`localStorage.removeItem('gm.spots'); localStorage.removeItem('gm.spotSeen')`);
+      return null;
+    });
+
+    await check('place info lists the most severe alerts first and counts the rest', async () => {
+      const low = (n) => ({ key: `sachet:LOW${n}`, origin: 'official', kind: 'rain', severity: 'low', title: `Low rain ${n}`, lat: 10.5, lng: 77.5 });
+      const dam = { key: 'reservoir:DAM1:release:critical', origin: 'derived', kind: 'dam', severity: 'critical', title: 'Dam release DAM1', lat: 10.5, lng: 77.5 };
+      const feed = { active: [low(1), low(2), low(3), low(4), dam], layers: {}, health: {} };
+      const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', {
+        source: `(() => {
+          if (!location.search.includes('placesort=1')) return;
+          const real = window.fetch.bind(window);
+          window.fetch = (url, opts) => (String(url).includes('/latest.json')
+            ? Promise.resolve(new Response(JSON.stringify({ generatedAt: new Date().toISOString(), ...${JSON.stringify(feed)} })))
+            : real(url, opts));
+        })();`
+      });
+      await page.navigate(`${origin}/index.html?placesort=1`);
+      await page.waitFor(`location.search === '?placesort=1' && document.body.classList.contains('booted')`, 20000, 'placesort page booted');
+      await page.waitFor(`${text('#brief')}.includes('Dam release DAM1')`, 20000, 'critical alert loaded');
+      await page.evaluate(typeInto('#search', '10.5, 77.5'));
+      await page.waitFor(`document.querySelector('#searchResults [data-hit="0"]') && !document.getElementById('searchResults').hidden`, 8000, 'search hit for 10.5, 77.5');
+      await page.evaluate(click('#searchResults [data-hit="0"]'));
+      await page.waitFor(`${text('#detail')}.includes('10.5000, 77.5000')`, 8000, 'place info for 10.5, 77.5');
+      const got = await page.evaluate(`[...document.querySelectorAll('#detail .kv')].find((r) => r.children[0]?.textContent === 'Alerts within 75 km')?.children[1]?.textContent || ''`);
+      await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+      if (!got.startsWith('[critical] Dam release DAM1')) throw new Error(`expected critical alert first, got "${got}"`);
+      if (!/\+1 more\b/.test(got)) throw new Error(`expected "+1 more" count, got "${got}"`);
       return null;
     });
 

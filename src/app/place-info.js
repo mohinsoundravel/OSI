@@ -4,12 +4,13 @@ import { $, RADIUS, esc, getJson, haversineKm, num } from './core.js';
 import { lastBackend, str } from './layers.js';
 import { alertsUnknownReason, data } from './state.js';
 import { camera, earthMesh, globeGroup, vector3ToLatLng } from './globe.js';
-import { placeSelector } from './spots.js';
+import { placeSelector, spotAlerts } from './spots.js';
 import { cam, flyTo, groundAt, pickAt, pointer, raycaster } from './camera.js';
 import { renderDetail, showEventDetail, showItemDetail } from './ui/detail.js';
 import { setPickMode } from './ui/zones-panel.js';
 import { closePanels, isCompact } from './ui/panels.js';
 import { districts } from './ui/search.js';
+import { SEV_RANK_N } from './tags.js';
 
 /* ----- Place info (long-press / right-click): nearest district, dam, river point, heat
    station, alerts within 75 km, and current weather from Open-Meteo. ----- */
@@ -38,9 +39,11 @@ function placeFields(lat, lng, weatherRows) {
   if (river && river.d < 100) rows.push(['Nearest river point', `${str(river.p.name, 50)} (${Math.round(river.d)} km), forecast peak ${num(river.p.peak, 0)} m3/s`]);
   const rainD = nearest(Array.isArray(L.rain) ? L.rain : [], lat, lng);
   if (rainD && rainD.d < 80) rows.push(['District rain forecast', `${rainD.p.name}: ${num(rainD.p.next72, 0)} mm over 3 days, wettest ${num(rainD.p.peakMm, 0)} mm`]);
-  const alerts = (data.alerts || []).filter((a) => a.isAlert && haversineKm(lat, lng, a.lat, a.lng) < 75);
+  const alerts = spotAlerts({ lat, lng, radiusKm: 60 })
+    .sort((a, b) => (SEV_RANK_N[b.alertSeverity] || 0) - (SEV_RANK_N[a.alertSeverity] || 0));
   const unknown = alertsUnknownReason();
-  rows.push(['Alerts within 75 km', alerts.length ? alerts.slice(0, 4).map((a) => `[${a.alertSeverity}] ${a.title}`).join('; ') : unknown ? `unknown: ${unknown}` : 'none']);
+  const extra = alerts.length > 4 ? `; +${alerts.length - 4} more` : '';
+  rows.push(['Alerts within 75 km', alerts.length ? `${alerts.slice(0, 4).map((a) => `[${a.alertSeverity}] ${a.title}`).join('; ')}${extra}` : unknown ? `unknown: ${unknown}` : 'none']);
   const storms = (data.gdacs || []).filter((g) => haversineKm(lat, lng, g.lat, g.lng) < 500);
   if (storms.length) rows.push(['GDACS within 500 km', storms.slice(0, 3).map((g) => `${g.alertLevel} ${g.name}`).join('; ')]);
   return rows.concat(weatherRows);
