@@ -1015,6 +1015,225 @@ async function main() {
       }
     });
 
+    /* ---------- First screen for a visitor from a shared link ---------- */
+    /* Pages with ?first= start as a first visit: no location, intro not seen. Geolocation calls and
+       storage writes are counted; ?first=prompt makes the site look like it has no location permission yet. */
+    const firstVisit = await page.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `(() => {
+        const q = new URLSearchParams(location.search);
+        if (!q.has('first')) return;
+        if (!sessionStorage.getItem('firstDone')) {
+          localStorage.removeItem('gm.observer'); localStorage.removeItem('gm.introSeen');
+          sessionStorage.setItem('firstDone', '1');
+        }
+        window.__geo = 0; window.__sets = [];
+        const g = navigator.geolocation;
+        const get = g.getCurrentPosition.bind(g), watch = g.watchPosition.bind(g);
+        g.getCurrentPosition = (...a) => { window.__geo++; return get(...a); };
+        g.watchPosition = (...a) => { window.__geo++; return watch(...a); };
+        const set = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k, v) { if (this === localStorage) window.__sets.push(k); return set.call(this, k, v); };
+        if (q.get('first') === 'prompt') navigator.permissions.query = async () => ({ state: 'prompt' });
+        if (q.has('fake')) {
+          const Real = window.Worker;
+          const M = 60000;
+          const passes = [{ id: '25544', name: 'ISS (ZARYA)', start: Date.now() - M, end: Date.now() + 5 * M, durationS: 360,
+            startAz: 315, startEl: 10, maxT: Date.now() + 2 * M, maxEl: 54, maxAz: 225, endAz: 135, endEl: 10, mag: -3.2 },
+            { id: '20580', name: 'HST', start: Date.now() + 120 * M, end: Date.now() + 125 * M, durationS: 300,
+              startAz: 200, startEl: 10, maxT: Date.now() + 122.5 * M, maxEl: 30, maxAz: 270, endAz: 10, endEl: 10, mag: null }];
+          window.Worker = class {
+            constructor(url, opts) { if (!/pass-worker/.test(url)) return new Real(url, opts); }
+            postMessage(m) { window.__asked = m.observer; setTimeout(() => this.onmessage && this.onmessage({ data: { type: 'passes', requestId: m.requestId, passes } }), 50); }
+            terminate() {}
+          };
+        }
+      })();`
+    });
+    const firstPage = async (query, label) => {
+      await page.evaluate(`sessionStorage.removeItem('firstDone')`).catch(() => {});
+      await page.navigate(`${origin}/index.html?${query}`);
+      await page.waitFor(`location.search === '?${query}' && document.body.classList.contains('booted')`, 20000, `${label} booted`);
+    };
+    const observerWrites = `window.__sets.filter((k) => /observer/.test(k)).length`;
+    const pressEscape = async () => {
+      for (const type of ['rawKeyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    };
+
+    await check('first screen on a narrow desktop: the intro stays clear of the map buttons and its buttons fit', async () => {
+      const seen = [];
+      try {
+        for (const [width, height] of [[901, 900], [1024, 768]]) {
+          await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+          await firstPage(`first=prompt&w=${width}`, `${width} px page`);
+          await page.waitFor(`!!document.getElementById('intro')`, 5000, 'intro card');
+          /* After its entry animation. */
+          await new Promise((r) => setTimeout(r, 800));
+          const r = await page.evaluate(`(() => {
+            const box = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
+            const hit = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+            const card = box(document.getElementById('intro'));
+            const controls = [...document.querySelectorAll('#mapControls .mc-style, #mapControls .mc-zoom')].filter((e) => e.getBoundingClientRect().width > 0).map(box);
+            const buttons = [...document.querySelectorAll('#intro .intro-actions .btn')].map((e) => ({ text: e.textContent, ...box(e), over: e.scrollWidth - e.clientWidth }));
+            return { card, covers: controls.filter((c) => hit(card, c)).length, onScreen: card.t >= 0 && card.b <= innerHeight,
+              spill: buttons.filter((b) => b.over > 1 || b.l < card.l - 0.5 || b.r > card.r + 0.5).map((b) => b.text) };
+          })()`);
+          if (r.covers || !r.onScreen || r.spill.length) throw new Error(`${width}x${height}: ${JSON.stringify(r)}`);
+          seen.push(`${width}: card ${Math.round(r.card.r - r.card.l)} px wide, bottom at ${Math.round(r.card.b)}`);
+        }
+      } finally {
+        await page.send('Emulation.clearDeviceMetricsOverride');
+      }
+      return seen.join('; ');
+    });
+
+    await check('first screen: one line on what this is, and the ISS button opens a sample sky without asking for GPS', async () => {
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+      try {
+        await firstPage('first=prompt', 'first visit');
+        const intro = await page.waitFor(`(() => { const b = document.getElementById('intro'); if (!b) return null; const r = b.getBoundingClientRect();
+          return { text: b.querySelector('.intro-text').textContent, button: b.querySelector('[data-intro=iss]').textContent, inside: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; })()`, 5000, 'intro card');
+        if (!/live globe of disasters, flights and satellites.*Tamil Nadu/.test(intro.text)) throw new Error(`intro says "${intro.text}"`);
+        /* No location allowed yet: the button says it shows a sample, not "your sky". */
+        if (intro.button !== 'See the ISS over Chennai (sample)' || !intro.inside) throw new Error(`intro: ${JSON.stringify(intro)}`);
+        await page.shot('intro-phone');
+        /* Escape typed elsewhere (here: the search box) leaves the card alone. */
+        await page.evaluate(`document.getElementById('search').focus()`);
+        await pressEscape();
+        if (!(await page.evaluate(`!!document.getElementById('intro')`))) throw new Error('Escape outside the card closed it');
+        await page.evaluate(`document.getElementById('search').blur()`);
+        await page.evaluate(click('[data-intro=iss]'));
+        const sample = await page.waitFor(`(() => { const t = ${text('#skySample')}; return /^Sample: Chennai — Use my location$/.test(t) ? t : null; })()`, 8000, 'sample city label');
+        const state = await page.evaluate(`({ tab: document.getElementById('tab-sky').classList.contains('active'), sheet: document.getElementById('left').classList.contains('open'),
+          intro: !!document.getElementById('intro'), seen: localStorage.getItem('gm.introSeen'), geo: window.__geo, writes: ${observerWrites}, stored: localStorage.getItem('gm.observer') })`);
+        if (!state.tab || !state.sheet) throw new Error(`Sky tab not opened: ${JSON.stringify(state)}`);
+        if (state.intro || state.seen !== 'true') throw new Error(`intro not dismissed and remembered: ${JSON.stringify(state)}`);
+        if (state.geo !== 0 || state.writes !== 0 || state.stored !== null) throw new Error(`sample used GPS or was stored: ${JSON.stringify(state)}`);
+        await page.waitFor(`/Satellite data from (just now|\\d+ (min|h) ago|\\d+ days ago)\\./.test(${text('#skyMeta')})`, 30000, 'satellite data age');
+        await page.shot('sample-phone');
+        /* A returning visitor: no intro over the globe. */
+        await page.navigate(`${origin}/index.html?first=prompt&again=1`);
+        await page.waitFor(`location.search === '?first=prompt&again=1' && document.body.classList.contains('booted')`, 20000, 'returning visit booted');
+        if (await page.evaluate(`!!document.getElementById('intro')`)) throw new Error('intro came back after it was dismissed');
+        /* Escape from inside the card closes it, and that is remembered too. */
+        await firstPage('first=prompt&esc=1', 'escape visit');
+        await page.waitFor(`!!document.getElementById('intro')`, 5000, 'intro card');
+        await page.evaluate(`document.querySelector('#intro [data-intro=iss]').focus()`);
+        await pressEscape();
+        const closed = await page.evaluate(`[!!document.getElementById('intro'), localStorage.getItem('gm.introSeen')]`);
+        if (closed[0] || closed[1] !== 'true') throw new Error(`Escape in the card: ${JSON.stringify(closed)}`);
+        /* Permission already granted: the button promises, and uses, this device's location (rounded). */
+        await firstPage('first=granted', 'granted visit');
+        await page.waitFor(`document.querySelector('#intro [data-intro=iss]')?.textContent === 'See the ISS from your sky'`, 5000, 'intro card offering your own sky');
+        await page.evaluate(click('[data-intro=iss]'));
+        await page.waitFor(`/Your location 10\\.01, 77\\.48/.test(${text('#tab-sky')})`, 10000, 'own location used');
+        if (await page.evaluate(`!!document.getElementById('skySample')`)) throw new Error('sample label shown for a real location');
+        return sample;
+      } finally {
+        await page.send('Emulation.clearDeviceMetricsOverride');
+      }
+    });
+
+    await check('?sky=chennai opens a labelled sample sky: no GPS call, nothing stored, switch to GPS on tap', async () => {
+      await firstPage('first=prompt&sky=chennai', 'sample link');
+      const label = await page.waitFor(`(() => { const t = ${text('#skySample')}; return t || null; })()`, 8000, 'sample label');
+      if (label !== 'Sample: Chennai — Use my location') throw new Error(`label "${label}"`);
+      await page.waitFor(`/(visible pass|naked-eye passes)/.test(${text('#skyStatus')})`, 60000, 'passes for the sample city');
+      const s = await page.evaluate(`({ tab: document.getElementById('tab-sky').classList.contains('active'), intro: !!document.getElementById('intro'),
+        geo: window.__geo, writes: ${observerWrites}, stored: localStorage.getItem('gm.observer'), alerts: !!document.querySelector('[data-sky-set=passAlerts]'),
+        air: [...document.querySelectorAll('#tab-sky .sky-title')].map((e) => e.textContent).find((t) => /^Aircraft/.test(t)) })`);
+      if (!s.tab || s.intro) throw new Error(`tab or intro: ${JSON.stringify(s)}`);
+      if (s.geo !== 0 || s.writes !== 0 || s.stored !== null) throw new Error(`GPS called or sample stored: ${JSON.stringify(s)}`);
+      if (s.alerts || !/near Chennai/.test(s.air)) throw new Error(`sample offers alerts or says "near you": ${JSON.stringify(s)}`);
+      /* Unknown names are ignored, and ?sky=1 (older test links) is no sample. */
+      await firstPage('first=prompt&sky=paris', 'unknown city');
+      const other = await page.evaluate(`({ sample: !!document.getElementById('skySample'), intro: !!document.getElementById('intro') })`);
+      if (other.sample || !other.intro) throw new Error(`?sky=paris: ${JSON.stringify(other)}`);
+      /* The switch button asks for the location once, then the sample is gone. */
+      await firstPage('first=granted&sky=london', 'sample to GPS');
+      await page.waitFor(`/^Sample: London/.test(${text('#skySample')})`, 8000, 'London sample');
+      await page.evaluate(click('#skySample [data-sky=locate]'));
+      await page.waitFor(`/Your location 10\\.01, 77\\.48/.test(${text('#tab-sky')})`, 10000, 'switched to GPS');
+      const after = await page.evaluate(`({ geo: window.__geo, sample: !!document.getElementById('skySample'), stored: localStorage.getItem('gm.observer') })`);
+      if (after.geo !== 1 || after.sample || !/"lat":10.01/.test(after.stored || '')) throw new Error(`after switching: ${JSON.stringify(after)}`);
+      return label;
+    });
+
+    await check('pass preview: a labelled dot flies the arc, stops on tab change, and stays still with reduced motion', async () => {
+      await firstPage('first=prompt&sky=chennai&fake=1', 'preview page');
+      await page.waitFor(`/2 visible passes in the next 36 h/.test(${text('#skyStatus')})`, 15000, 'faked passes listed');
+      const asked = await page.evaluate(`window.__asked`);
+      if (JSON.stringify(asked) !== '{"lat":13.08,"lng":80.27}') throw new Error(`worker asked for ${JSON.stringify(asked)}`);
+      const dot = `document.querySelector('#skyChart .sky-preview')`;
+      const where = `(() => { const c = document.querySelector('#skyChart .sky-preview circle'); return c ? c.getAttribute('cx') + ',' + c.getAttribute('cy') : null; })()`;
+      /* The preview's label never sits on "Appears here" or the top label. */
+      const labelClear = `(() => { const t = document.querySelector('#skyChart .sky-preview text')?.getBBox(); if (!t) return 'no preview label';
+        const hit = (b) => b && t.x < b.x + b.width && b.x < t.x + t.width && t.y < b.y + b.height && b.y < t.y + t.height;
+        return ['.sky-max-label', '.sky-appears'].filter((s) => hit(document.querySelector('#skyChart ' + s)?.getBBox())).join(' ') || ''; })()`;
+      const pressed = `document.querySelector('[data-sky=preview]').getAttribute('aria-pressed')`;
+      await page.evaluate(click('[data-sky=preview]'));
+      const a = await page.waitFor(where, 3000, 'preview dot');
+      if (await page.evaluate(`${dot}.textContent`) !== 'preview') throw new Error('preview dot not labelled');
+      const clash = [];
+      for (let i = 0; i < 6; i++) {
+        const hit = await page.evaluate(labelClear);
+        if (hit) clash.push(hit);
+        await new Promise((r) => setTimeout(r, 150));
+      }
+      if (clash.length) throw new Error(`preview label overlaps: ${clash.join(', ')}`);
+      const b = await page.evaluate(where);
+      if (!b || a === b) throw new Error(`dot did not move: ${a} -> ${b}`);
+      if (await page.evaluate(pressed) !== 'true') throw new Error('button not pressed while previewing');
+      /* Leaving the tab stops it. */
+      await page.evaluate(click('[data-tab=rules]'));
+      await page.waitFor(`${pressed} === 'false' && !${dot}`, 3000, 'preview stopped on leaving the tab');
+      await page.evaluate(click('[data-tab=sky]'));
+      /* Left alone, it ends by itself after about 6 s. */
+      await page.evaluate(click('[data-sky=preview]'));
+      await page.waitFor(where, 3000, 'preview dot again');
+      await page.waitFor(`${pressed} === 'false' && !${dot}`, 9000, 'preview ended on its own');
+      /* Reduced motion: one still dot, no animation. */
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+      try {
+        await page.evaluate(click('[data-sky=preview]'));
+        const c = await page.waitFor(where, 3000, 'still preview dot');
+        await new Promise((r) => setTimeout(r, 1200));
+        const d = await page.evaluate(where);
+        if (c !== d) throw new Error(`dot moved with reduced motion: ${c} -> ${d}`);
+        /* Still, the dot sits at the top of the pass: its label must still keep off the top label. */
+        const still = await page.evaluate(labelClear);
+        if (still) throw new Error(`still preview label overlaps: ${still}`);
+        await page.evaluate(click('[data-sky=preview]'));
+        await page.waitFor(`!${dot}`, 3000, 'still preview closed');
+        /* A still preview of a pass ends when the selection moves off it, here because Bright only hides it. */
+        await page.evaluate(`[...document.querySelectorAll('#skyPasses .sky-pass-row')].find((b) => /HST/.test(b.textContent)).click()`);
+        await page.evaluate(click('[data-sky=preview]'));
+        await page.waitFor(where, 3000, 'still preview of HST');
+        await page.evaluate(click('[data-sky-set=brightOnly]'));
+        await page.waitFor(`${pressed} === 'false' && !${dot}`, 3000, 'preview cleared when its pass left the list');
+        await page.evaluate(click('[data-sky-set=brightOnly]'));
+      } finally {
+        await page.send('Emulation.setEmulatedMedia', { features: [] });
+      }
+      return `${a} -> ${b}`;
+    });
+    await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: firstVisit.identifier });
+
+    await check('link previews: title and absolute og and twitter tags, image served', async () => {
+      const tags = await page.evaluate(`(() => { const m = (sel) => document.querySelector(sel)?.getAttribute('content') || '';
+        return { title: document.title, ogTitle: m('meta[property="og:title"]'), ogDesc: m('meta[property="og:description"]'), ogImage: m('meta[property="og:image"]'),
+          ogUrl: m('meta[property="og:url"]'), card: m('meta[name="twitter:card"]'), twImage: m('meta[name="twitter:image"]') }; })()`);
+      const SITE_URL = 'https://mohinsoundravel.github.io/OSI/';
+      if (!/^OSI — live disaster, flight and satellite globe$/.test(tags.title)) throw new Error(`title "${tags.title}"`);
+      if (!tags.ogTitle || tags.ogDesc.length < 50) throw new Error(`og title or description: ${JSON.stringify(tags)}`);
+      if (tags.ogUrl !== SITE_URL || tags.card !== 'summary_large_image') throw new Error(`og:url or card: ${JSON.stringify(tags)}`);
+      for (const img of [tags.ogImage, tags.twImage]) {
+        if (!img.startsWith(SITE_URL) || !/\.png$/.test(img)) throw new Error(`image URL not absolute: ${img}`);
+        const res = await page.evaluate(`fetch(${JSON.stringify(`/${img.slice(SITE_URL.length)}`)}).then(async (r) => ({ ok: r.ok, type: r.headers.get('content-type'), bytes: (await r.arrayBuffer()).byteLength }))`);
+        if (!res.ok || res.type !== 'image/png' || res.bytes > 300 * 1024) throw new Error(`preview image: ${JSON.stringify(res)}`);
+      }
+      return tags.ogImage;
+    });
+
     await check('the brief dates a cyclone\'s closest pass, past or still to come', async () => {
       const at = (hours) => new Date(Date.now() + hours * 3600 * 1000).toISOString();
       const storm = (eventId, name, track) => ({ eventId, name, alertLevel: 'Orange', lat: track[0].lat, lng: track[0].lng, track });
@@ -1078,8 +1297,14 @@ async function main() {
       await page.waitFor(`location.search === '?demo=1' && document.body.classList.contains('booted')`, 20000, 'demo page booted');
       await page.waitFor(`!document.getElementById('demoPill').hidden`, 5000, 'DEMO pill');
       const n = await page.waitFor(`document.querySelectorAll('#feed .ev').length || null`, 30000, 'demo events in the feed');
+      /* Emergency transponder codes are named in plain words on the globe and in the feed. */
+      const tag = await page.waitFor(`[...document.querySelectorAll('#tags .gtag')].map((e) => e.textContent).find((t) => /emergency code 7[67]00 \\((radio failure|general emergency)\\)$/.test(t)) || null`, 30000, 'emergency flight tag in plain words').catch(async (err) => {
+        throw new Error(`${err.message}; tags: ${JSON.stringify(await page.evaluate(`[...document.querySelectorAll('#tags .gtag')].map((e) => e.textContent).slice(0, 12)`))}; feed: ${await page.evaluate(text('#feed'))}`.slice(0, 900));
+      });
+      const jargon = await page.evaluate(`[...document.querySelectorAll('#tags .gtag, #feed .ev')].map((e) => e.textContent).filter((t) => /\\bSQK\\b|Squawk/i.test(t))`);
+      if (jargon.length) throw new Error(`jargon left: ${jargon.slice(0, 3)}`);
       await page.shot('demo');
-      return `${n} events`;
+      return `${n} events; ${tag}`;
     });
 
     await check('feed rows name their severity and work from the keyboard', async () => {

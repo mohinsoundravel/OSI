@@ -31,6 +31,7 @@ import { init as initUiViews } from './ui/views.js';
 import { init as initUiSearch } from './ui/search.js';
 import { init as initScheduler } from './scheduler.js';
 import { init as initSky } from './sky.js';
+import { init as initUiIntro } from './ui/intro.js';
 import { init as initBoot } from './boot.js';
 
 initSnapshots();
@@ -59,4 +60,5 @@ initUiViews();
 initUiSearch();
 initScheduler();
 initSky();
+initUiIntro();
 initBoot();

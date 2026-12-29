@@ -2,7 +2,7 @@
 import { appState } from './app-state.js';
 import { skyObserver } from './sky.js';
 import {
-  $, EMERGENCY_SQUAWKS, esc, GDACS_LEVEL, GDACS_TYPES, haversineKm, MAX_EVENTS, num, SEV_COLOR, SEVERITY, store, systemNotify
+  $, EMERGENCY_SQUAWKS, esc, GDACS_LEVEL, GDACS_TYPES, haversineKm, MAX_EVENTS, num, SEV_COLOR, SEVERITY, SQUAWK_MEANING, store, systemNotify
 } from './core.js';
 import { LAYERS } from './layers.js';
 import { data, persistSeen, ruleInit, seen, transitionState } from './state.js';
@@ -52,14 +52,14 @@ export const RULE_DEFS = [
     title: (it) => `${it.category}: ${it.title}`
   },
   {
-    id: 'flight_squawk', layer: 'flights', name: 'Emergency squawk',
+    id: 'flight_squawk', layer: 'flights', name: 'Aircraft emergency code',
     description: 'Transponder code 7500 hijack, 7600 radio failure, 7700 emergency.',
     defaultScope: 'global',
     params: [{ key: 'codes', label: 'Codes', type: 'text', default: EMERGENCY_SQUAWKS.join(',') }],
     match: (it, p) => Boolean(it.squawk) && String(p.codes).split(',').map((c) => c.trim()).includes(it.squawk),
     key: (it) => `${it.id}:${it.squawk}`,
     severity: (it) => (it.squawk === '7500' ? 'critical' : it.squawk === '7700' ? 'high' : 'medium'),
-    title: (it) => `Squawk ${it.squawk}: ${it.callsign} (${it.country})`
+    title: (it) => `Emergency code ${it.squawk}${SQUAWK_MEANING[it.squawk] ? ` (${SQUAWK_MEANING[it.squawk]})` : ''}: ${it.callsign} (${it.country})`
   },
   {
     id: 'sat_pass', layer: 'satellites', name: 'Satellite overhead pass',

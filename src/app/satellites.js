@@ -10,6 +10,8 @@ import { displayRadius, layerObjects } from './icons.js';
 export let satCatalog = [];
 /* NORAD ids of naked-eye satellites (CelesTrak "visual" group), published by the poller. */
 export const visualIds = new Set();
+/* When the orbital elements were fetched (the poller's copy, or now for CelesTrak directly); 0 before. */
+export let satDataAt = 0;
 
 /** TLE texts: the poller's republished copy first (fast, cached), then CelesTrak directly. */
 async function fetchTleTexts() {
@@ -22,6 +24,8 @@ async function fetchTleTexts() {
         for (const id of snap.visualIds.slice(0, 2000)) if (/^\d{5}$/.test(String(id))) visualIds.add(String(id));
       }
       if (Array.isArray(snap.groups) && snap.groups.length) {
+        const at = Date.parse(snap.fetchedAt);
+        satDataAt = Number.isFinite(at) ? at : 0;
         return snap.groups.slice(0, 10).map((g) => ({ status: 'fulfilled', value: { text: String(g.tle || '').slice(0, 6000000), tag: str(g.tag, 40) } }));
       }
     } catch {
@@ -29,6 +33,7 @@ async function fetchTleTexts() {
     }
   }
   const groups = [['active', 'Active satellites']];
+  satDataAt = Date.now();
   return Promise.allSettled(groups.map(async ([group, tag]) => {
     const res = await fetchWithTimeout(`https://celestrak.org/NORAD/elements/gp.php?GROUP=${group}&FORMAT=tle`, 30000);
     return { text: await res.text(), tag };

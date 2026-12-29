@@ -372,6 +372,26 @@ input[type=checkbox]:disabled { opacity: 0.4; cursor: default; }
   .map-info { left: 8px; right: 8px; bottom: calc(1px + env(safe-area-inset-bottom)); gap: 8px; font-size: 9px; }
   .map-info #mapReadout { font-size: 9px; }
 }
+/* ----- First visit: what this is, and the ISS in one tap ----- */
+.intro { position: fixed; left: 356px; right: 356px; margin: 0 auto; bottom: 34px; z-index: 4; width: auto; max-width: 440px; padding: 14px 40px 14px 16px;
+  border-radius: 18px; background: var(--glass-strong); border: 1px solid var(--stroke); -webkit-backdrop-filter: blur(24px) saturate(170%) brightness(0.3); backdrop-filter: blur(24px) saturate(170%) brightness(0.3);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); animation: toastIn 0.6s var(--spring) both; }
+.intro-text { font-size: 14px; line-height: 1.4; }
+.intro-text b { font-weight: 700; color: var(--accent); }
+.intro-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.intro-actions .btn { font-size: 13px; padding: 9px 14px; border-radius: 12px; min-height: 38px; white-space: normal; max-width: 100%; }
+.intro-go { font-weight: 700; }
+.intro-close { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border: none; border-radius: 50%; background: none; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; }
+.intro-close:hover { background: var(--fill-hover); color: var(--text); }
+/* Narrow desktops: the card is as wide as the map buttons' column, so it sits above them. */
+@media (min-width: 901px) and (max-width: 1150px) {
+  .intro { bottom: 268px; }
+}
+@media (max-width: 900px) {
+  .intro { left: 12px; right: 12px; top: calc(60px + env(safe-area-inset-top)); bottom: auto; }
+  body.sheet-open .intro { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
@@ -420,6 +440,14 @@ input[type=checkbox]:disabled { opacity: 0.4; cursor: default; }
 .sky-turn { font-size: 12px; color: var(--text); text-align: center; }
 .sky-turn:empty { display: none; }
 .sky-legend { text-align: center; margin-top: 4px; }
+.sky-sample { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin: 0 0 8px; padding: 8px 10px; border-radius: 12px; background: rgba(100, 210, 180, 0.08); border: 1px solid rgba(100, 210, 180, 0.25); font-size: 12.5px; }
+.sky-sample .sky-err { flex-basis: 100%; }
+.sky-sample .sky-err:empty { display: none; }
+.sky-meta { margin: 0 2px 6px; }
+.sky-meta:empty { display: none; }
+.sky-preview circle { fill: var(--accent); stroke: #fff; stroke-width: 1.5; }
+.sky-preview text { fill: var(--accent); font-size: 9px; font-weight: 700; }
+.sky-compass .btn:disabled { opacity: 0.45; cursor: default; }
 .sky-list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 12px 2px 4px; }
 .sky-list-head .sky-title { margin: 0; }
 .sky-rule { margin: 0 2px 4px; }

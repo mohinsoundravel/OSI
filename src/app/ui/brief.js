@@ -11,7 +11,7 @@ import { SEV_RANK_N } from '../tags.js';
 import { showItemDetail } from './detail.js';
 import { shortDate } from './charts.js';
 import { istText } from '../hazards.js';
-import { passPath, skyObserver, upcomingPasses } from '../sky.js';
+import { passPath, skyObserver, skySample, upcomingPasses } from '../sky.js';
 import { openPanel, showTab } from './panels.js';
 
 /* ----- Situation brief: what matters in Tamil Nadu right now, in a few tappable lines ----- */
@@ -111,7 +111,8 @@ function briefRows() {
 
   /* Your sky: the next naked-eye satellite pass over this browser's location. */
   if (!DEMO) {
-    const next = skyObserver() ? upcomingPasses().find((p) => p.start < Date.now() + 24 * 3600 * 1000) : null;
+    /* The passes are the sample city's while one is on show: not "your sky". */
+    const next = skyObserver() && !skySample() ? upcomingPasses().find((p) => p.start < Date.now() + 24 * 3600 * 1000) : null;
     if (next) {
       const t = new Date(next.start).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
       add('#ffd60a', `${next.name.replace(/\s*\(.*\)/, '')} visible ${t}: ${passPath(next)}`, { action: 'sky' }, 'Your sky \u00b7 naked eye');

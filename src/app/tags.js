@@ -1,6 +1,6 @@
 /** Smart labels, orbit and track paths, day/night shading and the render loop. */
 import { appState } from './app-state.js';
-import { $, DEMO, EMERGENCY_SQUAWKS, RADIUS, SEV_COLOR, destination, satLibOk } from './core.js';
+import { $, DEMO, EMERGENCY_SQUAWKS, RADIUS, SEV_COLOR, SQUAWK_MEANING, destination, satLibOk } from './core.js';
 import { LAYERS } from './layers.js';
 import { AIS_STATUS } from './snapshots.js';
 import { satCatalog, satrecFor } from './satellites.js';
@@ -30,7 +30,7 @@ const clip = (str, n) => (str.length > n ? `${str.slice(0, n - 1)}\u2026` : str)
 export function tagText(key, it) {
   switch (key) {
     case 'flights': {
-      if (it.squawk && EMERGENCY_SQUAWKS.includes(it.squawk)) return `${it.callsign} \u00b7 SQK ${it.squawk}`;
+      if (it.squawk && EMERGENCY_SQUAWKS.includes(it.squawk)) return `${it.callsign} \u00b7 emergency code ${it.squawk} (${SQUAWK_MEANING[it.squawk]})`;
       const fl = it.onGround ? 'GND' : Number.isFinite(it.baroAltM) ? `FL${String(Math.round(it.baroAltM * 3.28084 / 100)).padStart(3, '0')}` : '';
       const spd = Number.isFinite(it.velocity) && !it.onGround ? `${Math.round(it.velocity * 3.6)} km/h` : '';
       return [it.callsign, fl, spd].filter(Boolean).join(' \u00b7 ');

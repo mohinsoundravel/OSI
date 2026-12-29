@@ -22,7 +22,7 @@ const SHELL_FILES = [
   'src/app/map-controls.js', 'src/app/place-info.js', 'src/app/points.js', 'src/app/rules.js',
   'src/app/satellites.js', 'src/app/scheduler.js', 'src/app/snapshots.js', 'src/app/spots.js',
   'src/app/state.js', 'src/app/tags.js', 'src/app/texture-loader.js', 'src/app/tiles.js',
-  'src/app/ui/brief.js', 'src/app/ui/charts.js', 'src/app/ui/detail.js', 'src/app/ui/feed.js',
+  'src/app/ui/brief.js', 'src/app/ui/charts.js', 'src/app/ui/detail.js', 'src/app/ui/feed.js', 'src/app/ui/intro.js',
   'src/app/ui/panels.js', 'src/app/ui/rules-panel.js', 'src/app/ui/search.js', 'src/app/ui/sources.js',
   'src/app/ui/views.js', 'src/app/ui/zones-panel.js', 'src/app/weather.js',
   'src/vendor/three.min.js', 'src/vendor/satellite.min.js', 'src/vendor/topojson-client.min.js', 'src/vendor/countries-110m.json'

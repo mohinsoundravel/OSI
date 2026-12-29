@@ -127,6 +127,8 @@ export const GDACS_TYPES = { EQ: 'Earthquake', TC: 'Tropical cyclone', FL: 'Floo
 export const GDACS_LEVEL = { Green: 0, Orange: 1, Red: 2 };
 export const GDACS_COLOR = { Green: '#4ade80', Orange: '#f5a623', Red: '#ff4d5e' };
 export const EMERGENCY_SQUAWKS = ['7500', '7600', '7700'];
+/* What each emergency transponder code means, in plain words. */
+export const SQUAWK_MEANING = { 7500: 'hijack', 7600: 'radio failure', 7700: 'general emergency' };
 export const MAX_EVENTS = 300;
 export const SEEN_TTL_MS = 3 * 24 * 3600 * 1000;
 export const ALERT_WINDOW_MS = 24 * 3600 * 1000;

@@ -55,7 +55,7 @@ export function updateStatus() {
   const unknown = alertsUnknownReason();
   const alertsNow = alertItems.length;
   const headline = alertsNow ? `${alertsNow} alert${alertsNow === 1 ? '' : 's'}` : unknown ? 'Alerts unknown' : 'No new alerts';
-  $('statusText').textContent = `${headline} \u00b7 ${live.length}/${configured.length} live`;
+  $('statusText').textContent = `${headline} \u00b7 ${live.length}/${configured.length} sources live`;
   const led = $('statusLed');
   const bad = failing.length > configured.length / 2;
   const warn = !bad && (failing.length + stale.length) > 0;
@@ -68,7 +68,7 @@ export function updateStatus() {
 export function init() {
   /* ----- One-tap views: layers, camera and weather in a single tap ----- */
   VIEWS = {
-    tn: { label: 'TN Watch', layers: ['alerts', 'cyclones', 'sea', 'fires', 'news', 'quakes', 'gdacs', 'ships', 'webcams', 'live'], fly: [10.9, 78.4, RADIUS + 11], weather: 'radar' },
+    tn: { label: 'Tamil Nadu', layers: ['alerts', 'cyclones', 'sea', 'fires', 'news', 'quakes', 'gdacs', 'ships', 'webcams', 'live'], fly: [10.9, 78.4, RADIUS + 11], weather: 'radar' },
     airsea: { label: 'Air & Sea', layers: ['flights', 'ships', 'satellites', 'alerts'], fly: [15, 80, RADIUS + 45], weather: null },
     global: { label: 'Global', layers: Object.keys(LAYERS), fly: [18, 79, 330], weather: null }
   };

@@ -104,7 +104,7 @@ export function init() {
   LEGENDS = {
     rain: ['District rain forecast (IMD categories)', RAIN_CATS.map(([, c, label]) => [c, label])],
     alerts: ['India alerts', [['#7c8594', 'Low'], [SEV_COLOR.medium, 'Medium'], [SEV_COLOR.high, 'High'], [SEV_COLOR.critical, 'Critical'], ['#4fa3d9', 'Dam (daily level)'], ['#3d8fb0', 'River point (model)'], ['#8c6a3e', 'Heat station (forecast)']]],
-    flights: ['Flights', [['#7fd8c0', 'Cruising'], ['#ffb454', 'Climbing or descending'], ['#5a6472', 'On the ground'], [SEV_COLOR.critical, 'Emergency squawk']]],
+    flights: ['Flights', [['#7fd8c0', 'Cruising'], ['#ffb454', 'Climbing or descending'], ['#5a6472', 'On the ground'], [SEV_COLOR.critical, 'Emergency code (hijack, radio failure, emergency)']]],
     ships: ['Ships', [['#6fd08c', 'Cargo'], ['#ff7a6b', 'Tanker'], ['#5ac8fa', 'Passenger'], ['#f5b14c', 'Fishing'], ['#d7a6ff', 'Military or rescue'], ['#b8c2cc', 'Other or unknown'], [SEV_COLOR.high, 'Aground, not under command, AIS-SART']]],
     quakes: ['Earthquakes (size = magnitude)', [['#7a3a36', 'Below M3'], ['#e2554a', 'M3 to M5'], ['#ff4d5e', 'M5 and above']]],
     gdacs: ['GDACS', [[GDACS_COLOR.Green, 'Green'], [GDACS_COLOR.Orange, 'Orange'], [GDACS_COLOR.Red, 'Red']]],

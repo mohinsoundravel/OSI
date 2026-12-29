@@ -245,3 +245,54 @@ export function passIcs(p, now = Date.now()) {
 }
 
 export const icsFileName = (p) => `${shortName(p.name).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'pass'}-pass-${icsTime(p.start).slice(0, 13)}.ics`;
+
+/* ----- Sample sky: a city picked from a link (?sky=chennai), for a visitor without GPS ----- */
+
+/* Hard-coded, rounded to 0.01 deg; the only places a link can pick. Never stored as the user's location. */
+export const SAMPLE_CITIES = Object.freeze({
+  chennai: { name: 'Chennai', lat: 13.08, lng: 80.27 },
+  bengaluru: { name: 'Bengaluru', lat: 12.97, lng: 77.59 },
+  mumbai: { name: 'Mumbai', lat: 19.08, lng: 72.88 },
+  delhi: { name: 'Delhi', lat: 28.61, lng: 77.21 },
+  kolkata: { name: 'Kolkata', lat: 22.57, lng: 88.36 },
+  hyderabad: { name: 'Hyderabad', lat: 17.39, lng: 78.49 },
+  london: { name: 'London', lat: 51.51, lng: -0.13 },
+  'new-york': { name: 'New York', lat: 40.71, lng: -74.01 }
+});
+
+/** The allow-listed city named by `?sky=` in a query string, as a copy, or null. */
+export function sampleCity(search) {
+  const id = String(new URLSearchParams(search).get('sky') || '').toLowerCase();
+  if (!Object.prototype.hasOwnProperty.call(SAMPLE_CITIES, id)) return null;
+  return { id, ...SAMPLE_CITIES[id] };
+}
+
+/** "just now", "25 min ago", "3 h ago", "2 days ago"; null for no time. */
+export function ageWords(ms) {
+  if (!Number.isFinite(ms)) return null;
+  const m = Math.floor(Math.max(0, ms) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  if (h < 48) return `${h} h ago`;
+  return `${Math.round(h / 24)} days ago`;
+}
+
+/** Sky position a fraction `f` (0 to 1) of the way through a track, for the pass preview. */
+export function previewAt(track, f) {
+  if (!track.length) return null;
+  const a = track[0];
+  const b = track[track.length - 1];
+  const p = lookAt(track, a.t + Math.min(1, Math.max(0, f)) * (b.t - a.t));
+  return { az: p.az, el: p.el };
+}
+
+/** A line for the ISS when the hero line talks about another satellite; null when it would repeat the hero. */
+export function nextIssLine(passes, now, fmt) {
+  const hero = heroPass(passes, now);
+  if (!hero) return null;
+  const iss = passes.find((p) => p.id === '25544' && p.end > now);
+  if (!iss) return 'No ISS pass you can see in this window';
+  if (iss === hero) return null;
+  return iss.start <= now ? 'The ISS is passing now: pick it in the list' : `Next ISS pass: ${fmt(iss.start)}`;
+}

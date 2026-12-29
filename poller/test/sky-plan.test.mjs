@@ -122,3 +122,49 @@ test('calendar file: UTC times, summary with the direction, 5-minute alarm, CRLF
   assert.doesNotMatch(ics, /LOCATION|GEO:/, 'no location in the file');
   assert.equal(plan.icsFileName(p), 'iss-pass-20261229T1310.ics');
 });
+
+test('sample sky city: only allow-listed names, rounded coordinates, anything else is no sample', () => {
+  const c = plan.sampleCity('?sky=chennai');
+  assert.deepEqual(c, { id: 'chennai', name: 'Chennai', lat: 13.08, lng: 80.27 });
+  assert.equal(plan.sampleCity('?sky=New-York').name, 'New York');
+  assert.equal(plan.sampleCity('?x=1&sky=BENGALURU').id, 'bengaluru');
+  for (const q of ['?sky=1', '?sky=', '', '?sky=paris', '?sky=__proto__', '?sky=constructor', '?city=chennai']) assert.equal(plan.sampleCity(q), null, q);
+  for (const city of Object.values(plan.SAMPLE_CITIES)) {
+    assert.ok(Math.abs(city.lat) <= 90 && Math.abs(city.lng) <= 180, city.name);
+    assert.equal(Math.round(city.lat * 100) / 100, city.lat, `${city.name} lat rounded`);
+    assert.equal(Math.round(city.lng * 100) / 100, city.lng, `${city.name} lng rounded`);
+  }
+  /* The returned object is a copy: changing it never changes the list. */
+  plan.sampleCity('?sky=chennai').lat = 0;
+  assert.equal(plan.SAMPLE_CITIES.chennai.lat, 13.08);
+});
+
+test('satellite data age reads in words', () => {
+  assert.equal(plan.ageWords(30 * 1000), 'just now');
+  assert.equal(plan.ageWords(25 * 60000), '25 min ago');
+  assert.equal(plan.ageWords(3 * H + 10 * 60000), '3 h ago');
+  assert.equal(plan.ageWords(50 * H), '2 days ago');
+  assert.equal(plan.ageWords(NaN), null);
+});
+
+test('preview position runs from where the pass appears to where it leaves', () => {
+  const tr = [{ t: 1000, az: 350, el: 10 }, { t: 2000, az: 10, el: 60 }, { t: 3000, az: 90, el: 10 }];
+  assert.deepEqual(plan.previewAt(tr, 0), { az: 350, el: 10 });
+  const mid = plan.previewAt(tr, 0.5);
+  assert.equal(Math.round(mid.az), 10);
+  assert.equal(mid.el, 60);
+  assert.deepEqual(plan.previewAt(tr, 1), { az: 90, el: 10 });
+  assert.deepEqual(plan.previewAt(tr, 7), { az: 90, el: 10 }, 'clamped past the end');
+  assert.equal(plan.previewAt([], 0.5), null);
+});
+
+test('the next ISS pass is named with its time when the hero line is about another satellite', () => {
+  const fmt = (t) => `T${(t - NOW) / H}`;
+  const hst = pass({ id: '20580', name: 'HST', start: NOW + H });
+  const iss = pass({ start: NOW + 5 * H });
+  assert.equal(plan.nextIssLine([hst, iss], NOW, fmt), 'Next ISS pass: T5');
+  assert.equal(plan.nextIssLine([iss], NOW, fmt), null, 'the hero line already names it, with its time');
+  assert.equal(plan.nextIssLine([pass({ start: NOW - 60000, end: NOW + 60000 }), hst], NOW, fmt), null, 'in progress: the hero says Now');
+  assert.equal(plan.nextIssLine([hst], NOW, fmt), 'No ISS pass you can see in this window');
+  assert.equal(plan.nextIssLine([], NOW, fmt), null, 'nothing at all: the hero line says so');
+});
