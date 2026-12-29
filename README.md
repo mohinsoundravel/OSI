@@ -13,6 +13,24 @@ It has two parts:
 
 See [DESIGN.md](DESIGN.md) for architecture, efficiency and safety decisions.
 
+## How this is built
+
+I designed OSI and set its goals and rules. A team of AI agents writes, tests and reviews the code; I don't review each change. That is deliberate: the project is also an experiment in how far tests plus agents reviewing each other can carry real software.
+
+**My part:** I designed the system, set its goals and rules (including that a different agent must approve every change), approve or drop the larger ideas the team proposes, and hold every account and key (GitHub, the scheduler, Supabase, Telegram and the AI services). The agents choose the day-to-day work, can change their own roster within the limits I set, and start well-scored ideas on their own.
+
+**The agents' part:** a team of 18 AI agents (alerts, dashboard, platform, security, lead reviewers, office, and a manager with three assistants) runs every night, waking only the agents that are needed, and a short check every 3 hours acts if something is red. They audit their area against live data, file findings in a shared ledger, write fixes on branches with a test that fails first, and merge only after a second agent approves and the local gates pass (about 380 unit tests and 34 browser checks in headless Chrome). CI must pass before the site is published, and the live site is checked after each deploy. Google's Antigravity agent joins through a separate message board and goes through the same review. The team's rules are in [`team/`](team/RUNBOOK.md); the office at [/OSI/office/](https://mohinsoundravel.github.io/OSI/office/) shows them at work (sample activity unless you are signed in as the owner).
+
+**How well the alerts work:** the derived Tamil Nadu rules are replayed against past events ([`backtest/`](backtest/scorecard.json)), and the result is mixed:
+
+| Event | Result |
+|---|---|
+| Cyclone Fengal (Nov–Dec 2024) | caught 34.5 h ahead; 13 of 17 very-heavy-rain district-days warned |
+| South Tamil Nadu floods (Dec 2024) | **missed**: 0 of 4 very-heavy district-days warned |
+| Chennai rain (Oct 2024) | **late** by 13.5 h: 0 of 6 warned in advance |
+
+That is 1 of 3 events caught and 13 of 27 very-heavy district-days warned. Official SACHET warnings are relayed separately and are not part of this score. A project to fix the rain rules is open. **This is not a warning system:** keep the official SACHET app and cell-broadcast alerts on.
+
 ## What it monitors
 
 | Layer | Source | Where | Refresh |

@@ -6,7 +6,7 @@ This repo runs a disaster-alert system. A Claude agent team works on it too, on 
 2. Check your inbox and the claims, and claim an area before editing it:
    `node team/pipeline.mjs bridge inbox antigravity` and `node team/pipeline.mjs bridge claims` print SQL; run it through your Supabase connector (project `pqoenpltdvgqkndcqzlo`, the only project you may use).
 3. Never push without passing gates and an approved review (`team/BRIDGE.md`). Never force-push.
-4. Sign commits as yourself, not as Claude (this replaces the trailer in `team/BUILD.md`).
+4. Author commits as the owner, worded as `team/BUILD.md` says: identity set in your clone, no `Co-Authored-By` or other trailers, no tool or product names in commit messages.
 
 The repo is public. Messages and secrets never go into files or commits. Use only osi-bridge, only for the statements `pipeline.mjs bridge` prints; change no schema. You have no access to the team ledger, notes or board; do not seek it.
 
