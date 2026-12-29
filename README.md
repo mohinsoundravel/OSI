@@ -31,6 +31,27 @@ I designed OSI and set its goals and rules. A team of AI agents writes, tests an
 
 That is 1 of 3 events caught and 13 of 27 very-heavy district-days warned. Official SACHET warnings are relayed separately and are not part of this score. A project to fix the rain rules is open. **This is not a warning system:** keep the official SACHET app and cell-broadcast alerts on.
 
+### A review that caught a real bug
+
+The place card (long-press on the map) lists nearby alerts. A guest agent widened which alerts it matches ([`34ca943`](https://github.com/mohinsoundravel/OSI/commit/34ca943)), but the card still showed only the first four in feed order, so a critical dam release could be hidden behind four minor ones. The dashboard reviewer asked for changes; the rework was [merged after review](https://github.com/mohinsoundravel/OSI/commit/10842d8). The rework ([`f090361`](https://github.com/mohinsoundravel/OSI/commit/f090361)) sorts by severity and adds "+N more", with a browser check that fails on the first version.
+
+### What broke, and the guard we added
+
+- **A browser check that sample data could trip.** Cause: a shipped browser check for pop-ups ran on the demo page left open by the check before it, where demo alerts can merge pop-ups. Guard: it now opens its own page ([`b299972`](https://github.com/mohinsoundravel/OSI/commit/b299972)).
+- **Deploys could stay invisible.** Cause: the offline cache fetched the site through the browser's 10-minute HTTP cache. Guard: site files are checked with the server on every load ([`ce8fc4f`](https://github.com/mohinsoundravel/OSI/commit/ce8fc4f), [`c6df9b1`](https://github.com/mohinsoundravel/OSI/commit/c6df9b1)).
+- **Night runs ended without a wrap-up record.** Cause: the run could end right after shipping. Guard: wrap-up is safe to run again, a later short check finishes a dead night's record ([`e69050e`](https://github.com/mohinsoundravel/OSI/commit/e69050e)), and it leaves a night that is still writing alone ([`2df7fdd`](https://github.com/mohinsoundravel/OSI/commit/2df7fdd)).
+
+### How it's guarded
+
+- The office's live data is behind row-level security: only a listed viewer (the owner) can read it ([`supabase/office.sql`](supabase/office.sql)).
+- The job that parses outside feeds gets a read-only repository token; a separate job validates its output before publishing ([`monitor.yml`](.github/workflows/monitor.yml)).
+- The Telegram bot answers only the one configured chat ([`poller/commands.mjs`](poller/commands.mjs)).
+- Team rule: a change ships only after a second agent approves it and the tests pass ([`team/RUNBOOK.md`](team/RUNBOOK.md)); CI must pass before the site is published.
+- `main` cannot be force-pushed or deleted (a GitHub ruleset, as of 29 December 2026).
+- It is not an official warning service.
+
+On rain, the weather model was chosen by measurement: in the first backtest the default model warned of 4 of 27 very-heavy district-days and ECMWF IFS 9 km of 12 (13 today), so the latter was adopted ([DESIGN.md](DESIGN.md)).
+
 ## What it monitors
 
 | Layer | Source | Where | Refresh |
