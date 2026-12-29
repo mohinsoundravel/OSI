@@ -385,29 +385,61 @@ input[type=checkbox]:disabled { opacity: 0.4; cursor: default; }
 /* ----- Sky tab: passes and aircraft above the viewer ----- */
 .sky-card { background: var(--fill); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; display: flex; flex-direction: column; gap: 8px; }
 .sky-card .btn { align-self: flex-start; }
+.sky-settings { margin-top: 14px; }
 .sky-title { font-size: 12px; font-weight: 650; margin: 12px 2px 6px; }
 .sky-card .sky-title { margin: 0; }
 .sky-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; flex-wrap: wrap; }
 .sky-toggle { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); cursor: pointer; }
 .sky-toggle input { accent-color: var(--accent); }
 .sky-err { color: #ff8a4c; font-size: 11px; min-height: 1em; }
-.sky-chart { display: block; width: 100%; max-width: 260px; margin: 4px auto 0; }
+.sky-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sky-hero { background: linear-gradient(160deg, rgba(255, 214, 10, 0.1), rgba(255, 214, 10, 0.03)); border: 1px solid rgba(255, 214, 10, 0.22); border-radius: 12px; padding: 10px 12px; margin: 0 0 8px; display: flex; flex-direction: column; gap: 4px; }
+.sky-hero.live { border-color: rgba(255, 214, 10, 0.6); background: rgba(255, 214, 10, 0.14); }
+.sky-kicker { font-size: 10.5px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: #ffd60a; }
+.sky-lead { font-size: 15px; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.sky-path { font-size: 12px; color: var(--text); opacity: 0.85; line-height: 1.4; }
+.sky-actions:not(:empty) { margin-top: 4px; }
+.sky-dial { margin: 0 0 4px; }
+.sky-chart { display: block; width: 100%; max-width: 270px; margin: 0 auto; }
 .sky-ring { fill: none; stroke: var(--stroke); stroke-width: 0.8; }
-.sky-label { fill: var(--muted); font-size: 9px; text-anchor: middle; dominant-baseline: middle; }
-.sky-pass { fill: none; stroke: #ffd60a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.sky-start { fill: #ffd60a; }
+.sky-label { fill: var(--muted); font-size: 10px; font-weight: 600; text-anchor: middle; dominant-baseline: middle; }
+.sky-label.north { fill: var(--text); }
+.sky-pass { fill: none; stroke: #ffd60a; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.sky-start { fill: #ffd60a; stroke: var(--bg, #0b0d12); stroke-width: 1.5; }
+.sky-appears { fill: #ffd60a; font-size: 9px; font-weight: 650; }
+.sky-max { fill: none; stroke: #ffd60a; stroke-width: 1.5; }
+.sky-max-label { fill: #ffd60a; font-size: 9px; font-weight: 600; }
+.sky-now { fill: #fff; stroke: #ffd60a; stroke-width: 2; }
+.sky-facing { fill: var(--accent); }
+.sky-facing-label { fill: var(--accent); font-size: 8px; }
 .sky-sat circle { fill: #5b6372; }
 .sky-sat.lit circle { fill: #ffffff; }
-.sky-sat text, .sky-air text { fill: var(--text); font-size: 7px; }
+.sky-sat text, .sky-air text { fill: var(--muted); font-size: 6.5px; }
 .sky-air rect { fill: #7fd8c0; }
+.sky-compass { display: flex; align-items: center; justify-content: center; gap: 4px 8px; flex-wrap: wrap; margin: 2px 0 4px; }
+.sky-turn { font-size: 12px; color: var(--text); text-align: center; }
+.sky-turn:empty { display: none; }
 .sky-legend { text-align: center; margin-top: 4px; }
-.sky-pass-row { display: flex; gap: 10px; width: 100%; text-align: left; background: none; border: 1px solid transparent; border-radius: 10px; padding: 7px 8px; color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+.sky-list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 12px 2px 4px; }
+.sky-list-head .sky-title { margin: 0; }
+.sky-rule { margin: 0 2px 4px; }
+.sky-group { font-size: 11px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 10px 2px 2px; }
+.sky-group small { font-weight: 500; text-transform: none; letter-spacing: 0; margin-left: 4px; }
+.sky-pass-item { display: flex; align-items: stretch; gap: 2px; border-radius: 10px; }
+.sky-pass-item.live { box-shadow: inset 3px 0 0 #ffd60a; background: rgba(255, 214, 10, 0.06); }
+.sky-pass-row { display: flex; gap: 10px; flex: 1; min-width: 0; text-align: left; background: none; border: 1px solid transparent; border-radius: 10px; padding: 7px 8px; color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
 .sky-pass-row:hover { background: var(--fill); }
 .sky-pass-row.on { background: rgba(255, 214, 10, 0.1); border-color: rgba(255, 214, 10, 0.35); }
 .sky-pass-row small, .sky-air-row small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
-.sky-when { flex: 0 0 82px; font-weight: 600; }
-.sky-what { flex: 1; font-weight: 600; }
-.sky-what small { display: inline; margin-left: 4px; }
-.sky-what small:last-child { display: block; margin-left: 0; }
+.sky-when { flex: 0 0 64px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sky-what { flex: 1; min-width: 0; font-weight: 600; }
+.sky-name small { display: inline; margin-left: 4px; }
+.sky-what .sky-dir { display: block; margin-top: 1px; line-height: 1.35; }
+.sky-live-badge { font-style: normal; font-size: 10px; font-weight: 700; color: #1a1500; background: #ffd60a; border-radius: 6px; padding: 1px 5px; margin-left: 6px; }
+.sky-ics { flex: 0 0 36px; display: grid; place-items: center; background: none; border: 1px solid transparent; border-radius: 10px; color: var(--muted); cursor: pointer; }
+.sky-ics:hover { background: var(--fill); color: var(--text); }
+.sky-ics:focus-visible { box-shadow: inset 0 0 0 2px var(--text); outline: none; }
+.sky-ics svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.sky-more { display: block; margin: 6px auto 0; }
 .sky-air-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--stroke); }
 .sky-air-row small { flex-basis: 100%; }

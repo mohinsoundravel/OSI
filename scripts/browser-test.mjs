@@ -651,8 +651,10 @@ async function main() {
       const status = await page.waitFor(`(() => { const t = ${text('#tab-sky')}; const m = t.match(/(\\d+ visible pass(?:es)? in the next 36 h)/); return m ? m[1] : null; })()`, 30000, 'pass prediction finished');
       const stored = await page.evaluate(`localStorage.getItem('gm.observer')`);
       if (!/"lat":10.01,"lng":77.48/.test(stored || '')) throw new Error(`stored location not rounded: ${stored}`);
+      /* The hero line names the next pass and where to look, in words, or says there is none. */
+      const hero = await page.waitFor(`(() => { const t = ${text('#skyHeroLead')}; return /^(.+ in (\\d+ h )?\\d+ (min|s)( \\d+ s)?, look [a-z-]+ \\([NESW]{1,3}\\)|Now: .+, look [NESW]{1,3} \\([a-z-]+\\), \\d+° up|No (bright )?naked-eye passes in the next 36 h)$/.test(t) ? t : null; })()`, 10000, 'hero line');
       await page.shot('sky');
-      return status;
+      return `${status}; ${hero}`;
     });
 
     await check('legend opens', async () => {
@@ -836,6 +838,96 @@ async function main() {
       if (!got.startsWith('[critical] Dam release DAM1')) throw new Error(`expected critical alert first, got "${got}"`);
       if (!/\+1 more\b/.test(got)) throw new Error(`expected "+1 more" count, got "${got}"`);
       return null;
+    });
+
+    await check('sky tab: hero line, passes by night, Bright only, calendar file and phone compass', async () => {
+      /* The pass worker is replaced by fixed passes around now, so the check does not depend on the date. */
+      const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', {
+        source: `(() => {
+          if (!location.search.includes('sky=1')) return;
+          const Real = window.Worker;
+          const M = 60000, H = 3600000;
+          const pass = (id, name, startIn, over) => ({ id, name, start: Date.now() + startIn, end: Date.now() + startIn + 5 * M, durationS: 300,
+            startAz: 315, startEl: 10, maxT: Date.now() + startIn + 2.5 * M, maxEl: 30, maxAz: 225, endAz: 135, endEl: 10, mag: null, ...over });
+          const passes = [pass('25544', 'ISS (ZARYA)', -M, { maxEl: 54, mag: -3.2 })];
+          for (let i = 0; i < 15; i++) passes.push(pass('20580', 'HST', H + i * 2.2 * H, { maxEl: i % 3 ? 25 : 45, startAz: 200, endAz: 10, ...(i === 1 ? { fades: true, endEl: 35 } : {}) }));
+          window.Worker = class {
+            constructor(url, opts) { if (!/pass-worker/.test(url)) return new Real(url, opts); }
+            postMessage(m) { setTimeout(() => this.onmessage && this.onmessage({ data: { type: 'passes', requestId: m.requestId, passes } }), 50); }
+            terminate() {}
+          };
+          window.__ics = [];
+          const create = URL.createObjectURL.bind(URL);
+          URL.createObjectURL = (b) => { if (b instanceof Blob) b.text().then((t) => window.__ics.push(t)); return create(b); };
+        })();`
+      });
+      try {
+        await page.navigate(`${origin}/index.html?sky=1`);
+        await page.waitFor(`location.search === '?sky=1' && document.body.classList.contains('booted')`, 20000, 'sky page booted');
+        await page.waitFor(`/live\\s*[\\d,]+/.test(${text('[data-src=satellites]')})`, 30000, 'satellites loaded');
+        await page.evaluate(click('[data-tab=sky]'));
+        await page.waitFor(`!!document.querySelector('[data-sky=locate]')`, 5000, 'Update button');
+        await page.evaluate(click('[data-sky=locate]'));
+        await page.waitFor(`/16 visible passes in the next 36 h/.test(${text('#skyStatus')})`, 15000, '16 passes listed');
+        const bad = [];
+        /* Hero: the pass in progress, with the direction to look; its row is marked. */
+        const hero = await page.evaluate(text('#skyHeroLead'));
+        if (!/^Now: ISS, look [NESW]{1,3} \([a-z-]+\), \d+° up$/.test(hero)) bad.push(`hero: ${hero}`);
+        const live = await page.evaluate(`[...document.querySelectorAll('#skyPasses .sky-pass-item.live')].map((e) => e.querySelector('.sky-name').textContent.trim())`);
+        if (live.length !== 1 || !/^ISS.*Now$/.test(live[0])) bad.push(`live rows: ${JSON.stringify(live)}`);
+        /* Rows say where each pass appears first, in words; a fading pass says so. */
+        const dirs = await page.evaluate(`[...document.querySelectorAll('#skyPasses .sky-dir')].map((e) => e.textContent)`);
+        if (!dirs.length || !dirs.every((d) => /^Appears in the [NESW]{1,3}, /.test(d))) bad.push(`row directions: ${dirs[0]}`);
+        if (!dirs.some((d) => /fades into shadow at 35° in the N$/.test(d))) bad.push('no "fades into shadow" row');
+        /* Grouped by night, 12 rows then "Show all". */
+        const groups = await page.evaluate(`[...document.querySelectorAll('#skyPasses .sky-group')].map((e) => e.firstChild.textContent.trim())`);
+        if (groups.length < 2 || !groups.every((g) => /^(Tonight|This morning|Tomorrow (morning|evening)|[A-Z][a-z]+day (morning|evening))$/.test(g)) || new Set(groups).size !== groups.length) bad.push(`groups: ${groups}`);
+        const rows = () => page.evaluate(`document.querySelectorAll('#skyPasses .sky-pass-row').length`);
+        if (await rows() !== 12) bad.push(`collapsed rows: ${await rows()}`);
+        await page.evaluate(click('[data-sky=all]'));
+        if (await rows() !== 16) bad.push(`after Show all: ${await rows()}`);
+        /* The chart marks where the selected pass appears. */
+        const dial = await page.evaluate(`(() => { const s = document.querySelector('#skyChart .sky-start'); const l = document.querySelector('#skyChart .sky-appears'); return !!s && /^Appears here/.test(l?.textContent || '') && !!document.querySelector('#skyChart .sky-pass[marker-end]'); })()`);
+        if (!dial) bad.push('chart has no "Appears here" mark');
+        /* A focused row keeps focus and the list keeps its rows across a 5 s update. */
+        await page.evaluate(`document.querySelectorAll('#skyPasses .sky-pass-row')[3].focus()`);
+        const before = await page.evaluate(`(() => { const a = document.activeElement; window.__focused = a; return a.dataset.pass; })()`);
+        await new Promise((r) => setTimeout(r, 5600));
+        const kept = await page.evaluate(`document.activeElement === window.__focused && window.__focused.isConnected && document.querySelectorAll('#skyPasses .sky-pass-row').length`);
+        if (kept !== 16) bad.push(`focus or rows lost after a tick (${before}): ${kept}`);
+        /* Bright only: ISS by magnitude, HST passes 40 deg or higher; the rule is stated; saved. */
+        await page.evaluate(click('[data-sky-set=brightOnly]'));
+        const bright = await page.evaluate(`[document.querySelectorAll('#skyPasses .sky-pass-row').length, ${text('.sky-rule')}, localStorage.getItem('gm.skySettings')]`);
+        if (bright[0] !== 6 || !/magnitude 1\.5 or brighter .*\(1\), otherwise at least 40° up \(5/.test(bright[1]) || !/"brightOnly":true/.test(bright[2])) bad.push(`bright only: ${JSON.stringify(bright)}`);
+        await page.evaluate(click('[data-sky-set=brightOnly]'));
+        /* Calendar file: built here, UTC, direction in the summary, 5-minute alarm. */
+        await page.evaluate(click('#skyPasses [data-ics]'));
+        const ics = await page.waitFor(`window.__ics[0]`, 5000, 'calendar file');
+        for (const re of [/^BEGIN:VCALENDAR\r\n/, /\r\nDTSTART:\d{8}T\d{6}Z\r\n/, /\r\nDTEND:\d{8}T\d{6}Z\r\n/, /\r\nSUMMARY:ISS pass\\, look NW\r\n/, /\r\nBEGIN:VALARM\r\n[\s\S]*TRIGGER:-PT5M[\s\S]*END:VALARM\r\n/, /END:VCALENDAR\r\n$/]) {
+          if (!re.test(ics)) bad.push(`ics lacks ${re}`);
+        }
+        if (/LOCATION|GEO:|10\.01|77\.48/.test(ics)) bad.push('ics carries the location');
+        /* Point my phone: a faked compass turns the chart and says which way to turn. */
+        await page.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+        await page.evaluate(`DeviceOrientationEvent.requestPermission = async () => 'granted'`);
+        await page.evaluate(click('[data-sky=compass]'));
+        await page.waitFor(`document.querySelector('[data-sky=compass]').getAttribute('aria-pressed') === 'true'`, 3000, 'compass on');
+        await page.evaluate(`window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', { alpha: 90, beta: 0, gamma: 0, absolute: true }))`);
+        const turn = await page.waitFor(`(() => { const t = ${text('#skyTurn')}; return /(Turn (left|right) \\d+°|Ahead of you|Behind you: turn around) to face .*Facing W\\.$/.test(t) ? t : null; })()`, 3000, 'turn hint');
+        const rotated = await page.evaluate(`/turned to the way the phone points \\(W\\)/.test(document.querySelector('#skyChart svg').getAttribute('aria-label'))`);
+        if (!rotated) bad.push('chart not turned to the heading');
+        const overflow = await page.evaluate(`(() => { const t = document.getElementById('tab-sky'); return t.scrollWidth - t.clientWidth; })()`);
+        if (overflow > 1) bad.push(`sky tab is ${overflow}px too wide on a phone`);
+        await page.shot('sky-phone');
+        await page.send('Emulation.clearDeviceMetricsOverride');
+        /* No aria-live on ticking text: only the hidden announcer is live. */
+        const lives = await page.evaluate(`[...document.querySelectorAll('#tab-sky [aria-live]')].map((e) => e.id)`);
+        if (String(lives) !== 'skyAnnounce') bad.push(`aria-live regions: ${lives}`);
+        if (bad.length) throw new Error(bad.join('; '));
+        return `${hero}; ${groups.join(' / ')}; ${turn}`;
+      } finally {
+        await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+      }
     });
 
     await check('the brief dates a cyclone\'s closest pass, past or still to come', async () => {
