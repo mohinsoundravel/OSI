@@ -44,6 +44,9 @@ test('site check: each thing a visitor would notice makes it not ok', () => {
   const r = bad({ state: { ...seen().state, header: '2 alerts · 12/13 live', sources: [{ key: 'gdacs', status: 'error', error: 'network/CORS blocked' }] } }, /12\/13 sources live, not live: gdacs/);
   assert.deepEqual(r.notLive, [{ key: 'gdacs', status: 'error', error: 'network/CORS blocked' }]);
   bad({ state: { ...seen().state, header: 'Starting' } }, /no "x\/y live"/);
+  // The header says "sources live" since the first-screen wording change; both forms are read.
+  const worded = summarise({ ...seen(), state: { ...seen().state, header: '2 alerts · 12/13 sources live', sources: [{ key: 'gdacs', status: 'error', error: 'x' }] } });
+  assert.deepEqual([worded.header.live, worded.header.configured], [12, 13]);
   bad({ latest: null }, /no readable latest\.json/);
   bad({ latest: { generatedAt: '2026-12-26T05:00:00Z' } }, /180 minutes old/);
   bad({ latest: { generatedAt: '2026-12-26T07:59:00Z', health: { sachet: { ok: false, failures: 3 } } } }, /poller sources failing: sachet/);

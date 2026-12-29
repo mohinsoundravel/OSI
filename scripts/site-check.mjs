@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Loads the live site in headless Chrome with the network open and records what a visitor sees:
- * satellite imagery, the offline-map fallback, "x/y live" in the header, errors and data age.
+ * satellite imagery, the offline-map fallback, "x/y sources live" (or the older "x/y live") in the header, errors and data age.
  * The other browser test blocks outside hosts, so it cannot see any of these fail.
  *
  * Usage: node scripts/site-check.mjs [--url <site>] [--out sitecheck.json] [--previous <file>] [--chrome <path>]
@@ -181,7 +181,7 @@ export function summarise({ url, navError, state, tiles, latest, pageErrors, con
   };
   imagery.ok = !imagery.offlineFallback && imagery.baseLoaded > 0 && imagery.failed <= imagery.loaded;
 
-  const m = /^(.*?) · (\d+)\/(\d+) live$/.exec(state.header || '');
+  const m = /^(.*?) · (\d+)\/(\d+) (?:sources )?live$/.exec(state.header || '');
   const header = { text: clean(state.header), live: m ? Number(m[2]) : null, configured: m ? Number(m[3]) : null };
   const notLive = (state.sources || []).filter((s) => !['live', 'setup'].includes(s.status))
     .map((s) => ({ key: s.key, status: s.status, error: s.error ? clean(s.error) : null }));
