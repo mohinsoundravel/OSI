@@ -125,7 +125,7 @@ IMD also requires the criteria at two stations in a subdivision; a single foreca
 - **Dead-man's switch**: each run pings `HEALTHCHECK_URL`; the external service alerts if pings stop (workflow disabled after 60 days without commits, GitHub outage, repeated crashes).
 - **Degraded / recovered notices**: a source failing 3 runs in a row triggers one Telegram notice, and one more on recovery.
 - **Total failure fails the job**, so GitHub also emails the repository owner.
-- **Dashboard staleness**: poller output older than 90 minutes, or with failing sources, shows as *stale* rather than an empty "all clear".
+- **Dashboard staleness**: poller output older than 90 minutes, or with a failing warning source (fires, news, flights, ships and satellites do not count), shows as *stale* rather than an empty "all clear".
 
 ### Input handling
 

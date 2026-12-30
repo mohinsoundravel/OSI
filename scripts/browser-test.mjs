@@ -910,7 +910,7 @@ async function main() {
             /* Headers arrive, then the download stops part way. */
             if (mode === 'stall') return Promise.resolve(new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('{"generatedAt":')); } })));
             const age = mode === 'old' ? 3 * 3600 * 1000 : 0;
-            const health = mode === 'partial' ? { sachet: { ok: false } } : {};
+            const health = mode === 'partial' ? { sachet: { ok: false } } : mode === 'nonhazard' ? { fires: { ok: false }, news: { ok: false } } : {};
             /* A warning over the spot that ran out an hour ago, in a feed written before that. */
             const active = mode === 'expired' ? [{ key: 'sachet:old', origin: 'official', severity: 'high', title: 'Expired heat warning',
               lat: 11, lng: 78, expires: new Date(Date.now() - 3600 * 1000).toISOString() }] : [];
@@ -925,9 +925,10 @@ async function main() {
         old: `/stale/.test(${text('[data-src=alerts]')})`,
         partial: `/stale/.test(${text('[data-src=alerts]')})`,
         quiet: `/live/.test(${text('[data-src=alerts]')})`,
-        expired: `/live/.test(${text('[data-src=alerts]')})`
+        expired: `/live/.test(${text('[data-src=alerts]')})`,
+        nonhazard: `/live/.test(${text('[data-src=alerts]')})`
       };
-      const why = { loading: 'still loading', failed: 'HTTP 500', stall: 'timeout after 15s', old: 'last ran 3h ago', partial: 'sachet', quiet: null, expired: null };
+      const why = { loading: 'still loading', failed: 'HTTP 500', stall: 'timeout after 15s', old: 'last ran 3h ago', partial: 'sachet', quiet: null, expired: null, nonhazard: null };
       for (const mode of Object.keys(settled)) {
         await page.navigate(`${origin}/index.html?feed=${mode}`);
         await page.waitFor(`location.search === '?feed=${mode}' && document.body.classList.contains('booted')`, 20000, `${mode} page booted`);

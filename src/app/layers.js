@@ -175,6 +175,9 @@ export const UNAVAILABLE_SOURCES = [];
 export const WEBCAM_MAX_RADIUS_KM = 250;
 export const WEBCAM_LIMIT_PER_ZONE = 50;
 
+/* Poller sources that cannot hide a hazard warning when they fail. */
+export const NON_HAZARD_SOURCES = new Set(['flights', 'aircraft', 'ships', 'satellites', 'news', 'fires']);
+
 /* Poller output older than this is flagged as stale: a quiet feed must never look like "no alerts". */
 export const BACKEND_STALE_MS = 90 * 60 * 1000;
 const MAX_POLY_VERTICES = 400;
@@ -290,7 +293,8 @@ export function normalizeBackend(latest) {
   if (!Number.isFinite(generatedMs)) items.warning = 'poller output has no timestamp';
   else if (savedCopies.has(latest)) items.warning = `stale: feed unreachable, saved copy from ${relTime(generatedMs)}`;
   else if (Date.now() - generatedMs > BACKEND_STALE_MS) items.warning = `stale: poller last ran ${relTime(generatedMs)}`;
-  const failing = Object.entries(latest.health || {}).filter(([, h]) => h && h.ok === false).map(([k]) => k);
+  const failing = Object.entries(latest.health || {})
+    .filter(([k, h]) => h && h.ok === false && !NON_HAZARD_SOURCES.has(k)).map(([k]) => k);
   if (!items.warning && failing.length) items.warning = `poller sources failing: ${failing.join(', ')}`;
   return items;
 }

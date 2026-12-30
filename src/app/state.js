@@ -1,7 +1,7 @@
 /** Watch zones, layer data and health, stored events and rule de-duplication state. */
 import { appState } from './app-state.js';
 import { SEEN_TTL_MS, relTime, store } from './core.js';
-import { BACKEND_STALE_MS, LAYERS, isSavedCopy, lastBackend } from './layers.js';
+import { BACKEND_STALE_MS, LAYERS, NON_HAZARD_SOURCES, isSavedCopy, lastBackend } from './layers.js';
 
 const DEFAULT_ZONES = [
   { id: 'z-tn', name: 'Tamil Nadu & coast', lat: 11.0, lng: 78.6, radiusKm: 450, enabled: true },
@@ -10,9 +10,6 @@ const DEFAULT_ZONES = [
 ];
 export const data = {};
 export const health = {};
-
-/* Poller sources that cannot hide a hazard warning when they fail. */
-const NON_HAZARD_SOURCES = new Set(['flights', 'aircraft', 'ships', 'satellites', 'news', 'fires']);
 
 /** Why an empty alert list cannot be read as "all clear", or null when it can. */
 export function alertsUnknownReason() {
