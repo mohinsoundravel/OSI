@@ -1,15 +1,21 @@
 # OSI — Global Monitor
 
-A real-time open-source-intelligence (OSINT) globe plus a scheduled alert poller for Indian disaster warnings. It surfaces **what changed that matters**, from official warnings and model forecasts, and tells you when it stops working.
+[![CI](https://github.com/mohinsoundravel/OSI/actions/workflows/ci.yml/badge.svg)](https://github.com/mohinsoundravel/OSI/actions/workflows/ci.yml)
 
-![Dashboard in demo mode](docs/screenshot.jpg)
+**Live dashboard:** https://mohinsoundravel.github.io/OSI/ (GitHub Pages)
+
+[![OSI globe with real data on 29 December 2026: flights, satellites and a sample pass over Chennai](docs/og.png)](https://mohinsoundravel.github.io/OSI/)
+
+- **CI-gated publish:** the site is published only after the test and browser jobs pass, and the exact files going live are browser-tested again ([`ci.yml`](.github/workflows/ci.yml)).
+- **Scheduled poller on GitHub Actions, no npm dependencies:** the job that parses outside feeds gets a read-only repository token; a separate job validates its output and publishes it ([`monitor.yml`](.github/workflows/monitor.yml)).
+- **Least privilege:** every workflow sets explicit token `permissions`, with write access only in jobs that publish or report ([`workflows/`](.github/workflows)), and row-level security lets only listed viewers read the agent office's live data ([`supabase/office.sql`](supabase/office.sql)).
+
+A real-time open-source-intelligence (OSINT) globe plus a scheduled alert poller for Indian disaster warnings. It surfaces **what changed that matters**, from official warnings and model forecasts, and tells you when it stops working.
 
 It has two parts:
 
 - **Dashboard** (`index.html`, `src/`): a static page with a 3D globe, live layers, a rule engine and an event feed.
 - **Poller** (`poller/`): runs on GitHub Actions every 15 minutes, works with the dashboard closed, and sends Telegram alerts.
-
-**Live dashboard:** https://mohinsoundravel.github.io/OSI/ (GitHub Pages)
 
 See [DESIGN.md](DESIGN.md) for architecture, efficiency and safety decisions.
 
@@ -19,9 +25,9 @@ I designed OSI and set its goals and rules. A team of AI agents writes, tests an
 
 **My part:** I designed the system, set its goals and rules (including that a different agent must approve every change), approve or drop the larger ideas the team proposes, and hold every account and key (GitHub, the scheduler, Supabase, Telegram and the AI services). The agents choose the day-to-day work, can change their own roster within the limits I set, and start well-scored ideas on their own.
 
-**The agents' part:** a team of 18 AI agents (alerts, dashboard, platform, security, lead reviewers, office, and a manager with three assistants) runs every night, waking only the agents that are needed, and a short check every 3 hours acts if something is red. They audit their area against live data, file findings in a shared ledger, write fixes on branches with a test that fails first (each commit names the agent that built it and the one that reviewed it), and merge only after a second agent approves and the local gates pass (about 380 unit tests and 34 browser checks in headless Chrome). CI must pass before the site is published, and the live site is checked after each deploy. Google's Antigravity agent joins through a separate message board and goes through the same review. The team's rules are in [`team/`](team/RUNBOOK.md); the office at [/OSI/office/](https://mohinsoundravel.github.io/OSI/office/) shows them at work: visitors see the public build log of who built and reviewed each recent change, and only the owner sees the live board.
+**The agents' part:** a team of 18 AI agents (alerts, dashboard, platform, security, lead reviewers, office, and a manager with three assistants) runs every night on a schedule kept outside this repository, waking only the agents that are needed, and a short check every 3 hours, also scheduled outside this repository, acts if something is red. They audit their area against live data, file findings in a shared ledger, write fixes on branches with a test that fails first (the team's commits from [`debcdee`](https://github.com/mohinsoundravel/OSI/commit/debcdee) (29 December 2026) onward, reverts aside, name the agent that built them, and the one that reviewed them, in `Built-by` and `Reviewed-by` lines), and merge only after a second agent approves and the local gates pass (about 400 unit tests and about 40 browser checks in headless Chrome). CI must pass before the site is published, and the live site is checked after each deploy. Google's Antigravity agent joins through a separate message board and goes through the same review. The team's rules are in [`team/`](team/RUNBOOK.md); the office at [/OSI/office/](https://mohinsoundravel.github.io/OSI/office/) shows them at work: visitors see the public build log of who built and reviewed each recent change, and only the owner sees the live board.
 
-**How well the alerts work:** the derived Tamil Nadu rules are replayed against past events ([`backtest/`](backtest/scorecard.json)), and the result is mixed:
+**How well the alerts work:** the derived rain, river and cyclone rules are replayed against past Tamil Nadu events ([`backtest/`](backtest/scorecard.json)), and the result is mixed:
 
 | Event | Result |
 |---|---|
@@ -29,7 +35,7 @@ I designed OSI and set its goals and rules. A team of AI agents writes, tests an
 | South Tamil Nadu floods (Dec 2024) | **missed**: 0 of 4 very-heavy district-days warned |
 | Chennai rain (Oct 2024) | **late** by 13.5 h: 0 of 6 warned in advance |
 
-That is 1 of 3 events caught and 13 of 27 very-heavy district-days warned. Official SACHET warnings are relayed separately and are not part of this score. A project to fix the rain rules is open. **This is not a warning system:** keep the official SACHET app and cell-broadcast alerts on.
+That is 1 of 3 events caught and 13 of 27 very-heavy district-days warned. The heat, reservoir, earthquake, flight, sea and fire rules are not replayed, and neither are official SACHET warnings. River alerts are replayed as if river flow had been forecast perfectly, and do not count towards these results. A project to fix the rain rules is open. **This is not a warning system:** keep the official SACHET app and cell-broadcast alerts on.
 
 ### A review that caught a real bug
 
@@ -50,7 +56,7 @@ The place card (long-press on the map) lists nearby alerts. A guest agent widene
 - `main` cannot be force-pushed or deleted (a GitHub ruleset, as of 29 December 2026).
 - It is not an official warning service.
 
-On rain, the weather model was chosen by measurement: in the first backtest the default model warned of 4 of 27 very-heavy district-days and ECMWF IFS 9 km of 12 (13 today), so the latter was adopted ([DESIGN.md](DESIGN.md)).
+The rain model was chosen by measurement: in the first backtest, Open-Meteo's default model warned of only 4 of the 27 very-heavy district-days while ECMWF IFS 9 km warned of 12, so ECMWF was adopted ([DESIGN.md](DESIGN.md#backtest-november-2026)); the replay with today's rules gives 13.
 
 ## What it monitors
 
@@ -126,7 +132,7 @@ Edit `config/monitor.json` to change watch zones, river points, heat points and 
 
 ## Running the dashboard
 
-It is a static site with no build step:
+It is a static site with no build step. You need git, Python 3 (for the local web server) and Node 20+ (for `npm`):
 
 ```bash
 git clone https://github.com/mohinsoundravel/OSI.git
@@ -136,7 +142,9 @@ npm run serve          # python3 -m http.server 8080
 ```
 
 - **Demo mode**: click **Demo** in the header (or open `/#demo`) for a scripted scenario of synthetic events, including a dam release and a heat wave. Demo data uses isolated storage and is clearly labelled.
-- **India alerts layer**: on GitHub Pages it reads the `data` branch automatically from `raw.githubusercontent.com`. Elsewhere, set **Poller data URL** in the Sources tab.
+- **India alerts layer**: on GitHub Pages it reads the `data` branch automatically from `raw.githubusercontent.com`. Elsewhere, including a local run, set **Poller data URL** in the Sources tab; to see this repo's real alerts use `https://raw.githubusercontent.com/mohinsoundravel/OSI/data`.
+
+![Dashboard in demo mode (synthetic data)](docs/screenshot.jpg)
 
 ### GitHub Pages
 
@@ -153,7 +161,7 @@ npm run test:browser   # headless Chrome against fixture data, every outside hos
 npm run poll:fixtures  # full poller run against fixtures, no network, no messages
 ```
 
-CI runs all three on every push. The browser test uses the Chrome preinstalled on GitHub's runners (locally: any Chrome or Chromium, or set `CHROME_PATH`).
+CI runs the first three on pull requests and on pushes to `main` (a push that changes only docs is skipped). The browser test uses the Chrome preinstalled on GitHub's runners (locally: any Chrome or Chromium, or set `CHROME_PATH`).
 
 ## Project structure
 
