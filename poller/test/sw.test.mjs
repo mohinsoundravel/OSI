@@ -36,8 +36,12 @@ async function worker() {
     let response;
     const waits = [];
     on.fetch({ request: { url, method: 'GET' }, respondWith: (p) => { response = p; }, waitUntil: (p) => waits.push(p) });
-    const body = await (await response).text();
-    return { body, settled: async () => { await Promise.all(waits); await new Promise((r) => setTimeout(r, 5)); } };
+    const res = await response;
+    const body = await res.text();
+    return {
+      body, res, saved: res.headers.get('x-osi-saved-copy'),
+      settled: async () => { await Promise.all(waits); await new Promise((r) => setTimeout(r, 5)); }
+    };
   };
   const entries = () => [...stores.values()].reduce((n, m) => n + m.size, 0);
   return { get, entries };
@@ -63,6 +67,42 @@ test('a slow link gets the saved copy, and the late response replaces it', async
   await new Promise((r) => setTimeout(r, 80));
   await slow.settled();
   assert.equal((await sw.get(`${RAW}?t=3`, offline)).body, 'new');
+});
+
+test('a copy served offline is marked as saved; a fresh one is not', async () => {
+  const sw = await worker();
+  const fresh = await sw.get(`${RAW}?t=1`, online('feed'));
+  await fresh.settled();
+  assert.equal(fresh.saved, null);
+  assert.equal((await sw.get(`${RAW}?t=2`, offline)).saved, '1');
+});
+
+test('an HTTP error from the data host gets the saved copy, marked, and is not saved itself', async () => {
+  const sw = await worker();
+  await (await sw.get(`${RAW}?t=1`, online('feed'))).settled();
+  for (const status of [500, 503, 429, 404]) {
+    const got = await sw.get(`${RAW}?t=2`, async () => new Response('host error', { status }));
+    await got.settled();
+    assert.equal(got.body, 'feed', `HTTP ${status}`);
+    assert.equal(got.res.status, 200);
+    assert.equal(got.saved, '1');
+  }
+  assert.equal((await sw.get(`${RAW}?t=3`, offline)).body, 'feed');
+});
+
+test('with no saved copy an HTTP error reaches the page as it is', async () => {
+  const sw = await worker();
+  const got = await sw.get(`${RAW}?t=1`, async () => new Response('host error', { status: 500 }));
+  assert.equal(got.res.status, 500);
+  assert.equal(got.saved, null);
+});
+
+test('an opaque response is passed through untouched, even with a saved copy', async () => {
+  const sw = await worker();
+  await (await sw.get(`${RAW}?t=1`, online('feed'))).settled();
+  const opaque = { ok: false, status: 0, type: 'opaque', headers: new Headers(), text: async () => '' };
+  const got = await sw.get(`${RAW}?t=2`, async () => opaque);
+  assert.equal(got.res, opaque);
 });
 
 const TILE = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/0/0/0';
