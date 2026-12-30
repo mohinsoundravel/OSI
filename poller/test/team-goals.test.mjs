@@ -93,6 +93,13 @@ test('projects list the latest plan, most severe and longest untouched first', (
   assert.deepEqual([list[2].step, list[2].plan], ['build', 'step 1 done, next step 2']);
 });
 
+test("the owner's project order comes before severity and age", () => {
+  const issues = [issue('r:high', { severity: 'high' }), issue('r:second', { priority: 2 }), issue('r:first', { priority: 1, severity: 'low' })];
+  assert.deepEqual(projects(issues, []).map((p) => p.id), ['r:first', 'r:second', 'r:high']);
+  /* A stalled project still waits for the owner, whatever its order. */
+  assert.deepEqual(projects([issue('r:stuck', { priority: 1, stalls: 3 }), issue('r:other')], []).map((p) => p.id), ['r:other', 'r:stuck']);
+});
+
 test('a project stays on the backlog, is never re-filed, and needs a plan to be made', () => {
   const head = 'abc1234';
   write('ledger.json', { head, issues: [{ id: 'k', t: 'sample urgent item', s: 'open', sev: 'high', f: 'package.json', l: 2, q: '"name"' }] });

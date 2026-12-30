@@ -71,6 +71,7 @@ A fix dropped after its second rejection (in review or by the second opinion), o
 
 - `node team/pipeline.mjs projects` lists them with their latest plan. Tonight's is `project` in `plan.json`; `plan` wakes its team.
 - `plan` counts each night against it. When the step really advanced (a design approved, a step shipped), run `node team/pipeline.mjs progress <ledger id>`. After 3 nights without that it shows `step: owner` and is no longer picked: list it for the owner. `progress` also restarts it once the owner has answered.
+- Order: the owner's order first (the ledger's `pr`, 1 first; only the owner sets it), then most severe, then longest without a step.
 - At most one project step a night. It does not count against the 4 fixes, and it never delays them.
 - `step: design` (no plan yet): the owner writes the plan, a different agent checks it, no code. `step: build`: build only the next step, with the same test, gate, review and ship rules as a fix.
 - Either way end with a new `PLAN:` note: what is done and what comes next. A rejected step goes into that note with the reason, and the next night tries differently.

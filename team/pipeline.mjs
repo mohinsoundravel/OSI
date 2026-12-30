@@ -75,8 +75,8 @@ const runDir = (run) => {
 };
 /* Stored compactly: { head, trend, issues: [{ id, t, s, f, l, sev, fx, d, q, tm, p, why, nd }] }.
    d: date the age counts from. q: cited text. tm: filing team. p: proposed status awaiting Rolex.
-   nd: proposals Rolex overturned, not to be made again. */
-const KEYS = { id: 'id', t: 'title', s: 'status', f: 'file', l: 'line', sev: 'severity', fx: 'fixedIn', d: 'since', q: 'quote', tm: 'team', p: 'proposed', why: 'why', nd: 'kept', n: 'stalls', nr: 'stalledRun' };
+   nd: proposals Rolex overturned, not to be made again. pr: owner's project order (1 first), set only by the owner. */
+const KEYS = { id: 'id', t: 'title', s: 'status', f: 'file', l: 'line', sev: 'severity', fx: 'fixedIn', d: 'since', q: 'quote', tm: 'team', p: 'proposed', why: 'why', nd: 'kept', n: 'stalls', nr: 'stalledRun', pr: 'priority' };
 const loadLedger = () => {
   const raw = readJson(LEDGER, { head: null, issues: [] });
   return {
@@ -344,7 +344,7 @@ const rank = (i) => (i.severity ? SEVERITY.indexOf(i.severity) : SEVERITY.length
 /* Nights a project may be worked without progress before only the owner can restart it. */
 const PROJECT_STALLS = 3;
 
-/* The first one is tonight's: most severe, then longest without a step. */
+/* The first one is tonight's: the owner's order first (pr), then most severe, then longest without a step. */
 export function projects(issues, notes) {
   const plans = {};
   for (const n of [...notes].sort((a, b) => String(a.at).localeCompare(String(b.at)))) {
@@ -352,9 +352,9 @@ export function projects(issues, notes) {
     if (m) plans[m[1]] = { plan: m[2].trim(), at: n.at, agent: n.agent };
   }
   return issues.filter((i) => i.status === 'project')
-    .map((i) => ({ id: i.id, severity: i.severity, team: teamOf(i), title: i.title, stalls: i.stalls || 0, ...plans[i.id],
+    .map((i) => ({ id: i.id, severity: i.severity, team: teamOf(i), title: i.title, stalls: i.stalls || 0, priority: Number(i.priority) || null, ...plans[i.id],
       step: i.stalls >= PROJECT_STALLS ? 'owner' : plans[i.id] ? 'build' : 'design' }))
-    .sort((a, b) => (a.step === 'owner') - (b.step === 'owner') || rank(a) - rank(b) || String(a.at || '').localeCompare(String(b.at || '')) || a.id.localeCompare(b.id));
+    .sort((a, b) => (a.step === 'owner') - (b.step === 'owner') || (a.priority || 99) - (b.priority || 99) || rank(a) - rank(b) || String(a.at || '').localeCompare(String(b.at || '')) || a.id.localeCompare(b.id));
 }
 
 /* ---------- ideas ---------- */
