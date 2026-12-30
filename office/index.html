@@ -8,7 +8,7 @@
      its realtime socket) and blob: for the models' textures. style-src keeps 'unsafe-inline' for the
      style blocks and the style attributes the panels write: CSS runs no script, and with img, font and
      connect limited it has nowhere else to send anything. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P3JYyN2hBP1I7lAfOVVoyckRE8Flro6ZyzXMZnAsahg=' 'sha256-U6h+K2PH+EVC3PBMImX1DbBB9uX89e0sWImQyqlR1qQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://dyklaljuissqkduwhksf.supabase.co wss://dyklaljuissqkduwhksf.supabase.co; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P3JYyN2hBP1I7lAfOVVoyckRE8Flro6ZyzXMZnAsahg=' 'sha256-Z1pTCJNnPw9sMx6APG8+5HEG942kNqlIhtUhn+ksIKw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://dyklaljuissqkduwhksf.supabase.co wss://dyklaljuissqkduwhksf.supabase.co; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>OSI — the AI agent team that builds it</title>
 <!-- Link previews (the dashboard's credit line links here): absolute URLs, as crawlers require. -->
 <meta name="description" content="A live 3D office of the AI agent team that reviews, fixes and ships the OSI disaster and satellite globe: team desks, a meeting table where they debate and vote, and a public log of every change they shipped.">
@@ -612,7 +612,7 @@ import { loadRoster } from './roster.js';
 import { checkPublic, publicSignLines, GUESTS } from './public-log.js';
 import { planCampus, createNav } from './campus.js';
 import { buildCampus } from './campus-build.js';
-import { campusSpots } from './campus.js'; /* town life */
+import { campusSpots, lyingPose } from './campus.js'; /* town life */
 import { createTownLife, signLines, dwell, GOING } from './town-life.js'; /* town life */
 
 /* Live data: Supabase, readable only by the signed-in owner (row-level security). The publishable key
@@ -1169,6 +1169,24 @@ async function buildOffice() {
 /* ================= people ================= */
 const plumbobGeo = new THREE.OctahedronGeometry(0.12, 0);
 const ACT = { sit: 'sit', walk: 'walk', idle: 'idle', yes: 'emote-yes', no: 'emote-no', interact: 'interact-right', jump: 'jump', pick: 'pick-up' };
+/* town life: in bed. Seconds to lie back or sit up; the idle clip's arms stand out wider than a bed, so
+   lying they are turned in by this much (radians, about the figure's front-to-back axis). */
+const BED_TURN = 0.9;
+const ARMS_IN = { 'arm-left': -0.75, 'arm-right': 0.75 };
+const zzTex = canvasTex(128, 128, (ctx) => {
+  ctx.font = '700 64px Outfit, sans-serif';
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = '#10223a';
+  ctx.fillStyle = '#ffffff';
+  for (const [t, x, y, size] of [['Z', 14, 104, 64], ['z', 70, 58, 46]]) {
+    ctx.font = `700 ${size}px Outfit, sans-serif`;
+    ctx.strokeText(t, x, y);
+    ctx.fillText(t, x, y);
+  }
+}).texture;
+const turnZ = new THREE.Quaternion();
+const upper = new THREE.Quaternion();
+const ZAXIS = new THREE.Vector3(0, 0, 1);
 class Person {
   constructor(agent, gltfBody, gltfHead) {
     this.agent = agent;
@@ -1199,6 +1217,11 @@ class Person {
     hit.position.y = 0.85;
     hit.userData.pick = { kind: 'agent', id: agent.id };
     this.root.add(hit);
+    this.hit = hit;
+    this.bones = {};
+    model.traverse((o) => { if (o.isBone) this.bones[o.name] = o; });
+    this.bed = null;
+    this.sleeping = false;
     this.queue = [];
     this.path = [];
     this.seated = false;
@@ -1227,6 +1250,8 @@ class Person {
   }
   play(name, { once = false, fade = 0.25, speed = 1 } = {}) {
     const next = this.actions[name];
+    /* town life: in bed only lying (idle) and sitting up; the standing clips would stand them in it. */
+    if (this.bed && name !== ACT.idle && name !== ACT.sit) return 0;
     /* The emote clips are standing poses, so someone in a chair nods instead of dropping through it. */
     if (this.seated && name !== ACT.sit) {
       if (name === ACT.idle) return 0;
@@ -1283,6 +1308,8 @@ class Person {
     this.activity = '';
     if (this.reserved) this.reserved.taken = null;
     this.reserved = null;
+    /* town life: a sleeper sits up on the bed before anything else. */
+    if (this.sleeping) this.queue.push({ type: 'rise' });
     if (celebrate) this.queue.push({ type: 'stand' }, { type: 'anim', name: ACT.jump, times: 2 }, { type: 'anim', name: ACT.yes, times: 1 });
     if (this.goal === 'desk') this.queue.push({ type: 'go', place: 'desk' });
     else if (this.goal === 'table') this.queue.push({ type: 'go', place: 'table' });
@@ -1322,9 +1349,109 @@ class Person {
     this.root.rotation.y = spot.rot;
     this.faceTarget = spot.rot;
     this.lounging = spot.act === 'sit';
-    this.play(spot.act === 'sit' ? ACT.sit : spot.act === 'interact' ? ACT.interact : ACT.idle);
+    if (spot.act === 'sleep') this.lieDown(spot);
+    else this.play(spot.act === 'sit' ? ACT.sit : spot.act === 'interact' ? ACT.interact : ACT.idle);
     this.activity = spot.label;
     lightHomes();
+  }
+  /* In bed: `k` runs from 0, lying on the back, to 1, sitting on the foot of the bed as on a sofa; above
+     1 is still sitting, a moment before lying back. The pose is measured once, from this figure. */
+  lieDown(spot) {
+    this.bed ||= { k: 1.4, goal: 0 };
+    Object.assign(this.bed, { goal: 0, spot });
+    this.bed.pose = this.bedPose ||= this.measureLying();
+    this.sleeping = true;
+    this.lounging = false;
+    if (this.bed.k >= 1) this.play(ACT.sit);
+    const { pose } = this.bed;
+    if (!this.zz) {
+      this.zz = new THREE.Sprite(new THREE.SpriteMaterial({ map: zzTex, transparent: true, depthWrite: false }));
+      this.root.add(this.zz);
+    }
+    this.hit.position.set(0, pose.top * 0.75, (pose.crown + pose.feet) / 2);
+    this.hit.rotation.x = Math.PI / 2;
+    this.inBed(true);
+  }
+  /* Starts sitting up, on the foot of the bed; standUp() then steps off it into the aisle. The bed is
+     left already, for whoever needs it, as a chair is. */
+  getUp() {
+    if (!this.bed) return;
+    this.spot = null;
+    lightHomes();
+    this.sleeping = false;
+    this.lounging = true;
+    this.bed.goal = 1;
+    this.bed.k = Math.min(this.bed.k, 1);
+    this.play(ACT.sit, { fade: 0.6 });
+    this.inBed(false);
+    this.activity = 'getting up';
+  }
+  outOfBed() {
+    if (!this.bed) return;
+    this.bed = null;
+    this.sleeping = false;
+    this.model.rotation.x = 0;
+    this.model.position.z = 0;
+    this.inBed(false);
+  }
+  /* What only a sleeper shows: Zz, not the ring and marker; clicked anywhere along the bed. */
+  inBed(asleep) {
+    this.zz.visible = asleep;
+    this.ring.visible = this.plumbob.visible = !asleep;
+    if (!asleep) { this.hit.position.set(0, 0.85, 0); this.hit.rotation.x = 0; }
+  }
+  measureLying() {
+    const m = this.model;
+    this.mixer.stopAllAction();
+    this.current = this.actions[ACT.idle];
+    this.current.reset().play();
+    this.mixer.update(0);
+    m.rotation.x = 0;
+    m.position.set(0, 0, 0);
+    this.foldArms(1);
+    this.root.updateMatrixWorld(true);
+    const into = this.root.matrixWorld.clone().invert();
+    const v = new THREE.Vector3();
+    const bounds = {};
+    m.traverse((o) => {
+      if (!o.isSkinnedMesh) return;
+      const box = (bounds[o.name.includes('head') ? 'head' : 'body'] ||= new THREE.Box3());
+      const to = into.clone().multiply(o.matrixWorld);
+      for (let i = 0; i < o.geometry.attributes.position.count; i++) box.expandByPoint(o.getVertexPosition(i, v).applyMatrix4(to));
+    });
+    const flat = (b) => [...b.min.toArray(), ...b.max.toArray()];
+    return lyingPose(flat(bounds.body), flat(bounds.head));
+  }
+  /* Turns the arms in, by `amount` of ARMS_IN, on top of what the clip set this frame. */
+  foldArms(amount) {
+    for (const [name, angle] of Object.entries(ARMS_IN)) {
+      const bone = this.bones[name];
+      if (!bone || !amount) continue;
+      upper.identity();
+      for (let o = bone.parent; o && o !== this.model; o = o.parent) upper.premultiply(o.quaternion);
+      turnZ.setFromAxisAngle(ZAXIS, angle * amount);
+      bone.quaternion.premultiply(upper).premultiply(turnZ).premultiply(upper.invert());
+    }
+  }
+  posture(dt, now) {
+    const b = this.bed;
+    const step = dt / BED_TURN;
+    b.k = b.goal > b.k ? Math.min(b.goal, b.k + step) : Math.max(b.goal, b.k - step);
+    if (!b.goal && b.k < 1 && this.current !== this.actions[ACT.idle]) this.play(ACT.idle, { fade: 0.5 });
+    const k = Math.min(1, b.k);
+    const e = k * k * (3 - 2 * k);
+    const { pose } = b;
+    this.model.rotation.x = pose.rotation * (1 - e);
+    this.model.position.y = pose.y + (SIT_LIFT.sofa - pose.y) * e;
+    this.model.position.z = pose.z * (1 - e);
+    this.foldArms(1 - e);
+    if (!this.sleeping) return;
+    /* The idle clip goes on, calm; a Zz drifts up from the pillow. */
+    const t = now / 1000 + this.root.id;
+    const f = (t / 2.8) % 1;
+    this.zz.position.set(0.12 * Math.sin(f * 5), pose.head[0] + 0.55 + f * 0.6, pose.head[1] + 0.1);
+    this.zz.scale.setScalar(0.3 + 0.2 * f);
+    this.zz.material.opacity = Math.sin(Math.PI * f);
   }
   /* A long way back from town is run, so nobody shows as working while still strolling. */
   setPace(pace) {
@@ -1345,7 +1472,7 @@ class Person {
     let poi;
     if (r < 0.3) poi = null;
     else if (r < 0.5) {
-      const mates = Object.values(people).filter((p) => p !== this && p.goal === 'life' && !p.agent.roams && !p.chat && !p.path.length && !p.reserved && !p.spot /* town life */);
+      const mates = Object.values(people).filter((p) => p !== this && p.goal === 'life' && !p.agent.roams && !p.chat && !p.path.length && !p.reserved && !p.spot && !p.bed /* town life */);
       if (mates.length) return this.startChat(pick(mates), now);
     }
     if (!poi && r >= 0.3) poi = pick(POIS.filter((p) => !p.taken || p.taken === this));
@@ -1390,9 +1517,11 @@ class Person {
     }
   }
   standUp() {
-    /* town life: step off the spot first, as from a chair. */
-    if (this.spot) {
-      this.root.position.set(this.spot.approach.x, 0, this.spot.approach.z);
+    /* town life: step off the spot first, as from a chair; a bed too, once sat up on it. */
+    const spot = this.spot || this.bed?.spot;
+    this.outOfBed();
+    if (spot) {
+      this.root.position.set(spot.approach.x, 0, spot.approach.z);
       this.spot = null;
       lightHomes();
     }
@@ -1406,7 +1535,8 @@ class Person {
   }
   update(dt, now) {
     this.mixer.update(dt);
-    this.model.rotation.x = (this.seated || this.lounging /* town life */) && now < this.nodUntil ? Math.sin(now / 90) * 0.12 : 0;
+    if (this.bed) this.posture(dt, now); /* town life */
+    else this.model.rotation.x = (this.seated || this.lounging /* town life */) && now < this.nodUntil ? Math.sin(now / 90) * 0.12 : 0;
     const t = now / 1000;
     this.plumbob.rotation.y += dt * 1.6;
     this.plumbob.position.y = (this.seated || this.lounging ? 1.42 : 1.78) + this.model.position.y + Math.sin(t * 2 + this.root.id) * 0.05;
@@ -1511,6 +1641,12 @@ class Person {
       case 'settle':
         this.settle(task.spot);
         break;
+      /* town life: sits up, and a moment on the edge of the bed before the next task. */
+      case 'rise':
+        if (!this.bed) break;
+        this.getUp();
+        this.waitUntil = now + (BED_TURN + 0.4) * 1000;
+        break;
       /* town life: unlike `wait`, the spot stays reserved and the agent stays on it. */
       case 'stay':
         this.waitUntil = now + task.dur;
@@ -1599,6 +1735,7 @@ function placeInTown() {
     p.standUp();
     p.reserved = spot;
     p.settle(spot);
+    if (p.bed) p.bed.k = 0;
     /* A part of the usual stay, so they do not all move on together. */
     p.queue = [{ type: 'stay', dur: dwell(spot) * Math.random() }];
   }
@@ -1883,6 +2020,7 @@ $('panelBody').addEventListener('click', (e) => {
   if (act && selected) {
     const p = people[selected];
     /* town life: the emote clips stand up, so someone on a bed or sofa only nods. */
+    if (p.sleeping) return;
     if (p.lounging) { p.nodUntil = performance.now() + 1200; return; }
     const name = act.dataset.act === 'yes' ? ACT.yes : ACT.jump;
     p.waitUntil = performance.now() + p.play(name, { once: true }) * 1000;
@@ -2081,8 +2219,9 @@ function placeLabels() {
   const talkers = sitting.filter((p) => p.say);
   const floor = replay ? people[turn?.agent] : talkers.length > 2 ? talkers[Math.floor(now / 5000) % talkers.length] : null;
   for (const p of Object.values(people)) {
-    v3.copy(p.root.position);
-    v3.y += (p.seated || p.lounging ? 1.62 : 2.0) + p.model.position.y;
+    /* town life: over the middle of a sleeper, not their feet. */
+    if (p.sleeping) v3.set(0, p.bed.pose.top + 0.45, (p.bed.pose.crown + p.bed.pose.feet) / 2).applyMatrix4(p.root.matrixWorld);
+    else { v3.copy(p.root.position); v3.y += (p.seated || p.lounging ? 1.62 : 2.0) + p.model.position.y; }
     v3.project(camera);
     const vis = (!crowded || p.agent.id === selected) && v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
     p.tag.style.display = vis ? '' : 'none';
@@ -2235,7 +2374,7 @@ async function boot() {
   window.__view = (target, dist, polar, az) => { flyTo(sphericalPos(target, dist, polar, az), target, 10); };
   window.__people = people;
   window.__town = { spots: townSpots, life: townLife, isNight, sign: () => townLines }; /* town life: test hook */
-  window.__campus = { roster, rosterSource, plan, nav, seats, POIS, VIEWS, setView, renderer };
+  window.__campus = { roster, rosterSource, plan, nav, seats, POIS, VIEWS, setView, renderer, camera };
   $('load').remove();
   requestAnimationFrame(frame);
   applyAll();
