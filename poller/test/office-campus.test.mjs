@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { checkRoster, loadRoster } from '../../office/roster.js';
-import { planCampus, createNav, campusSpots, campusSolids } from '../../office/campus.js';
+import { planCampus, createNav, campusSpots, campusSolids, lyingPose, BED } from '../../office/campus.js';
 
 const read = (f) => readFileSync(new URL(`../../office/${f}`, import.meta.url), 'utf8');
 const file = JSON.parse(read('roster.json'));
@@ -87,7 +87,7 @@ test('the town has the spots its data asks for, inside their buildings', () => {
     count[`${s.building} ${s.type}`] = (count[`${s.building} ${s.type}`] || 0) + 1;
     const { rect } = plan.sites.find((b) => b.id === s.building);
     for (const [x, z] of [[s.x, s.z], [s.approach.x, s.approach.z]]) assert.ok(x > rect.x0 && x < rect.x1 && z > rect.z0 && z < rect.z1, `${s.id} is outside`);
-    assert.ok(['sit', 'idle', 'interact'].includes(s.act) && s.label && Number.isFinite(s.rot) && s.taken === null, s.id);
+    assert.ok(['sit', 'idle', 'interact', 'sleep'].includes(s.act) && s.label && Number.isFinite(s.rot) && s.taken === null, s.id);
   }
   assert.deepEqual(count, Object.fromEntries(Object.entries(file.buildings).flatMap(([id, b]) => Object.entries(b.spots || {}).map(([type, n]) => [`${id} ${type}`, n]))));
   assert.ok(spots.filter((s) => s.type === 'bed').length >= 22, 'a bed for every agent the roster may hold');
@@ -148,4 +148,41 @@ test('outside the buildings only the paths are walkable', () => {
   const nav = createNav(planCampus(beside));
   assert.ok(nav.walkable(16, 1.6), 'the path to HQ');
   for (const [x, z] of [[16, -5], [0, 12], [45, 0], [14.1, -4]]) assert.ok(!nav.walkable(x, z), `${x},${z} is grass or wall`);
+});
+
+test('a sleeper lies on the mattress with the back of the head on the pillow, clear of the headboard', () => {
+  /* Bounds measured from the office's figures, standing at their drawn size: [x0, y0, z0, x1, y1, z1]. */
+  const figures = {
+    usual: { body: [-0.45, 0, -0.32, 0.45, 0.69, 0.24], head: [-0.44, 0.6, -0.47, 0.41, 1.36, 0.35] },
+    'small head': { body: [-0.41, 0, -0.31, 0.41, 0.65, 0.2], head: [-0.43, 0.65, -0.33, 0.43, 1.28, 0.32] },
+    /* The back of the body further back than the head's: lying flat already lifts the head clear. */
+    'deep back': { body: [-0.44, 0, -0.44, 0.44, 0.68, 0.24], head: [-0.56, 0.6, -0.3, 0.58, 1.44, 0.4] }
+  };
+  for (const [name, { body, head }] of Object.entries(figures)) {
+    const pose = lyingPose(body, head);
+    const [s, c] = [Math.sin(pose.tilt), Math.cos(pose.tilt)];
+    const up = (py, pz) => pose.y + py * s + pz * c;
+    const ahead = (py, pz) => pose.z - py * c + pz * s;
+    const mid = (head[1] + head[4]) / 2;
+    assert.ok(pose.tilt >= 0 && pose.tilt < 0.5, `${name}: tilt ${pose.tilt}`);
+    assert.ok(Math.abs(pose.rotation - (pose.tilt - Math.PI / 2)) < 1e-9, name);
+    /* Every corner of the body is on or above the mattress, the lowest exactly on it. */
+    const corners = [body[1], body[4]].flatMap((py) => [body[2], body[5]].map((pz) => up(py, pz)));
+    assert.ok(Math.abs(Math.min(...corners) - BED.top) < 1e-9, `${name}: body on the mattress`);
+    if (pose.tilt > 0) assert.ok(Math.abs(up(mid, head[2]) - BED.pillow.top) < 1e-9, `${name}: head on the pillow`);
+    else assert.ok(up(mid, head[2]) >= BED.pillow.top, `${name}: head above the pillow`);
+    assert.ok(pose.crown > BED.headboard && pose.crown - BED.headboard < 0.05, `${name}: crown ${pose.crown}`);
+    assert.ok(Math.abs(pose.crown - ahead(head[4], head[2])) < 1e-9, name);
+    assert.ok(pose.feet < BED.foot, `${name}: feet ${pose.feet}`);
+    assert.ok(pose.head[1] > BED.pillow.from && pose.head[1] < BED.pillow.to, `${name}: head over the pillow at ${pose.head[1]}`);
+    assert.ok(pose.top > BED.top && pose.top < pose.head[0] + 0.5, name);
+  }
+});
+
+test('only the beds are slept in; every other seat is still sat on', () => {
+  const { plan } = town();
+  const spots = campusSpots(plan);
+  for (const s of spots) assert.equal(s.act === 'sleep', s.type === 'bed', s.id);
+  assert.deepEqual([...new Set(spots.filter((s) => ['seat', 'chair', 'bench'].includes(s.type)).map((s) => s.act))], ['sit']);
+  assert.deepEqual([...new Set(spots.filter((s) => s.type === 'bed').map((s) => s.label))], ['asleep']);
 });
