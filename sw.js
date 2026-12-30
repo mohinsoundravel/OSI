@@ -1,7 +1,7 @@
 /*
  * Service worker for the home-screen app.
  *  - App files: network first (updates arrive immediately when online), cached copy offline.
- *  - Poller data (raw.githubusercontent.com): network first, last copy offline, so the
+ *  - Poller data (raw.githubusercontent.com): network first, last copy offline or on an HTTP error, so the
  *    dashboard opens with the last known state and its age instead of a blank globe.
  *  - Map tiles: cache first, capped, so revisited areas load instantly.
  * Nothing else is intercepted.
@@ -63,10 +63,16 @@ async function networkFirst(event, cacheName, timeoutMs) {
   /* Saved even when it arrives after the timeout, so a slow link still refreshes the copy. */
   event.waitUntil(fetched.then((res) => res.ok && cache.put(key, res.clone())).catch(() => {}));
   try {
-    return await Promise.race([
+    const res = await Promise.race([
       fetched,
       new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), timeoutMs))
     ]);
+    /* An HTTP error from the host (a 404, a rate limit, a 5xx) must not hide the copy saved last time. */
+    if (!res.ok && res.type !== 'opaque') {
+      const hit = await cache.match(key);
+      if (hit) return savedCopy(hit);
+    }
+    return res;
   } catch (err) {
     const hit = await cache.match(key);
     if (hit) return savedCopy(hit);

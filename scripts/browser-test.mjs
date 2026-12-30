@@ -1637,7 +1637,7 @@ async function main() {
         const fresh = await open('fresh');
         if (!/live/.test(fresh.src)) throw new Error(`a fresh feed should be live: ${JSON.stringify(fresh)}`);
         await page.waitFor(`caches.keys().then(async (ks) => { for (const k of ks) if (await (await caches.open(k)).match('${local}/__data/latest.json')) return true; return false; })`, 10000, 'feed saved by the worker');
-        for (const fault of ['drop']) {
+        for (const fault of ['drop', 500]) {
           dataHost.fault = fault;
           const s = await open(fault);
           if (/\blive\b/.test(s.src)) throw new Error(`${fault}: the saved copy reads as live: ${JSON.stringify(s).slice(0, 400)}`);
