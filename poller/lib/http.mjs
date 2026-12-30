@@ -14,6 +14,16 @@ export class HttpError extends Error {
   }
 }
 
+/** The response's status and caching headers, to tell a stale cached copy from a stale origin. */
+function responseMeta(res) {
+  const meta = { status: res.status };
+  for (const [key, name] of [['date', 'date'], ['lastModified', 'last-modified'], ['age', 'age'], ['etag', 'etag']]) {
+    const value = res.headers.get(name);
+    if (value) meta[key] = value.slice(0, 120);
+  }
+  return meta;
+}
+
 export const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 
 /** Reads a response body, aborting as soon as it exceeds maxBytes (chunked bodies have no length header). */
@@ -80,14 +90,14 @@ export function createHttpClient({ allowedHosts, userAgent, cache = {}, fixtures
   }
 
   /**
-   * Returns { text, notModified, hash }. When the server answers 304, text is null
+   * Returns { text, notModified, hash, meta }. When the server answers 304, text is null
    * and the caller should reuse its previous result.
    */
   async function getText(rawUrl, { conditional = false, timeoutMs: requestTimeoutMs = timeoutMs } = {}) {
     const url = checkUrl(rawUrl);
     if (fixturesDir) {
       const text = await fromFixture(url);
-      return { text, notModified: false, hash: sha256(text) };
+      return { text, notModified: false, hash: sha256(text), meta: { status: 200 } };
     }
 
     const headers = { 'User-Agent': userAgent, Accept: '*/*' };
@@ -110,7 +120,7 @@ export function createHttpClient({ allowedHosts, userAgent, cache = {}, fixtures
       }
 
       if (res.url) checkUrl(res.url);
-      if (res.status === 304 && prior) return { text: null, notModified: true, hash: prior.hash };
+      if (res.status === 304 && prior) return { text: null, notModified: true, hash: prior.hash, meta: responseMeta(res) };
       if (!res.ok) throw new HttpError(`HTTP ${res.status}`, res.status);
 
       const declared = Number(res.headers.get('content-length'));
@@ -134,7 +144,7 @@ export function createHttpClient({ allowedHosts, userAgent, cache = {}, fixtures
         hash
       };
     }
-    return { text, notModified: false, hash };
+    return { text, notModified: false, hash, meta: responseMeta(res) };
   }
 
   async function getJson(rawUrl, opts) {

@@ -285,6 +285,11 @@ export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, fail
   errors.splice(feedErrors, 0, ...gaveUp.map((g) => `gave up on CAP ${g.link}: ${g.error}`));
   const failing = Object.keys(failed).length;
 
-  log(`sachet: ${feedsOk}/${feeds.length} feeds ok (${unchanged} unchanged), ${fresh.length} new items, ${fetched} CAP alerts accepted, ${Object.keys(active).length} active, ${failing} unreadable`);
+  const served = feedResults.filter((r) => r.ok).map(({ value: { meta = {} } }) => [
+    `feed ${meta.status ?? '?'}`, `newest item ${newestInFeed || 'unknown'}`,
+    meta.date && `Date ${meta.date}`, meta.lastModified && `Last-Modified ${meta.lastModified}`,
+    meta.age && `Age ${meta.age} s`, meta.etag && `ETag ${meta.etag}`
+  ].filter(Boolean).join(', '));
+  log(`sachet: ${feedsOk}/${feeds.length} feeds ok (${unchanged} unchanged), ${fresh.length} new items, ${fetched} CAP alerts accepted, ${Object.keys(active).length} active, ${failing} unreadable${served.map((f) => `; ${f}`).join('')}`);
   return { active, seenLinks: seen, failedLinks: failed, failing, gaveUp, fetched, errors, feedsOk, freshness: { lastNewAt: new Date(lastNewAt).toISOString(), newestInFeed }, stale };
 }
