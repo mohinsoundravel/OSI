@@ -102,7 +102,9 @@ test('a quake queued under the old key is not queued again, and keeps its requeu
   assert.deepEqual(requeued, { 'usgs:q1:critical': 2 });
 }));
 
-test('a downward revision while the higher tier is still queued adds no message', () => withQuake(async (at) => {
+test('a downward revision while the higher tier is still queued replaces the queued message', () => withQuake(async (at, stateFile) => {
   await at(1, 6.8, 0, 502);
-  assert.equal(await at(2, 5.8, 0, 502), '');
+  assert.equal(await at(2, 5.8, 0, 502), 'M5.8 earthquake');
+  const { outbox } = JSON.parse(await readFile(stateFile, 'utf8'));
+  assert.deepEqual(outbox.filter((e) => /earthquake/.test(e.text)).map((e) => e.keys), [['usgs:q1:high']], 'only the current magnitude waits');
 }));

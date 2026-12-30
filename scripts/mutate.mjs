@@ -87,6 +87,7 @@ const MUTATIONS = [
   ['notify', 'retry-after-not-stored', 'if (res.retryAfter) state.telegramRetryAt = now + res.retryAfter * 1000;', ''],
   ['notify', 'gave-up-stays-queued', '!delivered.includes(e) && !gaveUp.includes(e)', '!delivered.includes(e)'],
   ['notify', 'long-message-untruncated', 's.length > TELEGRAM_LIMIT ?', 'false ?'],
+  ['notify', 'ended-warning-sent-late', 'if (e.keys.every((k) => activeKeys.has(k))) return true;', 'return true;'],
   ['notify', 'rate-limit-keeps-sending', 'if (res.status === 429) break;', ''],
   ['notify', 'heartbeat-failure-as-success', "failed ? `${url.trim().replace(/\\/+$/, '')}/fail` : url.trim()", 'url.trim()'],
 

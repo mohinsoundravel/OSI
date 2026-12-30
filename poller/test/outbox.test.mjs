@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { flushOutbox } from '../notify.mjs';
+import { flushOutbox, withdrawEnded } from '../notify.mjs';
 
 const entry = (text, rank, queuedAt) => ({ text, rank, queuedAt, keys: [text], attempts: 0 });
 
@@ -28,4 +28,12 @@ test('a total outage costs only the first entry an attempt per run', async () =>
   const notifier = { live: true, deliver: async () => ({ ok: false, status: 502 }) };
   for (let now = 1; now <= 5; now++) await flushOutbox(state, notifier, { now });
   assert.deepEqual(state.outbox.map((e) => e.attempts), [5, 0]);
+});
+
+test('only messages carrying an ended alert leave the queue; notices stay', () => {
+  const notice = { text: 'Monitor degraded', keys: [], rank: 1, queuedAt: 0, attempts: 0 };
+  const state = { outbox: [entry('live', 3, 0), entry('gone', 2, 0), { ...entry('digest', 1, 0), keys: ['live2', 'gone2'] }, notice] };
+  const r = withdrawEnded(state, new Set(['live', 'live2']));
+  assert.deepEqual(state.outbox.map((e) => e.text), ['live', 'Monitor degraded']);
+  assert.deepEqual(r, { ended: ['gone', 'gone2'], resend: ['live2'] });
 });

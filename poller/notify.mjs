@@ -125,6 +125,23 @@ const bySendOrder = (a, b) => b.rank - a.rank || !!a.refused - !!b.refused || !a
   || !!b.cyclone - !!a.cyclone || (a.keys.length ? b.queuedAt - a.queuedAt : a.queuedAt - b.queuedAt);
 
 /**
+ * Takes out of state.outbox every message that carries an alert no longer active (expired,
+ * cancelled or gone from its source), so a late send cannot deliver a warning that has ended.
+ * Returns the ended keys, and the still-active keys of those messages, which need a new message.
+ * Monitor notices carry no keys and stay.
+ */
+export function withdrawEnded(state, activeKeys) {
+  const ended = [];
+  const resend = [];
+  state.outbox = state.outbox.filter((e) => {
+    if (e.keys.every((k) => activeKeys.has(k))) return true;
+    for (const k of e.keys) (activeKeys.has(k) ? resend : ended).push(k);
+    return false;
+  });
+  return { ended, resend };
+}
+
+/**
  * Sends the queued messages in state.outbox, most severe first. An entry leaves the
  * queue only when Telegram accepts it or after MAX_SEND_ATTEMPTS. A 429 applies to the
  * whole chat, so it ends this run's sending; any other failure does not stop the rest,

@@ -30,7 +30,7 @@ import { fetchMarine } from './sources/marine.mjs';
 import { fetchFires, assessFires, FIRE_FIELDS } from './sources/fires.mjs';
 import { fetchNews } from './sources/news.mjs';
 import { evaluate, higherKeys, SEVERITY_RANK } from './rules.mjs';
-import { buildAlertMessages, createNotifier, feedbackId, feedbackKeyboard, flushOutbox, heartbeat } from './notify.mjs';
+import { buildAlertMessages, createNotifier, feedbackId, feedbackKeyboard, flushOutbox, heartbeat, withdrawEnded } from './notify.mjs';
 import { handleCommands, registerCommands } from './commands.mjs';
 import { filterForNotify, rememberRefs, recordFeedback, pruneFeedback, muteCommand, buildWeeklyReview } from './feedback.mjs';
 import { buildMorningDigest, buildWeeklyBrief, digestDue, weeklyDue, updateDailyLog, isoWeek } from './digest.mjs';
@@ -439,6 +439,12 @@ export async function run(options = {}) {
     }
     for (const e of state.outbox) e.keys = e.keys.map((k) => (k === old ? c.key : k));
   }
+  /* A queued message whose warning has ended is not sent late. Its other alerts go back through
+     the filter as held ones (their events exist), so they are sent again with this run's text. An
+     ended key is not marked notified: it never reached the owner, so it is sent if it comes back. */
+  const withdrawn = withdrawEnded(state, new Set(candidates.map((c) => c.key)));
+  for (const k of withdrawn.resend) state.held[k] = now;
+  if (withdrawn.ended.length) log(`outbox: withdrew ${withdrawn.ended.length} queued alert(s) no longer active`);
   for (const seen of [state.notified, state.undelivered, state.held]) {
     for (const c of candidates) for (const k of [c.key, ...higherKeys(c)]) if (Object.hasOwn(seen, k)) seen[k] = now;
     for (const [k, ts] of Object.entries(seen)) if (now - ts > dedupeMs) delete seen[k];

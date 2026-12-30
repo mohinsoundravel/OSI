@@ -226,3 +226,43 @@ test('a dry run that crashes leaves state.json as it was', (t) => scenario(t, as
   await assert.rejects(poll(15, { dryRun: true }), TypeError);
   assert.equal(await readFile(path.join(dataDir, 'state.json'), 'utf8'), before);
 }));
+
+test('a queued warning that has ended by the time Telegram is back is not sent late', (t) => scenario(t, async ({ dataDir, telegram, poll, read }) => {
+  telegram.reply = () => new Response('', { status: 502 });
+  await poll(15);
+  assert.equal(telegram.alerts.length, 1);
+
+  /* GDACS closes the event while the message waits in the queue. */
+  const gdacsFile = path.join(dataDir, '..', 'fixtures', 'www.gdacs.org_gdacsapi_api_events_geteventlist_SEARCH');
+  const original = JSON.parse(await readFile(gdacsFile, 'utf8'));
+  const gdacs = { ...original, features: original.features.filter((f) => f.properties.eventtype !== 'TC') };
+  await writeFile(gdacsFile, JSON.stringify(gdacs));
+  telegram.reply = null;
+  const r = await poll(30);
+  assert.equal(telegram.alerts.length, 1, 'the ended warning is not delivered');
+  const state = await read('state.json');
+  assert.equal(state.outbox.filter((e) => e.keys.includes(KEY)).length, 0);
+  assert.deepEqual(r.latest.notifications.undelivered, { waiting: 0, gaveUp: 0 });
+  assert.doesNotMatch(telegram.pings.at(-1).url, /\/fail$/);
+
+  /* It never reached the owner, so it is sent if the event is listed again. */
+  await writeFile(gdacsFile, JSON.stringify(original));
+  await poll(45);
+  assert.equal(telegram.alerts.length, 2);
+}));
+
+test('a queued digest that carries an ended warning is rebuilt from the alerts still active', (t) => scenario(t, async ({ dataDir, telegram, poll, read }) => {
+  const state = await read('state.json');
+  const live = (await read('latest.json')).active.find((a) => a.severity === 'medium');
+  assert.ok(live, 'the fixtures have an active medium alert');
+  delete state.notified[live.key];
+  state.outbox.push({ text: 'Monitor digest: 2 alert(s)\n- STALE LINE', keys: [live.key, 'sachet:ended'], rank: 1, queuedAt: Date.parse(at(0)), attempts: 1, failed: true });
+  await writeFile(path.join(dataDir, 'state.json'), JSON.stringify(state));
+
+  await poll(15);
+  assert.ok(!telegram.accepted.some((m) => m.includes('STALE LINE')), 'the stale digest is not sent');
+  assert.ok(telegram.accepted.some((m) => m.includes(live.title)), 'the active alert is sent with current text');
+  const after = await read('state.json');
+  assert.ok(Object.hasOwn(after.notified, live.key));
+  assert.equal((await read('events.json')).filter((e) => e.id === live.key).length, 1, 'recorded once');
+}));
