@@ -64,6 +64,9 @@ Both need `ledger.json`, `notes.json` and `runstats.json` in `$TEAM_WORK`. Run t
 ### Weekly roster review
 On Sundays, after the picks and before `assign` (on a night with no picks, after step 3): `node team/pipeline.mjs roster review`. `idle` lists who may be retired; a `null` in `daysSinceActive` means never seen, not idle. With no goal missed three nights, no stalled project and `idle` empty, say so in one line and stop. Otherwise one subagent plays Napoleon and proposes hires or retirements, each with its evidence; Rolex, in a separate subagent, argues against each; only a proposal that survives goes into `decision.json` as a `kind: "roster"` pick, built that night.
 
+## End to end
+Karnan (`qa1`) and Leo (`qa2`) check the whole chain, not one area. Not yet wired after ships or on watch runs: for now full runs and `e2e/` changes wake them. They follow a warning through: the newest poll run, `latest.json` and the state on the data branch (fresh), the live site check, the dashboard reading those files, the Telegram message formatting (dry run, never a send) and the office's public log. Leo also checks the contracts where one part writes what another reads: the header's "N/M live" becoming "N/M sources live" broke `scripts/site-check.mjs`, caught only by Chrome site-check tests that skip locally (dfc5e6f, fixed in dde80af); sleeping agents stayed in bed through night meetings, caught because CI ran in UTC night (470402d, reverted in 9f1e6f4). They own `e2e/` for these checks and file findings against the owning team's files.
+
 ## Projects
 A fix dropped after its second rejection (in review or by the second opinion), or too big for one night, is not forgotten: it becomes a project. `ledger set <id> project <reason>`, and the builder writes a short plan as a note:
 

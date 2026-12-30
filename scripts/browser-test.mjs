@@ -568,7 +568,7 @@ async function officeChecks(browser, origin, problems) {
     await page.evaluate(`window.__auth('SIGNED_OUT')`);
     await page.waitFor(`!document.getElementById('sample').hidden`, 5000, 'signed out');
     const out = await page.evaluate(read);
-    const want = ['Busy now: 0 of 18', 'Fixes merged: 2/3 at abc1234', 'Tests: 12/12', 'Warnings goal: no data', 'Last meeting: Stub picks'];
+    const want = [`Busy now: 0 of ${file.cast.length}`,'Fixes merged: 2/3 at abc1234', 'Tests: 12/12', 'Warnings goal: no data', 'Last meeting: Stub picks'];
     if (first.sample || first.sign.join('|') !== want.join('|')) throw new Error(`first: ${JSON.stringify(first)}`);
     if (second.sign[3] !== 'Warnings goal: missed (night-2)') throw new Error(`update: ${JSON.stringify(second)}`);
     if (out.sign[0] !== 'Recent public work' || /abc1234|Stub|night-2|12\/12/.test(own(out.sign.join('|')))) throw new Error(`signed out: ${JSON.stringify(out)}`);

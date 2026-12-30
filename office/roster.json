@@ -62,6 +62,15 @@
         0,
         1
       ]
+    },
+    "e2e": {
+      "label": "End to end",
+      "color": "#76b82a",
+      "building": "office",
+      "at": [
+        4.3,
+        4.4
+      ]
     }
   },
   "cast": [
@@ -227,6 +236,24 @@
       "body": "mini_male_c",
       "head": "mini_male_a",
       "building": "hq"
+    },
+    {
+      "id": "qa1",
+      "name": "Karnan",
+      "role": "End-to-end lead: follows a warning from source to Telegram, the dashboard and the office",
+      "team": "e2e",
+      "body": "mini_male_f",
+      "head": "mini_male_a",
+      "building": "office"
+    },
+    {
+      "id": "qa2",
+      "name": "Leo",
+      "role": "Contract checker: the formats and wording one part writes and another reads",
+      "team": "e2e",
+      "body": "mini_male_c",
+      "head": "mini_male_d",
+      "building": "office"
     }
   ],
   "buildings": {
