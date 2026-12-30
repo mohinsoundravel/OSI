@@ -3,7 +3,7 @@
    Draw calls are the budget: every static town box is one of two instanced meshes (flat ground and
    furniture, or the tall things that cast shadows), and anything repeated is instanced too. */
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { DOOR, PATH, BED, campusSpots, campusSolids } from './campus.js';
+import { DOOR, PATH, campusSpots, campusSolids } from './campus.js';
 
 const OUT = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] };
 const OPPOSITE = { n: 's', s: 'n', w: 'e', e: 'w' };
@@ -30,14 +30,12 @@ const chair = (part) => {
 const SEAT = {
   seat: chair,
   chair,
-  /* Sized from campus.js BED, the bed lyingPose lays a sleeper in. */
   bed: (part, n) => {
-    const { pillow } = BED;
-    part(BED.width, 0.28, BED.foot - BED.headboard + 0.025, '#8d6b4f', 0, 0.22, (BED.foot + BED.headboard - 0.025) / 2);
-    part(BED.width - 0.06, 0.15, 1.8, '#f1ede4', 0, BED.top - 0.075, -0.68);
-    part(BED.width - 0.02, 0.04, 0.78, COVERS[n % COVERS.length], 0, BED.top - 0.01, -0.67);
-    part(0.7, pillow.top - 0.5, pillow.to - pillow.from, '#ffffff', 0, (pillow.top + 0.5) / 2, (pillow.from + pillow.to) / 2);
-    part(BED.width, 0.85, 0.08, '#6f5038', 0, 0.43, BED.headboard - 0.04);
+    part(1, 0.28, 1.85, '#8d6b4f', 0, 0.22, -0.68);
+    part(0.94, 0.15, 1.8, '#f1ede4', 0, 0.435, -0.68);
+    part(0.98, 0.04, 0.85, COVERS[n % COVERS.length], 0, 0.5, -0.78);
+    part(0.7, 0.12, 0.34, '#ffffff', 0, 0.56, -1.4);
+    part(1, 0.85, 0.08, '#6f5038', 0, 0.43, -1.62);
   },
   bench: (part, n) => {
     /* Two seats make one bench: draw it from the first. */

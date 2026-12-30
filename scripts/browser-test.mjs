@@ -370,8 +370,8 @@ async function officeChecks(browser, origin, problems) {
       time('night');
       for (const p of idle) p.apply({ status: 'waiting', updatedAt: now });
       sim(60);
-      const astray = idle.filter((p) => !(p.spot && p.spot === life.homeOf(p.agent.id) && p.sleeping)).map((p) => p.agent.id);
-      const labels = idle.map((p) => p.activity).filter((a) => a !== 'asleep');
+      const astray = idle.filter((p) => !(p.spot && p.spot === life.homeOf(p.agent.id) && p.lounging)).map((p) => p.agent.id);
+      const labels = idle.map((p) => p.activity).filter((a) => a !== 'at home for the night');
       /* A meeting still takes everyone to the table, from bed too. */
       for (const p of people) p.apply({ status: 'debating', updatedAt: now });
       sim(90);
@@ -405,109 +405,10 @@ async function officeChecks(browser, origin, problems) {
       p.tag.click();
       const clips = ['yes', 'jump'].map((act) => { document.querySelector('#panelBody [data-act=' + act + ']').click(); sim(8); return p.current.getClip().name; });
       time('auto');
-      return { clips, sleeping: p.sleeping, lying: p.model.rotation.x < -1 };
+      return { clips, lounging: p.lounging };
     })()`);
-    /* Lying down, the standing emotes are not played at all: they stay asleep. */
-    if (!got.sleeping || !got.lying || got.clips.some((c) => c !== 'idle')) throw new Error(JSON.stringify(got));
+    if (!got.lounging || got.clips.some((c) => c !== 'sit')) throw new Error(JSON.stringify(got));
     return null;
-  });
-
-  await check('office: at night agents lie asleep in their beds, and in the morning sit up before they walk', async () => {
-    await boot('town=sleep');
-    /* Bed frame (campus.js BED): mattress top 0.51, headboard face 1.58 behind the spot, foot end 0.245 ahead of it. */
-    const BED = `const local = (s, x, z) => { const dx = x - s.x; const dz = z - s.z; return [dx * Math.cos(s.rot) - dz * Math.sin(s.rot), dx * Math.sin(s.rot) + dz * Math.cos(s.rot)]; };
-      const bone = (p, n) => { let b = null; p.model.traverse((o) => { if (o.isBone && o.name === n) b = o; }); return b.getWorldPosition(new THREE.Vector3()); };
-      const rise = (p) => { const f = bone(p, 'root'); const h = bone(p, 'head'); return Math.asin(Math.abs(h.y - f.y) / h.distanceTo(f)) * 180 / Math.PI; };
-      const zz = (p) => p.root.children.some((o) => o.isSprite && o.visible);`;
-    const night = await page.evaluate(`import('three').then((THREE) => { ${SIM} ${BED}
-      time('night');
-      for (const p of people) p.apply({ status: 'waiting', updatedAt: new Date().toISOString() });
-      sim(60);
-      const bad = [];
-      const sleepers = idle.filter((p) => p.spot?.type === 'bed');
-      if (sleepers.length !== idle.length) bad.push((idle.length - sleepers.length) + ' not in bed');
-      for (const p of sleepers) {
-        const s = p.spot;
-        const id = p.agent.id;
-        p.root.updateMatrixWorld(true);
-        const tilt = rise(p);
-        if (tilt > 25) bad.push(id + ' body ' + tilt.toFixed(0) + ' deg from the floor');
-        const parts = {};
-        p.model.traverse((o) => { if (o.isSkinnedMesh) parts[o.name.includes('head') ? 'head' : 'body'] = new THREE.Box3().setFromObject(o, true); });
-        for (const [name, b] of Object.entries(parts)) {
-          const corners = [[b.min.x, b.min.z], [b.max.x, b.max.z]].map(([x, z]) => local(s, x, z));
-          const across = corners.map((c) => c[0]);
-          const ahead = corners.map((c) => c[1]);
-          /* Some heads of hair are a little wider than the bed. */
-          const side = name === 'head' ? 0.62 : 0.55;
-          if (Math.min(...across) < -side || Math.max(...across) > side) bad.push(id + ' ' + name + ' over the side ' + across.map((v) => v.toFixed(2)));
-          if (Math.min(...ahead) < -1.59 || Math.max(...ahead) > 0.3) bad.push(id + ' ' + name + ' past the bed ends ' + ahead.map((v) => v.toFixed(2)));
-          if (b.min.y < (name === 'head' ? 0.5 : 0.47)) bad.push(id + ' ' + name + ' sinks to ' + b.min.y.toFixed(2));
-        }
-        const c = parts.head.getCenter(new THREE.Vector3());
-        const [ax, az] = local(s, c.x, c.z);
-        if (Math.abs(ax) > 0.25 || az > -0.9 || az < -1.58 || c.y < 0.62) bad.push(id + ' head at ' + [ax, c.y, az].map((v) => v.toFixed(2)));
-        if (p.current.getClip().name !== 'idle' || p.path.length) bad.push(id + ' plays ' + p.current.getClip().name);
-        if (p.activity !== 'asleep' || !zz(p)) bad.push(id + ' label ' + p.activity + ', Zz ' + zz(p));
-      }
-      const p = sleepers[0];
-      const site = window.__campus.plan.sites.find((b) => b.id === p.spot.building);
-      const chest = new THREE.Vector3(0, 0.9, -0.8).applyMatrix4(p.root.matrixWorld).toArray();
-      return { bad, count: sleepers.length, id: p.agent.id, name: p.agent.name, at: site.at, chest };
-    })`);
-    if (night.bad.length) throw new Error(night.bad.join('; '));
-    /* A mouse click on the sleeper's chest, by the head end, opens their panel. */
-    await page.evaluate(`window.__view([${night.chest}], 7, 0.85, 0)`);
-    await new Promise((r) => setTimeout(r, 1200));
-    const at = await page.evaluate(`import('three').then((THREE) => {
-      const p = window.__people['${night.id}'];
-      const { camera, renderer } = window.__campus;
-      const v = new THREE.Vector3(0, 0.9, -0.8).applyMatrix4(p.root.matrixWorld).project(camera);
-      const r = renderer.domElement.getBoundingClientRect();
-      const x = r.left + (v.x + 1) / 2 * r.width;
-      const y = r.top + (1 - v.y) / 2 * r.height;
-      return { x, y, on: document.elementFromPoint(x, y)?.tagName };
-    })`);
-    if (at.on !== 'CANVAS') throw new Error(`the sleeper is under ${at.on}, not in the open`);
-    for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', clickCount: 1 });
-    const clicked = await page.waitFor(`document.querySelector('#panelBody h2')?.textContent`, 3000, 'a panel');
-    if (clicked !== night.name) throw new Error(`clicking ${night.name} in bed opened ${clicked}`);
-    await page.evaluate(`document.getElementById('close').click()`);
-    /* The north row of the home, from the aisle. */
-    const row = `window.__view([${night.at[0] + 0.8}, 0.6, ${night.at[1] - 3}], 8, 0.8, 0.5)`;
-    await page.evaluate(row);
-    await new Promise((r) => setTimeout(r, 2000));
-    await page.shot('office-sleep-night');
-    const day = await page.evaluate(`import('three').then((THREE) => { ${SIM} ${BED}
-      const sleepers = idle.filter((p) => p.spot?.type === 'bed');
-      const beds = new Map(sleepers.map((p) => [p, p.spot]));
-      time('day');
-      const bad = [];
-      const up = new Map();
-      for (let t = 0; t < 400; t++) {
-        sim(0.05);
-        for (const p of sleepers) {
-          if (p.bed && p.path.length) bad.push(p.agent.id + ' walks while in bed');
-          if (p.bed || up.has(p)) continue;
-          /* Out of bed: standing in the aisle, after sitting up. */
-          const [ax, az] = local(beds.get(p), p.root.position.x, p.root.position.z);
-          up.set(p, t);
-          if (az < 0.5 && Math.abs(ax) < 0.6) bad.push(p.agent.id + ' stands up inside the bed ' + [ax, az].map((v) => v.toFixed(2)));
-          if (t < 16) bad.push(p.agent.id + ' out of bed ' + (t * 0.05).toFixed(2) + ' s after dawn');
-        }
-      }
-      for (const p of sleepers) {
-        if (!up.has(p)) bad.push(p.agent.id + ' never got up');
-        if (p.bed || p.sleeping || p.model.rotation.x || zz(p) || rise(p) < 70) bad.push(p.agent.id + ' not upright: ' + rise(p).toFixed(0));
-      }
-      return { bad, n: sleepers.length };
-    })`);
-    if (day.bad.length) throw new Error(day.bad.join('; '));
-    await page.evaluate(row);
-    await new Promise((r) => setTimeout(r, 2000));
-    await page.shot('office-sleep-day');
-    await page.evaluate(`(() => { ${SIM} time('auto'); })()`);
-    return `${night.count} asleep, ${night.name} clicked in bed, ${day.n} up and out by day`;
   });
 
   await check('office: a chat from town leaves office walks at their old speed', async () => {

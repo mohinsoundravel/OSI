@@ -130,8 +130,7 @@ const around = (tables) => tables.flatMap(([x, z]) => [spot(x - 0.9, z, EAST, 0.
 
 const CAFE_TABLES = [[-2.2, -2.2], [-2.2, 2.2], [1.2, -2.2], [1.2, 2.2]];
 const LIBRARY_TABLES = [[-0.5, -2.6], [-0.5, 0], [-0.5, 2.6]];
-/* Two rows of six beds; the spot is at the foot of one, facing the aisle, and its sleeper lies with
-   their head away from it. */
+/* Two rows of six beds; a person sits on the foot of one, facing the aisle. */
 const BEDS = [[-3.5, SOUTH], [3.5, NORTH]].flatMap(([z, rot]) => range(6, (k) => [-3.75 + 1.5 * k, z, rot]));
 const BENCHES = [[-2.5, -3.5, SOUTH], [1.5, -3.5, SOUTH], [-0.5, 3.5, NORTH]];
 
@@ -146,7 +145,7 @@ const LAYOUT = {
     solids: [...LIBRARY_TABLES.map(([x, z]) => ['desk', x, z, 0.9, 1.1]), ['shelves', 4.6, 0, 0.6, 6.4]]
   },
   homes: {
-    spots: { bed: { at: BEDS.map(([x, z, rot]) => spot(x, z, rot, -0.8)), act: 'sleep', label: 'asleep' } },
+    spots: { bed: { at: BEDS.map(([x, z, rot]) => spot(x, z, rot, -0.8)), act: 'sit', label: 'at home for the night' } },
     solids: BEDS.map(([x, z, rot]) => ['bed', x, z - Math.cos(rot) * 0.85, 1, 1.5])
   },
   park: {
@@ -166,34 +165,6 @@ const LAYOUT = {
     solids: [['sign', 0, -4, 4.4, 0.4], ...[[-7.6, -3.8], [7.6, -3.8], [-7.6, 4], [7.6, 4]].map(([x, z]) => ['flowers', x, z, 1.4, 1.4])]
   }
 };
-
-/* A bed in its spot's frame: across, up, and ahead towards the aisle; campus-build.js draws it from
-   these. The headboard's face is behind the spot, the foot end just ahead of it. */
-export const BED = { width: 1, top: 0.51, foot: 0.245, headboard: -1.58, pillow: { top: 0.62, from: -1.52, to: -1.0 } };
-
-/* How a figure lies on its back in a bed: tipped back by `rotation` about its feet, which sit at
-   (`y`, `z`) in the spot's frame. `body` and `head` are the figure's bounds standing, measured from its
-   meshes: [x0, y0, z0, x1, y1, z1], facing +z. Its back lies on the mattress and the back of its head
-   on the pillow, which raises the head by `tilt`; the crown stops short of the headboard. */
-export function lyingPose(body, head, bed = BED) {
-  const mid = (head[1] + head[4]) / 2;
-  /* Back of the head on the pillow, back of the heels on the mattress: A sin t + B cos t = C. */
-  const A = mid - body[1];
-  const B = head[2] - body[2];
-  const C = bed.pillow.top - bed.top;
-  const t = Math.min(0.5, Math.max(0, Math.asin(Math.min(1, C / Math.hypot(A, B))) - Math.atan2(B, A)));
-  const [s, c] = [Math.sin(t), Math.cos(t)];
-  const y = bed.top - body[1] * s - body[2] * c;
-  const z = bed.headboard + 0.03 + head[4] * c - head[2] * s;
-  /* A point of the standing figure, (height, depth), once lying: [up, ahead]. */
-  const at = (py, pz) => [y + py * s + pz * c, z - py * c + pz * s];
-  return {
-    tilt: t, rotation: t - Math.PI / 2, y, z,
-    crown: at(head[4], head[2])[1], feet: at(body[1], body[5])[1],
-    /* The middle of the head, [up, ahead], and the highest point of the body below it. */
-    head: at(mid, (head[2] + head[5]) / 2), top: at(body[4], body[5])[0]
-  };
-}
 
 /* Trees and street lamps, wherever they stand clear of every building and street. */
 const TREES = [[-21, 13], [-17, 15], [-13.5, 12.5], [21, 13], [17, 15], [13.5, 12.5], [-7.5, 13.3], [7.5, 13.3], [-6, 39], [-2.5, 39], [2.5, 39], [6, 39],
