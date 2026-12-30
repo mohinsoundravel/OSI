@@ -121,8 +121,8 @@ jobs:
           # Shared with the dashboard: gazetteers and the headline module.
           cp poller/data/districts.json poller/data/india-places.json "$out/poller/data/"
           cp poller/lib/news-core.mjs "$out/poller/lib/"
-          # The link-preview image (og:image in index.html).
-          mkdir -p "$out/docs" && cp docs/og.png "$out/docs/"
+          # The link-preview images (og:image in index.html and office/index.html).
+          mkdir -p "$out/docs" && cp docs/og.png docs/office-og.png "$out/docs/"
           # The exact files about to go live must pass the browser test too.
           CHROME_PATH="$(command -v google-chrome)" node scripts/browser-test.mjs --site "$out"
 

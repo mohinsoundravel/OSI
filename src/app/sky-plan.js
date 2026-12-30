@@ -287,11 +287,24 @@ export function previewAt(track, f) {
   return { az: p.az, el: p.el };
 }
 
+export const ISS_ID = '25544';
+
+/**
+ * The hero for a visitor who pressed "See the ISS": the ISS pass in progress or next, else the usual
+ * next pass with a plain note that the ISS has none in this window. Time order of the list is unchanged.
+ */
+export function issFirstHero(passes, now, hours, bright = false) {
+  const iss = heroPass(passes.filter((p) => p.id === ISS_ID), now);
+  if (iss) return { pass: iss, note: '' };
+  const next = heroPass(passes, now);
+  return { pass: next, note: next ? `No ${bright ? 'bright ' : ''}ISS pass you can see in the next ${hours} h; next visible: ${shortName(next.name)}` : '' };
+}
+
 /** A line for the ISS when the hero line talks about another satellite; null when it would repeat the hero. */
 export function nextIssLine(passes, now, fmt) {
   const hero = heroPass(passes, now);
   if (!hero) return null;
-  const iss = passes.find((p) => p.id === '25544' && p.end > now);
+  const iss = passes.find((p) => p.id === ISS_ID && p.end > now);
   if (!iss) return 'No ISS pass you can see in this window';
   if (iss === hero) return null;
   return iss.start <= now ? 'The ISS is passing now: pick it in the list' : `Next ISS pass: ${fmt(iss.start)}`;

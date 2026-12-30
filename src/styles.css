@@ -41,6 +41,12 @@ body:not(.booted) .panel { opacity: 0; transform: translateY(14px) scale(0.985);
 .brand { font-weight: 650; font-size: 15px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; cursor: default; white-space: nowrap; }
 .head-right { display: flex; align-items: center; gap: 10px; }
 .clock { color: var(--muted); font-size: 11px; text-align: right; line-height: 1.35; }
+/* Credit line under the brand: the way off the globe to the code and the team. A row of its own in the header. */
+#left .panel-head { flex-wrap: wrap; row-gap: 0; }
+.credit { flex-basis: 100%; margin: 1px 0 -7px; font-size: 11px; line-height: 1; color: var(--muted); white-space: nowrap; }
+.credit a { display: inline-block; padding: 7px 1px; color: var(--muted); text-decoration: underline; text-decoration-color: rgba(139, 147, 161, 0.45); text-underline-offset: 2px; border-radius: 4px; }
+.credit a:hover { color: var(--text); text-decoration-color: currentColor; }
+.credit a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; color: var(--text); }
 .demo-pill { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #1a1300; background: var(--medium); padding: 2px 7px; border-radius: 999px; }
 
 /* ---------- Segmented control ---------- */
@@ -415,6 +421,8 @@ input[type=checkbox]:disabled { opacity: 0.4; cursor: default; }
 .sky-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .sky-hero { background: linear-gradient(160deg, rgba(255, 214, 10, 0.1), rgba(255, 214, 10, 0.03)); border: 1px solid rgba(255, 214, 10, 0.22); border-radius: 12px; padding: 10px 12px; margin: 0 0 8px; display: flex; flex-direction: column; gap: 4px; }
 .sky-hero.live { border-color: rgba(255, 214, 10, 0.6); background: rgba(255, 214, 10, 0.14); }
+.sky-iss { font-size: 12.5px; font-weight: 600; line-height: 1.35; color: var(--text); }
+.sky-iss:empty { display: none; }
 .sky-kicker { font-size: 10.5px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: #ffd60a; }
 .sky-lead { font-size: 15px; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .sky-path { font-size: 12px; color: var(--text); opacity: 0.85; line-height: 1.4; }

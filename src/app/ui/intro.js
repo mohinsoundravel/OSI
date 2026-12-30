@@ -5,7 +5,7 @@
  */
 import { $, DEMO, store } from '../core.js';
 import { SAMPLE_CITIES, sampleCity } from '../sky-plan.js';
-import { locateMe, renderSky, skyObserver, useSample } from '../sky.js';
+import { leadWithIss, locateMe, renderSky, skyObserver, useSample } from '../sky.js';
 import { openPanel, showTab } from './panels.js';
 
 const SEEN = 'introSeen';
@@ -35,6 +35,7 @@ async function locationGranted() {
 /* The visitor's own sky when the location is already shared or allowed, else Chennai as a labelled sample. */
 async function seeTheIss() {
   closeIntro();
+  leadWithIss();
   if (skyObserver()) { openSky(); return; }
   if (await locationGranted()) {
     openSky();

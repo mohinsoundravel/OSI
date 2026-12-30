@@ -168,3 +168,15 @@ test('the next ISS pass is named with its time when the hero line is about anoth
   assert.equal(plan.nextIssLine([hst], NOW, fmt), 'No ISS pass you can see in this window');
   assert.equal(plan.nextIssLine([], NOW, fmt), null, 'nothing at all: the hero line says so');
 });
+
+test('after the ISS button the hero is the ISS pass, or says plainly there is none and names the next', () => {
+  const hst = pass({ id: '20580', name: 'HST', start: NOW + H });
+  const css = pass({ id: '48274', name: 'CSS (TIANHE)', start: NOW + 2 * H });
+  const iss = pass({ start: NOW + 30 * H });
+  assert.deepEqual(plan.issFirstHero([hst, css, iss], NOW, 36), { pass: iss, note: '' });
+  const now = pass({ start: NOW - 60000, end: NOW + 60000 });
+  assert.equal(plan.issFirstHero([hst, now, iss], NOW, 36).pass, now, 'one in progress comes first');
+  assert.deepEqual(plan.issFirstHero([hst, css], NOW, 36), { pass: hst, note: 'No ISS pass you can see in the next 36 h; next visible: HST' });
+  assert.deepEqual(plan.issFirstHero([hst], NOW, 36, true), { pass: hst, note: 'No bright ISS pass you can see in the next 36 h; next visible: HST' });
+  assert.deepEqual(plan.issFirstHero([], NOW, 36), { pass: null, note: '' }, 'nothing at all: the hero line says so');
+});

@@ -1037,10 +1037,17 @@ async function main() {
         if (q.has('fake')) {
           const Real = window.Worker;
           const M = 60000;
-          const passes = [{ id: '25544', name: 'ISS (ZARYA)', start: Date.now() - M, end: Date.now() + 5 * M, durationS: 360,
+          const pass = (id, name, startIn, mag = null) => ({ id, name, start: Date.now() + startIn, end: Date.now() + startIn + 5 * M, durationS: 300,
+            startAz: 200, startEl: 10, maxT: Date.now() + startIn + 2.5 * M, maxEl: 30, maxAz: 270, endAz: 10, endEl: 10, mag });
+          let passes = [{ id: '25544', name: 'ISS (ZARYA)', start: Date.now() - M, end: Date.now() + 5 * M, durationS: 360,
             startAz: 315, startEl: 10, maxT: Date.now() + 2 * M, maxEl: 54, maxAz: 225, endAz: 135, endEl: 10, mag: -3.2 },
-            { id: '20580', name: 'HST', start: Date.now() + 120 * M, end: Date.now() + 125 * M, durationS: 300,
-              startAz: 200, startEl: 10, maxT: Date.now() + 122.5 * M, maxEl: 30, maxAz: 270, endAz: 10, endEl: 10, mag: null }];
+            pass('20580', 'HST', 120 * M)];
+          /* fake=late: Hubble and Tiangong first, the ISS only after the 12 rows shown; fake=noiss: no ISS at all. */
+          if (q.get('fake') === 'late' || q.get('fake') === 'noiss') {
+            passes = [pass('20580', 'HST', 30 * M), pass('48274', 'CSS (TIANHE)', 60 * M)];
+            for (let i = 0; i < 12; i++) passes.push(pass('20580', 'HST', (2 + i * 2) * 60 * M));
+            if (q.get('fake') === 'late') passes.push(pass('25544', 'ISS (ZARYA)', 30 * 60 * M, -2.8));
+          }
           window.Worker = class {
             constructor(url, opts) { if (!/pass-worker/.test(url)) return new Real(url, opts); }
             postMessage(m) { window.__asked = m.observer; setTimeout(() => this.onmessage && this.onmessage({ data: { type: 'passes', requestId: m.requestId, passes } }), 50); }
@@ -1158,6 +1165,38 @@ async function main() {
       return label;
     });
 
+    await check('the ISS button leads with the ISS: its pass is the hero and the marked row, or the hero says there is none', async () => {
+      const sky = () => page.evaluate(`({ kicker: ${text('#skyKicker')}, lead: ${text('#skyHeroLead')}, note: ${text('#skyIss')}, meta: ${text('#skyMeta')},
+        on: [...document.querySelectorAll('#skyPasses .sky-pass-row.on')].map((e) => e.querySelector('.sky-name').firstChild.textContent.trim()) })`);
+      /* Hubble and Tiangong pass first; the ISS only tomorrow, after the 12 rows shown. */
+      await firstPage('first=prompt&fake=late', 'ISS later');
+      await page.waitFor(`!!document.getElementById('intro')`, 5000, 'intro card');
+      await page.evaluate(click('[data-intro=iss]'));
+      await page.waitFor(`/15 visible passes in the next 36 h/.test(${text('#skyStatus')})`, 15000, 'faked passes listed');
+      const late = await sky();
+      if (!/^Next ISS pass · /.test(late.kicker) || !/^ISS in \d+ h( \d+ min)?, look /.test(late.lead) || late.note) throw new Error(`hero after the button: ${JSON.stringify(late)}`);
+      if (late.on.length !== 1 || late.on[0] !== 'ISS') throw new Error(`marked row after the button: ${JSON.stringify(late.on)}`);
+      if (/ISS/.test(late.meta)) throw new Error(`the meta line repeats the ISS: ${late.meta}`);
+      await page.shot('iss-first');
+      /* Picking another row still moves the mark. */
+      await page.evaluate(`[...document.querySelectorAll('#skyPasses .sky-pass-row')].find((b) => /CSS/.test(b.textContent)).click()`);
+      const picked = await sky();
+      if (picked.on.length !== 1 || picked.on[0] !== 'CSS') throw new Error(`after picking Tiangong: ${JSON.stringify(picked.on)}`);
+      /* Without the button (a shared sample link), the Sky tab keeps time order: Hubble first. */
+      await firstPage('first=prompt&sky=chennai&fake=late', 'sample link, ISS later');
+      await page.waitFor(`/15 visible passes in the next 36 h/.test(${text('#skyStatus')})`, 15000, 'faked passes listed');
+      const plain = await sky();
+      if (!/^HST in \d+ min, look /.test(plain.lead) || plain.note || plain.on[0] !== 'HST') throw new Error(`sky tab without the button: ${JSON.stringify(plain)}`);
+      /* No ISS pass at all: said plainly, with the next one that can be seen. */
+      await firstPage('first=prompt&fake=noiss', 'no ISS');
+      await page.waitFor(`!!document.getElementById('intro')`, 5000, 'intro card');
+      await page.evaluate(click('[data-intro=iss]'));
+      await page.waitFor(`/14 visible passes in the next 36 h/.test(${text('#skyStatus')})`, 15000, 'faked passes listed');
+      const none = await sky();
+      if (none.note !== 'No ISS pass you can see in the next 36 h; next visible: HST' || !/^HST in \d+ min, look /.test(none.lead)) throw new Error(`no ISS: ${JSON.stringify(none)}`);
+      return `${late.kicker}: ${late.lead} | ${none.note}`;
+    });
+
     await check('pass preview: a labelled dot flies the arc, stops on tab change, and stays still with reduced motion', async () => {
       await firstPage('first=prompt&sky=chennai&fake=1', 'preview page');
       await page.waitFor(`/2 visible passes in the next 36 h/.test(${text('#skyStatus')})`, 15000, 'faked passes listed');
@@ -1231,7 +1270,86 @@ async function main() {
         const res = await page.evaluate(`fetch(${JSON.stringify(`/${img.slice(SITE_URL.length)}`)}).then(async (r) => ({ ok: r.ok, type: r.headers.get('content-type'), bytes: (await r.arrayBuffer()).byteLength }))`);
         if (!res.ok || res.type !== 'image/png' || res.bytes > 300 * 1024) throw new Error(`preview image: ${JSON.stringify(res)}`);
       }
-      return tags.ogImage;
+      /* The office page, linked from the credit line, has its own preview: the team, not the globe. */
+      const office = await page.evaluate(`fetch('/office/index.html').then((r) => r.text()).then((html) => {
+        const d = new DOMParser().parseFromString(html, 'text/html'); const m = (sel) => d.querySelector(sel)?.getAttribute('content') || '';
+        return { title: d.title, ogTitle: m('meta[property="og:title"]'), ogDesc: m('meta[property="og:description"]'), ogImage: m('meta[property="og:image"]'),
+          ogUrl: m('meta[property="og:url"]'), card: m('meta[name="twitter:card"]'), twImage: m('meta[name="twitter:image"]') }; })`);
+      if (!/AI agent team/.test(office.title) || !/AI agent team/.test(office.ogTitle) || office.ogDesc.length < 50) throw new Error(`office title or description: ${JSON.stringify(office)}`);
+      if (office.ogUrl !== `${SITE_URL}office/` || office.card !== 'summary_large_image' || office.twImage !== office.ogImage) throw new Error(`office og:url, card or image: ${JSON.stringify(office)}`);
+      if (!office.ogImage.startsWith(SITE_URL) || !/\.png$/.test(office.ogImage) || office.ogImage === tags.ogImage) throw new Error(`office image URL: ${office.ogImage}`);
+      const shot = await page.evaluate(`(async () => { const url = ${JSON.stringify(`/${office.ogImage.slice(SITE_URL.length)}`)};
+        const r = await fetch(url); const bytes = (await r.arrayBuffer()).byteLength;
+        const img = new Image(); img.src = url; await img.decode().catch(() => {});
+        return { ok: r.ok, type: r.headers.get('content-type'), bytes, w: img.naturalWidth, h: img.naturalHeight }; })()`);
+      if (!shot.ok || shot.type !== 'image/png' || shot.bytes > 300 * 1024 || shot.w !== 1200 || shot.h !== 630) throw new Error(`office preview image: ${JSON.stringify(shot)}`);
+      return `${tags.ogImage}; office ${office.ogImage} (${Math.round(shot.bytes / 1024)} KB)`;
+    });
+
+    await check('credit line: built by, agent team and code links, keyboard reachable, clear of every control', async () => {
+      const REPO = 'https://github.com/mohinsoundravel/OSI';
+      const seen = [];
+      /* Its links, whether each is on screen and not under anything, and what else it touches. */
+      const probe = `(() => {
+        const box = (e) => e.getBoundingClientRect();
+        const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const links = [...document.querySelectorAll('#credit a')];
+        const shown = (r) => r.width > 0 && r.height > 0 && r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth;
+        const controls = [...document.querySelectorAll('button, input, select, a, .chip, .status-pill, #mapInfo, #intro, #toasts > *')]
+          .filter((e) => !e.closest('#credit') && !e.contains(document.getElementById('credit')) && box(e).width > 0 && getComputedStyle(e).visibility !== 'hidden');
+        return {
+          text: (document.getElementById('credit')?.textContent || '').replace(/\\s+/g, ' ').trim(),
+          links: links.map((a) => { const r = box(a); const c = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return { text: a.textContent, href: a.getAttribute('href'), url: a.href, shown: shown(r), top: c === a || a.contains(c), h: Math.round(r.height),
+              touches: controls.filter((e) => hit(r, box(e))).map((e) => e.id || e.className || e.tagName) }; })
+        };
+      })()`;
+      const expect = (r, where) => {
+        if (r.text !== 'Built by Mohin · AI agent team · Code') throw new Error(`${where}: credit says "${r.text}"`);
+        const hrefs = r.links.map((l) => `${l.text}=${l.href}`).join(' ');
+        if (hrefs !== `Mohin=${REPO} AI agent team=./office/ Code=${REPO}`) throw new Error(`${where}: links ${hrefs}`);
+        const bad = r.links.filter((l) => !l.shown || !l.top || l.touches.length || l.h < 20);
+        if (bad.length) throw new Error(`${where}: ${JSON.stringify(bad)}`);
+      };
+      try {
+        for (const [width, height] of [[1440, 900], [1024, 768], [901, 900]]) {
+          await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+          await page.navigate(`${origin}/index.html?credit=${width}`);
+          await page.waitFor(`location.search === '?credit=${width}' && document.body.classList.contains('booted')`, 20000, `${width} px page booted`);
+          await new Promise((r) => setTimeout(r, 900));
+          const r = await page.evaluate(probe);
+          expect(r, `${width}x${height}`);
+          if (width === 1440) await page.shot('credit-desktop');
+          seen.push(`${width}: ok`);
+        }
+        /* The office link opens the office. */
+        const office = await page.evaluate(`fetch(document.querySelector('#credit a[href="./office/"]').href).then((r) => r.ok && r.url)`);
+        if (!/\/office\/$/.test(office || '')) throw new Error(`office link: ${office}`);
+        /* Keyboard: Tab from the top of the page reaches all three links. */
+        await page.evaluate(`document.activeElement?.blur()`);
+        const reached = new Set();
+        for (let i = 0; i < 80 && reached.size < 3; i++) {
+          for (const type of ['rawKeyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+          const t = await page.evaluate(`document.activeElement?.closest('#credit') ? document.activeElement.textContent : ''`);
+          if (t) reached.add(t);
+        }
+        if (reached.size !== 3) throw new Error(`Tab reached only ${JSON.stringify([...reached])}`);
+        /* Phone: nothing on the first screen; the credit is in the Controls sheet. */
+        await page.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+        await page.navigate(`${origin}/index.html?credit=390`);
+        await page.waitFor(`location.search === '?credit=390' && document.body.classList.contains('booted')`, 20000, 'phone page booted');
+        await new Promise((r) => setTimeout(r, 900));
+        const first = await page.evaluate(probe);
+        if (first.links.some((l) => l.shown)) throw new Error(`credit on the phone's first screen: ${JSON.stringify(first.links)}`);
+        await page.evaluate(click('#toggleLeft'));
+        await new Promise((r) => setTimeout(r, 900));
+        expect(await page.evaluate(probe), '390x844 Controls sheet');
+        await page.shot('credit-phone');
+        seen.push('390: off the first screen, in the Controls sheet');
+      } finally {
+        await page.send('Emulation.clearDeviceMetricsOverride');
+      }
+      return seen.join('; ');
     });
 
     await check('the brief dates a cyclone\'s closest pass, past or still to come', async () => {

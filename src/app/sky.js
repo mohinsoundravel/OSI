@@ -9,7 +9,7 @@ import { satCatalog, satDataAt, satrecFor, visualIds } from './satellites.js';
 import { data } from './state.js';
 import { toast } from './rules.js';
 import { flyTo } from './camera.js';
-import { LIST_COLLAPSED, ageWords, brightOnly, compass, compassName, groupByNight, heroPass, heroText, icsFileName, lookAt, nextIssLine,
+import { LIST_COLLAPSED, ageWords, brightOnly, compass, compassName, groupByNight, heroPass, heroText, icsFileName, issFirstHero, lookAt, nextIssLine,
   norm360, passIcs, passKey, passWords, placeLabel, previewAt, SAMPLE_CITIES, screenAngle, shortName, turnHint } from './sky-plan.js';
 
 const PASS_HOURS = 36;
@@ -301,6 +301,21 @@ let showAll = false;
 let listSig = '';
 let heroSig = '';
 let view = { list: [], total: 0, byMag: 0, byEl: 0 };
+/* Set by the intro's "See the ISS" button: the hero and the marked row are the ISS's pass. Other
+   visitors keep plain time order. Memory only, for this page. */
+let issFirst = false;
+
+/** Leads the Sky tab with the ISS's next visible pass (or says it has none) for the rest of this visit. */
+export function leadWithIss() {
+  issFirst = true;
+  selectedKey = null;
+  renderSky();
+}
+
+/** The pass the hero line is about, and the plain note shown above it when the ISS has none. */
+function hero(list, now) {
+  return issFirst ? issFirstHero(list, now, PASS_HOURS, settings.brightOnly) : { pass: heroPass(list, now), note: '' };
+}
 
 /* Compass heading from "Point my phone": kept in memory only, like the location. */
 const compassState = { on: false, heading: null, msg: '', event: '', timer: 0, frame: 0 };
@@ -316,7 +331,7 @@ const viewSig = (v) => `${settings.brightOnly}|${showAll}|${computing}|${satCata
 
 function selectedPass() {
   const now = Date.now();
-  return view.list.find((p) => passKey(p) === selectedKey) || heroPass(view.list, now) || null;
+  return view.list.find((p) => passKey(p) === selectedKey) || hero(view.list, now).pass || null;
 }
 
 const isLive = (p, now) => p.start <= now && p.end > now;
@@ -509,6 +524,7 @@ function updateTurn(sel, now) {
 
 function heroHtml() {
   return `<section class="sky-hero" aria-labelledby="skyHeroLead">
+      <div class="sky-iss" id="skyIss"></div>
       <div class="sky-kicker" id="skyKicker"></div>
       <div class="sky-lead" id="skyHeroLead"></div>
       <div class="sky-path" id="skyHeroPath"></div>
@@ -520,9 +536,10 @@ function heroHtml() {
 function updateHero(now = Date.now()) {
   const kicker = $('skyKicker');
   if (!kicker) return;
-  const p = heroPass(view.list, now);
+  const { pass: p, note } = hero(view.list, now);
   const set = (id, t) => { const n = $(id); if (n && n.textContent !== t) n.textContent = t; };
   const actions = $('skyHeroActions');
+  set('skyIss', note);
   if (!p) {
     set('skyKicker', 'Next visible pass');
     set('skyHeroLead', computing ? 'Computing passes…' : !satCatalog.length ? 'Waiting for satellite data…' : `No ${settings.brightOnly ? 'bright ' : ''}naked-eye passes in the next ${PASS_HOURS} h`);
@@ -533,7 +550,7 @@ function updateHero(now = Date.now()) {
   }
   const live = isLive(p, now);
   const h = heroText(p, now, live ? lookAt(chartTrack(p), now) : null);
-  set('skyKicker', live ? 'Pass in progress' : `Next visible pass · ${when(p.start)}`);
+  set('skyKicker', live ? 'Pass in progress' : `Next ${issFirst && !note ? 'ISS' : 'visible'} pass · ${when(p.start)}`);
   set('skyHeroLead', h.lead);
   set('skyHeroPath', `${h.path}.${Number.isFinite(p.mag) ? ` Magnitude ${p.mag}.` : ''}`);
   $('skyHeroLead').closest('.sky-hero').classList.toggle('live', live);
@@ -572,7 +589,9 @@ function renderPassList() {
   if (!host) return;
   const now = Date.now();
   const sel = selectedPass();
-  const shown = showAll ? view.list : view.list.slice(0, LIST_COLLAPSED);
+  let shown = showAll ? view.list : view.list.slice(0, LIST_COLLAPSED);
+  /* The marked pass (the ISS after the intro button) stays in the list even when it is past the first rows. */
+  if (sel && !shown.includes(sel)) shown = [...shown, sel];
   const status = computing ? 'Computing passes…' : !satCatalog.length ? 'Waiting for satellite data…'
     : `${plural(view.total, 'visible pass')} in the next ${PASS_HOURS} h${settings.brightOnly ? `, ${view.list.length} bright` : ''}`;
   const rule = settings.brightOnly
@@ -632,7 +651,8 @@ function updateMeta(now) {
   const box = $('skyMeta');
   if (!box) return;
   const age = satDataAt ? `Satellite data from ${ageWords(now - satDataAt)}.` : '';
-  const iss = computing ? null : nextIssLine(view.list, now, when);
+  /* After the ISS button the hero already speaks for the ISS. */
+  const iss = computing || issFirst ? null : nextIssLine(view.list, now, when);
   const text = [age, iss && `${iss}.`].filter(Boolean).join(' ');
   if (box.textContent !== text) box.textContent = text;
 }
