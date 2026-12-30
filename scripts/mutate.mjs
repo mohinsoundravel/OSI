@@ -96,8 +96,8 @@ const MUTATIONS = [
   ['feedback', 'override-disable-ignored', "if (o.enabled === false) held.push", 'if (false) held.push'],
   ['feedback', 'default-mute-long', 'Number(rawDays) || 7', 'Number(rawDays) || 30'],
 
-  ['index', 'outbox-keys-requeued', ' && !queued.has(c.key));', ');'],
-  ['index', 'active-key-expires', 'if (Object.hasOwn(seen, c.key)) seen[c.key] = now;', ''],
+  ['index', 'outbox-keys-requeued', '!Object.hasOwn(state.undelivered, c.key) && !queued.has(c.key)', '!Object.hasOwn(state.undelivered, c.key)'],
+  ['index', 'active-key-expires', 'if (Object.hasOwn(seen, k)) seen[k] = now;', ''],
   ['index', 'muted-marked-notified', 'if (muted.has(c.key)) state.held[c.key] = now;\n    else if', 'if'],
   ['index', 'queued-marked-notified', 'else if (!carried.has(c.key)) state.notified[c.key] = now;', 'else state.notified[c.key] = now;'],
   ['index', 'gave-up-forgotten', 'for (const k of e.keys) state.undelivered[k] = now;', ''],
