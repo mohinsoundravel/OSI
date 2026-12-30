@@ -67,7 +67,8 @@ export async function fetchWithTimeout(url, timeoutMs = 15000, headers = undefin
     clearTimeout(timer);
   }
 }
-export const getJson = (url, timeoutMs = 15000) => fetchWithTimeout(url, timeoutMs, undefined, (res) => res.json());
+/* A minute by default: tle.json (2.5 MB) and flights.json (1.4 MB) take a while on a slow phone. */
+export const getJson = (url, timeoutMs = 60000) => fetchWithTimeout(url, timeoutMs, undefined, (res) => res.json());
 
 /* Demo mode uses synthetic data and an isolated storage namespace so it never pollutes real history. */
 export const DEMO = /(^|[#&?])demo(=1)?($|&)/.test(location.hash.slice(1)) || new URLSearchParams(location.search).has('demo');

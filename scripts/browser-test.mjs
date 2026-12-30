@@ -967,6 +967,33 @@ async function main() {
       return null;
     });
 
+    await check('a large download that keeps arriving is not cut off at 15 s', async () => {
+      /* Time is simulated: the download's time limit is held back and fired only once 30 s of
+         chunks have passed it, so a busy or throttled page cannot change the result. */
+      const got = await page.evaluate(`import('/src/app/core.js').then(async (m) => {
+        const realFetch = window.fetch;
+        const realTimeout = window.setTimeout;
+        const timers = [];
+        let body;
+        window.fetch = () => Promise.resolve(new Response(new ReadableStream({ start(c) { body = c; } })));
+        window.setTimeout = (fn, ms) => { timers.push({ fn, ms }); return 0; };
+        let p;
+        try { p = m.getJson('/__slow.json'); } finally { window.fetch = realFetch; window.setTimeout = realTimeout; }
+        const result = p.then((v) => 'got ' + v.length, (e) => e.message);
+        const enc = new TextEncoder();
+        body.enqueue(enc.encode('['));
+        for (let s = 1.5; s <= 30; s += 1.5) {
+          for (const t of timers.filter((x) => !x.fired && x.ms <= s * 1000)) { t.fired = true; t.fn(); }
+          await new Promise((r) => realTimeout(r, 0));
+          try { body.enqueue(enc.encode(s < 30 ? '1,' : '1]')); } catch { break; }
+        }
+        try { body.close(); } catch { /* cancelled by the limit */ }
+        return result;
+      })`);
+      if (got !== 'got 20') throw new Error(`slow download: ${got}`);
+      return null;
+    });
+
     await check('watch spots match a warned area, not only its centre point', async () => {
       const spot = (id, lat, lng) => ({ id, name: id, lat, lng, radiusKm: 25 });
       const spots = [spot('InArea', 11.8, 79.8), spot('SecondArea', 9.25, 76.25), spot('NearPlace', 13.38, 80.27),
