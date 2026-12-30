@@ -76,7 +76,7 @@ Verified against live SACHET data from a GitHub runner:
 
 So alerts are located by matching district names (areaDesc first, then headline) against a small gazetteer of Tamil Nadu, Puducherry and neighbouring districts (`poller/data/districts.json`), using approximate headquarters coordinates. Neighbouring Kerala, Karnataka and Andhra districts are included because rain there feeds Tamil Nadu rivers and dams (e.g. Idukki for Mullaperiyar and Vaigai). LGD codes are retained for a future code-based lookup. Positions are indicative, not boundaries. An alert that matches no district but whose `areaDesc` names Tamil Nadu or Puducherry is treated as state-wide and placed at a point inside that state.
 
-CAP `Update` and `Cancel` messages remove the alerts they reference (a `Cancel` needs no `<info>` block, which CAP makes optional), so a revised nowcast replaces the original instead of duplicating it. Referenced identifiers are remembered for 7 days, so an original that could only be read later is not revived.
+CAP `Update` and `Cancel` messages remove the alerts they reference (a `Cancel` needs no `<info>` block, which CAP makes optional), so a revised nowcast replaces the original instead of duplicating it. Referenced identifiers are remembered for 7 days, so an original that could only be read later is not revived. An alert stays active until its `<expires>`; CAP makes that optional, so one without it is dropped five days after it took effect (`effective`, else `sent`, else when first read). Five days is the end of IMD's longest-lead warnings, the district-wise warnings for days 1 to 5; nowcasts and cyclone bulletins end far sooner, and a warning still in force is issued again under a new identifier.
 
 ### Severity policy
 

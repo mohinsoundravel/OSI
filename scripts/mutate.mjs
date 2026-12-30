@@ -64,8 +64,10 @@ const MUTATIONS = [
 
   ['sachet', 'dam-kind-lost', 'releas(e|ed|ing) of water|outflow', 'releas(e|ed|ing) of water'],
   ['sachet', 'tsunami-kind-lost', "['tsunami', /\\btsunami\\b/i]", "['tsunami', /\\btsunamis\\b/i]"],
-  ['sachet', 'expired-carried-over', 'if (!a.expires || Date.parse(a.expires) > now) active[id] = a;', 'active[id] = a;'],
-  ['sachet', 'no-expiry-dropped', 'if (!a.expires || Date.parse(a.expires) > now)', 'if (Date.parse(a.expires) > now)'],
+  ['sachet', 'expired-carried-over', 'if (endsAt(a, seenLinks[a.link] ?? now) > now) active[id] = a;', 'active[id] = a;'],
+  ['sachet', 'expired-accepted', 'if (endsAt(a, now) <= now) return;', ''],
+  ['sachet', 'no-expiry-dropped', "(a.expires ? Date.parse(a.expires) :", "(a.expires ? Date.parse(a.expires) : 0 &&"],
+  ['sachet', 'no-expiry-kept-for-ever', 'const NO_EXPIRY_MAX_AGE_MS = 5 * 24 * 3600 * 1000;', 'const NO_EXPIRY_MAX_AGE_MS = Infinity;'],
   ['sachet', 'cancel-not-superseding', "a.msgType === 'Update' || a.msgType === 'Cancel'", "a.msgType === 'Update'"],
   ['sachet', 'bare-cancel-rejected', "(firstText(alert, 'msgType') === 'Cancel' ? '' : null)", 'null'],
   ['sachet', 'superseded-revived', 'if (Object.hasOwn(seen, `superseded:${id}`)) delete active[id];', ''],

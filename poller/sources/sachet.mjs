@@ -8,14 +8,23 @@ const DEFAULT_GAZETTEER = loadGazetteer();
 /**
  * NDMA SACHET publishes Common Alerting Protocol (CAP 1.2) alerts via RSS.
  * Each RSS item links to a CAP XML document. CAP documents are immutable per
- * identifier, so each one is read once and kept in state until it expires. One that cannot be
- * fetched or parsed is retried on later runs: it may be a warning behind a bad server page.
+ * identifier, so each one is read once and kept in state until it expires (with no expiry, for
+ * five days). One that cannot be fetched or parsed is retried on later runs: it may be a warning
+ * behind a bad server page.
  */
 
 const MAX_NEW_CAP_PER_RUN = 40;
 const MAX_ITEMS_PER_FEED = 200;
 const SEEN_LINK_TTL_MS = 7 * 24 * 3600 * 1000;
 const CAP_RETRY_MS = 24 * 3600 * 1000;
+/* CAP leaves <expires> optional, and an alert without it was kept for ever. IMD's longest-lead
+   warnings, the district-wise warnings for days 1 to 5, end within five days of issue; nowcasts
+   (3 h) and cyclone bulletins (every 3 to 6 h) end far sooner, and a warning still in force by
+   then has been issued again under a new identifier. So five days from taking effect. */
+const NO_EXPIRY_MAX_AGE_MS = 5 * 24 * 3600 * 1000;
+
+/** When an alert stops being active; one with no date at all is aged from when it was first read. */
+const endsAt = (a, firstRead) => (a.expires ? Date.parse(a.expires) : (Date.parse(a.effective) || firstRead) + NO_EXPIRY_MAX_AGE_MS);
 
 const KIND_PATTERNS = [
   ['dam', /\b(dams?|reservoirs?|spillways?|shutters?|sluices?|crest gates?|surplus (water|discharge)|water release|releas(e|ed|ing) of water|outflow)\b/i],
@@ -167,7 +176,7 @@ export function parseCap(xml, gazetteer = DEFAULT_GAZETTEER) {
 export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, failedLinks = {}, now = Date.now(), log = () => {} }) {
   const active = {};
   for (const [id, a] of Object.entries(prev)) {
-    if (!a.expires || Date.parse(a.expires) > now) active[id] = a;
+    if (endsAt(a, seenLinks[a.link] ?? now) > now) active[id] = a;
   }
   const seen = {};
   for (const [link, ts] of Object.entries(seenLinks)) {
@@ -244,7 +253,7 @@ export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, fail
         if (refId && refId !== a.identifier) seen[`superseded:${refId}`] = now;
       }
     }
-    if (a.expires && Date.parse(a.expires) <= now) return;
+    if (endsAt(a, now) <= now) return;
     fetched++;
     if (a.msgType === 'Cancel') return;
     active[a.identifier] = a;

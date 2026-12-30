@@ -214,3 +214,25 @@ test('a Cancel without an info block removes the warning it cancels', async () =
 test('an alert that is not a Cancel still needs an info block', () => {
   assert.throws(() => parseCap('<alert><identifier>X</identifier><status>Actual</status><msgType>Alert</msgType></alert>'), /has no <info>/);
 });
+
+const DAY = 24 * HOUR;
+const undated = (id, effective = '') => `<alert><identifier>${id}</identifier><status>Actual</status><msgType>Alert</msgType>${effective ? `<sent>${effective}</sent>` : ''}<info><event>Flood</event>${effective ? `<effective>${effective}</effective>` : ''}<area><areaDesc>Salem</areaDesc></area></info></alert>`;
+
+test('a warning with no expiry is dropped five days after it took effect', async () => {
+  const poll = poller({ feed: () => ({ text: rss(['A']) }), doc: () => undated('A', new Date(START).toISOString()) });
+  assert.ok((await poll(START)).active.A);
+  assert.ok((await poll(START + 5 * DAY - HOUR)).active.A, 'kept within the cap');
+  assert.deepEqual(Object.keys((await poll(START + 5 * DAY)).active), [], 'dropped at the cap');
+});
+
+test('a warning with no expiry that is already older than the cap is not taken up', async () => {
+  const poll = poller({ feed: () => ({ text: rss(['A']) }), doc: () => undated('A', new Date(START - 6 * DAY).toISOString()) });
+  assert.deepEqual(Object.keys((await poll(START)).active), []);
+});
+
+test('a warning with no expiry and no date is aged from when it was first read', async () => {
+  const poll = poller({ feed: () => ({ text: rss(['A']) }), doc: () => undated('A') });
+  assert.ok((await poll(START)).active.A);
+  assert.ok((await poll(START + 4 * DAY)).active.A);
+  assert.deepEqual(Object.keys((await poll(START + 5 * DAY)).active), []);
+});
