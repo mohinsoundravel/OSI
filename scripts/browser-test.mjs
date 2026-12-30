@@ -967,6 +967,67 @@ async function main() {
       return null;
     });
 
+    await check('the status pill counts active alerts, also ones that were there on a first visit', async () => {
+      /* A first visit: nothing is stored, so warnings already active are baseline and raise no event. */
+      const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', {
+        source: `(() => {
+          const q = new URLSearchParams(location.search);
+          if (!q.has('pill')) return;
+          for (const k of ['gm.ruleInit', 'gm.seen', 'gm.events']) localStorage.removeItem(k);
+          if (q.has('quake')) localStorage.setItem('gm.events', JSON.stringify([{ id: 'q', severity: 'low', title: 'M4.0 far away', kind: 'Earthquakes', ruleName: 'Quake', lat: 35, lng: 140, ts: Date.now(), baseline: false, fields: [] }]));
+          const real = window.fetch.bind(window);
+          window.fetch = (url, opts) => {
+            if (!String(url).includes('/latest.json')) return real(url, opts);
+            const at = (h) => new Date(Date.now() + h * 3600 * 1000).toISOString();
+            const a = (key, origin, expires) => ({ key, origin, severity: 'critical', title: key, lat: 11, lng: 78, expires, zones: ['Tamil Nadu & coast', 'Indian subcontinent'] });
+            /* One warning in two zones, listed twice, counts once. */
+            const active = [a('sachet:red', 'official', at(6)), a('sachet:red', 'official', at(6)), a('river:x:high', 'derived', undefined)];
+            return Promise.resolve(new Response(JSON.stringify({ generatedAt: at(q.get('pill') === 'old' ? -10 : 0), active, layers: {}, health: {} })));
+          };
+        })();`
+      });
+      const pill = text('#statusText');
+      const open = async (query, state) => {
+        await page.navigate(`${origin}/index.html?${query}`);
+        await page.waitFor(`location.search === '?${query}' && document.body.classList.contains('booted')`, 20000, `${query}: page booted`);
+        await page.waitFor(`/${state}/.test(${text('[data-src=alerts]')})`, 20000, `${query}: feed ${state}`);
+        /* The pill redraws every second. */
+        await new Promise((r) => setTimeout(r, 1500));
+        return page.evaluate(pill);
+      };
+      const want = (got, re, what) => { if (!re.test(got)) throw new Error(`${what}: pill reads "${got}"`); };
+      /* The pill shares the phone's top bar with the search box. */
+      const fits = async (what) => {
+        for (const [width, height] of [[390, 844], [360, 800]]) {
+          await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true });
+          await new Promise((r) => setTimeout(r, 1500));
+          const m = await page.evaluate(`({ over: document.documentElement.scrollWidth - innerWidth, right: document.querySelector('#topbar .search').getBoundingClientRect().right,
+            search: document.getElementById('search').getBoundingClientRect().width, pill: ${pill} })`);
+          if (m.over > 1 || m.right > width + 0.5 || m.search < 60 || !/\d+\/\d+ live$/.test(m.pill)) throw new Error(`${what} at ${width}px does not fit: ${JSON.stringify(m)}`);
+        }
+        await page.shot(`pill-${what}`);
+        await page.send('Emulation.clearDeviceMetricsOverride');
+      };
+      try {
+        const first = await open('pill=fresh', 'live');
+        want(first, /^2 alerts \u00b7 \d/, 'active baseline warning');
+        want(first, /^(?!.*(official|warning|No new))/i, 'derived signals are not warnings');
+        await page.evaluate(`import('/src/app/state.js').then((m) => { for (const a of m.data.alerts) a.expires = new Date(Date.now() - 1000).toISOString(); })`);
+        await new Promise((r) => setTimeout(r, 1500));
+        want(await page.evaluate(pill), /^No new alerts \u00b7/, 'expired since the last poll');
+        want(await open('pill=fresh&quake=1', 'live'), /^2 alerts \u00b7 1 new \u00b7/, 'new event beside active alerts');
+        await fits('active');
+        want(await open('pill=old', 'stale'), /^Alerts unknown \u00b7 \d/, 'old feed holding a warning');
+        want(await open('pill=old&quake=1', 'stale'), /^Alerts unknown \u00b7 1 new \u00b7/, 'old feed with a new event');
+        await fits('unknown');
+      } finally {
+        await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+        await page.send('Emulation.clearDeviceMetricsOverride');
+        await page.evaluate(`for (const k of ['gm.ruleInit', 'gm.seen', 'gm.events']) localStorage.removeItem(k)`);
+      }
+      return null;
+    });
+
     await check('a large download that keeps arriving is not cut off at 15 s', async () => {
       /* Time is simulated: the download's time limit is held back and fired only once 30 s of
          chunks have passed it, so a busy or throttled page cannot change the result. */
