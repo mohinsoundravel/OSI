@@ -108,6 +108,7 @@ const MUTATIONS = [
   ['index', 'gave-up-forgotten', 'for (const k of e.keys) state.undelivered[k] = now;', ''],
   ['index', 'no-requeue-after-outage', 'delete state.undelivered[c.key];\n', '\n'],
   ['index', 'requeue-unbounded', '(state.requeued[c.key] || 0) >= MAX_REQUEUES) continue;', 'false) continue;'],
+  ['index', 'quakes-not-evaluated', 'quakes: data.quakes ?? state.quakesSnapshot ?? []', 'quakes: []'],
   ['index', 'no-degraded-notice', 'const DEGRADED_AFTER_FAILURES = 3;', 'const DEGRADED_AFTER_FAILURES = 300;'],
   ['index', 'unreadable-cap-silent', 'if (lost) messages.push', 'if (false) messages.push'],
   ['index', 'schema-change-replays', 'state.initialized = false;\n    state.schema', 'state.schema'],
