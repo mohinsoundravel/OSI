@@ -2,7 +2,7 @@
 import { appState } from '../app-state.js';
 import { $, RADIUS, store } from '../core.js';
 import { LAYERS } from '../layers.js';
-import { alertsUnknownReason, data, health } from '../state.js';
+import { alertsUnknownReason, health } from '../state.js';
 import { setWeather, weather } from '../weather.js';
 import { alertItems, setLayerVisible } from '../icons.js';
 import { flyTo } from '../camera.js';
@@ -53,16 +53,9 @@ export function updateStatus() {
   const live = configured.filter((k) => health[k].status === 'live');
   const pending = configured.some((k) => health[k].status === 'idle' || health[k].status === 'loading');
   const unknown = alertsUnknownReason();
-  /* Active alerts and new events differ: what was active on a first visit raises no event. Expiry is
-     re-checked here because the list is only as fresh as the last poll. */
-  const active = new Set((data.alerts || []).filter((a) => a.isAlert && !(Date.parse(a.expires) <= Date.now())).map((a) => a.alertKey)).size;
-  const fresh = alertItems.length;
-  const count = active ? `${active} alert${active === 1 ? '' : 's'}` : '';
-  const headline = unknown ? ['Alerts unknown', fresh && `${fresh} new`].filter(Boolean).join(' \u00b7 ')
-    : count ? [count, fresh && `${fresh} new`].filter(Boolean).join(' \u00b7 ')
-    : fresh ? `${fresh} new event${fresh === 1 ? '' : 's'}` : 'No new alerts';
-  /* The phone's top bar shares its width with the search box. */
-  $('statusText').textContent = `${headline} \u00b7 ${live.length}/${configured.length} ${isCompact() ? 'live' : 'sources live'}`;
+  const alertsNow = alertItems.length;
+  const headline = alertsNow ? `${alertsNow} alert${alertsNow === 1 ? '' : 's'}` : unknown ? 'Alerts unknown' : 'No new alerts';
+  $('statusText').textContent = `${headline} \u00b7 ${live.length}/${configured.length} sources live`;
   const led = $('statusLed');
   const bad = failing.length > configured.length / 2;
   const warn = !bad && (failing.length + stale.length) > 0;
