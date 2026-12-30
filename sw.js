@@ -44,6 +44,13 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+/* A copy served from the cache says so, so the page never shows old warnings as live. */
+function savedCopy(hit) {
+  if (hit.type === 'opaque') return hit;
+  const headers = { ...Object.fromEntries(hit.headers), 'x-osi-saved-copy': '1' };
+  return new Response(hit.body, { status: hit.status, statusText: hit.statusText, headers });
+}
+
 async function networkFirst(event, cacheName, timeoutMs) {
   const cache = await caches.open(cacheName);
   /* One entry per file: the dashboard's ?t= cache busters would otherwise pile up copies,
@@ -62,7 +69,7 @@ async function networkFirst(event, cacheName, timeoutMs) {
     ]);
   } catch (err) {
     const hit = await cache.match(key);
-    if (hit) return hit;
+    if (hit) return savedCopy(hit);
     throw err;
   }
 }

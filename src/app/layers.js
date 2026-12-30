@@ -1,6 +1,6 @@
 /** Layer definitions (labels, colours, detail fields), embedded players and poller-data normalisation. */
 import {
-  GDACS_TYPES, SEVERITY, SEV_COLOR, destination, fmtTime, getJson, hexToRgb, num, pos, relTime, store
+  GDACS_TYPES, SEVERITY, SEV_COLOR, destination, fetchWithTimeout, fmtTime, hexToRgb, num, pos, relTime, store
 } from './core.js';
 import { AIS_STATUS, shipTypeLabel } from './snapshots.js';
 import { SAT_CATS } from './satellites.js';
@@ -286,6 +286,7 @@ export function normalizeBackend(latest) {
 
   const generatedMs = Date.parse(latest.generatedAt);
   if (!Number.isFinite(generatedMs)) items.warning = 'poller output has no timestamp';
+  else if (savedCopies.has(latest)) items.warning = `stale: feed unreachable, saved copy from ${relTime(generatedMs)}`;
   else if (Date.now() - generatedMs > BACKEND_STALE_MS) items.warning = `stale: poller last ran ${relTime(generatedMs)}`;
   const failing = Object.entries(latest.health || {}).filter(([, h]) => h && h.ok === false).map(([k]) => k);
   if (!items.warning && failing.length) items.warning = `poller sources failing: ${failing.join(', ')}`;
@@ -311,6 +312,9 @@ const LATEST_TTL_MS = 60 * 1000;
 let latestAt = 0;
 let latestPromise = null;
 let latestCached = null;
+/* Feeds the service worker answered from its cache because the data host could not be reached. */
+const savedCopies = new WeakSet();
+export const isSavedCopy = (latest) => savedCopies.has(latest);
 
 export function getLatest() {
   if (latestCached && Date.now() - latestAt < LATEST_TTL_MS) return Promise.resolve(latestCached);
@@ -320,7 +324,9 @@ export function getLatest() {
       if (!base) throw new Error('no poller data URL set (Sources tab)');
       const url = new URL(`${base.replace(/\/+$/, '')}/latest.json`);
       url.searchParams.set('t', String(Math.floor(Date.now() / 60000)));
-      const json = await getJson(url.href);
+      const res = await fetchWithTimeout(url.href);
+      const json = await res.json();
+      if (json && typeof json === 'object' && res.headers.get('x-osi-saved-copy') === '1') savedCopies.add(json);
       latestCached = json;
       latestAt = Date.now();
       return json;

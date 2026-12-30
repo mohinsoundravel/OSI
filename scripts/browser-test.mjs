@@ -45,6 +45,10 @@ const TYPES = {
 
 const SITE = args.site ? path.resolve(args.site) : ROOT;
 
+/* The data host can be made to drop connections ('drop') or answer with an HTTP status, and
+   latest.json can be served as just written by a healthy poller (fresh). */
+const dataHost = { fault: null, fresh: false };
+
 function startServer(dataDir) {
   const server = http.createServer(async (req, res) => {
     try {
@@ -52,6 +56,15 @@ function startServer(dataDir) {
       let rel = decodeURIComponent(url.pathname);
       let base = SITE;
       if (rel.startsWith('/__data/')) {
+        if (dataHost.fault === 'drop') {
+          req.socket.destroy();
+          return;
+        }
+        if (dataHost.fault) {
+          res.writeHead(dataHost.fault, { 'content-type': 'text/plain', 'access-control-allow-origin': '*' });
+          res.end('data host fault');
+          return;
+        }
         base = dataDir;
         rel = rel.slice('/__data'.length);
       }
@@ -65,7 +78,11 @@ function startServer(dataDir) {
         'cache-control': 'no-store',
         'access-control-allow-origin': '*'
       });
-      res.end(await readFile(file));
+      let body = await readFile(file);
+      if (dataHost.fresh && base === dataDir && rel === '/latest.json') {
+        body = JSON.stringify({ ...JSON.parse(body), generatedAt: new Date().toISOString(), health: {} });
+      }
+      res.end(body);
     } catch {
       res.writeHead(404, { 'content-type': 'text/plain' });
       res.end('not found');
@@ -1601,6 +1618,38 @@ async function main() {
         return { cache: shell, files: (await (await caches.open(shell)).keys()).length };
       })()`, 20000, 'service worker active with a shell cache');
       return `${result.files} files in ${result.cache}`;
+    });
+
+    await check('a saved copy of the alert feed never reads as live', async () => {
+      const local = origin.replace('127.0.0.1', 'localhost');
+      const pill = text('[data-src=alerts]');
+      const open = async (q) => {
+        await page.navigate(`${local}/index.html?saved=${q}`);
+        await page.waitFor(`location.search === '?saved=${q}' && document.body.classList.contains('booted') && Boolean(navigator.serviceWorker.controller)`, 20000, `${q}: page under the service worker`);
+        await page.waitFor(`/\\b(live|stale|error)\\b/.test(${pill})`, 30000, `${q}: alert feed settled`);
+        /* The brief and the pill redraw on timers of up to 1.5 s. */
+        await new Promise((r) => setTimeout(r, 2500));
+        return page.evaluate(`({ src: ${pill}, brief: ${text('#brief')} })`);
+      };
+      dataHost.fresh = true;
+      const seen = [];
+      try {
+        const fresh = await open('fresh');
+        if (!/live/.test(fresh.src)) throw new Error(`a fresh feed should be live: ${JSON.stringify(fresh)}`);
+        await page.waitFor(`caches.keys().then(async (ks) => { for (const k of ks) if (await (await caches.open(k)).match('${local}/__data/latest.json')) return true; return false; })`, 10000, 'feed saved by the worker');
+        for (const fault of ['drop']) {
+          dataHost.fault = fault;
+          const s = await open(fault);
+          if (/\blive\b/.test(s.src)) throw new Error(`${fault}: the saved copy reads as live: ${JSON.stringify(s).slice(0, 400)}`);
+          if (!/stale/.test(s.src) || !/\d/.test(s.src)) throw new Error(`${fault}: the saved warnings are not shown as stale: ${JSON.stringify(s).slice(0, 400)}`);
+          if (!s.brief.includes('Alert status unknown') || !s.brief.includes('saved copy')) throw new Error(`${fault}: brief does not say unknown and why: ${s.brief.slice(0, 300)}`);
+          seen.push(`${fault}: ${s.src}`);
+        }
+      } finally {
+        dataHost.fault = null;
+        dataHost.fresh = false;
+      }
+      return seen.join('; ');
     });
 
     await check('notifications go through the service worker (needed on Android) and Notify is remembered', async () => {

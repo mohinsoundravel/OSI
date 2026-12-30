@@ -1,7 +1,7 @@
 /** Watch zones, layer data and health, stored events and rule de-duplication state. */
 import { appState } from './app-state.js';
 import { SEEN_TTL_MS, relTime, store } from './core.js';
-import { BACKEND_STALE_MS, LAYERS, lastBackend } from './layers.js';
+import { BACKEND_STALE_MS, LAYERS, isSavedCopy, lastBackend } from './layers.js';
 
 const DEFAULT_ZONES = [
   { id: 'z-tn', name: 'Tamil Nadu & coast', lat: 11.0, lng: 78.6, radiusKm: 450, enabled: true },
@@ -22,6 +22,7 @@ export function alertsUnknownReason() {
   if (!h.lastOk) return 'alert feed still loading';
   const genMs = Date.parse(lastBackend.generatedAt);
   if (!Number.isFinite(genMs)) return 'poller data has no timestamp';
+  if (isSavedCopy(lastBackend)) return `feed unreachable, showing the saved copy from ${relTime(genMs)}`;
   if (Date.now() - genMs > BACKEND_STALE_MS) return `poller last ran ${relTime(genMs)}`;
   const failing = Object.entries(lastBackend.health || {})
     .filter(([name, s]) => s && s.ok === false && !NON_HAZARD_SOURCES.has(name)).map(([name]) => name);
