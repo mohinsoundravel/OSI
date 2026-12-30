@@ -10,6 +10,8 @@
 
 const MAX_REPLIES_PER_RUN = 5;
 const MAX_FEEDBACK_PER_RUN = 20;
+/* The dashboard's limit for calling poller output stale. */
+const OLD_DATA_MS = 90 * 60 * 1000;
 const HELP = [
   'OSI monitor commands (answered within about 15 minutes):',
   '/status - data age, sources, alert count',
@@ -31,6 +33,26 @@ const istTime = (iso) => {
   const d = new Date(Date.parse(iso) + 5.5 * 3600 * 1000);
   return Number.isFinite(d.getTime()) ? `${d.toISOString().slice(11, 16)} IST ${d.toISOString().slice(0, 10)}` : 'unknown';
 };
+
+/* Why the alert list may be incomplete: an empty list must not read as all clear. */
+function alertCaveats(latest, now) {
+  const lines = [];
+  const sachet = latest.health?.sachet;
+  if (sachet?.ok !== true) {
+    /* The poller reports a silent feed as not ok with this error. Other errors can quote the feed, so none is echoed. */
+    const silent = /^no new official alert for (\d+) h/.exec(String(sachet?.error));
+    lines.push(silent
+      ? `Caution: no new official alert from SACHET for ${silent[1]} h; the feed may be stuck and warnings may be missing. Check the SACHET app.`
+      : 'Caution: the official alert source (SACHET) is not working properly, so warnings may be missing. Check the SACHET app.');
+  }
+  const age = now - Date.parse(latest.generatedAt);
+  if (!(age <= OLD_DATA_MS)) {
+    lines.push(Number.isFinite(age)
+      ? `Caution: this data is over 90 minutes old (updated ${istTime(latest.generatedAt)}), so newer warnings may be missing.`
+      : 'Caution: the age of this data is unknown, so newer warnings may be missing.');
+  }
+  return lines;
+}
 
 /**
  * Builds the reply for one command from the run's published outputs. ctx supplies the
@@ -59,9 +81,10 @@ export function answerCommand(command, latest, ctx = {}) {
       ].join('\n');
     }
     case '/alerts': {
-      if (!active.length) return 'No active alerts in your zones.';
+      const caveats = alertCaveats(latest, ctx.now ?? Date.now());
+      if (!active.length) return [...caveats, 'No active alerts in your zones.'].join('\n');
       const top = [...active].sort((a, b) => rank[b.severity] - rank[a.severity]).slice(0, 12);
-      return [`Active alerts (${active.length}):`, ...top.map((a) => `- [${a.severity}] ${a.title} (${a.origin})`)].join('\n');
+      return [...caveats, `Active alerts (${active.length}):`, ...top.map((a) => `- [${a.severity}] ${a.title} (${a.origin})`)].join('\n');
     }
     case '/dams': {
       const r = latest.layers?.reservoirs;
