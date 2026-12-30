@@ -217,7 +217,9 @@ export async function fetchCyclones({ http, cache = {}, now = Date.now(), log = 
   const from = new Date(now - 10 * 86400000).toISOString().slice(0, 10);
   const to = new Date(now + 86400000).toISOString().slice(0, 10);
   const { json } = await http.getJson(`${LIST_URL}?eventlist=TC&fromdate=${from}&todate=${to}&alertlevel=Green;Orange;Red&pageSize=50`, { timeoutMs: 45000 });
-  const storms = (json?.features || []).filter((f) => {
+  /* A reply without a list is a bad fetch, not a quiet sea: failing keeps the known storms. */
+  if (!Array.isArray(json?.features)) throw new Error('storm list reply has no features array');
+  const storms = json.features.filter((f) => {
     const [lng, lat] = f.geometry?.coordinates || [];
     const modified = Date.parse(`${f.properties?.datemodified || f.properties?.todate || ''}Z`);
     const fresh = !Number.isFinite(modified) || now - modified < STALE_ADVISORY_MS;

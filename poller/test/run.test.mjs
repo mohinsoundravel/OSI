@@ -359,3 +359,36 @@ test('a storm left without a current track is reported once, without marking the
     await rm(env.dir, { recursive: true, force: true });
   }
 });
+
+test('a storm list reply without a features array is a failed fetch: the known storm and its warning stay', async () => {
+  const env = await setup();
+  try {
+    const listFile = path.join(env.fixtures, 'www.gdacs.org_gdacsapi_api_events_geteventlist_SEARCH');
+    const good = await readFile(listFile, 'utf8');
+    let tick = 0;
+    const poll = async (body) => {
+      await writeFile(listFile, body);
+      return run(base(env, { now: new Date(Date.parse(NOW) + tick++ * 15 * 60000).toISOString() }));
+    };
+    const tracks = (r) => r.candidates.filter((c) => c.rule === 'cyclone_track').map((c) => c.key);
+    const storms = (r) => r.latest.layers.cyclones.map((s) => s.name);
+
+    const first = await poll(good);
+    assert.deepEqual(tracks(first), ['cyclone:1000123:150']);
+
+    for (const body of ['{}', '{"type":"FeatureCollection","features":null}', '{"features":{}}', 'null']) {
+      const bad = await poll(body);
+      assert.deepEqual([bad.latest.health.cyclones.ok, storms(bad), tracks(bad)], [false, ['MONTHA'], tracks(first)], body);
+      assert.deepEqual(bad.fresh.filter((c) => c.kind === 'cyclone'), [], body);
+      assert.ok(!bad.messages.some((m) => /MONTHA|recovered/i.test(m)), body);
+    }
+    const back = await poll(good);
+    assert.equal(back.latest.health.cyclones.ok, true);
+    assert.deepEqual(back.fresh.filter((c) => c.kind === 'cyclone'), [], 'the storm is not announced again');
+
+    const none = await poll('{"type":"FeatureCollection","features":[]}');
+    assert.deepEqual([none.latest.health.cyclones.ok, none.latest.health.cyclones.error, storms(none), tracks(none)], [true, null, [], []]);
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
