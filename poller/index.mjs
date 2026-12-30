@@ -439,11 +439,12 @@ export async function run(options = {}) {
     }
     for (const e of state.outbox) e.keys = e.keys.map((k) => (k === old ? c.key : k));
   }
-  /* A queued message whose warning has ended is not sent late. Its other alerts go back through
-     the filter as held ones (their events exist), so they are sent again with this run's text. An
-     ended key is not marked notified: it never reached the owner, so it is sent if it comes back. */
+  /* A queued message whose warning has ended is not sent late. Its alerts are held (their events
+     exist): the active ones go back through the filter and are sent with this run's text; an ended
+     one never reached the owner, so it is sent, without a new event, if it returns within the
+     dedupe window, after which it is forgotten. */
   const withdrawn = withdrawEnded(state, new Set(candidates.map((c) => c.key)));
-  for (const k of withdrawn.resend) state.held[k] = now;
+  for (const k of [...withdrawn.resend, ...withdrawn.ended]) state.held[k] = now;
   if (withdrawn.ended.length) log(`outbox: withdrew ${withdrawn.ended.length} queued alert(s) no longer active`);
   for (const seen of [state.notified, state.undelivered, state.held]) {
     for (const c of candidates) for (const k of [c.key, ...higherKeys(c)]) if (Object.hasOwn(seen, k)) seen[k] = now;

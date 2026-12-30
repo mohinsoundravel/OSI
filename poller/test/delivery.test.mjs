@@ -245,10 +245,32 @@ test('a queued warning that has ended by the time Telegram is back is not sent l
   assert.deepEqual(r.latest.notifications.undelivered, { waiting: 0, gaveUp: 0 });
   assert.doesNotMatch(telegram.pings.at(-1).url, /\/fail$/);
 
-  /* It never reached the owner, so it is sent if the event is listed again. */
+  /* It never reached the owner, so it is sent if the event is listed again, without a second record. */
   await writeFile(gdacsFile, JSON.stringify(original));
   await poll(45);
   assert.equal(telegram.alerts.length, 2);
+  assert.equal((await read('events.json')).filter((e) => e.id === KEY).length, 1);
+}));
+
+test('a queued warning that drops out and returns while Telegram is down is sent and recorded once', (t) => scenario(t, async ({ dataDir, telegram, poll, read }) => {
+  const gdacsFile = path.join(dataDir, '..', 'fixtures', 'www.gdacs.org_gdacsapi_api_events_geteventlist_SEARCH');
+  const listed = await readFile(gdacsFile, 'utf8');
+  const parsed = JSON.parse(listed);
+  const dropped = JSON.stringify({ ...parsed, features: parsed.features.filter((f) => f.properties.eventtype !== 'TC') });
+  telegram.down = true;
+  let minutes = 15;
+  await poll(minutes);
+  for (let i = 0; i < 3; i++) {
+    await writeFile(gdacsFile, dropped);
+    await poll(minutes += 15);
+    await writeFile(gdacsFile, listed);
+    await poll(minutes += 15);
+  }
+  telegram.down = false;
+  await poll(minutes += 15);
+  await poll(minutes += 15);
+  assert.equal(telegram.alerts.length, 1, 'sent once');
+  assert.equal((await read('events.json')).filter((e) => e.id === KEY).length, 1, 'recorded once');
 }));
 
 test('a queued digest that carries an ended warning is rebuilt from the alerts still active', (t) => scenario(t, async ({ dataDir, telegram, poll, read }) => {
