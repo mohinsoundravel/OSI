@@ -75,6 +75,8 @@ const MUTATIONS = [
   ['sachet', 'test-alerts-accepted', "if (a.status !== 'Actual') return;", ''],
   ['sachet', 'retry-never-gives-up', 'if (now - since < CAP_RETRY_MS) {', 'if (true) {'],
   ['sachet', 'retries-crowd-out-new', '[...untried, ...retries]', '[...retries, ...untried]'],
+  ['sachet', 'stale-never-trips', 'const stale = silentMs >= STALE_AFTER_MS', 'const stale = false && silentMs >= STALE_AFTER_MS'],
+  ['sachet', 'stale-clock-reset-by-repeats', 'const lastNewAt = untried.size ? now', 'const lastNewAt = items.length ? now'],
   ['sachet', 'empty-feed-ok', "if (!parsed.length) throw new Error", 'if (false) throw new Error'],
   ['sachet', 'headline-state-filter', '.filter((p) => states.includes(p.state.toLowerCase()))', ''],
   ['sachet', 'first-language-wins', "return english || infos[0] || null;", 'return infos[0] || null;'],

@@ -22,6 +22,9 @@ const CAP_RETRY_MS = 24 * 3600 * 1000;
    (3 h) and cyclone bulletins (every 3 to 6 h) end far sooner, and a warning still in force by
    then has been issued again under a new identifier. So five days from taking effect. */
 const NO_EXPIRY_MAX_AGE_MS = 5 * 24 * 3600 * 1000;
+/* A feed that answers but stops listing new documents looks healthy. Over six days of logs the
+   all-India feed never went more than 7.5 h without one, so 12 h of silence is reported. */
+const STALE_AFTER_MS = 12 * 3600 * 1000;
 
 /** When an alert stops being active; one with no date at all is aged from when it was first read. */
 const endsAt = (a, firstRead) => (a.expires ? Date.parse(a.expires) : (Date.parse(a.effective) || firstRead) + NO_EXPIRY_MAX_AGE_MS);
@@ -171,9 +174,12 @@ export function parseCap(xml, gazetteer = DEFAULT_GAZETTEER) {
  *              Also holds { ['superseded:' + identifier]: epochMs } for cancelled or replaced
  *              alerts, so one that could only be read after its Cancel/Update is not revived.
  *   failedLinks: { [capUrl]: { since, lastTry, error } } of documents still being retried.
- * Returns { active, seenLinks, failedLinks, failing, gaveUp, fetched, errors, feedsOk }.
+ *   freshness: { lastNewAt, newestInFeed } when a feed last listed a document not seen before,
+ *              and the newest item date a feed has listed (ISO strings).
+ * Returns { active, seenLinks, failedLinks, failing, gaveUp, fetched, errors, feedsOk, freshness, stale },
+ * stale being the reason when no new document has been listed for 12 h, else null.
  */
-export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, failedLinks = {}, now = Date.now(), log = () => {} }) {
+export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, failedLinks = {}, freshness = {}, now = Date.now(), log = () => {} }) {
   const active = {};
   for (const [id, a] of Object.entries(prev)) {
     if (endsAt(a, seenLinks[a.link] ?? now) > now) active[id] = a;
@@ -216,6 +222,16 @@ export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, fail
   /* Retries come from state, not the feed (it may be unchanged, or have dropped the item), and
      go after the untried documents so they cannot crowd those out. */
   const untried = new Set(items.map((i) => i.link).filter((l) => !Object.hasOwn(seen, l) && !Object.hasOwn(failed, l)));
+
+  /* State from before this was recorded: the last document read is the best guess. */
+  const lastRead = Math.max(0, ...Object.entries(seenLinks).filter(([k]) => !k.startsWith('superseded:')).map(([, ts]) => ts));
+  const lastNewAt = untried.size ? now : Date.parse(freshness.lastNewAt) || lastRead || now;
+  const newestListed = Math.max(0, ...items.map((i) => Date.parse(i.pubDate)).filter(Number.isFinite));
+  const newestInFeed = newestListed ? new Date(newestListed).toISOString() : freshness.newestInFeed || null;
+  const silentMs = now - lastNewAt;
+  const stale = silentMs >= STALE_AFTER_MS
+    ? `no new official alert for ${Math.floor(silentMs / 3600000)} h (newest in feed: ${newestInFeed || 'unknown'})`
+    : null;
   const retries = Object.keys(failed).sort((a, b) => failed[a].lastTry - failed[b].lastTry);
   const fresh = [...untried, ...retries].slice(0, MAX_NEW_CAP_PER_RUN).map((link) => ({ link }));
   const capResults = await mapLimit(fresh, 4, async (item) => {
@@ -270,5 +286,5 @@ export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, fail
   const failing = Object.keys(failed).length;
 
   log(`sachet: ${feedsOk}/${feeds.length} feeds ok (${unchanged} unchanged), ${fresh.length} new items, ${fetched} CAP alerts accepted, ${Object.keys(active).length} active, ${failing} unreadable`);
-  return { active, seenLinks: seen, failedLinks: failed, failing, gaveUp, fetched, errors, feedsOk };
+  return { active, seenLinks: seen, failedLinks: failed, failing, gaveUp, fetched, errors, feedsOk, freshness: { lastNewAt: new Date(lastNewAt).toISOString(), newestInFeed }, stale };
 }

@@ -130,6 +130,7 @@ export async function run(options = {}) {
     delete state.sachetActive;
     delete state.sachetSeen;
     delete state.sachetFailed;
+    delete state.sachetFreshness;
     state.httpCache = {};
     state.initialized = false;
     state.schema = STATE_SCHEMA;
@@ -153,7 +154,7 @@ export async function run(options = {}) {
 
   const today = istDate(now);
   const tasks = {
-    sachet: () => fetchSachet({ http, feeds: config.sachet?.feeds || [], prev: state.sachetActive || {}, seenLinks: state.sachetSeen || {}, failedLinks: state.sachetFailed || {}, now, log }),
+    sachet: () => fetchSachet({ http, feeds: config.sachet?.feeds || [], prev: state.sachetActive || {}, seenLinks: state.sachetSeen || {}, failedLinks: state.sachetFailed || {}, freshness: state.sachetFreshness || {}, now, log }),
     rivers: () => fetchRiverDischarge({ http, points: config.flood?.points || [], today }),
     heat: () => fetchTemperatures({ http, points: config.heat?.points || [] }),
     ...(config.rain?.enabled === false ? {} : {
@@ -217,7 +218,10 @@ export async function run(options = {}) {
     const sachetDown = name === 'sachet' && r.status === 'fulfilled' && r.value.feedsOk === 0 && (config.sachet?.feeds || []).length > 0;
     /* Feeds answering but alert documents unreadable: warnings are being missed, so not ok. */
     const unreadable = name === 'sachet' && r.status === 'fulfilled' && !sachetDown ? r.value.failing : 0;
+    /* Feeds answering but listing nothing new for hours: possibly a stuck feed or a stale cache. */
+    const stale = name === 'sachet' && r.status === 'fulfilled' && !sachetDown && !unreadable ? r.value.stale : null;
     h.partial = unreadable || undefined;
+    h.stale = stale ? true : undefined;
     h.downRuns = sachetDown ? (h.downRuns || 0) + 1 : undefined;
     if (sachetDown) {
       h.failures += 1;
@@ -233,6 +237,13 @@ export async function run(options = {}) {
       failures.push(name);
       data[name] = r.value;
       log(`source ${name} partly failed: ${h.error}`);
+    } else if (stale) {
+      h.failures += 1;
+      h.error = stale;
+      h.lastError = new Date(now).toISOString();
+      failures.push(name);
+      data[name] = r.value;
+      log(`source ${name} stale: ${h.error}`);
     } else if (r.status === 'fulfilled') {
       h.failures = 0;
       h.lastOk = new Date(now).toISOString();
@@ -252,6 +263,7 @@ export async function run(options = {}) {
     state.sachetActive = data.sachet.active;
     state.sachetSeen = data.sachet.seenLinks;
     state.sachetFailed = data.sachet.failedLinks;
+    state.sachetFreshness = data.sachet.freshness;
     if (data.sachet.errors.length) state.health.sachet.warnings = data.sachet.errors.slice(0, 10);
     else delete state.health.sachet.warnings;
   }
@@ -521,12 +533,14 @@ export async function run(options = {}) {
        outage after a notice that said other alerts still arrive. */
     const escalate = h.partialNotified && h.downRuns >= DEGRADED_AFTER_FAILURES;
     if (h.failures >= DEGRADED_AFTER_FAILURES && (!h.degradedNotified || escalate)) {
-      const effect = h.partial ? 'Those warnings are missing; other alerts from this source still arrive.' : 'Alerts from this source are paused until it recovers.';
+      const effect = h.partial ? 'Those warnings are missing; other alerts from this source still arrive.'
+        : h.stale ? 'The feed answers but lists nothing new: official warnings may be missing. Check the SACHET app.'
+        : 'Alerts from this source are paused until it recovers.';
       /* A failed document's error can quote the feed (links included), so it stays out of Telegram. */
       const reason = h.partial ? `${h.partial} alert document(s) could not be read` : h.error;
       messages.push(`Monitor degraded: ${name} has failed ${h.failures} runs in a row.\nLast error: ${reason}\n${effect}`);
       h.degradedNotified = true;
-      h.partialNotified = h.partial !== undefined;
+      h.partialNotified = h.partial !== undefined || h.stale === true;
     } else if (h.failures === 0 && h.degradedNotified) {
       messages.push(`Monitor recovered: ${name} is responding again.`);
       h.degradedNotified = false;

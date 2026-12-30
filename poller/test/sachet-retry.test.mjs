@@ -191,7 +191,8 @@ test('unreadable CAP documents turn SACHET health not ok and reach the owner', a
 
     const gaveUp = await poll(25);
     assert.ok(gaveUp.messages.some((m) => /gave up on \d+ alert document/i.test(m)));
-    assert.equal(gaveUp.latest.health.sachet.ok, true);
+    /* No document is unreadable any more; a feed with nothing new for 25 h is reported stale instead. */
+    assert.match(gaveUp.latest.health.sachet.error, /^no new official alert for 25 h/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
