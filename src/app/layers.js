@@ -227,6 +227,8 @@ export function normalizeBackend(latest) {
 
   for (const a of latest.active) {
     if (!Number.isFinite(a.lat) || !Number.isFinite(a.lng)) continue;
+    /* The feed can be up to 90 minutes old, or a saved copy: a warning past its end is no longer active. */
+    if (Date.parse(a.expires) <= Date.now()) continue;
     const severity = Object.hasOwn(SEVERITY, a.severity) ? a.severity : 'medium';
     const key = str(a.key, 200);
     if (!key) continue;

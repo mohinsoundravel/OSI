@@ -909,7 +909,10 @@ async function main() {
             if (mode === 'failed') return Promise.resolve(new Response('', { status: 500 }));
             const age = mode === 'old' ? 3 * 3600 * 1000 : 0;
             const health = mode === 'partial' ? { sachet: { ok: false } } : {};
-            return Promise.resolve(new Response(JSON.stringify({ generatedAt: new Date(Date.now() - age).toISOString(), active: [], layers: {}, health })));
+            /* A warning over the spot that ran out an hour ago, in a feed written before that. */
+            const active = mode === 'expired' ? [{ key: 'sachet:old', origin: 'official', severity: 'high', title: 'Expired heat warning',
+              lat: 11, lng: 78, expires: new Date(Date.now() - 3600 * 1000).toISOString() }] : [];
+            return Promise.resolve(new Response(JSON.stringify({ generatedAt: new Date(Date.now() - age).toISOString(), active, layers: {}, health })));
           };
         })();`
       });
@@ -918,9 +921,10 @@ async function main() {
         failed: `/error/.test(${text('[data-src=alerts]')})`,
         old: `/stale/.test(${text('[data-src=alerts]')})`,
         partial: `/stale/.test(${text('[data-src=alerts]')})`,
-        quiet: `/live/.test(${text('[data-src=alerts]')})`
+        quiet: `/live/.test(${text('[data-src=alerts]')})`,
+        expired: `/live/.test(${text('[data-src=alerts]')})`
       };
-      const why = { loading: 'still loading', failed: 'HTTP 500', old: 'last ran 3h ago', partial: 'sachet', quiet: null };
+      const why = { loading: 'still loading', failed: 'HTTP 500', old: 'last ran 3h ago', partial: 'sachet', quiet: null, expired: null };
       for (const mode of Object.keys(settled)) {
         await page.navigate(`${origin}/index.html?feed=${mode}`);
         await page.waitFor(`location.search === '?feed=${mode}' && document.body.classList.contains('booted')`, 20000, `${mode} page booted`);
@@ -948,6 +952,13 @@ async function main() {
       }
       await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
       await page.evaluate(`localStorage.removeItem('gm.spots')`);
+      const kept = await page.evaluate(`import('/src/app/layers.js').then((m) => {
+        const at = (h) => new Date(Date.now() + h * 3600 * 1000).toISOString();
+        const a = (key, expires) => ({ key, lat: 11, lng: 78, title: key, expires });
+        return m.normalizeBackend({ generatedAt: at(-1.2), active: [a('sachet:gone', at(-1)), a('sachet:on', at(2)), a('sachet:open', null)], layers: {} })
+          .filter((it) => it.isAlert).map((it) => it.id).join(',');
+      })`);
+      if (kept !== 'sachet:on,sachet:open') throw new Error(`warnings kept from a feed with one expired: ${kept}`);
       return null;
     });
 
