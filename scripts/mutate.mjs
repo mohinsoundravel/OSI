@@ -67,6 +67,7 @@ const MUTATIONS = [
   ['sachet', 'expired-carried-over', 'if (!a.expires || Date.parse(a.expires) > now) active[id] = a;', 'active[id] = a;'],
   ['sachet', 'no-expiry-dropped', 'if (!a.expires || Date.parse(a.expires) > now)', 'if (Date.parse(a.expires) > now)'],
   ['sachet', 'cancel-not-superseding', "a.msgType === 'Update' || a.msgType === 'Cancel'", "a.msgType === 'Update'"],
+  ['sachet', 'bare-cancel-rejected', "(firstText(alert, 'msgType') === 'Cancel' ? '' : null)", 'null'],
   ['sachet', 'superseded-revived', 'if (Object.hasOwn(seen, `superseded:${id}`)) delete active[id];', ''],
   ['sachet', 'test-alerts-accepted', "if (a.status !== 'Actual') return;", ''],
   ['sachet', 'retry-never-gives-up', 'if (now - since < CAP_RETRY_MS) {', 'if (true) {'],

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { run } from '../index.mjs';
-import { fetchSachet } from '../sources/sachet.mjs';
+import { fetchSachet, parseCap } from '../sources/sachet.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FEED = 'https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml';
@@ -195,4 +195,22 @@ test('unreadable CAP documents turn SACHET health not ok and reach the owner', a
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+/* CAP 1.2 makes <info> optional; a Cancel needs only its references. */
+const bareCancel = (id, refs) => `<alert><identifier>${id}</identifier><sender>s</sender><sent>2026-10-23T12:00:00+05:30</sent><status>Actual</status><msgType>Cancel</msgType><scope>Public</scope><references>sender,${refs},2026-10-23T05:00:00Z</references></alert>`;
+
+test('a Cancel without an info block removes the warning it cancels', async () => {
+  let ids = ['A'];
+  const poll = poller({ feed: () => ({ text: rss(ids) }), doc: (id) => (id === 'C' ? bareCancel('C', 'A') : cap(id)) });
+  assert.ok((await poll(START)).active.A);
+  ids = ['A', 'C'];
+  const r = await poll(START + HOUR);
+  assert.deepEqual(Object.keys(r.active), [], 'the cancelled warning is no longer active');
+  assert.equal(r.failing, 0, 'the Cancel is not treated as unreadable');
+  assert.deepEqual(r.errors, []);
+});
+
+test('an alert that is not a Cancel still needs an info block', () => {
+  assert.throws(() => parseCap('<alert><identifier>X</identifier><status>Actual</status><msgType>Alert</msgType></alert>'), /has no <info>/);
 });

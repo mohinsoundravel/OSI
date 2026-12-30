@@ -82,9 +82,11 @@ export function parseCap(xml, gazetteer = DEFAULT_GAZETTEER) {
   const identifier = firstText(alert, 'identifier');
   if (!identifier) throw new Error('CAP alert has no identifier');
 
+  /* CAP 1.2 makes <info> optional. A Cancel without one still names what it cancels in its
+     references, and rejecting it would leave the cancelled warning active. */
   const infos = rawElements(alert, 'info');
-  const info = pickInfo(infos);
-  if (!info) throw new Error(`CAP alert ${identifier} has no <info>`);
+  const info = pickInfo(infos) ?? (firstText(alert, 'msgType') === 'Cancel' ? '' : null);
+  if (info === null) throw new Error(`CAP alert ${identifier} has no <info>`);
 
   const areas = rawElements(info, 'area').map((a) => ({
     desc: clampText(firstText(a, 'areaDesc'), 300),
