@@ -907,6 +907,8 @@ async function main() {
             if (!String(url).includes('/latest.json')) return real(url, opts);
             if (mode === 'loading') return new Promise(() => {});
             if (mode === 'failed') return Promise.resolve(new Response('', { status: 500 }));
+            /* Headers arrive, then the download stops part way. */
+            if (mode === 'stall') return Promise.resolve(new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('{"generatedAt":')); } })));
             const age = mode === 'old' ? 3 * 3600 * 1000 : 0;
             const health = mode === 'partial' ? { sachet: { ok: false } } : {};
             /* A warning over the spot that ran out an hour ago, in a feed written before that. */
@@ -919,16 +921,18 @@ async function main() {
       const settled = {
         loading: `true`,
         failed: `/error/.test(${text('[data-src=alerts]')})`,
+        stall: `/error/.test(${text('[data-src=alerts]')})`,
         old: `/stale/.test(${text('[data-src=alerts]')})`,
         partial: `/stale/.test(${text('[data-src=alerts]')})`,
         quiet: `/live/.test(${text('[data-src=alerts]')})`,
         expired: `/live/.test(${text('[data-src=alerts]')})`
       };
-      const why = { loading: 'still loading', failed: 'HTTP 500', old: 'last ran 3h ago', partial: 'sachet', quiet: null, expired: null };
+      const why = { loading: 'still loading', failed: 'HTTP 500', stall: 'timeout after 15s', old: 'last ran 3h ago', partial: 'sachet', quiet: null, expired: null };
       for (const mode of Object.keys(settled)) {
         await page.navigate(`${origin}/index.html?feed=${mode}`);
         await page.waitFor(`location.search === '?feed=${mode}' && document.body.classList.contains('booted')`, 20000, `${mode} page booted`);
-        await page.waitFor(settled[mode], 20000, `${mode} feed state`);
+        /* A stalled download has to run into the 15 s fetch limit first. */
+        await page.waitFor(settled[mode], mode === 'stall' ? 45000 : 20000, `${mode} feed state`);
         /* The brief and the pill redraw on timers of up to 1.5 s. */
         await new Promise((r) => setTimeout(r, 2500));
         const s = await page.evaluate(`(() => ({

@@ -43,14 +43,22 @@ export function destination(lat, lng, bearingDeg, distKm) {
   return { lat: p2 / DEG, lng: (((l2 / DEG) + 540) % 360) - 180 };
 }
 
-export async function fetchWithTimeout(url, timeoutMs = 15000, headers = undefined) {
+/**
+ * A fetch with a time limit. Pass read (for example res => res.json()) to keep the limit over the
+ * download too: a body that stalls after the headers would otherwise hang its caller for good.
+ */
+export async function fetchWithTimeout(url, timeoutMs = 15000, headers = undefined, read = null) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  let timer;
+  const expired = new Promise((_, reject) => {
+    timer = setTimeout(() => { ctrl.abort(); reject(new Error(`timeout after ${timeoutMs / 1000}s`)); }, timeoutMs);
+  });
+  expired.catch(() => {});
   try {
-    const res = await fetch(url, { signal: ctrl.signal, headers });
+    const res = await Promise.race([fetch(url, { signal: ctrl.signal, headers }), expired]);
     if (res.status === 401 || res.status === 403) throw new Error(`HTTP ${res.status} (check API key)`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res;
+    return read ? await Promise.race([read(res), expired]) : res;
   } catch (err) {
     if (err.name === 'AbortError') throw new Error(`timeout after ${timeoutMs / 1000}s`);
     if (err instanceof TypeError) throw new Error('network/CORS blocked');
@@ -59,7 +67,7 @@ export async function fetchWithTimeout(url, timeoutMs = 15000, headers = undefin
     clearTimeout(timer);
   }
 }
-export const getJson = async (url) => (await fetchWithTimeout(url)).json();
+export const getJson = (url, timeoutMs = 15000) => fetchWithTimeout(url, timeoutMs, undefined, (res) => res.json());
 
 /* Demo mode uses synthetic data and an isolated storage namespace so it never pollutes real history. */
 export const DEMO = /(^|[#&?])demo(=1)?($|&)/.test(location.hash.slice(1)) || new URLSearchParams(location.search).has('demo');

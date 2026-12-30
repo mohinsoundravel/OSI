@@ -326,9 +326,9 @@ export function getLatest() {
       if (!base) throw new Error('no poller data URL set (Sources tab)');
       const url = new URL(`${base.replace(/\/+$/, '')}/latest.json`);
       url.searchParams.set('t', String(Math.floor(Date.now() / 60000)));
-      const res = await fetchWithTimeout(url.href);
-      const json = await res.json();
-      if (json && typeof json === 'object' && res.headers.get('x-osi-saved-copy') === '1') savedCopies.add(json);
+      const { json, saved } = await fetchWithTimeout(url.href, 15000, undefined,
+        async (res) => ({ json: await res.json(), saved: res.headers.get('x-osi-saved-copy') === '1' }));
+      if (saved && json && typeof json === 'object') savedCopies.add(json);
       latestCached = json;
       latestAt = Date.now();
       return json;
