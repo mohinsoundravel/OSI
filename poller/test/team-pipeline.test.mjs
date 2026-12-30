@@ -270,6 +270,24 @@ test('the site check counts only when two in a row fail, or it stops running', (
   assert.deepEqual(pipeline.siteTeams(null, now), []);
 });
 
+test('layers the site check marks quiet do not count as sources missing', () => {
+  const now = Date.parse('2026-12-26T12:00:00Z');
+  const short = { ok: true, imageryOk: true, live: 8, configured: 9 };
+  const teams = (...history) => pipeline.siteTeams({ checkedAt: '2026-12-26T07:00:00Z', history }, now);
+  assert.deepEqual(teams({ ...short, quiet: 1 }, { ...short, quiet: 1 }), []);
+  assert.deepEqual(teams(short, short), ['platform'], 'rows from before quiet still count as short');
+  assert.deepEqual(teams({ ...short, live: 7, quiet: 1 }, { ...short, live: 7, quiet: 1 }), ['platform']);
+  assert.deepEqual(teams({ ...short, live: null, quiet: 1 }, { ...short, live: null, quiet: 1 }), ['platform']);
+
+  const owner = (over) => {
+    const bad = { ...short, ok: false };
+    const site = { checkedAt: '2026-12-26T07:00:00Z', history: [bad, bad], imagery: { ok: true }, header: { live: 8, configured: 9 }, poller: { ageMinutes: 3 }, officeErrors: ['x'], ...over };
+    return pipeline.goals({ scorecard: null, baseline: null, latest: null, site, now }).goals.find((g) => g.id === 'site').team;
+  };
+  assert.equal(owner({ quiet: ['ships'] }), 'office');
+  assert.equal(owner({}), 'platform');
+});
+
 test('an evidence pack list names vendored files apart from the 60 places and says what it cut', () => {
   const vendored = Array.from({ length: 9 }, (_, i) => `office/vendor/lib/${i}.js`);
   const ours = Array.from({ length: 59 }, (_, i) => `src/${i}.js`);

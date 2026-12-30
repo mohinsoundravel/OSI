@@ -7,7 +7,8 @@ import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runCheck, summarise, withHistory } from '../../scripts/site-check.mjs';
+import { runCheck, summarise, withHistory, LAYER_SOURCES } from '../../scripts/site-check.mjs';
+import { AUXILIARY } from '../index.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const NOW = Date.parse('2026-12-26T08:00:00Z');
@@ -52,6 +53,51 @@ test('site check: each thing a visitor would notice makes it not ok', () => {
   bad({ latest: { generatedAt: '2026-12-26T07:59:00Z', health: { sachet: { ok: false, failures: 3 } } } }, /poller sources failing: sachet/);
   bad({ pageErrors: ['TypeError: x'] }, /errors on the dashboard/);
   bad({ officeErrors: ['TypeError: y'] }, /errors on the office page/);
+});
+
+/* A visit where these layers are not live and the poller reports `health`. */
+const short = (keys, health, { status = 'stale', live = 13 - keys.length, ...over } = {}) => summarise(seen({
+  state: { ...seen().state, header: `2 alerts · ${live}/13 sources live`, sources: keys.map((key) => ({ key, status, error: 'x' })) },
+  latest: { generatedAt: '2026-12-26T07:50:00Z', health }, ...over
+}), NOW);
+const down = { ok: false, failures: 36, error: 'getaddrinfo ENOTFOUND stream.example' };
+const up = { ok: true, failures: 0 };
+
+test('site check: an extra layer the poller says is down is quiet', () => {
+  const r = short(['ships'], { ships: down, sachet: up });
+  assert.deepEqual([r.ok, r.reasons, r.quiet], [true, [], ['ships']]);
+  assert.deepEqual(r.notLive.map((s) => s.key), ['ships']);
+  assert.deepEqual(r.poller.failing.map((f) => f.key), ['ships']);
+  assert.equal(withHistory(r, null).history[0].quiet, 1);
+  assert.deepEqual(short(['flights', 'satellites', 'news', 'fires'], { flights: down, aircraft: down, satellites: down, news: down, fires: down }).quiet,
+    ['flights', 'satellites', 'news', 'fires']);
+  /* One failing feed of a layer's two is no layer outage, and no reason either. */
+  assert.deepEqual(short([], { flights: up, aircraft: down }).reasons, []);
+});
+
+test('site check: a layer is never quiet by its name alone', () => {
+  const bad = (r, quiet = []) => {
+    assert.equal(r.ok, false, r.reasons.join(' | '));
+    assert.deepEqual(r.quiet, quiet);
+    return r.reasons.join(' | ');
+  };
+  for (const key of ['ships', 'news', 'satellites']) assert.match(bad(short([key], { [key]: up })), /12\/13 sources live, not live/);
+  bad(short(['ships'], {}));
+  bad(short(['flights'], { flights: down, aircraft: up }));
+  assert.match(bad(short(['ships', 'alerts'], { ships: down, sachet: down }), ['ships']), /not live: ships, alerts.*failing: sachet/);
+  assert.match(bad(short(['ships'], { ships: down, sachet: down }), ['ships']), /^poller sources failing: sachet$/);
+  assert.match(bad(short(['ships'], { ships: down }, { live: 11 }), ['ships']), /11\/13/);
+  for (const status of ['idle', 'loading']) assert.match(bad(short(['ships'], { ships: down }, { status })), /12\/13/);
+  assert.match(bad(short(['ships'], { ships: down }, { latest: null })), /12\/13.*no readable latest\.json/);
+  assert.match(bad(short(['ships'], {}, { latest: { health: { ships: down } } })), /12\/13/);
+  assert.match(bad(short(['ships'], {}, { latest: { generatedAt: '2026-12-26T05:00:00Z', health: { ships: down } } })), /180 minutes old/);
+  assert.match(bad(short(['ships'], { ships: down }, { pageErrors: ['TypeError: x'] }), ['ships']), /^1 errors on the dashboard$/);
+});
+
+test('site check: the quiet layers are exactly the poller\'s auxiliary sources, under their page names', async () => {
+  assert.deepEqual(Object.values(LAYER_SOURCES).flat().sort(), [...AUXILIARY].sort());
+  const layers = await readFile(path.join(root, 'src/app/layers.js'), 'utf8');
+  for (const key of Object.keys(LAYER_SOURCES)) assert.match(layers, new RegExp(`^  ${key}: \\{$`, 'm'));
 });
 
 test('site check: published strings are short and carry no query strings', () => {

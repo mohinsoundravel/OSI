@@ -217,6 +217,9 @@ export function failing(latest, now = Date.now()) {
 
 /* Which teams the live-site check (data branch sitecheck.json) calls for. One bad check can be a
    blip, so it takes two; no file means the check does not exist yet. */
+/* Sources the check marked quiet are a known outage, not a missing count. */
+const shortOfSources = (live, configured, quiet = 0) => live + quiet < configured;
+
 export function siteTeams(check, now = Date.now()) {
   if (!check?.history) return [];
   const last = check.history.slice(-2);
@@ -224,7 +227,7 @@ export function siteTeams(check, now = Date.now()) {
   const notOk = twice((h) => !h.ok);
   return [
     (notOk || twice((h) => !h.imageryOk)) && 'dashboard',
-    (notOk || twice((h) => h.live === null || h.live < h.configured) || !(now - Date.parse(check.checkedAt) <= 13 * 3600_000)) && 'platform'
+    (notOk || twice((h) => h.live === null || shortOfSources(h.live, h.configured, h.quiet)) || !(now - Date.parse(check.checkedAt) <= 13 * 3600_000)) && 'platform'
   ].filter(Boolean);
 }
 
@@ -265,7 +268,7 @@ const noiseAlerts = (card) => Object.values(card?.events || {}).filter((e) => e.
 /* Whose problem a red site check is, from what the latest check saw. */
 function siteOwner(check) {
   if (check.imagery?.ok === false) return 'dashboard';
-  if (check.header?.live < check.header?.configured || check.poller?.ageMinutes === null || check.poller?.ageMinutes > 90) return 'platform';
+  if (shortOfSources(check.header?.live, check.header?.configured, check.quiet?.length) || check.poller?.ageMinutes === null || check.poller?.ageMinutes > 90) return 'platform';
   return check.officeErrors?.length ? 'office' : 'dashboard';
 }
 
@@ -711,7 +714,7 @@ SLICES.sitecheck = () => {
   const twice = (bad) => Boolean(before && bad(before) && bad(last));
   const high = [
     twice((h) => !h.imageryOk) && 'HIGH for Dashboard: imagery failed in the last 2 checks',
-    twice((h) => h.live === null || h.live < h.configured) && 'HIGH for Platform: sources not live in the last 2 checks',
+    twice((h) => h.live === null || shortOfSources(h.live, h.configured, h.quiet)) && 'HIGH for Platform: sources not live in the last 2 checks',
     twice((h) => !h.ok) && 'HIGH: the last 2 checks were not ok',
     Date.now() - Date.parse(s.checkedAt) > 13 * 3600 * 1000 && 'HIGH for Platform: no check for over 13 hours'
   ].filter(Boolean);

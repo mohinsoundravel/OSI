@@ -50,7 +50,7 @@ const MAX_REQUEUES = 3;
 const DEGRADED_AFTER_FAILURES = 3;
 /* Auxiliary sources feed the dashboard but are not safety-critical: their failures
    never trigger degraded notices or count toward "every source failed". */
-const AUXILIARY = new Set(['flights', 'aircraft', 'satellites', 'ships', 'news', 'fires']);
+export const AUXILIARY = new Set(['flights', 'aircraft', 'satellites', 'ships', 'news', 'fires']);
 const MAX_EVENTS = 500;
 const MAX_RING_VERTICES = 160;
 /* Bump when the shape of persisted alerts changes. A mismatch re-parses SACHET and
