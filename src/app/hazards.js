@@ -6,7 +6,7 @@
 import {
   GDACS_COLOR, RADIUS, destination, fmtTime, getJson, haversineKm, hexToRgb, num, pos
 } from './core.js';
-import { backendBase, getLatest, str } from './layers.js';
+import { backendBase, feedStaleWarning, getLatest, str } from './layers.js';
 import { globeGroup, latLngToVector3, withLift } from './globe.js';
 import { NEWS_REQUEST_GAP_MS, buildGazetteer, mergeNews, newsQueryUrls } from '../../poller/lib/news-core.mjs';
 
@@ -331,13 +331,21 @@ export function describeNews(it) {
 
 /* ----- Fetchers sharing the poller's latest.json ----- */
 
+/* An old or saved feed may be missing a storm, so these never read as live from one. */
 export async function fetchCycloneItems() {
-  const items = cycloneItems(await getLatest());
+  const latest = await getLatest();
+  const items = cycloneItems(latest);
   updateCycloneOverlay(items);
+  const stale = feedStaleWarning(latest);
+  if (stale) items.warning = stale;
   return items;
 }
 export async function fetchSeaItems() {
-  return seaItems(await getLatest());
+  const latest = await getLatest();
+  const items = seaItems(latest);
+  const stale = feedStaleWarning(latest);
+  if (stale) items.warning = stale;
+  return items;
 }
 
 /** Runs this module's start-up code; index.js calls every module's init in order. */

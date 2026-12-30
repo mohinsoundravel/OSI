@@ -1642,16 +1642,18 @@ async function main() {
       const open = async (q) => {
         await page.navigate(`${local}/index.html?saved=${q}`);
         await page.waitFor(`location.search === '?saved=${q}' && document.body.classList.contains('booted') && Boolean(navigator.serviceWorker.controller)`, 20000, `${q}: page under the service worker`);
-        await page.waitFor(`/\\b(live|stale|error)\\b/.test(${pill})`, 30000, `${q}: alert feed settled`);
+        for (const key of ['alerts', 'cyclones', 'sea']) {
+          await page.waitFor(`/\\b(live|stale|error)\\b/.test(${text(`[data-src=${key}]`)})`, 30000, `${q}: ${key} settled`);
+        }
         /* The brief and the pill redraw on timers of up to 1.5 s. */
         await new Promise((r) => setTimeout(r, 2500));
-        return page.evaluate(`({ src: ${pill}, brief: ${text('#brief')} })`);
+        return page.evaluate(`({ src: ${pill}, brief: ${text('#brief')}, cyclones: ${text('[data-src=cyclones]')}, sea: ${text('[data-src=sea]')} })`);
       };
       dataHost.fresh = true;
       const seen = [];
       try {
         const fresh = await open('fresh');
-        if (!/live/.test(fresh.src)) throw new Error(`a fresh feed should be live: ${JSON.stringify(fresh)}`);
+        if (![fresh.src, fresh.cyclones, fresh.sea].every((t) => /\blive\b/.test(t))) throw new Error(`a fresh feed should be live: ${JSON.stringify(fresh)}`);
         await page.waitFor(`caches.keys().then(async (ks) => { for (const k of ks) if (await (await caches.open(k)).match('${local}/__data/latest.json')) return true; return false; })`, 10000, 'feed saved by the worker');
         for (const fault of ['drop', 500]) {
           dataHost.fault = fault;
@@ -1659,6 +1661,9 @@ async function main() {
           if (/\blive\b/.test(s.src)) throw new Error(`${fault}: the saved copy reads as live: ${JSON.stringify(s).slice(0, 400)}`);
           if (!/stale/.test(s.src) || !/\d/.test(s.src)) throw new Error(`${fault}: the saved warnings are not shown as stale: ${JSON.stringify(s).slice(0, 400)}`);
           if (!s.brief.includes('Alert status unknown') || !s.brief.includes('saved copy')) throw new Error(`${fault}: brief does not say unknown and why: ${s.brief.slice(0, 300)}`);
+          for (const key of ['cyclones', 'sea']) {
+            if (!/\bstale\b/.test(s[key]) || !s[key].includes('saved copy')) throw new Error(`${fault}: ${key} from the saved copy does not read as stale: ${s[key]}`);
+          }
           seen.push(`${fault}: ${s.src}`);
         }
       } finally {

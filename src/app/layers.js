@@ -289,10 +289,8 @@ export function normalizeBackend(latest) {
     });
   }
 
-  const generatedMs = Date.parse(latest.generatedAt);
-  if (!Number.isFinite(generatedMs)) items.warning = 'poller output has no timestamp';
-  else if (savedCopies.has(latest)) items.warning = `stale: feed unreachable, saved copy from ${relTime(generatedMs)}`;
-  else if (Date.now() - generatedMs > BACKEND_STALE_MS) items.warning = `stale: poller last ran ${relTime(generatedMs)}`;
+  const stale = feedStaleWarning(latest);
+  if (stale) items.warning = stale;
   const failing = Object.entries(latest.health || {})
     .filter(([k, h]) => h && h.ok === false && !NON_HAZARD_SOURCES.has(k)).map(([k]) => k);
   if (!items.warning && failing.length) items.warning = `poller sources failing: ${failing.join(', ')}`;
@@ -321,6 +319,15 @@ let latestCached = null;
 /* Feeds the service worker answered from its cache because the data host could not be reached. */
 const savedCopies = new WeakSet();
 export const isSavedCopy = (latest) => savedCopies.has(latest);
+
+/** Why layers read from latest.json are not current (a saved copy, no timestamp, too old), or null. */
+export function feedStaleWarning(latest) {
+  const generatedMs = Date.parse(latest?.generatedAt);
+  if (!Number.isFinite(generatedMs)) return 'poller output has no timestamp';
+  if (savedCopies.has(latest)) return `stale: feed unreachable, saved copy from ${relTime(generatedMs)}`;
+  if (Date.now() - generatedMs > BACKEND_STALE_MS) return `stale: poller last ran ${relTime(generatedMs)}`;
+  return null;
+}
 
 export function getLatest() {
   if (latestCached && Date.now() - latestAt < LATEST_TTL_MS) return Promise.resolve(latestCached);

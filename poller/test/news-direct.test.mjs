@@ -7,7 +7,7 @@ import { register } from 'node:module';
 const stub = (code) => `data:text/javascript,${encodeURIComponent(code)}`;
 const STUBS = {
   './globe.js': stub('export const globeGroup = null; export const latLngToVector3 = null; export const withLift = null;'),
-  './layers.js': stub('export const backendBase = () => globalThis.newsBase; export const getLatest = null; export const str = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");')
+  './layers.js': stub('export const backendBase = () => globalThis.newsBase; export const getLatest = null; export const feedStaleWarning = null; export const str = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");')
 };
 register(stub(`const stubs = ${JSON.stringify(STUBS)};
 export async function resolve(spec, ctx, next) {
