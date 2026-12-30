@@ -151,3 +151,21 @@ test('negated wording, nowcast impact text and lesser CAP severities in the desc
     assert.equal(rate(severity, 'Heavy Rain', GENERIC, 'Red alert: extremely heavy rainfall very likely'), 'low', severity);
   }
 });
+
+test('dam releases and near-full reservoirs keep their assessed severity and are sent', () => {
+  const dam = { id: 'mettur', name: 'Mettur (Stanley)', river: 'Cauvery', lat: 11.8, lng: 77.81, fullFt: 120, levelFt: 80, releaseHigh: 30000 };
+  const cases = [
+    [{ outflow: 61000, prevOutflow: 60000 }, 'reservoir_release', 'critical'],
+    [{ outflow: 31000, prevOutflow: 30500 }, 'reservoir_release', 'high'],
+    [{ outflow: 9000, prevOutflow: 2000 }, 'reservoir_release', 'medium'],
+    [{ levelFt: 119.8, outflow: 100 }, 'reservoir_full', 'high'],
+    [{ levelFt: 117.5, outflow: 100 }, 'reservoir_full', 'medium']
+  ];
+  for (const [figures, rule, severity] of cases) {
+    const data = { reservoirs: { date: '2026-10-23', source: 'https://tnagriculture.in/', items: [{ ...dam, ...figures }] } };
+    const [alert, ...rest] = evaluate({ config, data, now: Date.parse('2026-10-23T06:00:00Z') });
+    assert.deepEqual([alert?.rule, alert?.kind, alert?.severity, rest.length], [rule, 'dam', severity, 0], `${rule} ${severity}`);
+    const messages = buildAlertMessages([alert], config.notify);
+    assert.equal(messages.flatMap((m) => m.alerts).length, 1, `${rule} ${severity} is sent`);
+  }
+});

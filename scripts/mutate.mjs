@@ -53,6 +53,7 @@ const MUTATIONS = [
   ['rules', 'rain-outside-zones-sent', 'if (!hit.length) continue;\n    out.push({\n      key: `rain:', 'out.push({\n      key: `rain:'],
   ['rules', 'gdacs-green-by-default', "config.gdacs?.minLevel || 'Orange'", "config.gdacs?.minLevel || 'Green'"],
   ['rules', 'cyclone-severe-default', 'config.cyclones?.severeKmh ?? 89', 'config.cyclones?.severeKmh ?? 119'],
+  ['rules', 'dam-alerts-low', "kind: 'dam', severity: v.severity,", "kind: 'dam', severity: 'low',"],
   ['rules', 'cyclone-range-default', 'config.cyclones?.withinKm ?? 400', 'config.cyclones?.withinKm ?? 200'],
 
   ['geo', 'disabled-zone-active', 'const active = zones.filter((z) => z.enabled !== false);', 'const active = zones;'],
