@@ -91,9 +91,11 @@ export function createHttpClient({ allowedHosts, userAgent, cache = {}, fixtures
 
   /**
    * Returns { text, notModified, hash, meta }. When the server answers 304, text is null
-   * and the caller should reuse its previous result.
+   * and the caller should reuse its previous result. fresh asks caches on the way to revalidate
+   * with the origin (Cache-Control: no-cache) instead of serving a stored copy; with an ETag
+   * that is still a 304 when nothing changed.
    */
-  async function getText(rawUrl, { conditional = false, timeoutMs: requestTimeoutMs = timeoutMs } = {}) {
+  async function getText(rawUrl, { conditional = false, fresh = false, timeoutMs: requestTimeoutMs = timeoutMs } = {}) {
     const url = checkUrl(rawUrl);
     if (fixturesDir) {
       const text = await fromFixture(url);
@@ -104,6 +106,7 @@ export function createHttpClient({ allowedHosts, userAgent, cache = {}, fixtures
     const prior = conditional ? cache[url.href] : null;
     if (prior?.etag) headers['If-None-Match'] = prior.etag;
     if (prior?.lastModified) headers['If-Modified-Since'] = prior.lastModified;
+    if (fresh) headers['Cache-Control'] = 'no-cache';
 
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), requestTimeoutMs);

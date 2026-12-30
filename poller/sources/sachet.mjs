@@ -191,7 +191,8 @@ export async function fetchSachet({ http, feeds, prev = {}, seenLinks = {}, fail
   for (const a of Object.values(active)) seen[a.link] = seen[a.link] || now;
   const failed = { ...failedLinks };
 
-  const feedResults = await mapLimit(feeds, 3, (url) => http.getText(url, { conditional: true }));
+  /* A cache in front of the feed must not hide new documents; CAP documents never change. */
+  const feedResults = await mapLimit(feeds, 3, (url) => http.getText(url, { conditional: true, fresh: true }));
   const errors = [];
   const items = [];
   let feedsOk = 0;

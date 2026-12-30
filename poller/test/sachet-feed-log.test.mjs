@@ -42,3 +42,15 @@ test('the SACHET poll log names the newest item and how the feed was served', as
   await fetchSachet({ http, feeds: [FEED], seenLinks: first.seenLinks, freshness: first.freshness, now: Date.parse('2026-12-30T19:10:00Z'), log: (l) => lines.push(l) });
   assert.match(lines.at(-1), /; feed 304, newest item 2026-12-30T10:22:00\.000Z, Date Wed, 30 Dec 2026 18:40:00 GMT, Age 30000 s, ETag "abc123"$/);
 });
+
+test('the SACHET feed asks caches for a fresh copy and still revalidates; CAP documents do not', async () => {
+  const { http, sent } = client();
+  await fetchSachet({ http, feeds: [FEED], now: Date.parse('2026-12-30T18:40:00Z') });
+  await http.getText(FEED, { conditional: true, fresh: true });
+  const [feed, doc, again] = sent;
+  assert.equal(feed.url, FEED);
+  assert.equal(feed.headers['Cache-Control'], 'no-cache');
+  assert.equal(doc.headers['Cache-Control'], undefined, 'immutable CAP documents may come from a cache');
+  assert.deepEqual([again.headers['Cache-Control'], again.headers['If-None-Match']], ['no-cache', '"abc123"'], 'an unchanged feed still costs a 304');
+  assert.equal(new URL(feed.url).search, '', 'no cache-busting query');
+});
