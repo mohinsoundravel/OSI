@@ -46,9 +46,15 @@ const NEGATED_AFTER = /^[\w\s-]{0,30}?\b(withdrawn|cancelled|canceled|lifted|unl
 const saysExtremeRain = (text) => [...text.matchAll(EXTREME_RAIN)].some((m) =>
   !NEGATED_BEFORE.test(text.slice(0, m.index)) && !NEGATED_AFTER.test(text.slice(m.index + m[0].length)));
 
+/* Every pattern above is English, so a headline with none cannot be judged by wording. Capitals-only
+   acronyms and the units warnings quote are not wording. */
+const INDIC_SCRIPT = /[\p{sc=Deva}\p{sc=Beng}\p{sc=Guru}\p{sc=Gujr}\p{sc=Orya}\p{sc=Taml}\p{sc=Telu}\p{sc=Knda}\p{sc=Mlym}]/u;
+const ENGLISH_WORD = /\b(?!(?:kmph|cusecs|cumecs)\b)(?=[A-Za-z]*[a-z])[A-Za-z]{3,}/;
+
 export function sachetSeverity(a, kind) {
   const base = CAP_SEVERITY[a.severity] || 'medium';
   if (!ROUTINE_KINDS.has(kind)) return base;
+  if ((a.severity === 'Severe' || a.severity === 'Extreme') && INDIC_SCRIPT.test(a.headline) && !ENGLISH_WORD.test(a.headline)) return base;
   /* A nowcast's description often mentions possible landslides as an impact, so it is read
      only when the alert is not a rain or thunderstorm one. */
   const wording = `${a.event} ${a.headline}${kind === 'other' ? ` ${a.description}` : ''}`;

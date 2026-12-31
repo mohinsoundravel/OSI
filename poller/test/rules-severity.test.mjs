@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { evaluate, sachetSeverity } from '../rules.mjs';
-import { classifyKinds } from '../sources/sachet.mjs';
+import { classifyKinds, parseCap } from '../sources/sachet.mjs';
 import { buildAlertMessages } from '../notify.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../../config/monitor.json', import.meta.url), 'utf8'));
@@ -168,4 +168,28 @@ test('dam releases and near-full reservoirs keep their assessed severity and are
     const messages = buildAlertMessages([alert], config.notify);
     assert.equal(messages.flatMap((m) => m.alerts).length, 1, `${rule} ${severity} is sent`);
   }
+});
+
+/* Red alert: extremely heavy rain, flood risk. */
+const TAMIL = 'சிவப்பு எச்சரிக்கை: மிக கனமழை, வெள்ள அபாயம்';
+const sentFor = (severity, headline, event = headline) => {
+  const a = parseCap(`<alert><identifier>TA</identifier><status>Actual</status><info><language>ta-IN</language>
+    <event>${event}</event><severity>${severity}</severity><headline>${headline}</headline>
+    <area><areaDesc>Chennai</areaDesc></area></info></alert>`);
+  return buildAlertMessages(evaluate({ config, data: { sachet: { TA: a } } }), config.notify).flatMap((m) => m.alerts).map((x) => x.severity);
+};
+
+test('a Severe or Extreme warning written only in an Indian language keeps the issuer severity and is sent', () => {
+  assert.deepEqual(sentFor('Severe', TAMIL), ['high']);
+  assert.deepEqual(sentFor('Extreme', TAMIL), ['critical']);
+  assert.deepEqual(sentFor('Severe', TAMIL, 'Heavy Rain'), ['high'], 'English event, Tamil headline');
+  assert.deepEqual(sentFor('Severe', 'भारी बारिश की चेतावनी'), ['high'], 'Hindi');
+  assert.deepEqual(sentFor('Severe', `IMD: ${TAMIL}, 50 kmph, 9000 cusecs`), ['high'], 'acronyms and units are not English wording');
+});
+
+test('Moderate and Unknown warnings in an Indian language, and English wording, are rated as before', () => {
+  assert.deepEqual(sentFor('Moderate', TAMIL), []);
+  assert.deepEqual(sentFor('Unknown', TAMIL), []);
+  assert.deepEqual(sentFor('Severe', `Heavy rain likely / ${TAMIL}`), []);
+  assert.deepEqual(sentFor('Severe', 'Heavy rain likely'), []);
 });

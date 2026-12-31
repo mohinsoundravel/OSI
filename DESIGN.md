@@ -80,7 +80,7 @@ CAP `Update` and `Cancel` messages remove the alerts they reference (a `Cancel` 
 
 ### Severity policy
 
-IMD issues rain and thunderstorm nowcasts several times a day, often tagged CAP "Severe". Passing that straight through would page the owner for routine weather. Rain and thunderstorm alerts are therefore scaled: routine → low (dashboard only), "very heavy" → medium (digest), "extremely heavy" or CAP "Extreme" → high. A CAP "Severe" rain or thunderstorm alert is also high when only its description says "extremely heavy" or red alert, unless that phrase is negated. Flood, dam release, heat, cyclone and tsunami keep the issuing agency's severity.
+IMD issues rain and thunderstorm nowcasts several times a day, often tagged CAP "Severe". Passing that straight through would page the owner for routine weather. Rain and thunderstorm alerts are therefore scaled: routine → low (dashboard only), "very heavy" → medium (digest), "extremely heavy" or CAP "Extreme" → high. A CAP "Severe" rain or thunderstorm alert is also high when only its description says "extremely heavy" or red alert, unless that phrase is negated. The wording rules read English only, so a CAP "Severe" or "Extreme" alert whose headline is in an Indian script with no English words keeps the issuer's severity. Flood, dam release, heat, cyclone and tsunami keep the issuing agency's severity.
 
 ### Dam releases
 
