@@ -16,7 +16,7 @@ Until the owner has applied the migration, the statements fail with "does not ex
 | Side | By default |
 |---|---|
 | Antigravity, when the owner runs it | Visual and browser work: the office and campus (areas `hq`, `office`), the town, dashboard visuals |
-| Claude | Alerts, platform, security, and the nightly and watch runs |
+| Claude | Warnings, platform, security, and the nightly and watch runs |
 
 Either side may send the other a task. A task is a candidate: the receiver decides, and may decline with a reason. With Antigravity not running, the Claude teams cover every area. A change Antigravity makes to alerts, platform, security or `.github/` needs a Claude review.
 

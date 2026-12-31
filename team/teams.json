@@ -7,7 +7,7 @@
   "maxExtraReads": 5,
   "teams": {
     "alerts": {
-      "label": "Alerts",
+      "label": "Warnings",
       "paths": [
         "poller/sources/",
         "poller/rules.mjs",
@@ -139,7 +139,7 @@
       ]
     },
     "office": {
-      "label": "Office",
+      "label": "Campus",
       "paths": [
         "office/",
         "supabase/office.sql"
@@ -168,7 +168,7 @@
       ]
     },
     "lead": {
-      "label": "Lead",
+      "label": "Review",
       "paths": [],
       "evidence": [],
       "members": [
@@ -186,7 +186,7 @@
       }
     },
     "hq": {
-      "label": "HQ",
+      "label": "Management",
       "paths": [
         "office/campus"
       ],
@@ -215,7 +215,7 @@
       ]
     },
     "e2e": {
-      "label": "End to end",
+      "label": "QA",
       "duty": "When woken (not yet after ships or on watch runs), check the whole chain rather than one area: newest poll run, data branch latest.json and state fresh, live site check, the dashboard reading those files, Telegram message formatting (dry run, no sends), the office's public log; and the contracts where one part writes and another reads. File findings against the owning team's files.",
       "paths": [
         "e2e/"
@@ -406,7 +406,7 @@
     },
     "mg2": {
       "name": "Adaikalam",
-      "role": "Campus architect: campus layout and new buildings (the office interior stays with the Office team)",
+      "role": "Campus architect: campus layout and new buildings (the office interior stays with the Campus team)",
       "team": "hq",
       "hired": "2026-12-27",
       "office": {
@@ -417,7 +417,7 @@
     },
     "mg3": {
       "name": "Kamatchi",
-      "role": "Campus builder: buildings, roads and outdoor areas (the office board stays with the Office team)",
+      "role": "Campus builder: buildings, roads and outdoor areas (the office board stays with the Campus team)",
       "team": "hq",
       "hired": "2026-12-27",
       "office": {
