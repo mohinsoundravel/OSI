@@ -1061,12 +1061,17 @@ export function ledgerCommand([action, ...args]) {
     return `${id} → ${status}`;
   }
   if (action === 'reviewed') {
-    ledger.lastReviewedHead = readJson(path.join(runDir(args[0]), 'plan.json')).head;
+    /* A head that is not on main can be lost, and an unreadable one wakes every team for a full review. */
+    const main = git('rev-parse', '--verify', 'origin/main').startsWith('(failed') ? 'main' : 'origin/main';
+    const base = git('merge-base', readJson(path.join(runDir(args[0]), 'plan.json')).head, main);
+    const found = !base.startsWith('(failed');
+    if (found) ledger.lastReviewedHead = base;
     /* A hire has to show a goal missed night after night, so each night keeps what it missed. */
     const missed = readJson(path.join(runDir(args[0]), 'goals.json'))?.goals.filter((g) => g.met === false).map((g) => g.id) || [];
     ledger.trend = [...ledger.trend.filter((t) => t.run !== args[0]), { run: args[0], ...counts(ledger.issues), ...(missed.length && { missed }) }].slice(-HISTORY);
     saveLedger(ledger);
-    return `last reviewed head ${ledger.lastReviewedHead.slice(0, 7)}`;
+    const head = String(ledger.lastReviewedHead).slice(0, 7);
+    return found ? `last reviewed head ${head}` : `no commit of this run found on ${main}: kept last reviewed head ${head}`;
   }
   const by = {};
   for (const i of ledger.issues) by[i.status] = (by[i.status] || 0) + 1;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -152,6 +152,39 @@ test('each reviewed run adds to the backlog trend and the run stats', () => {
   assert.match(sql, /o''r/);
   assert.equal(read('runstats.json').history.length, 2);
   assert.throws(() => runstats('r2', { subagents: '7' }), /--tokens/);
+});
+
+test('the reviewed head is only ever a commit on main', () => {
+  /* A copy of team/ in its own repo, so main and origin/main are under the test's control. */
+  const repo = mkdtempSync(path.join(tmpdir(), 'osi-reviewed-'));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: repo, encoding: 'utf8' }).trim();
+  const commit = (message) => {
+    git('commit', '-q', '--allow-empty', '-m', message);
+    return git('rev-parse', 'HEAD');
+  };
+  cpSync(new URL('../../team', import.meta.url), path.join(repo, 'team'), { recursive: true });
+  git('init', '-q');
+  git('symbolic-ref', 'HEAD', 'refs/heads/main');
+  const base = commit('base');
+  const shipped = commit('shipped');
+  git('checkout', '-q', '-b', 'side');
+  const unshipped = commit('unshipped');
+
+  const reviewed = (head) => {
+    write('ledger.json', { head: 'abc1234', issues: [] });
+    write('runs/h1/plan.json', { head });
+    const said = execFileSync('node', [path.join(repo, 'team/pipeline.mjs'), 'ledger', 'reviewed', 'h1'], { env: { ...process.env, TEAM_WORK: work }, encoding: 'utf8' });
+    return [read('ledger.json').head, said];
+  };
+  const short = (sha) => sha.slice(0, 7);
+  const gone = '0123456789012345678901234567890123456789';
+  assert.equal(reviewed(unshipped)[0], short(shipped), 'no remote ref: main');
+  git('update-ref', 'refs/remotes/origin/main', base);
+  assert.equal(reviewed(unshipped)[0], short(base), 'origin/main comes before main');
+  assert.equal(reviewed(base)[0], short(base));
+  const [kept, said] = reviewed(gone);
+  assert.equal(kept, 'abc1234');
+  assert.match(said, /kept.*abc1234/);
 });
 
 test('lessons are the last five of the team, oldest first', () => {
