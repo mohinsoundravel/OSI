@@ -8,6 +8,9 @@
  * a few replies are sent per run.
  */
 
+/* index.mjs imports this file too; the cycle is safe while AUXILIARY is only read inside functions. */
+import { AUXILIARY } from './index.mjs';
+
 const MAX_REPLIES_PER_RUN = 5;
 const MAX_FEEDBACK_PER_RUN = 20;
 /* The dashboard's limit for calling poller output stale. */
@@ -45,6 +48,10 @@ function alertCaveats(latest, now) {
       ? `Caution: no new official alert from SACHET for ${silent[1]} h; the feed may be stuck and warnings may be missing. Check the SACHET app.`
       : 'Caution: the official alert source (SACHET) is not working properly, so warnings may be missing. Check the SACHET app.');
   }
+  /* A failing source serves its last snapshot, so a new event from it cannot appear. */
+  const failing = Object.entries(latest.health || {})
+    .filter(([name, h]) => name !== 'sachet' && !AUXILIARY.has(name) && h?.ok !== true).map(([name]) => name);
+  if (failing.length) lines.push(`Caution: these sources are failing, so new warnings from them may be missing: ${failing.join(', ')}.`);
   const age = now - Date.parse(latest.generatedAt);
   if (!(age <= OLD_DATA_MS)) {
     lines.push(Number.isFinite(age)

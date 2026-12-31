@@ -46,3 +46,22 @@ test('/alerts treats a garbage or missing time or health as unknown, not current
     assert.match(ask(latest({ health })), /^Caution: the official alert source/, JSON.stringify(health));
   }
 });
+
+const failing = (...names) => Object.fromEntries(names.map((n) => [n, { ok: false, error: 'HTTP 503 <secret-link>' }]));
+const sachetOk = { sachet: { ok: true, error: null } };
+
+test('/alerts names other failing hazard sources in one line, without their errors', () => {
+  const health = { ...sachetOk, ...failing('cyclones', 'rivers', 'rain', 'ships') };
+  const line = 'Caution: these sources are failing, so new warnings from them may be missing: cyclones, rivers, rain.';
+  assert.equal(ask(latest({ health })), `${line}\n${NONE}`);
+  assert.equal(ask(latest({ health, active: [alert] })), `${line}\nActive alerts (1):\n- [high] Flood warning: Salem (official)`);
+});
+
+test('/alerts does not warn when only auxiliary sources are failing', () => {
+  assert.equal(ask(latest({ health: { ...sachetOk, ...failing('flights', 'aircraft', 'satellites', 'ships', 'news', 'fires') } })), NONE);
+});
+
+test('/alerts keeps the SACHET caution and does not list SACHET twice', () => {
+  const reply = ask(latest({ health: { ...down, ...failing('cyclones') } }));
+  assert.match(reply, /^Caution: the official alert source \(SACHET\)[^\n]*\nCaution: these sources are failing[^\n]*: cyclones\.\nNo active/);
+});
