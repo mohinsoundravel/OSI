@@ -157,14 +157,15 @@ export function assign(config, { run, picks, history = [], notes = [], now = Dat
   const least = (ids, tonight, rank) => [...ids].sort((a, b) => (tonight[a] || 0) - (tonight[b] || 0) ||
     rank(a) - rank(b) || (recent[a] || 0) - (recent[b] || 0) || a.localeCompare(b))[0];
 
-  return picks.map(({ id, team, file, kind = 'pick' }) => {
+  return picks.map(({ id, team, file, kind = 'pick', author }) => {
     /* Roster changes are the manager's own, and the critic reviews them. */
     const rosterChange = kind === 'roster' || ROSTER_FILES.includes(repoPath(file));
     /* Both of Security approve a workflow change, so neither may write it. A CI fix may be one. */
     const workflow = repoPath(file)?.startsWith('.github/') || (kind === 'watch' && id === 'ci');
     const owner = rosterChange ? 'hq' : workflow && team === 'security' ? 'platform' : team;
     let builder = 'mg1';
-    if (!rosterChange) {
+    if (!rosterChange && config.agents[author]) builder = author;
+    else if (!rosterChange) {
       let able = (config.teams[owner]?.members || []).filter(free);
       /* A checker builds only when nobody else in the team can. */
       if (able.some((m) => !config.agents[m].checker)) able = able.filter((m) => !config.agents[m].checker);

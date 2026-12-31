@@ -34,6 +34,7 @@ import { fileURLToPath } from 'node:url';
 import * as roster from './roster.mjs';
 import { bridge } from './bridge.mjs';
 import { quote, shippedSql, startOf, unfinished, wrapupSql } from './record.mjs';
+import { authorOf, dropSql, restored, saved, stashSql } from './stash.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 /* Run files (evidence, findings, votes, status) and the ledger copy live outside the repo:
@@ -1129,11 +1130,33 @@ export function shippedCommand(args) {
   for (const { issue } of found) Object.assign(issue, { status: reverted ? 'regressed' : 'fixed', ...(!reverted && { fixedIn: commit.sha.slice(0, 7) }), proposed: null, why: null });
   if (ids.length) saveLedger(ledger);
   const stored = ids.length ? readJson(LEDGER).issues : [];
-  return shippedSql({
+  const sql = shippedSql({
     run, ...commit, reverted,
     ids: found.map((f) => f.issue.id),
     add: found.filter((f) => f.added).map((f) => stored.find((i) => i.id === f.issue.id))
   });
+  /* Shipped work needs no saved copy; `ids` are the ones it was stashed under. */
+  return reverted || !ids.length ? sql : `${sql}\n${dropSql(ids)}`;
+}
+
+/* stash <run> <id> | stash restore <id> | stash drop <id> */
+export function stashCommand([first, second]) {
+  if (first === 'drop') return dropSql([second]);
+  if (first === 'restore') {
+    const row = restored(readJson(path.join(SWARM, 'stash.json'), null), second);
+    const file = path.join(SWARM, 'stash.patch');
+    writeFileSync(file, row.patch);
+    return `In the repo: git worktree add -b <branch in assignments.json> <dir> ${row.base}, then in <dir>: git am ${file} && git rebase origin/main.\nThen all gates and a new review, never by ${row.builder}: no earlier approval counts.`;
+  }
+  const item = readJson(path.join(runDir(first), 'assignments.json'))?.assignments.find((a) => a.id === second);
+  if (!item) throw new Error(`no assignment ${second} in ${first}`);
+  /* Untrimmed: the patch must be byte for byte what git wrote. */
+  const read = (...args) => execFileSync('git', args, { cwd: REPO, encoding: 'utf8', maxBuffer: 64 << 20 });
+  const base = read('merge-base', 'origin/main', item.branch).trim();
+  const head = read('rev-parse', item.branch).trim();
+  if (base === head) throw new Error(`${item.branch} has no commit to stash`);
+  const patch = read('format-patch', '--stdout', '--no-signature', '--no-binary', `${base}..${head}`);
+  return stashSql({ run: first, item: second, team: item.team, builder: item.builder, base, head, patch });
 }
 
 const boardRows = (file = 'board.json') => {
@@ -1189,7 +1212,8 @@ function assignCommand(run) {
     const file = roster.repoPath(pick.file || found?.file || undefined);
     const team = kind === 'roster' ? 'hq' : pick.team || (file ? areaOf(file) : found && teamOf(found));
     if (!team) throw new Error(`no team for ${id}: give "team" in decision.json`);
-    picks.push({ id, team, file, kind, found });
+    /* Saved work goes back to whoever built it, so its author is never its reviewer. */
+    picks.push({ id, team, file, kind, found, author: authorOf(readJson(path.join(SWARM, 'night.json'), []), id) });
   };
   if (project) resolve({ id: project }, 'project');
   for (const pick of decision?.picks || decision?.build || []) resolve(pick, pick.kind === 'roster' ? 'roster' : 'pick');
@@ -1310,7 +1334,11 @@ function main(argv) {
     case 'watch': return watch(rest[0]);
     case 'watched': return watched(rest[0], rest[1]);
     case 'shipped': return shippedCommand(rest);
-    case 'unfinished': return unfinished(boardRows('night.json')) || 'none';
+    case 'unfinished': {
+      const board = boardRows('night.json');
+      return [unfinished(board) || 'none', ...saved(board)].join('\n');
+    }
+    case 'stash': return stashCommand(rest);
     case 'wrapup': return wrapupCommand(rest[0], { since: flag('since'), by: flag('by') });
     case 'plan': return plan(rest[0], { force: flag('mode'), scorecardDrop: rest.includes('--scorecard-drop') });
     case 'lessons': return lessons(rest[0]).join('\n') || '(no lessons yet)';
@@ -1330,7 +1358,7 @@ function main(argv) {
     case 'ledger': return ledgerCommand(rest);
     case 'say': return say(rest[0], rest[1], rest.slice(2).join(' '));
     case 'bridge': return bridge(rest, Object.keys(CONFIG.teams).filter((t) => !CONFIG.teams[t].wakeWhenTeams));
-    default: return 'usage: assign <run> | roster sync|review|hire|retire | goals <run> | projects | progress <id> | ideas [add|approve|reject] | watch <run> | watched <key> <outcome> | shipped [--reverted] <run> <sha> <id...> | unfinished | wrapup <run> [--since iso] [--by watch] | plan <run> | lessons <agent> | runstats <run> | route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text> | bridge <command>';
+    default: return 'usage: assign <run> | roster sync|review|hire|retire | goals <run> | projects | progress <id> | ideas [add|approve|reject] | watch <run> | watched <key> <outcome> | shipped [--reverted] <run> <sha> <id...> | unfinished | stash <run> <id> | stash restore|drop <id> | wrapup <run> [--since iso] [--by watch] | plan <run> | lessons <agent> | runstats <run> | route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text> | bridge <command>';
   }
 }
 
