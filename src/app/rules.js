@@ -212,6 +212,24 @@ function flushToasts() {
   }
 }
 
+const toastCap = () => (isCompact() ? 2 : 3);
+
+/* Brings hidden critical pop-ups back, newest first, as room appears, and says how many still wait. */
+function countHidden() {
+  const host = $('toasts');
+  const waiting = [...host.querySelectorAll('.toast[hidden]')];
+  let room = toastCap() - host.querySelectorAll('.toast.critical:not([hidden])').length;
+  while (room-- > 0 && waiting.length) waiting.shift().hidden = false;
+  let line = host.querySelector('.toast-more');
+  if (!waiting.length) { line?.remove(); return; }
+  if (!line) {
+    line = document.createElement('div');
+    line.className = 'toast-more';
+    host.append(line);
+  }
+  line.textContent = `+${waiting.length} more critical`;
+}
+
 function showToast({ severity, html, onTap, action }) {
   const host = $('toasts');
   const el = document.createElement('div');
@@ -222,13 +240,19 @@ function showToast({ severity, html, onTap, action }) {
   const color = SEV_COLOR[severity] || SEV_COLOR.medium;
   el.innerHTML = `<span class="dot" style="background:${color};color:${color}"></span><span class="toast-text">${html}</span>${action ? `<button type="button" class="btn toast-action">${esc(action.label)}</button>` : ''}${critical ? '<button type="button" class="toast-close" aria-label="Dismiss">&times;</button>' : ''}`;
   host.prepend(el);
-  /* Too many at once: the oldest goes, a critical one only to make room for another critical one. */
-  while (host.children.length > (isCompact() ? 2 : 3)) {
-    const others = [...host.children].filter((t) => t !== el && (critical || !t.classList.contains('critical')));
+  /* Too many at once: the oldest goes, a critical one only to make room for another critical one.
+     An unread critical one is only hidden, and counted until there is room for it again. */
+  for (;;) {
+    const onScreen = [...host.querySelectorAll('.toast:not([hidden])')];
+    if (onScreen.length <= toastCap()) break;
+    const others = onScreen.filter((t) => t !== el && (critical || !t.classList.contains('critical')));
     const drop = others.filter((t) => !t.classList.contains('critical')).pop() || others.pop();
     if (!drop) break;
-    drop.remove();
+    if (drop.matches('.critical:not(.out)')) drop.hidden = true;
+    else drop.remove();
   }
+  countHidden();
+  const remove = () => { el.remove(); countHidden(); };
   let gone = false;
   const dismiss = (dir = 0) => {
     if (gone) return;
@@ -237,10 +261,10 @@ function showToast({ severity, html, onTap, action }) {
       el.style.transition = 'transform 0.25s var(--ease), opacity 0.25s var(--ease)';
       el.style.transform = `translateX(${dir * 120}%)`;
       el.style.opacity = '0';
-      setTimeout(() => el.remove(), 260);
+      setTimeout(remove, 260);
     } else {
       el.classList.add('out');
-      el.addEventListener('animationend', () => el.remove(), { once: true });
+      el.addEventListener('animationend', remove, { once: true });
     }
   };
   let startX = null;

@@ -1720,6 +1720,44 @@ async function main() {
       return null;
     });
 
+    await check('critical pop-ups that do not fit are counted and come back', async () => {
+      const shown = `[...document.querySelectorAll('.toast.critical')].filter((t) => t.getClientRects().length).map((t) => t.querySelector('.toast-text').textContent)`;
+      const line = `(document.querySelector('#toasts .toast-more')?.textContent || '')`;
+      const show = async (severity, title) => {
+        await page.evaluate(`import('/src/app/rules.js').then((m) => { m.toast({ severity: '${severity}', title: '${title}' }); })`);
+        await page.waitFor(`[...document.querySelectorAll('.toast')].some((t) => t.textContent.includes('${title}'))`, 5000, title);
+      };
+      try {
+        for (const [cap, width, height, mobile] of [[3, 1280, 800, false], [2, 390, 844, true]]) {
+          await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+          await page.navigate(`${origin}/index.html?cap=${cap}`);
+          await page.waitFor(`location.search === '?cap=${cap}' && document.body.classList.contains('booted')`, 20000, `cap ${cap}: page booted`);
+          for (let n = 1; n <= cap; n++) await show('critical', `Unread ${n}`);
+          if (await page.evaluate(line)) throw new Error(`cap ${cap}: a count line with nothing hidden`);
+          for (let n = cap + 1; n <= cap + 2; n++) await show('critical', `Unread ${n}`);
+          /* A medium pop-up still shows beside them, and is not counted. */
+          await show('medium', 'Passing');
+          const full = await page.evaluate(`({ shown: ${shown}, line: ${line} })`);
+          if (full.shown.length !== cap) throw new Error(`cap ${cap}: ${full.shown.length} critical pop-ups on screen`);
+          if (full.line !== '+2 more critical') throw new Error(`cap ${cap}: count line says "${full.line}"`);
+          const read = new Set();
+          for (let left = cap + 2; left > 0; left--) {
+            const now = await page.evaluate(shown);
+            if (now.length !== Math.min(cap, left)) throw new Error(`cap ${cap}: ${now.length} on screen with ${left} unread`);
+            now.forEach((t) => read.add(t));
+            await page.evaluate(`[...document.querySelectorAll('.toast.critical')].find((t) => t.getClientRects().length).querySelector('.toast-close').click()`);
+            await page.waitFor(`document.querySelectorAll('.toast.critical').length === ${left - 1}`, 5000, `cap ${cap}: dismissed`);
+            const want = left - 1 > cap ? `+${left - 1 - cap} more critical` : '';
+            await page.waitFor(`${line} === '${want}'`, 2000, `cap ${cap}: count line "${want}"`);
+          }
+          if (read.size !== cap + 2) throw new Error(`cap ${cap}: only ${read.size} of ${cap + 2} were ever on screen`);
+        }
+      } finally {
+        await page.send('Emulation.clearDeviceMetricsOverride');
+      }
+      return null;
+    });
+
     await check('offline cache installs every app file', async () => {
       /* The service worker registers on https or localhost only. */
       const local = origin.replace('127.0.0.1', 'localhost');
