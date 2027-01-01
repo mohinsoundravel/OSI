@@ -161,13 +161,35 @@ const BOARD = [
   { collection: 'meta', id: 'meeting-1', data: { title: 'Stub picks', at: '2026-12-01T00:00:00Z',
     turns: ['al1', 'al2', 'db1', 'sc1', 'pf1', 'ld1', 'of1', 'mg1'].map((agent) => ({ agent, kind: 'present', text: 'Here.' })) } }
 ];
-/* Stands in for office/vendor/supabase-js-*.js, a classic script that sets globalThis.supabase. */
+/* Stands in for office/vendor/supabase-js-*.js, a classic script that sets globalThis.supabase.
+   Like the server, it never returns more than 1000 rows. ?board=big holds more than that, oldest
+   log lines first and the agents after them. */
 const SUPABASE_STUB = `globalThis.supabase = { createClient: () => {
   const signedIn = location.search.startsWith('?board');
   const channel = { on: (_e, _f, fn) => { globalThis.__change = fn; return channel; }, subscribe: (fn) => fn('SUBSCRIBED'), unsubscribe() {} };
+  const small = ${JSON.stringify(BOARD)};
+  const big = async () => {
+    const { cast } = await (await fetch('roster.json')).json();
+    const when = (n) => new Date(Date.now() - n * 60000).toISOString();
+    const log = Array.from({ length: 1200 }, (_, i) => ({ collection: 'log', id: 'line-' + i, updated_at: when(1200 - i), data: { at: when(1200 - i), text: 'Line ' + i } }));
+    const rest = cast.map((a) => ({ collection: 'agents', id: a.id, data: { status: 'working', doing: 'Job of ' + a.id, updatedAt: when(0) } }));
+    rest.push({ collection: 'meta', id: 'phase', data: { text: 'Big board' } });
+    return [...log, ...rest.map((r) => ({ ...r, updated_at: when(5000) }))];
+  };
+  const query = (tests, by, most) => ({
+    eq: (k, v) => query([...tests, (r) => r[k] === v], by, most),
+    neq: (k, v) => query([...tests, (r) => r[k] !== v], by, most),
+    order: (k, { ascending = true } = {}) => query(tests, (a, b) => String(a[k]).localeCompare(String(b[k])) * (ascending ? 1 : -1), most),
+    limit: (n) => query(tests, by, Math.min(n, most)),
+    then: (done, fail) => (location.search === '?board=big' ? big() : Promise.resolve(small)).then((all) => {
+      const rows = all.filter((r) => tests.every((t) => t(r)));
+      if (by) rows.sort(by);
+      return { data: rows.slice(0, most), error: null };
+    }).then(done, fail)
+  });
   return {
     auth: { getSession: async () => ({ data: { session: signedIn ? {} : null } }), onAuthStateChange: (fn) => { globalThis.__auth = fn; } },
-    from: () => ({ select: async () => ({ data: ${JSON.stringify(BOARD)}, error: null }) }),
+    from: () => ({ select: () => query([], null, 1000) }),
     channel: () => channel
   };
 } };`;
@@ -573,6 +595,22 @@ async function officeChecks(browser, origin, problems) {
     if (second.sign[3] !== 'Warnings goal: missed (night-2)') throw new Error(`update: ${JSON.stringify(second)}`);
     if (out.sign[0] !== 'Recent public work' || /abc1234|Stub|night-2|12\/12/.test(own(out.sign.join('|')))) throw new Error(`signed out: ${JSON.stringify(out)}`);
     return null;
+  });
+
+  await check('office: a board past the 1000-row read cap still shows every agent and the newest log lines', async () => {
+    await boot('board=big');
+    await page.waitFor(`document.getElementById('liveText').textContent === 'Live'`, 10000, 'signed in and live');
+    const read = `(() => ({ missing: window.__campus.roster.cast.map((a) => a.id).filter((id) => window.__people[id].doing !== 'Job of ' + id),
+      phase: document.getElementById('phase').textContent, newest: document.querySelector('#feed li span')?.firstChild.textContent }))()`;
+    const got = await page.evaluate(read);
+    if (got.missing.length || got.phase !== 'Big board' || got.newest !== 'Line 1199') throw new Error(JSON.stringify(got));
+    const [id] = file.cast.map((a) => a.id);
+    await page.evaluate(`(() => { const at = new Date().toISOString();
+      window.__change({ eventType: 'INSERT', new: { collection: 'log', id: 'live', data: { at, text: 'Just now' } } });
+      window.__change({ eventType: 'UPDATE', new: { collection: 'agents', id: '${id}', data: { status: 'working', doing: 'New job', updatedAt: at } } }); })()`);
+    const after = await page.evaluate(`({ newest: document.querySelector('#feed li span').firstChild.textContent, doing: window.__people['${id}'].doing })`);
+    if (after.newest !== 'Just now' || after.doing !== 'New job') throw new Error(`realtime: ${JSON.stringify(after)}`);
+    return `all ${file.cast.length} agents beside 1200 log lines`;
   });
 
   await check('office: a replay brings the agents out in town to the table and lets them go again', async () => {

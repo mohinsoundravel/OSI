@@ -8,7 +8,7 @@
      its realtime socket) and blob: for the models' textures. style-src keeps 'unsafe-inline' for the
      style blocks and the style attributes the panels write: CSS runs no script, and with img, font and
      connect limited it has nowhere else to send anything. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P3JYyN2hBP1I7lAfOVVoyckRE8Flro6ZyzXMZnAsahg=' 'sha256-8DVJvL4u7hThCr8/d8cNyNFh6hSckr7I9hVqJ8Q1EO0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://dyklaljuissqkduwhksf.supabase.co wss://dyklaljuissqkduwhksf.supabase.co; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P3JYyN2hBP1I7lAfOVVoyckRE8Flro6ZyzXMZnAsahg=' 'sha256-vOOgqu6fhZOHSsKFcdKAEZK48P0sXB6bwGVPxFlWpZ4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://dyklaljuissqkduwhksf.supabase.co wss://dyklaljuissqkduwhksf.supabase.co; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>OSI — the AI agent team that builds it</title>
 <!-- Link previews (the dashboard's credit line links here): absolute URLs, as crawlers require. -->
 <meta name="description" content="A live 3D office of the AI agent team that reviews, fixes and ships the OSI disaster and satellite globe: team desks, a meeting table where they debate and vote, and a public log of every change they shipped.">
@@ -2492,7 +2492,12 @@ async function boot() {
     let seen;
     do {
       seen = changes;
-      ({ data, error } = await sb.from('office_docs').select('collection,id,data'));
+      /* Log rows only grow and the server caps a read at 1000 rows, so they are read apart, newest first. */
+      const rows = () => sb.from('office_docs').select('collection,id,data');
+      const [rest, log] = await Promise.all([rows().neq('collection', 'log'),
+        rows().eq('collection', 'log').order('updated_at', { ascending: false }).limit(500)]);
+      error = rest.error || log.error;
+      data = error ? null : [...rest.data, ...log.data];
     } while (!error && seen !== changes && current());
     if (error || !current()) return false;
     const fresh = seenLog;
