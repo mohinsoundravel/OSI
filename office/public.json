@@ -1,0 +1,368 @@
+{
+ "repo": "mohinsoundravel/OSI",
+ "updated": "2027-01-01T22:10Z",
+ "counts": {
+  "commits": 154,
+  "reviews": 53,
+  "tests": 449
+ },
+ "ships": [
+  {
+   "sha": "f975552",
+   "date": "2027-01-01T22:10Z",
+   "subject": "Defer work that the remaining budget cannot finish",
+   "builtBy": "sc2",
+   "reviewedBy": [
+    "sc1"
+   ]
+  },
+  {
+   "sha": "f1e2a6d",
+   "date": "2027-01-01T22:10Z",
+   "subject": "Read the office log newest first, apart from other rows",
+   "builtBy": "of1",
+   "reviewedBy": [
+    "of2"
+   ]
+  },
+  {
+   "sha": "f8dcff6",
+   "date": "2027-01-01T22:10Z",
+   "subject": "Count critical pop-ups that do not fit on screen",
+   "builtBy": "db1",
+   "reviewedBy": [
+    "db2"
+   ]
+  },
+  {
+   "sha": "ab28466",
+   "date": "2027-01-01T22:10Z",
+   "subject": "Show warning end times in IST on Telegram",
+   "builtBy": "al2",
+   "reviewedBy": [
+    "alc"
+   ]
+  },
+  {
+   "sha": "94ad5cd",
+   "date": "2027-01-01T22:10Z",
+   "subject": "Send official and critical alerts without waiting for the AI check",
+   "builtBy": "al1",
+   "reviewedBy": [
+    "alc"
+   ]
+  },
+  {
+   "sha": "97e8aea",
+   "date": "2026-12-31T22:22Z",
+   "subject": "Name failing hazard sources in /alerts",
+   "builtBy": "al2",
+   "reviewedBy": [
+    "alc"
+   ]
+  },
+  {
+   "sha": "d61c77d",
+   "date": "2026-12-31T22:22Z",
+   "subject": "Send severe warnings written only in Indian languages",
+   "builtBy": "al1",
+   "reviewedBy": [
+    "alc"
+   ]
+  },
+  {
+   "sha": "b6b53f8",
+   "date": "2026-12-31T22:22Z",
+   "subject": "Count active alerts in the status pill again",
+   "builtBy": "db1",
+   "reviewedBy": [
+    "db2"
+   ]
+  },
+  {
+   "sha": "c74ce21",
+   "date": "2026-12-31T22:22Z",
+   "subject": "Keep the last reviewed head on main",
+   "builtBy": "sc1",
+   "reviewedBy": [
+    "sc2"
+   ]
+  },
+  {
+   "sha": "a989c2e",
+   "date": "2026-12-31T22:22Z",
+   "subject": "Save unshipped team work so a dead run can resume it",
+   "builtBy": "sc2",
+   "reviewedBy": [
+    "sc1"
+   ]
+  },
+  {
+   "sha": "f03f562",
+   "date": "2026-12-31T05:03Z",
+   "subject": "Give the teams short one-word names",
+   "builtBy": "mg1",
+   "reviewedBy": [
+    "ld2"
+   ]
+  },
+  {
+   "sha": "ab3bf1d",
+   "date": "2026-12-30T22:18Z",
+   "subject": "Revert \"Count active alerts in the status pill\"",
+   "builtBy": null,
+   "reviewedBy": []
+  },
+  {
+   "sha": "1941572",
+   "date": "2026-12-30T21:55Z",
+   "subject": "Count active alerts in the status pill",
+   "builtBy": "db1",
+   "reviewedBy": [
+    "db2"
+   ]
+  },
+  {
+   "sha": "f48bce2",
+   "date": "2026-12-30T21:55Z",
+   "subject": "Keep a known optional-source outage from failing the site check",
+   "builtBy": "pf2",
+   "reviewedBy": [
+    "pf1"
+   ]
+  },
+  {
+   "sha": "23f4544",
+   "date": "2026-12-30T21:55Z",
+   "subject": "Caution in /alerts when the list may be incomplete",
+   "builtBy": "al1",
+   "reviewedBy": [
+    "alc"
+   ]
+  },
+  {
+   "sha": "1e4e23f",
+   "date": "2026-12-30T21:55Z",
+   "subject": "Treat a storm list reply without features as a failed fetch",
+   "builtBy": "al2",
+   "reviewedBy": [
+    "alc"
+   ]
+  },
+  {
+   "sha": "2979265",
+   "date": "2026-12-30T19:27Z",
+   "subject": "Ask caches for a fresh copy of the SACHET feed",
+   "builtBy": "al1",
+   "reviewedBy": [
+    "alc"
+   ]
+  },
+  {
+   "sha": "2aa9519",
+   "date": "2026-12-30T19:27Z",
+   "subject": "Log how the SACHET feed was served on every poll",
+   "builtBy": "al1",
+   "reviewedBy": [
+    "alc"
+   ]
+  },
+  {
+   "sha": "b5f3178",
+   "date": "2026-12-30T19:27Z",
+   "subject": "Report SACHET as degraded after 12 h without a new document",
+   "builtBy": "al1",
+   "reviewedBy": [
+    "alc"
+   ]
+  },
+  {
+   "sha": "48ef96f",
+   "date": "2026-12-30T16:54Z",
+   "subject": "Hold withdrawn warnings so a returning one is not recorded again",
+   "builtBy": "al1",
+   "reviewedBy": [
+    "alc"
+   ]
+  },
+  {
+   "sha": "82f2fe8",
+   "date": "2026-12-30T16:54Z",
+   "subject": "Plant a lost-earthquakes bug in the mutation check",
+   "builtBy": "al1",
+   "reviewedBy": [
+    "alc"
+   ]
+  },
+  {
+   "sha": "78219b2",
+   "date": "2026-12-30T16:54Z",
+   "subject": "Test that dam alerts keep the severity they were assessed at",
+   "builtBy": "al1",
+   "reviewedBy": [
+    "alc"
+   ]
+  },
+  {
+   "sha": "69c118d",
+   "date": "2026-12-30T16:54Z",
+   "subject": "Drop a SACHET alert with no expiry five days after it took effect",
+   "builtBy": "al1",
+   "reviewedBy": [
+    "alc"
+   ]
+  },
+  {
+   "sha": "084df66",
+   "date": "2026-12-30T16:54Z",
+   "subject": "Accept a SACHET Cancel that has no info block",
+   "builtBy": "al1",
+   "reviewedBy": [
+    "alc"
+   ]
+  },
+  {
+   "sha": "8611e70",
+   "date": "2026-12-30T16:54Z",
+   "subject": "Withdraw queued warnings that have ended before they are sent",
+   "builtBy": "al1",
+   "reviewedBy": [
+    "alc"
+   ]
+  },
+  {
+   "sha": "637f11d",
+   "date": "2026-12-30T16:54Z",
+   "subject": "Match two stale mutations to the current poller",
+   "builtBy": "al1",
+   "reviewedBy": [
+    "alc"
+   ]
+  },
+  {
+   "sha": "a76795c",
+   "date": "2026-12-30T16:33Z",
+   "subject": "Add an End to end team: Karnan and Leo join",
+   "builtBy": "mg1",
+   "reviewedBy": [
+    "ld2"
+   ]
+  },
+  {
+   "sha": "437bc02",
+   "date": "2026-12-30T16:02Z",
+   "subject": "Test the worker's saved-copy marking and its HTTP-error fallback",
+   "builtBy": "db2",
+   "reviewedBy": [
+    "db1"
+   ]
+  },
+  {
+   "sha": "908b66c",
+   "date": "2026-12-30T16:02Z",
+   "subject": "Give large poller files a minute to download",
+   "builtBy": "db2",
+   "reviewedBy": [
+    "db1"
+   ]
+  },
+  {
+   "sha": "5e32930",
+   "date": "2026-12-30T16:02Z",
+   "subject": "Show cyclones and sea state from an old or saved feed as stale",
+   "builtBy": "db2",
+   "reviewedBy": [
+    "db1"
+   ]
+  },
+  {
+   "sha": "11ff292",
+   "date": "2026-12-30T16:02Z",
+   "subject": "Keep the alert feed live when only a non-warning source fails",
+   "builtBy": "db2",
+   "reviewedBy": [
+    "db1"
+   ]
+  },
+  {
+   "sha": "fe518b9",
+   "date": "2026-12-30T16:02Z",
+   "subject": "Keep the fetch time limit over the download, not only the headers",
+   "builtBy": "db2",
+   "reviewedBy": [
+    "db1"
+   ]
+  },
+  {
+   "sha": "9f74a96",
+   "date": "2026-12-30T16:02Z",
+   "subject": "Drop warnings past their end time from the active list",
+   "builtBy": "db2",
+   "reviewedBy": [
+    "db1"
+   ]
+  },
+  {
+   "sha": "1fb35db",
+   "date": "2026-12-30T16:02Z",
+   "subject": "Serve the saved alert feed when the data host answers with an error",
+   "builtBy": "db2",
+   "reviewedBy": [
+    "db1"
+   ]
+  },
+  {
+   "sha": "3fce8d0",
+   "date": "2026-12-30T16:02Z",
+   "subject": "Mark a saved copy of the alert feed as not live",
+   "builtBy": "db2",
+   "reviewedBy": [
+    "db1"
+   ]
+  },
+  {
+   "sha": "8c5efb5",
+   "date": "2026-12-30T06:53Z",
+   "subject": "Lay sleeping agents down in their beds, and get them up for night meetings",
+   "builtBy": "of2",
+   "reviewedBy": [
+    "of1"
+   ]
+  },
+  {
+   "sha": "9f1e6f4",
+   "date": "2026-12-30T05:41Z",
+   "subject": "Revert \"Lay sleeping agents down in their beds\"",
+   "builtBy": "chair",
+   "reviewedBy": []
+  },
+  {
+   "sha": "470402d",
+   "date": "2026-12-30T05:22Z",
+   "subject": "Lay sleeping agents down in their beds",
+   "builtBy": "of2",
+   "reviewedBy": [
+    "of1"
+   ]
+  },
+  {
+   "sha": "5e843ab",
+   "date": "2026-12-30T04:05Z",
+   "subject": "Add a credit line, an office link preview and ISS-first Sky after the intro",
+   "builtBy": "db1",
+   "reviewedBy": [
+    "db2",
+    "sc2"
+   ]
+  },
+  {
+   "sha": "414e44d",
+   "date": "2026-12-30T03:33Z",
+   "subject": "Correct README claims and lead with the live site",
+   "builtBy": "ld1",
+   "reviewedBy": [
+    "ld2"
+   ]
+  }
+ ]
+}

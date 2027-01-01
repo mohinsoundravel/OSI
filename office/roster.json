@@ -1,0 +1,431 @@
+{
+  "teams": {
+    "alerts": {
+      "label": "Warnings",
+      "color": "#f28c28",
+      "building": "office",
+      "at": [
+        -8.6,
+        -4.2
+      ]
+    },
+    "dashboard": {
+      "label": "Dashboard",
+      "color": "#2f9fd8",
+      "building": "office",
+      "at": [
+        8.6,
+        3.4
+      ]
+    },
+    "platform": {
+      "label": "Platform",
+      "color": "#8a6bd1",
+      "building": "office",
+      "at": [
+        -8.6,
+        3.4
+      ]
+    },
+    "security": {
+      "label": "Security",
+      "color": "#d64045",
+      "building": "office",
+      "at": [
+        9.2,
+        -4.6
+      ]
+    },
+    "office": {
+      "label": "Campus",
+      "color": "#d2559a",
+      "building": "office",
+      "at": [
+        -4.3,
+        4.4
+      ]
+    },
+    "lead": {
+      "label": "Review",
+      "color": "#e0a800",
+      "building": "office",
+      "at": [
+        0,
+        4.4
+      ]
+    },
+    "hq": {
+      "label": "Management",
+      "color": "#3aa17e",
+      "building": "hq",
+      "at": [
+        0,
+        1
+      ]
+    },
+    "e2e": {
+      "label": "QA",
+      "color": "#76b82a",
+      "building": "office",
+      "at": [
+        4.3,
+        4.4
+      ]
+    }
+  },
+  "cast": [
+    {
+      "id": "al1",
+      "name": "Lawrence",
+      "role": "Data sources",
+      "team": "alerts",
+      "body": "mini_male_f",
+      "head": "mini_male_b",
+      "building": "office"
+    },
+    {
+      "id": "al2",
+      "name": "Uppiliappan",
+      "role": "Alert rules",
+      "team": "alerts",
+      "body": "mini_male_a",
+      "head": "mini_male_e",
+      "building": "office"
+    },
+    {
+      "id": "alc",
+      "name": "Jose",
+      "role": "Checker",
+      "team": "alerts",
+      "body": "mini_male_c",
+      "head": "mini_male_b",
+      "building": "office"
+    },
+    {
+      "id": "db1",
+      "name": "Gayathri",
+      "role": "Design and mobile",
+      "team": "dashboard",
+      "body": "mini_female_f",
+      "head": "mini_female_f",
+      "building": "office"
+    },
+    {
+      "id": "db2",
+      "name": "Sandhanam",
+      "role": "Performance",
+      "team": "dashboard",
+      "body": "mini_male_b",
+      "head": "mini_male_b",
+      "building": "office"
+    },
+    {
+      "id": "pf1",
+      "name": "Bejoy",
+      "role": "Reliability",
+      "team": "platform",
+      "body": "mini_male_c",
+      "head": "mini_male_c",
+      "building": "office"
+    },
+    {
+      "id": "pf2",
+      "name": "Anbu",
+      "role": "AI agents",
+      "team": "platform",
+      "body": "mini_male_d",
+      "head": "mini_male_a",
+      "building": "office"
+    },
+    {
+      "id": "ld1",
+      "name": "Prabhanjan",
+      "role": "Product lead",
+      "team": "lead",
+      "body": "mini_male_f",
+      "head": "mini_male_f",
+      "building": "office"
+    },
+    {
+      "id": "ld2",
+      "name": "Rolex",
+      "role": "Critic",
+      "team": "lead",
+      "body": "mini_male_d",
+      "head": "mini_male_d",
+      "building": "office"
+    },
+    {
+      "id": "sc1",
+      "name": "Amar",
+      "role": "Security scanner",
+      "team": "security",
+      "body": "mini_male_a",
+      "head": "mini_male_a",
+      "building": "office"
+    },
+    {
+      "id": "sc2",
+      "name": "Tina",
+      "role": "Security fixer",
+      "team": "security",
+      "body": "mini_female_d",
+      "head": "mini_female_d",
+      "building": "office"
+    },
+    {
+      "id": "chair",
+      "name": "Vikram",
+      "role": "Orchestrator",
+      "team": "lead",
+      "body": "mini_male_e",
+      "head": "mini_male_e",
+      "building": "office",
+      "roams": true
+    },
+    {
+      "id": "of1",
+      "name": "Dilli",
+      "role": "Office manager",
+      "team": "office",
+      "body": "mini_male_e",
+      "head": "mini_male_c",
+      "building": "office"
+    },
+    {
+      "id": "of2",
+      "name": "Stephen",
+      "role": "Office designer",
+      "team": "office",
+      "body": "mini_male_b",
+      "head": "mini_male_f",
+      "building": "office"
+    },
+    {
+      "id": "mg1",
+      "name": "Napoleon",
+      "role": "Manager: roster and assignments, no code area",
+      "team": "hq",
+      "body": "mini_male_d",
+      "head": "mini_male_e",
+      "building": "hq"
+    },
+    {
+      "id": "mg2",
+      "name": "Adaikalam",
+      "role": "Campus architect: campus layout and new buildings (the office interior stays with the Campus team)",
+      "team": "hq",
+      "body": "mini_female_d",
+      "head": "mini_female_f",
+      "building": "hq"
+    },
+    {
+      "id": "mg3",
+      "name": "Kamatchi",
+      "role": "Campus builder: buildings, roads and outdoor areas (the office board stays with the Campus team)",
+      "team": "hq",
+      "body": "mini_female_f",
+      "head": "mini_female_d",
+      "building": "hq"
+    },
+    {
+      "id": "mg4",
+      "name": "Ruben",
+      "role": "Interiors and paths: fits out new buildings and routes between them",
+      "team": "hq",
+      "body": "mini_male_c",
+      "head": "mini_male_a",
+      "building": "hq"
+    },
+    {
+      "id": "qa1",
+      "name": "Karnan",
+      "role": "End-to-end lead: follows a warning from source to Telegram, the dashboard and the office",
+      "team": "e2e",
+      "body": "mini_male_f",
+      "head": "mini_male_a",
+      "building": "office"
+    },
+    {
+      "id": "qa2",
+      "name": "Leo",
+      "role": "Contract checker: the formats and wording one part writes and another reads",
+      "team": "e2e",
+      "body": "mini_male_c",
+      "head": "mini_male_d",
+      "building": "office"
+    }
+  ],
+  "buildings": {
+    "office": {
+      "kind": "office",
+      "label": "Office",
+      "at": [
+        0,
+        0
+      ],
+      "size": [
+        28,
+        20
+      ],
+      "doors": [
+        {
+          "side": "s",
+          "at": 0
+        }
+      ]
+    },
+    "hq": {
+      "kind": "hq",
+      "label": "HQ",
+      "at": [
+        0,
+        30
+      ],
+      "size": [
+        18,
+        14
+      ],
+      "doors": [
+        {
+          "side": "n",
+          "at": 0
+        }
+      ]
+    },
+    "cafe": {
+      "kind": "cafe",
+      "label": "Tea shop",
+      "at": [
+        -18,
+        23
+      ],
+      "size": [
+        10,
+        9
+      ],
+      "doors": [
+        {
+          "side": "e",
+          "at": 23
+        }
+      ],
+      "spots": {
+        "seat": 8
+      }
+    },
+    "library": {
+      "kind": "library",
+      "label": "Library",
+      "at": [
+        18,
+        23
+      ],
+      "size": [
+        10,
+        9
+      ],
+      "doors": [
+        {
+          "side": "w",
+          "at": 23
+        }
+      ],
+      "spots": {
+        "chair": 6
+      }
+    },
+    "homes-west": {
+      "kind": "homes",
+      "label": "West homes",
+      "at": [
+        -18,
+        34.5
+      ],
+      "size": [
+        10,
+        11
+      ],
+      "doors": [
+        {
+          "side": "e",
+          "at": 34.5
+        }
+      ],
+      "spots": {
+        "bed": 12
+      }
+    },
+    "homes-east": {
+      "kind": "homes",
+      "label": "East homes",
+      "at": [
+        18,
+        34.5
+      ],
+      "size": [
+        10,
+        11
+      ],
+      "doors": [
+        {
+          "side": "w",
+          "at": 34.5
+        }
+      ],
+      "spots": {
+        "bed": 12
+      }
+    },
+    "square": {
+      "kind": "square",
+      "label": "Town square",
+      "at": [
+        0,
+        46.5
+      ],
+      "size": [
+        18,
+        11
+      ],
+      "open": true,
+      "doors": [
+        {
+          "side": "w",
+          "at": 47
+        },
+        {
+          "side": "e",
+          "at": 47
+        }
+      ],
+      "spots": {
+        "sign": 1,
+        "stand": 6
+      }
+    },
+    "park": {
+      "kind": "park",
+      "label": "Park",
+      "at": [
+        -18,
+        47
+      ],
+      "size": [
+        10,
+        10
+      ],
+      "open": true,
+      "doors": [
+        {
+          "side": "e",
+          "at": 47
+        }
+      ],
+      "spots": {
+        "bench": 6,
+        "stroll": 4
+      }
+    }
+  }
+}
