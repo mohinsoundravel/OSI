@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { SEVERITY_RANK, bySeverityThenCyclone } from './rules.mjs';
 import { formatCheck } from './agents/verifier.mjs';
+import { istText } from './digest.mjs';
 
 const TELEGRAM_LIMIT = 3900;
 /* Leaves room in a digest message for its header line. */
@@ -25,7 +26,7 @@ export function formatAlert(a) {
   if (a.check) lines.push(formatCheck(a.check));
   if (a.instruction) lines.push(`Advice: ${a.instruction}`);
   if (a.zones?.length) lines.push(`Zones: ${a.zones.join(', ')}`);
-  if (a.expires) lines.push(`Valid until: ${new Date(a.expires).toISOString().slice(0, 16).replace('T', ' ')} UTC`);
+  if (a.expires) lines.push(`Valid until: ${istText(a.expires)}`);
   if (a.sourceUrl) lines.push(a.sourceUrl);
   return lines.join('\n');
 }

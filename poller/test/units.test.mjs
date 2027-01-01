@@ -226,6 +226,17 @@ test('formatAlert labels derived alerts as unofficial', () => {
   assert.match(formatAlert(alert('high', 'official')), /^\[HIGH\]/);
 });
 
+test('formatAlert gives the expiry in IST, on the IST day', () => {
+  assert.match(formatAlert({ ...alert('high'), expires: '2027-01-02T20:00:00Z' }), /^Valid until: 03\/01 01:30 IST$/m);
+});
+
+test('a missing or unreadable expiry date does not stop an alert being sent', () => {
+  assert.doesNotMatch(formatAlert(alert('high')), /Valid until/);
+  const [msg] = buildMessages([{ ...alert('high'), expires: 'not a date' }]);
+  assert.match(msg, /high thing/);
+  assert.match(msg, /^Valid until: \?$/m);
+});
+
 test('buildMessages sends urgent alerts individually, digests the rest, and caps volume', () => {
   const msgs = buildMessages([alert('medium'), alert('critical'), alert('low'), alert('high')]);
   assert.equal(msgs.length, 3);
