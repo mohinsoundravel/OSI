@@ -5,6 +5,7 @@
  *
  *   goals    <run>                          each standing goal (team/GOALS.md) met or not, and the focus
  *   assign   <run>                          a builder and a different reviewer for each pick, project and watch item
+ *            [--budget-left <tokens>]               defer what would not fit; never a watch item, critical or high
  *   roster   sync | review | hire <id> ... | retire <id> --reason <why>   the team and office/roster.json
  *   projects                                open projects, latest PLAN note first in line tonight
  *   progress <id>                           a project step advanced, or the owner unblocked it
@@ -1200,7 +1201,25 @@ export function wrapupCommand(run, { since, by } = {}) {
 
 /* ---------- assign and roster ---------- */
 
-function assignCommand(run) {
+/* Tokens for one build with its share of the night, when no night on record says. */
+const BUILD_COST = 400_000;
+
+/* A build that cannot be reviewed, shipped and recorded is spent tokens, so one build's worth is held back.
+   A red item and a critical or high fix are started whatever is left; they take room from the rest. */
+function withinBudget(picks, budget, history) {
+  const costs = (history || []).slice(-7)
+    .map((h) => h.tokens / Object.values(h.builders || {}).reduce((a, b) => a + b, 0))
+    .filter((c) => Number.isFinite(c) && c > 0).sort((a, b) => a - b);
+  const cost = costs[Math.floor(costs.length / 2)] || BUILD_COST;
+  const urgent = (p) => p.kind === 'watch' || URGENT.includes(p.found?.severity);
+  const order = (p) => (urgent(p) ? 0 : p.kind === 'project' ? 2 : 1);
+  let room = Math.floor(budget / cost) - 1;
+  const kept = new Set([...picks].sort((a, b) => order(a) - order(b)).filter((p) => room-- > 0 || urgent(p)));
+  return { kept: picks.filter((p) => kept.has(p)), deferred: picks.filter((p) => !kept.has(p)) };
+}
+
+function assignCommand(run, budget) {
+  if (budget !== undefined && !/^\d+$/.test(budget)) throw new Error('--budget-left needs a whole number of tokens');
   const dir = runDir(run);
   const ledger = loadLedger();
   const accepted = readJson(path.join(dir, 'merged.json'))?.accepted || [];
@@ -1223,13 +1242,18 @@ function assignCommand(run) {
   if (project) resolve({ id: project }, 'project');
   for (const pick of decision?.picks || decision?.build || []) resolve(pick, pick.kind === 'roster' ? 'roster' : 'pick');
   if (watched?.decision === 'act') picks.push({ id: watched.item.key, team: watched.item.team, kind: 'watch' });
-  const assignments = roster.assign(CONFIG, {
-    run, picks,
-    history: readJson(path.join(SWARM, 'runstats.json'), null)?.history,
-    notes: readJson(path.join(SWARM, 'notes.json'), [])
-  });
-  writeJson(path.join(dir, 'assignments.json'), { run, assignments });
-  return { run, assignments };
+  const history = readJson(path.join(SWARM, 'runstats.json'), null)?.history;
+  const { kept, deferred } = budget === undefined ? { kept: picks, deferred: [] } : withinBudget(picks, Number(budget), history);
+  /* `plan` counted this night against the project; one never started must not move it towards the owner. */
+  const unstarted = ledger.issues.find((i) => i.stalledRun === run && deferred.some((p) => p.kind === 'project' && p.id === i.id));
+  if (unstarted) {
+    Object.assign(unstarted, { stalls: unstarted.stalls - 1 || null, stalledRun: null });
+    saveLedger(ledger);
+  }
+  const assignments = roster.assign(CONFIG, { run, picks: kept, history, notes: readJson(path.join(SWARM, 'notes.json'), []) });
+  const result = { run, assignments, ...(deferred.length && { deferred: deferred.map((p) => p.id) }) };
+  writeJson(path.join(dir, 'assignments.json'), result);
+  return result;
 }
 
 const OFFICE = path.join(REPO, 'office');
@@ -1331,7 +1355,7 @@ function main(argv) {
   };
   switch (cmd) {
     case 'goals': return goalsCommand(rest[0]);
-    case 'assign': return assignCommand(rest[0]);
+    case 'assign': return assignCommand(rest[0], rest.includes('--budget-left') ? flag('budget-left') ?? '' : undefined);
     case 'roster': return rosterCommand(rest);
     case 'projects': return projects(loadLedger().issues, readJson(path.join(SWARM, 'notes.json'), []));
     case 'progress': return ledgerCommand(['progress', rest[0]]);
@@ -1363,7 +1387,7 @@ function main(argv) {
     case 'ledger': return ledgerCommand(rest);
     case 'say': return say(rest[0], rest[1], rest.slice(2).join(' '));
     case 'bridge': return bridge(rest, Object.keys(CONFIG.teams).filter((t) => !CONFIG.teams[t].wakeWhenTeams));
-    default: return 'usage: assign <run> | roster sync|review|hire|retire | goals <run> | projects | progress <id> | ideas [add|approve|reject] | watch <run> | watched <key> <outcome> | shipped [--reverted] <run> <sha> <id...> | unfinished | stash <run> <id> | stash restore|drop <id> | wrapup <run> [--since iso] [--by watch] | plan <run> | lessons <agent> | runstats <run> | route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text> | bridge <command>';
+    default: return 'usage: assign <run> [--budget-left <tokens>] | roster sync|review|hire|retire | goals <run> | projects | progress <id> | ideas [add|approve|reject] | watch <run> | watched <key> <outcome> | shipped [--reverted] <run> <sha> <id...> | unfinished | stash <run> <id> | stash restore|drop <id> | wrapup <run> [--since iso] [--by watch] | plan <run> | lessons <agent> | runstats <run> | route | evidence <run> | check <run> | tally <run> | ledger ... | say <agent> <status> <text> | bridge <command>';
   }
 }
 

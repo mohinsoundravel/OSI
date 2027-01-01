@@ -335,3 +335,47 @@ test('an evidence pack list names vendored files apart from the 60 places and sa
   /* evidence() runs the whole test suite, so its use of the list is read from the source. */
   assert.match(String(pipeline.evidence), /changedList\(plan\.changed,/);
 });
+
+test('assign with a budget starts only what it can finish, and never defers a red or urgent item', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'osi-budget-'));
+  const put = (file, value) => {
+    mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    writeFileSync(path.join(dir, file), JSON.stringify(value));
+  };
+  const cli = (...args) => JSON.parse(execFileSync('node', ['team/pipeline.mjs', 'assign', ...args],
+    { env: { ...process.env, TEAM_WORK: dir }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }));
+  const issue = (id, sev, more = {}) => ({ id, t: id, s: 'open', f: 'poller/digest.mjs', sev, ...more });
+  const ledger = () => put('ledger.json', { issues: [issue('p', 'low', { s: 'project', n: 1, nr: 'n1' }), issue('low1', 'low'), issue('low2', 'low'), issue('high1', 'high')] });
+  ledger();
+  put('runs/n1/plan.json', { project: 'p' });
+  put('runs/n1/decision.json', { picks: [{ id: 'low1' }, { id: 'low2' }, { id: 'high1' }] });
+  /* 100 tokens a build: the median of 300 / 3, 100 / 1 and 500 / 2. Nights without builds say nothing. */
+  put('runstats.json', { history: [{ tokens: 300, builders: { al1: 2, al2: 1 } }, { tokens: 100, builders: { al1: 1 } }, { tokens: 500, builders: { al2: 2 } }, { tokens: 9000 }] });
+  const ids = (out) => out.assignments.map((a) => a.id);
+  const stalls = () => JSON.parse(readFileSync(path.join(dir, 'ledger.json'), 'utf8')).issues[0].n || 0;
+
+  const all = cli('n1');
+  assert.deepEqual(ids(all), ['p', 'low1', 'low2', 'high1']);
+  assert.equal(all.deferred, undefined);
+
+  /* Room for two builds, with one share held back to review, ship and record them. */
+  const two = cli('n1', '--budget-left', '300');
+  assert.deepEqual(ids(two), ['low1', 'high1']);
+  assert.deepEqual(two.deferred, ['p', 'low2']);
+  assert.equal(stalls(), 0, 'a project deferred for budget did not have its night');
+  cli('n1', '--budget-left', '300');
+  assert.equal(stalls(), 0);
+
+  ledger();
+  assert.deepEqual(ids(cli('n1', '--budget-left', '0')), ['high1']);
+  put('runs/w1/watch.json', { decision: 'act', item: { key: 'ci', team: 'platform' } });
+  assert.deepEqual(ids(cli('w1', '--budget-left', '0')), ['ci']);
+
+  assert.throws(() => cli('n1', '--budget-left'), /--budget-left/);
+  assert.throws(() => cli('n1', '--budget-left', 'lots'), /--budget-left/);
+
+  /* No night on record has a build count: assume a typical one rather than start everything. */
+  ledger();
+  put('runstats.json', { history: [] });
+  assert.deepEqual(ids(cli('n1', '--budget-left', '800000')), ['high1']);
+});
