@@ -509,7 +509,10 @@ export async function run(options = {}) {
     const { notify, held } = filterForNotify(unsent, { overrides: config.ruleOverrides || {}, mutes: state.mutes || {}, now });
     for (const h of held) if (h.muted) muted.add(h.key);
     if (held.length) log(`held back ${held.length} alert(s): ${[...new Set(held.map((h) => h.heldBy))].join('; ')}`);
-    if (llm.enabled && notify.length) {
+    /* No official or critical alert may wait for the model, so the check is skipped when one is
+       about to go out, a queued one included. */
+    const leaving = [...buildAlertMessages(notify, config.notify).flatMap((m) => m.alerts), ...candidates.filter((c) => queued.has(c.key))];
+    if (llm.enabled && notify.length && !leaving.some((a) => a.origin === 'official' || a.severity === 'critical')) {
       agentReport.verified = await verifyAlerts({
         llm, view: agentView, alerts: notify, now, log,
         minSeverity: agentCfg.verifyMinSeverity, max: agentCfg.maxVerifyPerRun

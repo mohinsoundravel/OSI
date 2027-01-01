@@ -1,11 +1,12 @@
 /**
- * Alert verifier agent: before a high or critical derived alert is sent, it looks for
+ * Alert verifier agent: before a high derived alert is sent, it looks for
  * independent evidence in this run's other data (official warnings, recent rain and river
  * estimates, cyclone advisories, news) and labels the alert corroborated, unconfirmed or
  * contradicted, with a one-line reason and the records cited.
  *
  * The check never holds an alert back: if the agent fails, runs out of budget or answers
- * badly, the alert goes out unlabelled. Official SACHET alerts are not checked.
+ * badly, the alert goes out unlabelled. Official alerts are not checked, and the poller skips
+ * the check altogether when an official or critical alert is waiting to be sent.
  */
 import { buildDataTools } from './view.mjs';
 import { cleanText, knownRefs, modelText, refKind, runAgent } from './loop.mjs';
