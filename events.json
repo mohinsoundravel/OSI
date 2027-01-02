@@ -1,0 +1,559 @@
+[
+ {
+  "id": "fire:megamalai:medium:2027-01-02",
+  "detectedAt": "2027-01-02T10:52:24.176Z",
+  "baseline": false,
+  "rule": "forest_fire",
+  "origin": "derived",
+  "kind": "fire",
+  "severity": "medium",
+  "title": "Fire hotspots: Megamalai and Theni hills (3 in 24 h)",
+  "summary": "3 VIIRS detections within 30 km, total radiative power 26 MW, latest 2027-01-02 08:45 UTC. Hotspots can also be crop burning or other heat sources.",
+  "source": "NASA FIRMS (VIIRS)",
+  "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+  "lat": 9.686966666666669,
+  "lng": 77.366,
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "fire:sathyamangalam:medium:2027-01-02",
+  "detectedAt": "2027-01-02T10:52:24.176Z",
+  "baseline": false,
+  "rule": "forest_fire",
+  "origin": "derived",
+  "kind": "fire",
+  "severity": "medium",
+  "title": "Fire hotspots: Sathyamangalam (3 in 24 h)",
+  "summary": "3 VIIRS detections within 35 km, total radiative power 11 MW, latest 2027-01-02 08:05 UTC. Hotspots can also be crop burning or other heat sources.",
+  "source": "NASA FIRMS (VIIRS)",
+  "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+  "lat": 11.736766666666668,
+  "lng": 77.1759,
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "fire:nilgiris:medium:2027-01-02",
+  "detectedAt": "2027-01-02T10:52:24.176Z",
+  "baseline": false,
+  "rule": "forest_fire",
+  "origin": "derived",
+  "kind": "fire",
+  "severity": "medium",
+  "title": "Fire hotspots: Nilgiris and Mudumalai (3 in 24 h)",
+  "summary": "3 VIIRS detections within 30 km, total radiative power 55 MW, latest 2027-01-02 08:47 UTC. Hotspots can also be crop burning or other heat sources.",
+  "source": "NASA FIRMS (VIIRS)",
+  "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+  "lat": 11.654133333333332,
+  "lng": 76.62376666666667,
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "fire:megamalai:high:2027-01-01",
+  "detectedAt": "2027-01-02T00:37:25.565Z",
+  "baseline": false,
+  "rule": "forest_fire",
+  "origin": "derived",
+  "kind": "fire",
+  "severity": "high",
+  "title": "Fire hotspots: Megamalai and Theni hills (9 in 24 h)",
+  "summary": "9 VIIRS detections within 30 km, total radiative power 35 MW, latest 2027-01-01 20:57 UTC. Hotspots can also be crop burning or other heat sources.",
+  "source": "NASA FIRMS (VIIRS)",
+  "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+  "lat": 9.7224,
+  "lng": 77.44968888888889,
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ],
+  "check": {
+   "verdict": "unconfirmed",
+   "note": "The fire hotspot alert is unconfirmed by any official warnings or independent news reports in Theni.",
+   "refs": []
+  }
+ },
+ {
+  "id": "fire:megamalai:medium:2027-01-01",
+  "detectedAt": "2027-01-01T14:22:25.493Z",
+  "baseline": false,
+  "rule": "forest_fire",
+  "origin": "derived",
+  "kind": "fire",
+  "severity": "medium",
+  "title": "Fire hotspots: Megamalai and Theni hills (8 in 24 h)",
+  "summary": "8 VIIRS detections within 30 km, total radiative power 33 MW, latest 2027-01-01 08:22 UTC. Hotspots can also be crop burning or other heat sources.",
+  "source": "NASA FIRMS (VIIRS)",
+  "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+  "lat": 9.734637500000002,
+  "lng": 77.4568625,
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "fire:megamalai:medium:2026-12-31",
+  "detectedAt": "2026-12-31T10:07:28.375Z",
+  "baseline": false,
+  "rule": "forest_fire",
+  "origin": "derived",
+  "kind": "fire",
+  "severity": "medium",
+  "title": "Fire hotspots: Megamalai and Theni hills (3 in 24 h)",
+  "summary": "3 VIIRS detections within 30 km, total radiative power 18 MW, latest 2026-12-31 07:43 UTC. Hotspots can also be crop burning or other heat sources.",
+  "source": "NASA FIRMS (VIIRS)",
+  "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+  "lat": 9.7011,
+  "lng": 77.3196,
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "fire:sathyamangalam:medium:2026-12-30",
+  "detectedAt": "2026-12-30T23:37:43.376Z",
+  "baseline": false,
+  "rule": "forest_fire",
+  "origin": "derived",
+  "kind": "fire",
+  "severity": "medium",
+  "title": "Fire hotspots: Sathyamangalam (3 in 24 h)",
+  "summary": "3 VIIRS detections within 35 km, total radiative power 7 MW, latest 2026-12-30 20:38 UTC. Hotspots can also be crop burning or other heat sources.",
+  "source": "NASA FIRMS (VIIRS)",
+  "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+  "lat": 11.5097,
+  "lng": 77.23410000000001,
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "fire:anamalai:medium:2026-12-30",
+  "detectedAt": "2026-12-30T11:22:30.924Z",
+  "baseline": false,
+  "rule": "forest_fire",
+  "origin": "derived",
+  "kind": "fire",
+  "severity": "medium",
+  "title": "Fire hotspots: Anamalai (3 in 24 h)",
+  "summary": "3 VIIRS detections within 30 km, total radiative power 21 MW, latest 2026-12-30 08:02 UTC. Hotspots can also be crop burning or other heat sources.",
+  "source": "NASA FIRMS (VIIRS)",
+  "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+  "lat": 10.225299999999999,
+  "lng": 77.07833333333333,
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "squawk:76cccf:7600",
+  "detectedAt": "2026-12-29T18:37:28.159Z",
+  "baseline": false,
+  "rule": "flight_squawk",
+  "origin": "official",
+  "kind": "aviation",
+  "severity": "medium",
+  "title": "Squawk 7600 (radio failure): 76cccf",
+  "summary": "Aircraft from Singapore at 10668 m. Transponder data via OpenSky; position may be up to 30 minutes old.",
+  "source": "OpenSky Network",
+  "sourceUrl": "https://globe.adsbexchange.com/?icao=76cccf",
+  "lat": 23.844,
+  "lng": 76.721,
+  "zones": [
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "squawk:80145c:7600",
+  "detectedAt": "2026-12-29T14:37:48.588Z",
+  "baseline": false,
+  "rule": "flight_squawk",
+  "origin": "official",
+  "kind": "aviation",
+  "severity": "medium",
+  "title": "Squawk 7600 (radio failure): IGO6654",
+  "summary": "Aircraft from India. Transponder data via OpenSky; position may be up to 30 minutes old.",
+  "source": "OpenSky Network",
+  "sourceUrl": "https://globe.adsbexchange.com/?icao=80145c",
+  "lat": 23.081,
+  "lng": 72.636,
+  "zones": [
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "fire:anamalai:medium:2026-12-29",
+  "detectedAt": "2026-12-29T11:22:33.984Z",
+  "baseline": false,
+  "rule": "forest_fire",
+  "origin": "derived",
+  "kind": "fire",
+  "severity": "medium",
+  "title": "Fire hotspots: Anamalai (6 in 24 h)",
+  "summary": "6 VIIRS detections within 30 km, total radiative power 41 MW, latest 2026-12-29 07:37 UTC. Hotspots can also be crop burning or other heat sources.",
+  "source": "NASA FIRMS (VIIRS)",
+  "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+  "lat": 10.236783333333333,
+  "lng": 77.08785,
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "fire:sathyamangalam:medium:2026-12-29",
+  "detectedAt": "2026-12-29T11:22:33.984Z",
+  "baseline": false,
+  "rule": "forest_fire",
+  "origin": "derived",
+  "kind": "fire",
+  "severity": "medium",
+  "title": "Fire hotspots: Sathyamangalam (5 in 24 h)",
+  "summary": "5 VIIRS detections within 35 km, total radiative power 44 MW, latest 2026-12-29 08:22 UTC. Hotspots can also be crop burning or other heat sources.",
+  "source": "NASA FIRMS (VIIRS)",
+  "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+  "lat": 11.78868,
+  "lng": 77.08156,
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "sachet:IN-1798528632486041_43",
+  "detectedAt": "2026-12-29T07:22:32.574Z",
+  "baseline": false,
+  "rule": "sachet_official",
+  "origin": "official",
+  "kind": "thunderstorm",
+  "severity": "low",
+  "title": "Thunderstorm: Karaikal, Pondicherry districts of Puducherry",
+  "summary": "Light to Moderate Rain with Light Thunderstorm and Lightning is possible to occur at isolated places over Chgl, Chn, Cdl, Kanch, Kkumari, Mthurai, Nagapattinam, Ramanathapuram, Ranipet, Thanjavur, Thiruvallur, Thiruvarur, Tkudi, Tirunelveli, Tmalai, Viluppuram, Karaikal, Pondicherry in next 3 hours.",
+  "instruction": "Please follow SDMA guidelines.",
+  "source": "IMD-Chennai",
+  "sourceUrl": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798528632486041",
+  "lat": 11.434999999999999,
+  "lng": 79.825,
+  "places": [
+   {
+    "name": "Puducherry",
+    "state": "Puducherry",
+    "lat": 11.94,
+    "lng": 79.81
+   },
+   {
+    "name": "Karaikal",
+    "state": "Puducherry",
+    "lat": 10.93,
+    "lng": 79.84
+   }
+  ],
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ],
+  "effective": "2026-12-29T07:30:00.000Z",
+  "expires": "2026-12-29T10:30:00.000Z",
+  "capSeverity": "Moderate",
+  "urgency": "Expected",
+  "certainty": "Possible"
+ },
+ {
+  "id": "sachet:IN-1798528629274007_43",
+  "detectedAt": "2026-12-29T07:22:32.574Z",
+  "baseline": false,
+  "rule": "sachet_official",
+  "origin": "official",
+  "kind": "thunderstorm",
+  "severity": "low",
+  "title": "Thunderstorm: Chengalpattu, Chennai, Cuddalore, Kancheepuram, Kanniyakumari, Mayiladuthurai, Nagapattinam, Ramanathapuram, Ranipet, Thanjavur, Thiruvallur, Thiruvarur, Thoothukkudi, Tirunelveli, Tiruvannamalai, Viluppuram districts of Tamil Nadu",
+  "summary": "Light to Moderate Rain with Light Thunderstorm and Lightning is possible to occur at isolated places over Chgl, Chn, Cdl, Kanch, Kkumari, Mthurai, Nagapattinam, Ramanathapuram, Ranipet, Thanjavur, Thiruvallur, Thiruvarur, Tkudi, Tirunelveli, Tmalai, Viluppuram, Karaikal, Pondicherry in next 3 hours.",
+  "instruction": "Please follow SDMA guidelines.",
+  "source": "IMD-Chennai",
+  "sourceUrl": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798528629274007",
+  "lat": 11.189999999999998,
+  "lng": 79.24375,
+  "places": [
+   {
+    "name": "Chengalpattu",
+    "state": "Tamil Nadu",
+    "lat": 12.69,
+    "lng": 79.98
+   },
+   {
+    "name": "Chennai",
+    "state": "Tamil Nadu",
+    "lat": 13.08,
+    "lng": 80.27
+   },
+   {
+    "name": "Cuddalore",
+    "state": "Tamil Nadu",
+    "lat": 11.75,
+    "lng": 79.75
+   },
+   {
+    "name": "Kancheepuram",
+    "state": "Tamil Nadu",
+    "lat": 12.83,
+    "lng": 79.7
+   },
+   {
+    "name": "Kanniyakumari",
+    "state": "Tamil Nadu",
+    "lat": 8.18,
+    "lng": 77.41
+   },
+   {
+    "name": "Mayiladuthurai",
+    "state": "Tamil Nadu",
+    "lat": 11.1,
+    "lng": 79.65
+   },
+   {
+    "name": "Nagapattinam",
+    "state": "Tamil Nadu",
+    "lat": 10.77,
+    "lng": 79.84
+   },
+   {
+    "name": "Ramanathapuram",
+    "state": "Tamil Nadu",
+    "lat": 9.37,
+    "lng": 78.83
+   },
+   {
+    "name": "Ranipet",
+    "state": "Tamil Nadu",
+    "lat": 12.93,
+    "lng": 79.33
+   },
+   {
+    "name": "Thanjavur",
+    "state": "Tamil Nadu",
+    "lat": 10.79,
+    "lng": 79.14
+   },
+   {
+    "name": "Thoothukudi",
+    "state": "Tamil Nadu",
+    "lat": 8.76,
+    "lng": 78.13
+   },
+   {
+    "name": "Tirunelveli",
+    "state": "Tamil Nadu",
+    "lat": 8.71,
+    "lng": 77.76
+   },
+   {
+    "name": "Tiruvallur",
+    "state": "Tamil Nadu",
+    "lat": 13.14,
+    "lng": 79.91
+   },
+   {
+    "name": "Tiruvannamalai",
+    "state": "Tamil Nadu",
+    "lat": 12.23,
+    "lng": 79.07
+   },
+   {
+    "name": "Tiruvarur",
+    "state": "Tamil Nadu",
+    "lat": 10.77,
+    "lng": 79.64
+   },
+   {
+    "name": "Viluppuram",
+    "state": "Tamil Nadu",
+    "lat": 11.94,
+    "lng": 79.49
+   }
+  ],
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ],
+  "effective": "2026-12-29T07:30:00.000Z",
+  "expires": "2026-12-29T10:30:00.000Z",
+  "capSeverity": "Moderate",
+  "urgency": "Expected",
+  "certainty": "Possible"
+ },
+ {
+  "id": "sachet:IN-1798518138857007_43",
+  "detectedAt": "2026-12-29T04:37:27.314Z",
+  "baseline": false,
+  "rule": "sachet_official",
+  "origin": "official",
+  "kind": "other",
+  "severity": "low",
+  "title": "Alert: Chengalpattu, Chennai, Cuddalore, Kancheepuram, Nagapattinam, Ramanathapuram, Thiruvallur, Viluppuram districts of Tamil Nadu",
+  "summary": "Light to Moderate Rain is possible to occur at isolated places over Chengalpattu, Chennai, Cuddalore, Kancheepuram, Nagapattinam, Ramanathapuram, Thiruvallur, Viluppuram, Pondicherry in next 3 hours.",
+  "instruction": "Please follow SDMA guidelines.",
+  "source": "IMD-Chennai",
+  "sourceUrl": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798518138857007",
+  "lat": 11.94625,
+  "lng": 79.72125,
+  "places": [
+   {
+    "name": "Chengalpattu",
+    "state": "Tamil Nadu",
+    "lat": 12.69,
+    "lng": 79.98
+   },
+   {
+    "name": "Chennai",
+    "state": "Tamil Nadu",
+    "lat": 13.08,
+    "lng": 80.27
+   },
+   {
+    "name": "Cuddalore",
+    "state": "Tamil Nadu",
+    "lat": 11.75,
+    "lng": 79.75
+   },
+   {
+    "name": "Kancheepuram",
+    "state": "Tamil Nadu",
+    "lat": 12.83,
+    "lng": 79.7
+   },
+   {
+    "name": "Nagapattinam",
+    "state": "Tamil Nadu",
+    "lat": 10.77,
+    "lng": 79.84
+   },
+   {
+    "name": "Ramanathapuram",
+    "state": "Tamil Nadu",
+    "lat": 9.37,
+    "lng": 78.83
+   },
+   {
+    "name": "Tiruvallur",
+    "state": "Tamil Nadu",
+    "lat": 13.14,
+    "lng": 79.91
+   },
+   {
+    "name": "Viluppuram",
+    "state": "Tamil Nadu",
+    "lat": 11.94,
+    "lng": 79.49
+   }
+  ],
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ],
+  "effective": "2026-12-29T04:20:00.000Z",
+  "expires": "2026-12-29T07:30:00.000Z",
+  "capSeverity": "Moderate",
+  "urgency": "Expected",
+  "certainty": "Possible"
+ },
+ {
+  "id": "sachet:IN-1798518140058041_41",
+  "detectedAt": "2026-12-29T04:37:27.314Z",
+  "baseline": false,
+  "rule": "sachet_official",
+  "origin": "official",
+  "kind": "other",
+  "severity": "low",
+  "title": "Alert: Pondicherry district of Puducherry",
+  "summary": "Light to Moderate Rain is possible to occur at isolated places over Chengalpattu, Chennai, Cuddalore, Kancheepuram, Nagapattinam, Ramanathapuram, Thiruvallur, Viluppuram, Pondicherry in next 3 hours.",
+  "instruction": "Please follow SDMA guidelines.",
+  "source": "Puducherry-SDMA",
+  "sourceUrl": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798518140058041",
+  "lat": 11.94,
+  "lng": 79.81,
+  "places": [
+   {
+    "name": "Puducherry",
+    "state": "Puducherry",
+    "lat": 11.94,
+    "lng": 79.81
+   }
+  ],
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ],
+  "effective": "2026-12-29T04:20:00.000Z",
+  "expires": "2026-12-29T07:30:00.000Z",
+  "capSeverity": "Moderate",
+  "urgency": "Expected",
+  "certainty": "Possible"
+ },
+ {
+  "id": "fire:anamalai:medium:2026-12-28",
+  "detectedAt": "2026-12-28T11:22:35.492Z",
+  "baseline": false,
+  "rule": "forest_fire",
+  "origin": "derived",
+  "kind": "fire",
+  "severity": "medium",
+  "title": "Fire hotspots: Anamalai (4 in 24 h)",
+  "summary": "4 VIIRS detections within 30 km, total radiative power 32 MW, latest 2026-12-28 07:58 UTC. Hotspots can also be crop burning or other heat sources.",
+  "source": "NASA FIRMS (VIIRS)",
+  "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+  "lat": 10.24995,
+  "lng": 77.09745000000001,
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "fire:sathyamangalam:medium:2026-12-28",
+  "detectedAt": "2026-12-28T11:22:35.492Z",
+  "baseline": false,
+  "rule": "forest_fire",
+  "origin": "derived",
+  "kind": "fire",
+  "severity": "medium",
+  "title": "Fire hotspots: Sathyamangalam (3 in 24 h)",
+  "summary": "3 VIIRS detections within 35 km, total radiative power 35 MW, latest 2026-12-28 08:41 UTC. Hotspots can also be crop burning or other heat sources.",
+  "source": "NASA FIRMS (VIIRS)",
+  "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+  "lat": 11.800633333333332,
+  "lng": 77.08053333333334,
+  "zones": [
+   "Tamil Nadu & coast",
+   "Indian subcontinent"
+  ]
+ },
+ {
+  "id": "squawk:3c4acd:7700",
+  "detectedAt": "2026-12-27T19:07:27.629Z",
+  "baseline": false,
+  "rule": "flight_squawk",
+  "origin": "official",
+  "kind": "aviation",
+  "severity": "high",
+  "title": "Squawk 7700 (general emergency): 3c4acd",
+  "summary": "Aircraft from Germany at 10363 m. Transponder data via OpenSky; position may be up to 30 minutes old.",
+  "source": "OpenSky Network",
+  "sourceUrl": "https://globe.adsbexchange.com/?icao=3c4acd",
+  "lat": 17.465,
+  "lng": 88.705,
+  "zones": [
+   "Indian subcontinent"
+  ]
+ }
+]

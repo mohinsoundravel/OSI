@@ -1,0 +1,5116 @@
+{
+ "schema": 1,
+ "generatedAt": "2027-01-02T13:22:24.021Z",
+ "durationMs": 1534,
+ "forecastCheck": {
+  "days": 30,
+  "checked": 0,
+  "happened": 0,
+  "partly": 0,
+  "missed": 0,
+  "pending": 0,
+  "byLead": {
+   "0-3 days": {
+    "checked": 0,
+    "happened": 0,
+    "partly": 0,
+    "missed": 0
+   },
+   "4-7 days": {
+    "checked": 0,
+    "happened": 0,
+    "partly": 0,
+    "missed": 0
+   }
+  },
+  "byPoint": {}
+ },
+ "health": {
+  "sachet": {
+   "ok": true,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "failures": 0,
+   "error": null
+  },
+  "rivers": {
+   "ok": true,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "failures": 0,
+   "error": null
+  },
+  "heat": {
+   "ok": true,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "failures": 0,
+   "error": null
+  },
+  "rain": {
+   "ok": true,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "failures": 0,
+   "error": null
+  },
+  "gdacs": {
+   "ok": true,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "failures": 0,
+   "error": null
+  },
+  "quakes": {
+   "ok": true,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "failures": 0,
+   "error": null
+  },
+  "reservoirs": {
+   "ok": true,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "failures": 0,
+   "error": null
+  },
+  "flights": {
+   "ok": true,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "failures": 0,
+   "error": null
+  },
+  "aircraft": {
+   "ok": true,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "failures": 0,
+   "error": null
+  },
+  "ships": {
+   "ok": false,
+   "lastOk": "2026-12-30T11:22:30.924Z",
+   "failures": 307,
+   "error": "getaddrinfo ENOTFOUND stream.aisstream.io"
+  },
+  "satellites": {
+   "ok": true,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "failures": 0,
+   "error": null
+  },
+  "cyclones": {
+   "ok": true,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "failures": 0,
+   "error": null
+  },
+  "sea": {
+   "ok": true,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "failures": 0,
+   "error": null
+  },
+  "fires": {
+   "ok": true,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "failures": 0,
+   "error": null
+  },
+  "news": {
+   "ok": true,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "failures": 0,
+   "error": null
+  }
+ },
+ "layers": {
+  "sachet": [
+   {
+    "id": "IN-1798738625088029_29",
+    "event": "Festival/Fair/Temple Stampedes",
+    "headline": "While celebrating the New Year, please follow guidelines regarding crowds, road safety, and water safety; avoid rumors and adhere to instructions from the administration. Contact: 1077 / 9321587143 - SEOC, Maharashtra.",
+    "kinds": [
+     "other"
+    ],
+    "severity": "Severe",
+    "urgency": "Future",
+    "certainty": "Possible",
+    "senderName": "",
+    "areaDesc": "17 districts of Maharashtra",
+    "effective": "2026-12-31T17:31:00.000Z",
+    "expires": "2027-11-30T19:30:00.000Z",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798738625088029",
+    "lat": null,
+    "lng": null,
+    "locatedBy": "none",
+    "places": [],
+    "polygons": []
+   },
+   {
+    "id": "IN-1798740515051029_29",
+    "event": "Festival/Fair/Temple Stampedes",
+    "headline": "While celebrating the New Year, please follow guidelines regarding crowds, road safety, and water safety; avoid rumors and adhere to instructions from the administration. Contact: 1077 / 9321587143 - SEOC, Maharashtra.",
+    "kinds": [
+     "other"
+    ],
+    "severity": "Severe",
+    "urgency": "Future",
+    "certainty": "Possible",
+    "senderName": "",
+    "areaDesc": "17 districts of Maharashtra",
+    "effective": "2026-12-31T18:06:00.000Z",
+    "expires": "2027-11-30T20:06:00.000Z",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798740515051029",
+    "lat": null,
+    "lng": null,
+    "locatedBy": "none",
+    "places": [],
+    "polygons": []
+   },
+   {
+    "id": "IN-1798877156902009_65",
+    "event": "Dense Fog",
+    "headline": "[2027/01/02 13:28 ] Dense Fog is possible to occur at few places over Haridwar, Udham Singh Nagar in next 24 hours.",
+    "kinds": [
+     "other"
+    ],
+    "severity": "Moderate",
+    "urgency": "Unknown",
+    "certainty": "Possible",
+    "senderName": "",
+    "areaDesc": "Haridwar, Udham Singh Nagar districts of Uttarakhand",
+    "effective": "2027-01-02T07:58:00.000Z",
+    "expires": "2027-01-03T07:58:00.000Z",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798877156902009",
+    "lat": null,
+    "lng": null,
+    "locatedBy": "none",
+    "places": [],
+    "polygons": []
+   },
+   {
+    "id": "IN-1798879430823009_9",
+    "event": "Avalanche",
+    "headline": "Avalanche with low danger level is likely to occur above 2900 metres over Chamoli, Pithoragarh, Rudraprayag, Uttarkashi in next 24 hours.",
+    "kinds": [
+     "flood"
+    ],
+    "severity": "Minor",
+    "urgency": "Immediate",
+    "certainty": "Unlikely",
+    "senderName": "",
+    "areaDesc": "4 districts of Uttarakhand",
+    "effective": "2027-01-02T12:00:00.000Z",
+    "expires": "2027-01-03T12:00:00.000Z",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879430823009",
+    "lat": null,
+    "lng": null,
+    "locatedBy": "none",
+    "places": [],
+    "polygons": []
+   },
+   {
+    "id": "IN-1798879316055014_102",
+    "event": "Avalanche",
+    "headline": "Avalanche with low danger level is likely to occur above 2700 metres over Chamba, Kinnaur, Kullu, Lahul and Spiti in next 24 hours.",
+    "kinds": [
+     "flood"
+    ],
+    "severity": "Minor",
+    "urgency": "Immediate",
+    "certainty": "Unlikely",
+    "senderName": "",
+    "areaDesc": "Chamba, Kinnaur, Kullu, Lahul and Spiti districts of Himachal Pradesh",
+    "effective": "2027-01-02T12:00:00.000Z",
+    "expires": "2027-01-03T12:00:00.000Z",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879316055014",
+    "lat": null,
+    "lng": null,
+    "locatedBy": "none",
+    "places": [],
+    "polygons": []
+   },
+   {
+    "id": "IN-1798879955947040_40",
+    "event": "Avalanche",
+    "headline": "Avalanche with high danger level is likely to occur above 2800 metres over Kargil in next 24 hours.",
+    "kinds": [
+     "flood"
+    ],
+    "severity": "Severe",
+    "urgency": "Immediate",
+    "certainty": "Likely",
+    "senderName": "",
+    "areaDesc": "Kargil district of Ladakh",
+    "effective": "2027-01-02T12:00:00.000Z",
+    "expires": "2027-01-03T12:00:00.000Z",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879955947040",
+    "lat": null,
+    "lng": null,
+    "locatedBy": "none",
+    "places": [],
+    "polygons": []
+   },
+   {
+    "id": "IN-1798879956437040_40",
+    "event": "Avalanche",
+    "headline": "Avalanche with high danger level is likely to occur above 4200 metres over Leh Ladakh in next 24 hours.",
+    "kinds": [
+     "flood"
+    ],
+    "severity": "Severe",
+    "urgency": "Immediate",
+    "certainty": "Likely",
+    "senderName": "",
+    "areaDesc": "Leh Ladakh district of Ladakh",
+    "effective": "2027-01-02T12:00:00.000Z",
+    "expires": "2027-01-03T12:00:00.000Z",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879956437040",
+    "lat": null,
+    "lng": null,
+    "locatedBy": "none",
+    "places": [],
+    "polygons": []
+   },
+   {
+    "id": "IN-1798879952614011_11",
+    "event": "Avalanche",
+    "headline": "Avalanche with low danger level is likely to occur above 2200 metres over Anantnag, Doda, Kishtwar, Kulgam, Poonch, Ramban in next 24 hours.",
+    "kinds": [
+     "flood"
+    ],
+    "severity": "Minor",
+    "urgency": "Immediate",
+    "certainty": "Unlikely",
+    "senderName": "",
+    "areaDesc": "6 districts of Jammu and Kashmir",
+    "effective": "2027-01-02T12:00:00.000Z",
+    "expires": "2027-01-03T12:00:00.000Z",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879952614011",
+    "lat": null,
+    "lng": null,
+    "locatedBy": "none",
+    "places": [],
+    "polygons": []
+   },
+   {
+    "id": "IN-1798880333402013_58",
+    "event": "Dense Fog",
+    "headline": "Dense to Very Dense Fog is possible to occur at a few places over Azamgarh, Bahraich, Ballia, Balrampur, Basti, Deoria, Gonda, Gorakhpur, Kushinagar, Maharajganj, Mau, Sant Kabir Nagar, Shravasti, Siddharth Nagar in next 24 hours.",
+    "kinds": [
+     "other"
+    ],
+    "severity": "Severe",
+    "urgency": "Future",
+    "certainty": "Possible",
+    "senderName": "",
+    "areaDesc": "Azamgarh, Bahraich, Ballia, Balrampur, Basti, Deoria, Gonda, Gorakhpur, Kushinagar, Maharajganj, Mau, Sant Kabir Nagar, Shravasti, Siddharth Nagar districts of Uttar Pradesh",
+    "effective": "2027-01-02T09:00:00.000Z",
+    "expires": "2027-01-03T06:00:00.000Z",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798880333402013",
+    "lat": null,
+    "lng": null,
+    "locatedBy": "none",
+    "places": [],
+    "polygons": []
+   },
+   {
+    "id": "IN-1798879954091011_11",
+    "event": "Avalanche",
+    "headline": "Avalanche with high danger level is likely to occur above 2200 metres over Bandipora, Baramulla, Ganderbal, Kupwara in next 24 hours.",
+    "kinds": [
+     "flood"
+    ],
+    "severity": "Severe",
+    "urgency": "Immediate",
+    "certainty": "Likely",
+    "senderName": "",
+    "areaDesc": "4 districts of Jammu and Kashmir",
+    "effective": "2027-01-02T12:00:00.000Z",
+    "expires": "2027-01-03T12:00:00.000Z",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879954091011",
+    "lat": null,
+    "lng": null,
+    "locatedBy": "none",
+    "places": [],
+    "polygons": []
+   }
+  ],
+  "rivers": [
+   {
+    "id": "cauvery-mettur",
+    "name": "Cauvery near Mettur reservoir",
+    "lat": 11.94,
+    "lng": 77.65,
+    "baseline": 46,
+    "peak": 41.7,
+    "peakDate": "2027-01-02",
+    "ensembleMax": 41.8,
+    "ratio": 0.9,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 125,
+    "series": [
+     {
+      "date": "2027-01-02",
+      "q": 41.7
+     },
+     {
+      "date": "2027-01-03",
+      "q": 40
+     },
+     {
+      "date": "2027-01-04",
+      "q": 38.1
+     },
+     {
+      "date": "2027-01-05",
+      "q": 36.8
+     },
+     {
+      "date": "2027-01-06",
+      "q": 30.9
+     },
+     {
+      "date": "2027-01-07",
+      "q": 18.8
+     },
+     {
+      "date": "2027-01-08",
+      "q": 12.5
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-26",
+      "q": 50.4
+     },
+     {
+      "date": "2026-12-27",
+      "q": 48.9
+     },
+     {
+      "date": "2026-12-28",
+      "q": 47.3
+     },
+     {
+      "date": "2026-12-29",
+      "q": 45.9
+     },
+     {
+      "date": "2026-12-30",
+      "q": 44.5
+     },
+     {
+      "date": "2026-12-31",
+      "q": 43.1
+     },
+     {
+      "date": "2027-01-01",
+      "q": 42.3
+     }
+    ]
+   },
+   {
+    "id": "cauvery-trichy",
+    "name": "Cauvery at Tiruchirappalli",
+    "lat": 10.91,
+    "lng": 78.45,
+    "baseline": 70.5,
+    "peak": 66.3,
+    "peakDate": "2027-01-02",
+    "ensembleMax": 67.1,
+    "ratio": 0.94,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 140,
+    "series": [
+     {
+      "date": "2027-01-02",
+      "q": 66.3
+     },
+     {
+      "date": "2027-01-03",
+      "q": 64.5
+     },
+     {
+      "date": "2027-01-04",
+      "q": 62.4
+     },
+     {
+      "date": "2027-01-05",
+      "q": 60.7
+     },
+     {
+      "date": "2027-01-06",
+      "q": 59.5
+     },
+     {
+      "date": "2027-01-07",
+      "q": 58.8
+     },
+     {
+      "date": "2027-01-08",
+      "q": 57.9
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-26",
+      "q": 74
+     },
+     {
+      "date": "2026-12-27",
+      "q": 73.1
+     },
+     {
+      "date": "2026-12-28",
+      "q": 71.6
+     },
+     {
+      "date": "2026-12-29",
+      "q": 70
+     },
+     {
+      "date": "2026-12-30",
+      "q": 69.2
+     },
+     {
+      "date": "2026-12-31",
+      "q": 68.2
+     },
+     {
+      "date": "2027-01-01",
+      "q": 67.7
+     }
+    ]
+   },
+   {
+    "id": "bhavani",
+    "name": "Bhavani at Bhavanisagar",
+    "lat": 11.47,
+    "lng": 77.13,
+    "baseline": 8.4,
+    "peak": 8,
+    "peakDate": "2027-01-02",
+    "ensembleMax": 8.3,
+    "ratio": 0.95,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 22,
+    "series": [
+     {
+      "date": "2027-01-02",
+      "q": 8
+     },
+     {
+      "date": "2027-01-03",
+      "q": 7.9
+     },
+     {
+      "date": "2027-01-04",
+      "q": 7.8
+     },
+     {
+      "date": "2027-01-05",
+      "q": 7.7
+     },
+     {
+      "date": "2027-01-06",
+      "q": 7.6
+     },
+     {
+      "date": "2027-01-07",
+      "q": 7.6
+     },
+     {
+      "date": "2027-01-08",
+      "q": 7.5
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-26",
+      "q": 8.7
+     },
+     {
+      "date": "2026-12-27",
+      "q": 8.7
+     },
+     {
+      "date": "2026-12-28",
+      "q": 8.5
+     },
+     {
+      "date": "2026-12-29",
+      "q": 8.4
+     },
+     {
+      "date": "2026-12-30",
+      "q": 8.3
+     },
+     {
+      "date": "2026-12-31",
+      "q": 8.2
+     },
+     {
+      "date": "2027-01-01",
+      "q": 8.2
+     }
+    ]
+   },
+   {
+    "id": "amaravathi-karur",
+    "name": "Amaravathi at Karur",
+    "lat": 10.96,
+    "lng": 78.08,
+    "baseline": 0,
+    "peak": 0,
+    "peakDate": "2027-01-02",
+    "ensembleMax": 0.9,
+    "ratio": 1.56,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 19,
+    "series": [
+     {
+      "date": "2027-01-02",
+      "q": 0
+     },
+     {
+      "date": "2027-01-03",
+      "q": 0
+     },
+     {
+      "date": "2027-01-04",
+      "q": 0
+     },
+     {
+      "date": "2027-01-05",
+      "q": 0
+     },
+     {
+      "date": "2027-01-06",
+      "q": 0
+     },
+     {
+      "date": "2027-01-07",
+      "q": 0
+     },
+     {
+      "date": "2027-01-08",
+      "q": 0
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-26",
+      "q": 0
+     },
+     {
+      "date": "2026-12-27",
+      "q": 0
+     },
+     {
+      "date": "2026-12-28",
+      "q": 0
+     },
+     {
+      "date": "2026-12-29",
+      "q": 0
+     },
+     {
+      "date": "2026-12-30",
+      "q": 0
+     },
+     {
+      "date": "2026-12-31",
+      "q": 0
+     },
+     {
+      "date": "2027-01-01",
+      "q": 0
+     }
+    ]
+   },
+   {
+    "id": "vaigai-dam",
+    "name": "Vaigai below Vaigai Dam",
+    "lat": 10.05,
+    "lng": 77.63,
+    "baseline": 0.3,
+    "peak": 0.5,
+    "peakDate": "2027-01-02",
+    "ensembleMax": 1.5,
+    "ratio": 1.38,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 10,
+    "series": [
+     {
+      "date": "2027-01-02",
+      "q": 0.5
+     },
+     {
+      "date": "2027-01-03",
+      "q": 0.2
+     },
+     {
+      "date": "2027-01-04",
+      "q": 0.1
+     },
+     {
+      "date": "2027-01-05",
+      "q": 0.2
+     },
+     {
+      "date": "2027-01-06",
+      "q": 0.2
+     },
+     {
+      "date": "2027-01-07",
+      "q": 0.2
+     },
+     {
+      "date": "2027-01-08",
+      "q": 0.2
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-26",
+      "q": 0.3
+     },
+     {
+      "date": "2026-12-27",
+      "q": 0.4
+     },
+     {
+      "date": "2026-12-28",
+      "q": 0.3
+     },
+     {
+      "date": "2026-12-29",
+      "q": 0.3
+     },
+     {
+      "date": "2026-12-30",
+      "q": 0.3
+     },
+     {
+      "date": "2026-12-31",
+      "q": 0.3
+     },
+     {
+      "date": "2027-01-01",
+      "q": 0.5
+     }
+    ]
+   },
+   {
+    "id": "vaigai-madurai",
+    "name": "Vaigai at Madurai",
+    "lat": 9.88,
+    "lng": 78.12,
+    "baseline": 1,
+    "peak": 1.3,
+    "peakDate": "2027-01-02",
+    "ensembleMax": 6.4,
+    "ratio": 1.29,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 16,
+    "series": [
+     {
+      "date": "2027-01-02",
+      "q": 1.3
+     },
+     {
+      "date": "2027-01-03",
+      "q": 0.6
+     },
+     {
+      "date": "2027-01-04",
+      "q": 0.5
+     },
+     {
+      "date": "2027-01-05",
+      "q": 0.3
+     },
+     {
+      "date": "2027-01-06",
+      "q": 0.3
+     },
+     {
+      "date": "2027-01-07",
+      "q": 0.3
+     },
+     {
+      "date": "2027-01-08",
+      "q": 0.3
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-26",
+      "q": 1.1
+     },
+     {
+      "date": "2026-12-27",
+      "q": 1
+     },
+     {
+      "date": "2026-12-28",
+      "q": 0.9
+     },
+     {
+      "date": "2026-12-29",
+      "q": 0.9
+     },
+     {
+      "date": "2026-12-30",
+      "q": 0.8
+     },
+     {
+      "date": "2026-12-31",
+      "q": 0.8
+     },
+     {
+      "date": "2027-01-01",
+      "q": 1.6
+     }
+    ]
+   },
+   {
+    "id": "thamirabarani",
+    "name": "Thamirabarani at Tirunelveli",
+    "lat": 8.68,
+    "lng": 77.8,
+    "baseline": 0.8,
+    "peak": 6,
+    "peakDate": "2027-01-02",
+    "ensembleMax": 13.9,
+    "ratio": 7.57,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 10,
+    "series": [
+     {
+      "date": "2027-01-02",
+      "q": 6
+     },
+     {
+      "date": "2027-01-03",
+      "q": 0.6
+     },
+     {
+      "date": "2027-01-04",
+      "q": 0.2
+     },
+     {
+      "date": "2027-01-05",
+      "q": 0.2
+     },
+     {
+      "date": "2027-01-06",
+      "q": 0.2
+     },
+     {
+      "date": "2027-01-07",
+      "q": 0.2
+     },
+     {
+      "date": "2027-01-08",
+      "q": 0.4
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-26",
+      "q": 0.4
+     },
+     {
+      "date": "2026-12-27",
+      "q": 0.3
+     },
+     {
+      "date": "2026-12-28",
+      "q": 0.3
+     },
+     {
+      "date": "2026-12-29",
+      "q": 0.4
+     },
+     {
+      "date": "2026-12-30",
+      "q": 0.3
+     },
+     {
+      "date": "2026-12-31",
+      "q": 0.5
+     },
+     {
+      "date": "2027-01-01",
+      "q": 3.4
+     }
+    ]
+   },
+   {
+    "id": "periyar-mullaperiyar",
+    "name": "Periyar at Mullaperiyar",
+    "lat": 9.53,
+    "lng": 77.14,
+    "baseline": 0.1,
+    "peak": 0,
+    "peakDate": "2027-01-02",
+    "ensembleMax": 0.1,
+    "ratio": 0,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 10,
+    "series": [
+     {
+      "date": "2027-01-02",
+      "q": 0
+     },
+     {
+      "date": "2027-01-03",
+      "q": 0
+     },
+     {
+      "date": "2027-01-04",
+      "q": 0
+     },
+     {
+      "date": "2027-01-05",
+      "q": 0
+     },
+     {
+      "date": "2027-01-06",
+      "q": 0
+     },
+     {
+      "date": "2027-01-07",
+      "q": 0
+     },
+     {
+      "date": "2027-01-08",
+      "q": 0
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-26",
+      "q": 0
+     },
+     {
+      "date": "2026-12-27",
+      "q": 0
+     },
+     {
+      "date": "2026-12-28",
+      "q": 0.1
+     },
+     {
+      "date": "2026-12-29",
+      "q": 0.4
+     },
+     {
+      "date": "2026-12-30",
+      "q": 0
+     },
+     {
+      "date": "2026-12-31",
+      "q": 0
+     },
+     {
+      "date": "2027-01-01",
+      "q": 0
+     }
+    ]
+   },
+   {
+    "id": "palar-vellore",
+    "name": "Palar near Vellore",
+    "lat": 12.92,
+    "lng": 79.28,
+    "baseline": 0.1,
+    "peak": 0.2,
+    "peakDate": "2027-01-02",
+    "ensembleMax": 0.9,
+    "ratio": 2.95,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 10,
+    "series": [
+     {
+      "date": "2027-01-02",
+      "q": 0.2
+     },
+     {
+      "date": "2027-01-03",
+      "q": 0
+     },
+     {
+      "date": "2027-01-04",
+      "q": 0
+     },
+     {
+      "date": "2027-01-05",
+      "q": 0
+     },
+     {
+      "date": "2027-01-06",
+      "q": 0
+     },
+     {
+      "date": "2027-01-07",
+      "q": 0
+     },
+     {
+      "date": "2027-01-08",
+      "q": 0
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-26",
+      "q": 0
+     },
+     {
+      "date": "2026-12-27",
+      "q": 0
+     },
+     {
+      "date": "2026-12-28",
+      "q": 0
+     },
+     {
+      "date": "2026-12-29",
+      "q": 0
+     },
+     {
+      "date": "2026-12-30",
+      "q": 0
+     },
+     {
+      "date": "2026-12-31",
+      "q": 0.1
+     },
+     {
+      "date": "2027-01-01",
+      "q": 0.3
+     }
+    ]
+   },
+   {
+    "id": "pennaiyar-krishnagiri",
+    "name": "Thenpennai near Krishnagiri",
+    "lat": 12.37,
+    "lng": 78.23,
+    "baseline": 0.1,
+    "peak": 0.1,
+    "peakDate": "2027-01-02",
+    "ensembleMax": 0.9,
+    "ratio": 1.24,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 10,
+    "series": [
+     {
+      "date": "2027-01-02",
+      "q": 0.1
+     },
+     {
+      "date": "2027-01-03",
+      "q": 0.1
+     },
+     {
+      "date": "2027-01-04",
+      "q": 0
+     },
+     {
+      "date": "2027-01-05",
+      "q": 0
+     },
+     {
+      "date": "2027-01-06",
+      "q": 0
+     },
+     {
+      "date": "2027-01-07",
+      "q": 0
+     },
+     {
+      "date": "2027-01-08",
+      "q": 0
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-26",
+      "q": 0.1
+     },
+     {
+      "date": "2026-12-27",
+      "q": 0.1
+     },
+     {
+      "date": "2026-12-28",
+      "q": 0.1
+     },
+     {
+      "date": "2026-12-29",
+      "q": 0.1
+     },
+     {
+      "date": "2026-12-30",
+      "q": 0.1
+     },
+     {
+      "date": "2026-12-31",
+      "q": 0.1
+     },
+     {
+      "date": "2027-01-01",
+      "q": 0.1
+     }
+    ]
+   },
+   {
+    "id": "pennaiyar-cuddalore",
+    "name": "Thenpennai near Cuddalore",
+    "lat": 11.76,
+    "lng": 79.7,
+    "baseline": 2.8,
+    "peak": 2.8,
+    "peakDate": "2027-01-02",
+    "ensembleMax": 3,
+    "ratio": 1.02,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 13,
+    "series": [
+     {
+      "date": "2027-01-02",
+      "q": 2.8
+     },
+     {
+      "date": "2027-01-03",
+      "q": 2.3
+     },
+     {
+      "date": "2027-01-04",
+      "q": 2.2
+     },
+     {
+      "date": "2027-01-05",
+      "q": 1.8
+     },
+     {
+      "date": "2027-01-06",
+      "q": 1.5
+     },
+     {
+      "date": "2027-01-07",
+      "q": 1.5
+     },
+     {
+      "date": "2027-01-08",
+      "q": 1.7
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-26",
+      "q": 2.9
+     },
+     {
+      "date": "2026-12-27",
+      "q": 2.8
+     },
+     {
+      "date": "2026-12-28",
+      "q": 2.8
+     },
+     {
+      "date": "2026-12-29",
+      "q": 2.7
+     },
+     {
+      "date": "2026-12-30",
+      "q": 2.6
+     },
+     {
+      "date": "2026-12-31",
+      "q": 2.7
+     },
+     {
+      "date": "2027-01-01",
+      "q": 2.8
+     }
+    ]
+   },
+   {
+    "id": "adyar-chennai",
+    "name": "Adyar, Chennai",
+    "lat": 13.01,
+    "lng": 80.24,
+    "baseline": 0.4,
+    "peak": 0.9,
+    "peakDate": "2027-01-02",
+    "ensembleMax": 7.3,
+    "ratio": 2.31,
+    "warningLevel": null,
+    "dangerLevel": null,
+    "minDischarge": 10,
+    "series": [
+     {
+      "date": "2027-01-02",
+      "q": 0.9
+     },
+     {
+      "date": "2027-01-03",
+      "q": 0.6
+     },
+     {
+      "date": "2027-01-04",
+      "q": 0.5
+     },
+     {
+      "date": "2027-01-05",
+      "q": 0.3
+     },
+     {
+      "date": "2027-01-06",
+      "q": 0.1
+     },
+     {
+      "date": "2027-01-07",
+      "q": 0.1
+     },
+     {
+      "date": "2027-01-08",
+      "q": 0.1
+     }
+    ],
+    "past": [
+     {
+      "date": "2026-12-26",
+      "q": 0.3
+     },
+     {
+      "date": "2026-12-27",
+      "q": 0.2
+     },
+     {
+      "date": "2026-12-28",
+      "q": 0.2
+     },
+     {
+      "date": "2026-12-29",
+      "q": 0.2
+     },
+     {
+      "date": "2026-12-30",
+      "q": 0.1
+     },
+     {
+      "date": "2026-12-31",
+      "q": 0.9
+     },
+     {
+      "date": "2027-01-01",
+      "q": 0.8
+     }
+    ]
+   }
+  ],
+  "heat": [
+   {
+    "id": "chennai",
+    "name": "Chennai",
+    "lat": 13.08,
+    "lng": 80.27,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 28.9,
+      "normal": 27.9,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 29,
+      "normal": 27.9,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 29.5,
+      "normal": 27.9,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 29.6,
+      "normal": 27.9,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 29.5,
+      "normal": 27.9,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "vellore",
+    "name": "Vellore",
+    "lat": 12.92,
+    "lng": 79.13,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 30,
+      "normal": 28.6,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 29.1,
+      "normal": 28.6,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 29.1,
+      "normal": 28.6,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 28.9,
+      "normal": 28.6,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 29.3,
+      "normal": 28.6,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "tiruvannamalai",
+    "name": "Tiruvannamalai",
+    "lat": 12.23,
+    "lng": 79.07,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 30.4,
+      "normal": 28.9,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 29.6,
+      "normal": 28.9,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 29.8,
+      "normal": 28.9,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 28.8,
+      "normal": 28.9,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 29.5,
+      "normal": 28.9,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "cuddalore",
+    "name": "Cuddalore",
+    "lat": 11.75,
+    "lng": 79.75,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 29.1,
+      "normal": 27.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 29.1,
+      "normal": 27.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 28.8,
+      "normal": 27.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 29.4,
+      "normal": 27.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 29.1,
+      "normal": 27.2,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "puducherry",
+    "name": "Puducherry",
+    "lat": 11.94,
+    "lng": 79.81,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 28.8,
+      "normal": 27.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 29,
+      "normal": 27.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 28.9,
+      "normal": 27.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 29.6,
+      "normal": 27.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 29.3,
+      "normal": 27.2,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "salem",
+    "name": "Salem",
+    "lat": 11.66,
+    "lng": 78.15,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 33.2,
+      "normal": 30.4,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 31.5,
+      "normal": 30.4,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 31.1,
+      "normal": 30.4,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 31.2,
+      "normal": 30.4,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 32.5,
+      "normal": 30.4,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "dharmapuri",
+    "name": "Dharmapuri",
+    "lat": 12.13,
+    "lng": 78.16,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 29.6,
+      "normal": 29,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 28.4,
+      "normal": 29,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 28.3,
+      "normal": 29,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 28.2,
+      "normal": 29,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 30.2,
+      "normal": 29,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "erode",
+    "name": "Erode",
+    "lat": 11.34,
+    "lng": 77.72,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 33.1,
+      "normal": 31.3,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 31.5,
+      "normal": 31.3,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 31.4,
+      "normal": 31.3,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 31.1,
+      "normal": 31.3,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 33.1,
+      "normal": 31.3,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "coimbatore",
+    "name": "Coimbatore",
+    "lat": 11.02,
+    "lng": 76.96,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 30.2,
+      "normal": 29.5,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 29.7,
+      "normal": 29.5,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 29.1,
+      "normal": 29.5,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 29.8,
+      "normal": 29.5,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 32.3,
+      "normal": 29.5,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "tiruchirappalli",
+    "name": "Tiruchirappalli",
+    "lat": 10.79,
+    "lng": 78.7,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 31.7,
+      "normal": 30.1,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 30.3,
+      "normal": 30.1,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 30.4,
+      "normal": 30.1,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 30.6,
+      "normal": 30.1,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 30.8,
+      "normal": 30.1,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "karur",
+    "name": "Karur",
+    "lat": 10.96,
+    "lng": 78.08,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 32.3,
+      "normal": 31.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 31,
+      "normal": 31.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 31,
+      "normal": 31.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 31.1,
+      "normal": 31.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 32.4,
+      "normal": 31.2,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "thanjavur",
+    "name": "Thanjavur",
+    "lat": 10.79,
+    "lng": 79.14,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 30.6,
+      "normal": 29.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 29.9,
+      "normal": 29.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 29.2,
+      "normal": 29.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 29,
+      "normal": 29.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 29.8,
+      "normal": 29.2,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "nagapattinam",
+    "name": "Nagapattinam",
+    "lat": 10.77,
+    "lng": 79.84,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 29.4,
+      "normal": 27,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 28.9,
+      "normal": 27,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 28.4,
+      "normal": 27,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 28.4,
+      "normal": 27,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 28.4,
+      "normal": 27,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "madurai",
+    "name": "Madurai",
+    "lat": 9.93,
+    "lng": 78.12,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 32.2,
+      "normal": 30.5,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 31.1,
+      "normal": 30.5,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 30.8,
+      "normal": 30.5,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 31.6,
+      "normal": 30.5,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 31.8,
+      "normal": 30.5,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "ramanathapuram",
+    "name": "Ramanathapuram",
+    "lat": 9.37,
+    "lng": 78.83,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 30.1,
+      "normal": 28.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 30.4,
+      "normal": 28.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 30,
+      "normal": 28.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 30.6,
+      "normal": 28.2,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 29.9,
+      "normal": 28.2,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "thoothukudi",
+    "name": "Thoothukudi",
+    "lat": 8.76,
+    "lng": 78.13,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 30.6,
+      "normal": 28.7,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 30.9,
+      "normal": 28.7,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 30.8,
+      "normal": 28.7,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 30.5,
+      "normal": 28.7,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 29.2,
+      "normal": 28.7,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "tirunelveli",
+    "name": "Tirunelveli",
+    "lat": 8.71,
+    "lng": 77.76,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 32.2,
+      "normal": 30,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 31.6,
+      "normal": 30,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 31.6,
+      "normal": 30,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 31.5,
+      "normal": 30,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 31.2,
+      "normal": 30,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "kanniyakumari",
+    "name": "Kanniyakumari",
+    "lat": 8.18,
+    "lng": 77.41,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 33.9,
+      "normal": 30.8,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 34.2,
+      "normal": 30.8,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 33.8,
+      "normal": 30.8,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 35.3,
+      "normal": 30.8,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 33.3,
+      "normal": 30.8,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "nilgiris",
+    "name": "Nilgiris",
+    "lat": 11.41,
+    "lng": 76.7,
+    "region": "hilly",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 19.5,
+      "normal": 19.8,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 20.9,
+      "normal": 19.8,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 21.6,
+      "normal": 19.8,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 21.7,
+      "normal": 19.8,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 21.8,
+      "normal": 19.8,
+      "level": null
+     }
+    ],
+    "alert": null
+   },
+   {
+    "id": "kodaikanal",
+    "name": "Kodaikanal",
+    "lat": 10.23,
+    "lng": 77.49,
+    "region": "hilly",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 18.3,
+      "normal": 18.7,
+      "level": null
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 19,
+      "normal": 18.7,
+      "level": null
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 19.1,
+      "normal": 18.7,
+      "level": null
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 19.4,
+      "normal": 18.7,
+      "level": null
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 19.4,
+      "normal": 18.7,
+      "level": null
+     }
+    ],
+    "alert": null
+   }
+  ],
+  "heatRaw": [
+   {
+    "id": "chennai",
+    "name": "Chennai",
+    "lat": 13.08,
+    "lng": 80.27,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 28.9
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 29
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 29.5
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 29.6
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 29.5
+     }
+    ]
+   },
+   {
+    "id": "vellore",
+    "name": "Vellore",
+    "lat": 12.92,
+    "lng": 79.13,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 30
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 29.1
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 29.1
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 28.9
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 29.3
+     }
+    ]
+   },
+   {
+    "id": "tiruvannamalai",
+    "name": "Tiruvannamalai",
+    "lat": 12.23,
+    "lng": 79.07,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 30.4
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 29.6
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 29.8
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 28.8
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 29.5
+     }
+    ]
+   },
+   {
+    "id": "cuddalore",
+    "name": "Cuddalore",
+    "lat": 11.75,
+    "lng": 79.75,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 29.1
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 29.1
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 28.8
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 29.4
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 29.1
+     }
+    ]
+   },
+   {
+    "id": "puducherry",
+    "name": "Puducherry",
+    "lat": 11.94,
+    "lng": 79.81,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 28.8
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 29
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 28.9
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 29.6
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 29.3
+     }
+    ]
+   },
+   {
+    "id": "salem",
+    "name": "Salem",
+    "lat": 11.66,
+    "lng": 78.15,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 33.2
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 31.5
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 31.1
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 31.2
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 32.5
+     }
+    ]
+   },
+   {
+    "id": "dharmapuri",
+    "name": "Dharmapuri",
+    "lat": 12.13,
+    "lng": 78.16,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 29.6
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 28.4
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 28.3
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 28.2
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 30.2
+     }
+    ]
+   },
+   {
+    "id": "erode",
+    "name": "Erode",
+    "lat": 11.34,
+    "lng": 77.72,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 33.1
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 31.5
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 31.4
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 31.1
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 33.1
+     }
+    ]
+   },
+   {
+    "id": "coimbatore",
+    "name": "Coimbatore",
+    "lat": 11.02,
+    "lng": 76.96,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 30.2
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 29.7
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 29.1
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 29.8
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 32.3
+     }
+    ]
+   },
+   {
+    "id": "tiruchirappalli",
+    "name": "Tiruchirappalli",
+    "lat": 10.79,
+    "lng": 78.7,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 31.7
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 30.3
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 30.4
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 30.6
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 30.8
+     }
+    ]
+   },
+   {
+    "id": "karur",
+    "name": "Karur",
+    "lat": 10.96,
+    "lng": 78.08,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 32.3
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 31
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 31
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 31.1
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 32.4
+     }
+    ]
+   },
+   {
+    "id": "thanjavur",
+    "name": "Thanjavur",
+    "lat": 10.79,
+    "lng": 79.14,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 30.6
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 29.9
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 29.2
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 29
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 29.8
+     }
+    ]
+   },
+   {
+    "id": "nagapattinam",
+    "name": "Nagapattinam",
+    "lat": 10.77,
+    "lng": 79.84,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 29.4
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 28.9
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 28.4
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 28.4
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 28.4
+     }
+    ]
+   },
+   {
+    "id": "madurai",
+    "name": "Madurai",
+    "lat": 9.93,
+    "lng": 78.12,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 32.2
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 31.1
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 30.8
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 31.6
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 31.8
+     }
+    ]
+   },
+   {
+    "id": "ramanathapuram",
+    "name": "Ramanathapuram",
+    "lat": 9.37,
+    "lng": 78.83,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 30.1
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 30.4
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 30
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 30.6
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 29.9
+     }
+    ]
+   },
+   {
+    "id": "thoothukudi",
+    "name": "Thoothukudi",
+    "lat": 8.76,
+    "lng": 78.13,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 30.6
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 30.9
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 30.8
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 30.5
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 29.2
+     }
+    ]
+   },
+   {
+    "id": "tirunelveli",
+    "name": "Tirunelveli",
+    "lat": 8.71,
+    "lng": 77.76,
+    "region": "plains",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 32.2
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 31.6
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 31.6
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 31.5
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 31.2
+     }
+    ]
+   },
+   {
+    "id": "kanniyakumari",
+    "name": "Kanniyakumari",
+    "lat": 8.18,
+    "lng": 77.41,
+    "region": "coastal",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 33.9
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 34.2
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 33.8
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 35.3
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 33.3
+     }
+    ]
+   },
+   {
+    "id": "nilgiris",
+    "name": "Nilgiris",
+    "lat": 11.41,
+    "lng": 76.7,
+    "region": "hilly",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 19.5
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 20.9
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 21.6
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 21.7
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 21.8
+     }
+    ]
+   },
+   {
+    "id": "kodaikanal",
+    "name": "Kodaikanal",
+    "lat": 10.23,
+    "lng": 77.49,
+    "region": "hilly",
+    "days": [
+     {
+      "date": "2027-01-01",
+      "tmax": 18.3
+     },
+     {
+      "date": "2027-01-02",
+      "tmax": 19
+     },
+     {
+      "date": "2027-01-03",
+      "tmax": 19.1
+     },
+     {
+      "date": "2027-01-04",
+      "tmax": 19.4
+     },
+     {
+      "date": "2027-01-05",
+      "tmax": 19.4
+     }
+    ]
+   }
+  ],
+  "reservoirs": {
+   "date": "2026-12-31",
+   "prevDate": "2026-12-30",
+   "source": "https://tnagriculture.in/people_app/more/reservoir/en/",
+   "items": [
+    {
+     "id": "mettur",
+     "name": "Mettur (Stanley)",
+     "river": "Cauvery",
+     "state": "Tamil Nadu",
+     "lat": 11.8,
+     "lng": 77.81,
+     "fullFt": 120,
+     "levelFt": 61.35,
+     "pctDepth": 51.1,
+     "inflow": 240,
+     "outflow": 1004,
+     "levelChangeFt": -0.1,
+     "outflowChange": 1,
+     "prevOutflow": 1003,
+     "releaseHigh": 30000
+    },
+    {
+     "id": "krs",
+     "name": "Krishna Raja Sagar",
+     "river": "Cauvery",
+     "state": "Karnataka",
+     "lat": 12.42,
+     "lng": 76.57,
+     "fullFt": 124.8,
+     "levelFt": 87.94,
+     "pctDepth": 70.5,
+     "inflow": 368,
+     "outflow": 675,
+     "levelChangeFt": -0.06,
+     "outflowChange": -6,
+     "prevOutflow": 681,
+     "releaseHigh": 30000
+    },
+    {
+     "id": "kabini",
+     "name": "Kabini",
+     "river": "Kabini",
+     "state": "Karnataka",
+     "lat": 11.97,
+     "lng": 76.35,
+     "fullFt": 65,
+     "levelFt": 47.06,
+     "pctDepth": 72.4,
+     "inflow": 133,
+     "outflow": 600,
+     "levelChangeFt": -0.1,
+     "outflowChange": 0,
+     "prevOutflow": 600,
+     "releaseHigh": 30000
+    },
+    {
+     "id": "harangi",
+     "name": "Harangi",
+     "river": "Harangi",
+     "state": "Karnataka",
+     "lat": 12.49,
+     "lng": 75.91,
+     "fullFt": 129,
+     "levelFt": 102.87,
+     "pctDepth": 79.7,
+     "inflow": 142,
+     "outflow": 100,
+     "levelChangeFt": 0.01,
+     "outflowChange": 0,
+     "prevOutflow": 100,
+     "releaseHigh": 15000
+    },
+    {
+     "id": "hemavathy",
+     "name": "Hemavathy",
+     "river": "Hemavathi",
+     "state": "Karnataka",
+     "lat": 12.82,
+     "lng": 76.06,
+     "fullFt": 117,
+     "levelFt": 89.69,
+     "pctDepth": 76.7,
+     "inflow": 30,
+     "outflow": 300,
+     "levelChangeFt": -0.05,
+     "outflowChange": 10,
+     "prevOutflow": 290,
+     "releaseHigh": 20000
+    },
+    {
+     "id": "bhavanisagar",
+     "name": "Bhavanisagar",
+     "river": "Bhavani",
+     "state": "Tamil Nadu",
+     "lat": 11.47,
+     "lng": 77.11,
+     "fullFt": 105,
+     "levelFt": 77.11,
+     "pctDepth": 73.4,
+     "inflow": 150,
+     "outflow": 600,
+     "levelChangeFt": -0.09,
+     "outflowChange": -1321,
+     "prevOutflow": 1921,
+     "releaseHigh": 15000
+    },
+    {
+     "id": "amaravathi",
+     "name": "Amaravathi",
+     "river": "Amaravathi",
+     "state": "Tamil Nadu",
+     "lat": 10.41,
+     "lng": 77.26,
+     "fullFt": 90,
+     "levelFt": 63.06,
+     "pctDepth": 70.1,
+     "inflow": 9,
+     "outflow": null,
+     "levelChangeFt": 0,
+     "outflowChange": null,
+     "prevOutflow": null,
+     "releaseHigh": 10000
+    },
+    {
+     "id": "periyar",
+     "name": "Periyar (Mullaperiyar)",
+     "river": "Periyar",
+     "state": "Kerala (TN-operated)",
+     "lat": 9.53,
+     "lng": 77.14,
+     "fullFt": 152,
+     "levelFt": 116,
+     "pctDepth": 76.3,
+     "inflow": 131,
+     "outflow": 333,
+     "levelChangeFt": -0.1,
+     "outflowChange": 0,
+     "prevOutflow": 333,
+     "releaseHigh": 10000
+    },
+    {
+     "id": "vaigai",
+     "name": "Vaigai",
+     "river": "Vaigai",
+     "state": "Tamil Nadu",
+     "lat": 10.05,
+     "lng": 77.59,
+     "fullFt": 71,
+     "levelFt": 43.47,
+     "pctDepth": 61.2,
+     "inflow": 63,
+     "outflow": 50,
+     "levelChangeFt": 0,
+     "outflowChange": 0,
+     "prevOutflow": 50,
+     "releaseHigh": 7000
+    },
+    {
+     "id": "papanasam",
+     "name": "Papanasam",
+     "river": "Thamirabarani",
+     "state": "Tamil Nadu",
+     "lat": 8.71,
+     "lng": 77.37,
+     "fullFt": 143,
+     "levelFt": 78.05,
+     "pctDepth": 54.6,
+     "inflow": 580,
+     "outflow": 504.75,
+     "levelChangeFt": 0.25,
+     "outflowChange": 0,
+     "prevOutflow": 504.75,
+     "releaseHigh": 10000
+    },
+    {
+     "id": "manimuthar",
+     "name": "Manimuthar",
+     "river": "Manimuthar",
+     "state": "Tamil Nadu",
+     "lat": 8.65,
+     "lng": 77.43,
+     "fullFt": 118,
+     "levelFt": 85.22,
+     "pctDepth": 72.2,
+     "inflow": 29,
+     "outflow": 40,
+     "levelChangeFt": -0.02,
+     "outflowChange": 0,
+     "prevOutflow": 40,
+     "releaseHigh": 8000
+    },
+    {
+     "id": "pechiparai",
+     "name": "Pechiparai",
+     "river": "Kodayar",
+     "state": "Tamil Nadu",
+     "lat": 8.43,
+     "lng": 77.3,
+     "fullFt": 48,
+     "levelFt": 28.43,
+     "pctDepth": 59.2,
+     "inflow": 401,
+     "outflow": 541,
+     "levelChangeFt": -0.15,
+     "outflowChange": -5,
+     "prevOutflow": 546,
+     "releaseHigh": 8000
+    },
+    {
+     "id": "perunchani",
+     "name": "Perunchani",
+     "river": "Paralayar",
+     "state": "Tamil Nadu",
+     "lat": 8.39,
+     "lng": 77.35,
+     "fullFt": 77,
+     "levelFt": 41.03,
+     "pctDepth": 53.3,
+     "inflow": 23,
+     "outflow": null,
+     "levelChangeFt": 0.03,
+     "outflowChange": null,
+     "prevOutflow": null,
+     "releaseHigh": 8000
+    },
+    {
+     "id": "krishnagiri",
+     "name": "Krishnagiri (KRP)",
+     "river": "Thenpennai",
+     "state": "Tamil Nadu",
+     "lat": 12.47,
+     "lng": 78.18,
+     "fullFt": 52,
+     "levelFt": 49.25,
+     "pctDepth": 94.7,
+     "inflow": 193,
+     "outflow": 310,
+     "levelChangeFt": -0.1,
+     "outflowChange": 0,
+     "prevOutflow": 310,
+     "releaseHigh": 5000
+    },
+    {
+     "id": "sathanur",
+     "name": "Sathanur",
+     "river": "Thenpennai",
+     "state": "Tamil Nadu",
+     "lat": 12.18,
+     "lng": 78.86,
+     "fullFt": 119,
+     "levelFt": 102.6,
+     "pctDepth": 86.2,
+     "inflow": null,
+     "outflow": null,
+     "levelChangeFt": 0,
+     "outflowChange": null,
+     "prevOutflow": null,
+     "releaseHigh": 10000
+    },
+    {
+     "id": "sholayar",
+     "name": "Sholayar",
+     "river": "Chalakudy",
+     "state": "Tamil Nadu",
+     "lat": 10.3,
+     "lng": 76.73,
+     "fullFt": 160,
+     "levelFt": 58.25,
+     "pctDepth": 36.4,
+     "inflow": 65,
+     "outflow": 20,
+     "levelChangeFt": 0.16,
+     "outflowChange": 0,
+     "prevOutflow": 20,
+     "releaseHigh": 8000
+    },
+    {
+     "id": "parambikulam",
+     "name": "Parambikulam",
+     "river": "Parambikulam",
+     "state": "Kerala (TN-operated)",
+     "lat": 10.39,
+     "lng": 76.78,
+     "fullFt": 72,
+     "levelFt": 33.46,
+     "pctDepth": 46.5,
+     "inflow": 29,
+     "outflow": 1029,
+     "levelChangeFt": -0.52,
+     "outflowChange": -85,
+     "prevOutflow": 1114,
+     "releaseHigh": 8000
+    },
+    {
+     "id": "aliyar",
+     "name": "Aliyar",
+     "river": "Aliyar",
+     "state": "Tamil Nadu",
+     "lat": 10.48,
+     "lng": 76.97,
+     "fullFt": 120,
+     "levelFt": 78.35,
+     "pctDepth": 65.3,
+     "inflow": 960,
+     "outflow": 260,
+     "levelChangeFt": 1.25,
+     "outflowChange": -12,
+     "prevOutflow": 272,
+     "releaseHigh": 8000
+    },
+    {
+     "id": "thirumurthy",
+     "name": "Thirumurthy",
+     "river": "Palar (Udumalai)",
+     "state": "Tamil Nadu",
+     "lat": 10.46,
+     "lng": 77.18,
+     "fullFt": 60,
+     "levelFt": 32.98,
+     "pctDepth": 55,
+     "inflow": 2,
+     "outflow": 21,
+     "levelChangeFt": -0.06,
+     "outflowChange": 0,
+     "prevOutflow": 21,
+     "releaseHigh": 8000
+    }
+   ]
+  },
+  "rain": [
+   {
+    "id": "ariyalur",
+    "name": "Ariyalur",
+    "state": "Tamil Nadu",
+    "lat": 11.14,
+    "lng": 79.08,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 2
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 2,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "chengalpattu",
+    "name": "Chengalpattu",
+    "state": "Tamil Nadu",
+    "lat": 12.69,
+    "lng": 79.98,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "chennai",
+    "name": "Chennai",
+    "state": "Tamil Nadu",
+    "lat": 13.08,
+    "lng": 80.27,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0.2
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0.2,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "coimbatore",
+    "name": "Coimbatore",
+    "state": "Tamil Nadu",
+    "lat": 11.02,
+    "lng": 76.96,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "cuddalore",
+    "name": "Cuddalore",
+    "state": "Tamil Nadu",
+    "lat": 11.75,
+    "lng": 79.75,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 1.8
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0.1
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 1.8,
+    "next72": 0.1,
+    "peakMm": 0.1,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "dharmapuri",
+    "name": "Dharmapuri",
+    "state": "Tamil Nadu",
+    "lat": 12.13,
+    "lng": 78.16,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "dindigul",
+    "name": "Dindigul",
+    "state": "Tamil Nadu",
+    "lat": 10.36,
+    "lng": 77.98,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0.1
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0.1,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "erode",
+    "name": "Erode",
+    "state": "Tamil Nadu",
+    "lat": 11.34,
+    "lng": 77.72,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "kallakurichi",
+    "name": "Kallakurichi",
+    "state": "Tamil Nadu",
+    "lat": 11.74,
+    "lng": 78.96,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 1
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 1,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "kancheepuram",
+    "name": "Kancheepuram",
+    "state": "Tamil Nadu",
+    "lat": 12.83,
+    "lng": 79.7,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "kanniyakumari",
+    "name": "Kanniyakumari",
+    "state": "Tamil Nadu",
+    "lat": 8.18,
+    "lng": 77.41,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "karur",
+    "name": "Karur",
+    "state": "Tamil Nadu",
+    "lat": 10.96,
+    "lng": 78.08,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "krishnagiri",
+    "name": "Krishnagiri",
+    "state": "Tamil Nadu",
+    "lat": 12.52,
+    "lng": 78.21,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "madurai",
+    "name": "Madurai",
+    "state": "Tamil Nadu",
+    "lat": 9.93,
+    "lng": 78.12,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "mayiladuthurai",
+    "name": "Mayiladuthurai",
+    "state": "Tamil Nadu",
+    "lat": 11.1,
+    "lng": 79.65,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 1
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0.3
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0.2
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 1,
+    "next72": 0.5,
+    "peakMm": 0.3,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "nagapattinam",
+    "name": "Nagapattinam",
+    "state": "Tamil Nadu",
+    "lat": 10.77,
+    "lng": 79.84,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0.1
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0.5
+     }
+    ],
+    "past24": 0,
+    "next72": 0.6,
+    "peakMm": 0.5,
+    "peakDate": "2027-01-04"
+   },
+   {
+    "id": "namakkal",
+    "name": "Namakkal",
+    "state": "Tamil Nadu",
+    "lat": 11.22,
+    "lng": 78.17,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "nilgiris",
+    "name": "Nilgiris",
+    "state": "Tamil Nadu",
+    "lat": 11.41,
+    "lng": 76.7,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "perambalur",
+    "name": "Perambalur",
+    "state": "Tamil Nadu",
+    "lat": 11.23,
+    "lng": 78.88,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0.9
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0.9,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "pudukkottai",
+    "name": "Pudukkottai",
+    "state": "Tamil Nadu",
+    "lat": 10.38,
+    "lng": 78.82,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0.1
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0.1,
+    "peakMm": 0.1,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "ramanathapuram",
+    "name": "Ramanathapuram",
+    "state": "Tamil Nadu",
+    "lat": 9.37,
+    "lng": 78.83,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0.9
+     }
+    ],
+    "past24": 0,
+    "next72": 0.9,
+    "peakMm": 0.9,
+    "peakDate": "2027-01-04"
+   },
+   {
+    "id": "ranipet",
+    "name": "Ranipet",
+    "state": "Tamil Nadu",
+    "lat": 12.93,
+    "lng": 79.33,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "salem",
+    "name": "Salem",
+    "state": "Tamil Nadu",
+    "lat": 11.66,
+    "lng": 78.15,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "sivaganga",
+    "name": "Sivaganga",
+    "state": "Tamil Nadu",
+    "lat": 9.85,
+    "lng": 78.48,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "tenkasi",
+    "name": "Tenkasi",
+    "state": "Tamil Nadu",
+    "lat": 8.96,
+    "lng": 77.3,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0.8
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0.8
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0.8,
+    "next72": 0.8,
+    "peakMm": 0.8,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "thanjavur",
+    "name": "Thanjavur",
+    "state": "Tamil Nadu",
+    "lat": 10.79,
+    "lng": 79.14,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0.9
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0.3
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0.9,
+    "next72": 0.3,
+    "peakMm": 0.3,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "theni",
+    "name": "Theni",
+    "state": "Tamil Nadu",
+    "lat": 10.01,
+    "lng": 77.48,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "thoothukudi",
+    "name": "Thoothukudi",
+    "state": "Tamil Nadu",
+    "lat": 8.76,
+    "lng": 78.13,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0.2
+     }
+    ],
+    "past24": 0,
+    "next72": 0.2,
+    "peakMm": 0.2,
+    "peakDate": "2027-01-04"
+   },
+   {
+    "id": "tiruchirappalli",
+    "name": "Tiruchirappalli",
+    "state": "Tamil Nadu",
+    "lat": 10.79,
+    "lng": 78.7,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0.6
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0.6,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "tirunelveli",
+    "name": "Tirunelveli",
+    "state": "Tamil Nadu",
+    "lat": 8.71,
+    "lng": 77.76,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0.2
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0.5
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0.8
+     }
+    ],
+    "past24": 0.2,
+    "next72": 1.3,
+    "peakMm": 0.8,
+    "peakDate": "2027-01-04"
+   },
+   {
+    "id": "tirupathur",
+    "name": "Tirupathur",
+    "state": "Tamil Nadu",
+    "lat": 12.5,
+    "lng": 78.57,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "tiruppur",
+    "name": "Tiruppur",
+    "state": "Tamil Nadu",
+    "lat": 11.11,
+    "lng": 77.34,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "tiruvallur",
+    "name": "Tiruvallur",
+    "state": "Tamil Nadu",
+    "lat": 13.14,
+    "lng": 79.91,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "tiruvannamalai",
+    "name": "Tiruvannamalai",
+    "state": "Tamil Nadu",
+    "lat": 12.23,
+    "lng": 79.07,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0.2
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0.2,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "tiruvarur",
+    "name": "Tiruvarur",
+    "state": "Tamil Nadu",
+    "lat": 10.77,
+    "lng": 79.64,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0.6
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0.6,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "vellore",
+    "name": "Vellore",
+    "state": "Tamil Nadu",
+    "lat": 12.92,
+    "lng": 79.13,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "viluppuram",
+    "name": "Viluppuram",
+    "state": "Tamil Nadu",
+    "lat": 11.94,
+    "lng": 79.49,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 1
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 1,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "virudhunagar",
+    "name": "Virudhunagar",
+    "state": "Tamil Nadu",
+    "lat": 9.58,
+    "lng": 77.96,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0.2
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0.2,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "puducherry",
+    "name": "Puducherry",
+    "state": "Puducherry",
+    "lat": 11.94,
+    "lng": 79.81,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 2.1
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0.3
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 2.1,
+    "next72": 0.3,
+    "peakMm": 0.3,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "karaikal",
+    "name": "Karaikal",
+    "state": "Puducherry",
+    "lat": 10.93,
+    "lng": 79.84,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0.5
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0.2
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0.3
+     }
+    ],
+    "past24": 0.5,
+    "next72": 0.5,
+    "peakMm": 0.3,
+    "peakDate": "2027-01-04"
+   },
+   {
+    "id": "idukki",
+    "name": "Idukki",
+    "state": "Kerala",
+    "lat": 9.85,
+    "lng": 76.97,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "palakkad",
+    "name": "Palakkad",
+    "state": "Kerala",
+    "lat": 10.78,
+    "lng": 76.65,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "thiruvananthapuram",
+    "name": "Thiruvananthapuram",
+    "state": "Kerala",
+    "lat": 8.52,
+    "lng": 76.94,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "kollam",
+    "name": "Kollam",
+    "state": "Kerala",
+    "lat": 8.89,
+    "lng": 76.61,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "pathanamthitta",
+    "name": "Pathanamthitta",
+    "state": "Kerala",
+    "lat": 9.26,
+    "lng": 76.79,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "kottayam",
+    "name": "Kottayam",
+    "state": "Kerala",
+    "lat": 9.59,
+    "lng": 76.52,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "ernakulam",
+    "name": "Ernakulam",
+    "state": "Kerala",
+    "lat": 9.98,
+    "lng": 76.28,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "thrissur",
+    "name": "Thrissur",
+    "state": "Kerala",
+    "lat": 10.53,
+    "lng": 76.21,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "wayanad",
+    "name": "Wayanad",
+    "state": "Kerala",
+    "lat": 11.69,
+    "lng": 76.13,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "chamarajanagar",
+    "name": "Chamarajanagar",
+    "state": "Karnataka",
+    "lat": 11.92,
+    "lng": 76.94,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "mysuru",
+    "name": "Mysuru",
+    "state": "Karnataka",
+    "lat": 12.3,
+    "lng": 76.64,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "bengaluru-urban",
+    "name": "Bengaluru Urban",
+    "state": "Karnataka",
+    "lat": 12.97,
+    "lng": 77.59,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "kolar",
+    "name": "Kolar",
+    "state": "Karnataka",
+    "lat": 13.14,
+    "lng": 78.13,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "chittoor",
+    "name": "Chittoor",
+    "state": "Andhra Pradesh",
+    "lat": 13.22,
+    "lng": 79.1,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0.1
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0.1,
+    "peakMm": 0.1,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "tirupati",
+    "name": "Tirupati",
+    "state": "Andhra Pradesh",
+    "lat": 13.63,
+    "lng": 79.42,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0.1
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0,
+    "next72": 0.1,
+    "peakMm": 0.1,
+    "peakDate": "2027-01-02"
+   },
+   {
+    "id": "nellore",
+    "name": "Nellore",
+    "state": "Andhra Pradesh",
+    "lat": 14.44,
+    "lng": 79.99,
+    "days": [
+     {
+      "date": "2027-01-01",
+      "mm": 0.3
+     },
+     {
+      "date": "2027-01-02",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-03",
+      "mm": 0
+     },
+     {
+      "date": "2027-01-04",
+      "mm": 0
+     }
+    ],
+    "past24": 0.3,
+    "next72": 0,
+    "peakMm": 0,
+    "peakDate": "2027-01-02"
+   }
+  ],
+  "cyclones": [],
+  "sea": [
+   {
+    "id": "pulicat",
+    "name": "Pulicat",
+    "lat": 13.42,
+    "lng": 80.42,
+    "nowM": 1.1,
+    "swellNowM": 0.8,
+    "directionDeg": 81,
+    "periodS": 6.1,
+    "days": [
+     {
+      "date": "2027-01-02",
+      "maxM": 1.2,
+      "swellM": 1,
+      "periodS": 6.5
+     },
+     {
+      "date": "2027-01-03",
+      "maxM": 1.2,
+      "swellM": 1,
+      "periodS": 6.4
+     },
+     {
+      "date": "2027-01-04",
+      "maxM": 1.1,
+      "swellM": 0.9,
+      "periodS": 6.6
+     }
+    ],
+    "peakM": 1.2,
+    "peakDate": "2027-01-02",
+    "state": "Slight"
+   },
+   {
+    "id": "chennai",
+    "name": "Chennai",
+    "lat": 13.08,
+    "lng": 80.4,
+    "nowM": 1.3,
+    "swellNowM": 0.9,
+    "directionDeg": 84,
+    "periodS": 6.6,
+    "days": [
+     {
+      "date": "2027-01-02",
+      "maxM": 1.4,
+      "swellM": 1.1,
+      "periodS": 7.1
+     },
+     {
+      "date": "2027-01-03",
+      "maxM": 1.4,
+      "swellM": 1.1,
+      "periodS": 6.8
+     },
+     {
+      "date": "2027-01-04",
+      "maxM": 1.2,
+      "swellM": 1,
+      "periodS": 7.1
+     }
+    ],
+    "peakM": 1.4,
+    "peakDate": "2027-01-02",
+    "state": "Moderate"
+   },
+   {
+    "id": "mamallapuram",
+    "name": "Mamallapuram",
+    "lat": 12.62,
+    "lng": 80.3,
+    "nowM": 1.1,
+    "swellNowM": 0.7,
+    "directionDeg": 77,
+    "periodS": 6.4,
+    "days": [
+     {
+      "date": "2027-01-02",
+      "maxM": 1.1,
+      "swellM": 0.8,
+      "periodS": 6.8
+     },
+     {
+      "date": "2027-01-03",
+      "maxM": 1.1,
+      "swellM": 0.9,
+      "periodS": 6.6
+     },
+     {
+      "date": "2027-01-04",
+      "maxM": 1,
+      "swellM": 0.8,
+      "periodS": 6.8
+     }
+    ],
+    "peakM": 1.1,
+    "peakDate": "2027-01-02",
+    "state": "Slight"
+   },
+   {
+    "id": "puducherry",
+    "name": "Puducherry",
+    "lat": 11.93,
+    "lng": 79.92,
+    "nowM": 1.2,
+    "swellNowM": 0.8,
+    "directionDeg": 79,
+    "periodS": 6.2,
+    "days": [
+     {
+      "date": "2027-01-02",
+      "maxM": 1.2,
+      "swellM": 1,
+      "periodS": 6.5
+     },
+     {
+      "date": "2027-01-03",
+      "maxM": 1.2,
+      "swellM": 1,
+      "periodS": 6.5
+     },
+     {
+      "date": "2027-01-04",
+      "maxM": 1.1,
+      "swellM": 0.9,
+      "periodS": 6.8
+     }
+    ],
+    "peakM": 1.2,
+    "peakDate": "2027-01-02",
+    "state": "Slight"
+   },
+   {
+    "id": "cuddalore",
+    "name": "Cuddalore",
+    "lat": 11.72,
+    "lng": 79.88,
+    "nowM": 1.2,
+    "swellNowM": 0.8,
+    "directionDeg": 75,
+    "periodS": 6.1,
+    "days": [
+     {
+      "date": "2027-01-02",
+      "maxM": 1.3,
+      "swellM": 0.9,
+      "periodS": 6.4
+     },
+     {
+      "date": "2027-01-03",
+      "maxM": 1.3,
+      "swellM": 1,
+      "periodS": 6.6
+     },
+     {
+      "date": "2027-01-04",
+      "maxM": 1.1,
+      "swellM": 0.9,
+      "periodS": 6.7
+     }
+    ],
+    "peakM": 1.3,
+    "peakDate": "2027-01-02",
+    "state": "Moderate"
+   },
+   {
+    "id": "nagapattinam",
+    "name": "Nagapattinam",
+    "lat": 10.77,
+    "lng": 79.95,
+    "nowM": 0.9,
+    "swellNowM": 0.5,
+    "directionDeg": 51,
+    "periodS": 4.8,
+    "days": [
+     {
+      "date": "2027-01-02",
+      "maxM": 0.9,
+      "swellM": 0.6,
+      "periodS": 4.9
+     },
+     {
+      "date": "2027-01-03",
+      "maxM": 1,
+      "swellM": 0.6,
+      "periodS": 5.1
+     },
+     {
+      "date": "2027-01-04",
+      "maxM": 0.8,
+      "swellM": 0.5,
+      "periodS": 5
+     }
+    ],
+    "peakM": 1,
+    "peakDate": "2027-01-03",
+    "state": "Slight"
+   },
+   {
+    "id": "point-calimere",
+    "name": "Point Calimere",
+    "lat": 10.22,
+    "lng": 79.95,
+    "nowM": 0.8,
+    "swellNowM": 0.3,
+    "directionDeg": 48,
+    "periodS": 4.1,
+    "days": [
+     {
+      "date": "2027-01-02",
+      "maxM": 0.9,
+      "swellM": 0.4,
+      "periodS": 4.3
+     },
+     {
+      "date": "2027-01-03",
+      "maxM": 1,
+      "swellM": 0.4,
+      "periodS": 4.5
+     },
+     {
+      "date": "2027-01-04",
+      "maxM": 0.8,
+      "swellM": 0.4,
+      "periodS": 4.2
+     }
+    ],
+    "peakM": 1,
+    "peakDate": "2027-01-03",
+    "state": "Slight"
+   },
+   {
+    "id": "rameswaram",
+    "name": "Rameswaram (Gulf of Mannar)",
+    "lat": 9.15,
+    "lng": 79.35,
+    "nowM": 0.9,
+    "swellNowM": 0.3,
+    "directionDeg": 33,
+    "periodS": 4.7,
+    "days": [
+     {
+      "date": "2027-01-02",
+      "maxM": 0.9,
+      "swellM": 0.4,
+      "periodS": 5.9
+     },
+     {
+      "date": "2027-01-03",
+      "maxM": 0.9,
+      "swellM": 0.4,
+      "periodS": 5.5
+     },
+     {
+      "date": "2027-01-04",
+      "maxM": 0.8,
+      "swellM": 0.4,
+      "periodS": 5.9
+     }
+    ],
+    "peakM": 0.9,
+    "peakDate": "2027-01-02",
+    "state": "Slight"
+   },
+   {
+    "id": "thoothukudi",
+    "name": "Thoothukudi",
+    "lat": 8.75,
+    "lng": 78.3,
+    "nowM": 1.3,
+    "swellNowM": 0.7,
+    "directionDeg": 81,
+    "periodS": 6.1,
+    "days": [
+     {
+      "date": "2027-01-02",
+      "maxM": 1.4,
+      "swellM": 0.8,
+      "periodS": 7.3
+     },
+     {
+      "date": "2027-01-03",
+      "maxM": 1.4,
+      "swellM": 0.7,
+      "periodS": 6.7
+     },
+     {
+      "date": "2027-01-04",
+      "maxM": 1.2,
+      "swellM": 0.7,
+      "periodS": 8.5
+     }
+    ],
+    "peakM": 1.4,
+    "peakDate": "2027-01-02",
+    "state": "Moderate"
+   },
+   {
+    "id": "kanyakumari",
+    "name": "Kanyakumari",
+    "lat": 7.98,
+    "lng": 77.55,
+    "nowM": 1.5,
+    "swellNowM": 0.8,
+    "directionDeg": 85,
+    "periodS": 6.5,
+    "days": [
+     {
+      "date": "2027-01-02",
+      "maxM": 1.7,
+      "swellM": 0.9,
+      "periodS": 7.3
+     },
+     {
+      "date": "2027-01-03",
+      "maxM": 1.7,
+      "swellM": 0.8,
+      "periodS": 6.8
+     },
+     {
+      "date": "2027-01-04",
+      "maxM": 1.6,
+      "swellM": 0.7,
+      "periodS": 7.2
+     }
+    ],
+    "peakM": 1.7,
+    "peakDate": "2027-01-02",
+    "state": "Moderate"
+   },
+   {
+    "id": "colachel",
+    "name": "Colachel",
+    "lat": 8.1,
+    "lng": 77.2,
+    "nowM": 1.1,
+    "swellNowM": 0.9,
+    "directionDeg": 143,
+    "periodS": 9.4,
+    "days": [
+     {
+      "date": "2027-01-02",
+      "maxM": 1.3,
+      "swellM": 0.9,
+      "periodS": 10.2
+     },
+     {
+      "date": "2027-01-03",
+      "maxM": 1.3,
+      "swellM": 0.9,
+      "periodS": 10.1
+     },
+     {
+      "date": "2027-01-04",
+      "maxM": 1.2,
+      "swellM": 0.7,
+      "periodS": 10.1
+     }
+    ],
+    "peakM": 1.3,
+    "peakDate": "2027-01-02",
+    "state": "Moderate"
+   }
+  ],
+  "fires": {
+   "fetchedAt": "2027-01-02T12:52:27.979Z",
+   "count": 3966,
+   "areas": [
+    {
+     "id": "nilgiris",
+     "name": "Nilgiris and Mudumalai",
+     "count": 3
+    },
+    {
+     "id": "sathyamangalam",
+     "name": "Sathyamangalam",
+     "count": 3
+    },
+    {
+     "id": "palani-hills",
+     "name": "Palani hills and Kodaikanal",
+     "count": 1
+    },
+    {
+     "id": "megamalai",
+     "name": "Megamalai and Theni hills",
+     "count": 3
+    },
+    {
+     "id": "shevaroy-kalrayan",
+     "name": "Shevaroy and Kalrayan hills",
+     "count": 1
+    }
+   ]
+  },
+  "news": {
+   "fetchedAt": "2027-01-02T12:22:30.484Z",
+   "count": 24,
+   "tnCount": 2,
+   "byCategory": {
+    "accident": 11,
+    "unrest": 6,
+    "hazard": 5,
+    "security": 2
+   },
+   "top": [
+    {
+     "title": "NIA arrests key accused in Manipur violence case from Odisha Angul",
+     "place": "Manipur",
+     "domain": "calcuttanews.net",
+     "url": "http://www.calcuttanews.net/news/279538416/nia-arrests-key-accused-in-manipur-violence-case-from-odisha-angul"
+    },
+    {
+     "title": "NIA arrests key accused in Manipur ethnic violence from Odisha",
+     "place": "Manipur",
+     "domain": "tribuneindia.com",
+     "url": "https://www.tribuneindia.com/news/india/nia-arrests-key-accused-in-manipur-ethnic-violence-from-odisha/"
+    },
+    {
+     "title": "3 . 7 - Magnitude Earthquake Jolts Bihar , Tremors Felt in Patna",
+     "place": "Patna",
+     "domain": "asianage.com",
+     "url": "https://www.asianage.com/nation/37-magnitude-earthquake-jolts-bihar-tremors-felt-in-patna-2019125"
+    },
+    {
+     "title": "Gas leak suspected at underground coal mine in Telangana Mancherial , workers evacuated",
+     "place": "Telangana",
+     "domain": "thehindu.com",
+     "url": "https://www.thehindu.com/news/national/telangana/gas-leak-suspected-at-underground-coal-mine-in-telanganas-mancherial-workers-evacuated/article71883093.ece"
+    },
+    {
+     "title": "Keralam Fire dept , Kochi Corporation to initiate corrective steps as Thammanam blaze exposes safety gaps",
+     "place": "Kochi",
+     "domain": "thehindu.com",
+     "url": "https://www.thehindu.com/news/national/kerala/keralam-fire-dept-kochi-corporation-to-initiate-corrective-steps-as-thammanam-blaze-exposes-safety-gaps/article71883060.ece"
+    }
+   ]
+  }
+ },
+ "active": [
+  {
+   "key": "reservoir:krishnagiri:full:medium",
+   "rule": "reservoir_full",
+   "origin": "derived",
+   "kind": "dam",
+   "severity": "medium",
+   "title": "Near full: Krishnagiri (KRP) dam",
+   "summary": "Thenpennai, level 49.25 of 52 ft (-0.1 ft in a day); inflow 193, outflow 310 cusecs (was 310), as on 2026-12-31. Surplus release likely if inflow continues. Daily WRD figures; not an official flood warning.",
+   "source": "TN Agriculture Dept (WRD reservoir data)",
+   "sourceUrl": "https://tnagriculture.in/people_app/more/reservoir/en/",
+   "lat": 12.47,
+   "lng": 78.18,
+   "zones": [
+    "Tamil Nadu & coast",
+    "Indian subcontinent"
+   ]
+  },
+  {
+   "key": "fire:nilgiris:medium:2027-01-02",
+   "rule": "forest_fire",
+   "origin": "derived",
+   "kind": "fire",
+   "severity": "medium",
+   "title": "Fire hotspots: Nilgiris and Mudumalai (3 in 24 h)",
+   "summary": "3 VIIRS detections within 30 km, total radiative power 55 MW, latest 2027-01-02 08:47 UTC. Hotspots can also be crop burning or other heat sources.",
+   "source": "NASA FIRMS (VIIRS)",
+   "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+   "lat": 11.654133333333332,
+   "lng": 76.62376666666667,
+   "zones": [
+    "Tamil Nadu & coast",
+    "Indian subcontinent"
+   ]
+  },
+  {
+   "key": "fire:sathyamangalam:medium:2027-01-02",
+   "rule": "forest_fire",
+   "origin": "derived",
+   "kind": "fire",
+   "severity": "medium",
+   "title": "Fire hotspots: Sathyamangalam (3 in 24 h)",
+   "summary": "3 VIIRS detections within 35 km, total radiative power 11 MW, latest 2027-01-02 08:05 UTC. Hotspots can also be crop burning or other heat sources.",
+   "source": "NASA FIRMS (VIIRS)",
+   "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+   "lat": 11.736766666666668,
+   "lng": 77.1759,
+   "zones": [
+    "Tamil Nadu & coast",
+    "Indian subcontinent"
+   ]
+  },
+  {
+   "key": "fire:megamalai:medium:2027-01-02",
+   "rule": "forest_fire",
+   "origin": "derived",
+   "kind": "fire",
+   "severity": "medium",
+   "title": "Fire hotspots: Megamalai and Theni hills (3 in 24 h)",
+   "summary": "3 VIIRS detections within 30 km, total radiative power 26 MW, latest 2027-01-02 08:45 UTC. Hotspots can also be crop burning or other heat sources.",
+   "source": "NASA FIRMS (VIIRS)",
+   "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/",
+   "lat": 9.686966666666669,
+   "lng": 77.366,
+   "zones": [
+    "Tamil Nadu & coast",
+    "Indian subcontinent"
+   ]
+  }
+ ],
+ "heartbeat": {
+  "configured": true,
+  "ok": true,
+  "at": "2027-01-02T13:22:25.571Z",
+  "status": 200,
+  "signal": "success",
+  "host": "hc-ping.com"
+ },
+ "notifications": {
+  "telegramConfigured": true,
+  "attempted": 0,
+  "sent": 0,
+  "undelivered": {
+   "waiting": 0,
+   "gaveUp": 0
+  },
+  "scheduled": {
+   "digest": false,
+   "weekly": false
+  },
+  "commandsAnswered": 0,
+  "feedbackRecorded": 0
+ },
+ "agents": {
+  "configured": true,
+  "providers": [
+   "gemini:gemini-flash-lite-latest",
+   "claude:claude-haiku-5-5"
+  ],
+  "verified": 0,
+  "brief": null,
+  "errors": [],
+  "usage": {
+   "spendUsd": {},
+   "date": "2027-01-02",
+   "counts": {
+    "verify": 2,
+    "brief": 2
+   }
+  }
+ },
+ "mutes": {}
+}

@@ -1,0 +1,3990 @@
+{
+ "httpCache": {
+  "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson": {
+   "lastModified": "Sat, 02 Jan 2027 13:21:55 GMT",
+   "hash": "966041536f1cb04470231042be80d51528525ab5f45c990aa5e9e5fc5cbd0aa4"
+  },
+  "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=EQ;TC;FL;VO;DR;WF&alertlevel=Orange;Red&pageSize=100": {
+   "hash": "79ac35bd57030606dc62a8adf3a4f66a6e4c35c61857b5f0cf26060277b6c5b8"
+  },
+  "https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml": {
+   "hash": "b14100bf0d5e2d76c29d50e28c8b10e3e6c33cca3553e02083a254ca19a0c81c"
+  }
+ },
+ "health": {
+  "sachet": {
+   "failures": 0,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "error": null,
+   "lastError": "2026-12-24T08:07:43.244Z"
+  },
+  "rivers": {
+   "failures": 0,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "error": null,
+   "lastError": "2027-01-02T11:22:49.388Z"
+  },
+  "heat": {
+   "failures": 0,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "error": null,
+   "lastError": "2027-01-01T21:22:34.807Z",
+   "degradedNotified": false
+  },
+  "gdacs": {
+   "failures": 0,
+   "error": null,
+   "lastError": "2026-12-29T02:07:30.093Z",
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "degradedNotified": false
+  },
+  "quakes": {
+   "failures": 0,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "error": null
+  },
+  "flights": {
+   "failures": 0,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "error": null
+  },
+  "satellites": {
+   "failures": 0,
+   "error": null,
+   "lastError": "2026-10-23T16:25:28.034Z",
+   "lastOk": "2027-01-02T13:22:24.021Z"
+  },
+  "reservoirs": {
+   "failures": 0,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "error": null,
+   "lastError": "2026-12-29T02:07:30.093Z"
+  },
+  "ships": {
+   "failures": 307,
+   "lastOk": "2026-12-30T11:22:30.924Z",
+   "error": "getaddrinfo ENOTFOUND stream.aisstream.io",
+   "lastError": "2027-01-02T13:22:24.021Z"
+  },
+  "rain": {
+   "failures": 0,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "error": null,
+   "lastError": "2027-01-01T21:22:34.807Z",
+   "degradedNotified": false
+  },
+  "cyclones": {
+   "failures": 0,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "error": null,
+   "lastError": "2026-12-29T02:07:30.093Z",
+   "degradedNotified": false
+  },
+  "sea": {
+   "failures": 0,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "error": null,
+   "lastError": "2026-12-17T00:07:22.384Z"
+  },
+  "fires": {
+   "failures": 0,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "error": null,
+   "lastError": "2027-01-02T07:07:39.688Z"
+  },
+  "news": {
+   "failures": 0,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "error": null,
+   "lastError": "2027-01-02T08:37:24.319Z"
+  },
+  "aircraft": {
+   "failures": 0,
+   "lastOk": "2027-01-02T13:22:24.021Z",
+   "error": null,
+   "lastError": "2027-01-01T06:22:45.823Z"
+  }
+ },
+ "notified": {
+  "reservoir:krishnagiri:full:medium": 1798896144021,
+  "fire:anamalai:medium:2026-12-30": 1798785443102,
+  "fire:sathyamangalam:medium:2026-12-30": 1798698152201,
+  "fire:megamalai:medium:2026-12-31": 1798812442318,
+  "fire:megamalai:medium:2027-01-01": 1798849346859,
+  "fire:megamalai:high:2027-01-01": 1798869149783,
+  "fire:nilgiris:medium:2027-01-02": 1798896144021,
+  "fire:sathyamangalam:medium:2027-01-02": 1798896144021,
+  "fire:megamalai:medium:2027-01-02": 1798896144021
+ },
+ "quakesSnapshot": [
+  {
+   "id": "us7000u9v6",
+   "mag": 4.9,
+   "place": "13 km W of Pataypampa, Peru",
+   "time": 1798880381927,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9v6",
+   "lng": -72.7933,
+   "lat": -14.1954,
+   "depthKm": 94.134
+  },
+  {
+   "id": "us7000u9v9",
+   "mag": 4.6,
+   "place": "Southwest Indian Ridge",
+   "time": 1798879852222,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9v9",
+   "lng": 58.4873,
+   "lat": -31.1721,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u9v2",
+   "mag": 4.6,
+   "place": "Southwest Indian Ridge",
+   "time": 1798879687479,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9v2",
+   "lng": 58.4647,
+   "lat": -31.1345,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u9ux",
+   "mag": 4.1,
+   "place": "153 km SSE of Shima, Japan",
+   "time": 1798876955124,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9ux",
+   "lng": 137.7308,
+   "lat": 33.1751,
+   "depthKm": 336.051
+  },
+  {
+   "id": "us7000u9uw",
+   "mag": 4.1,
+   "place": "6 km NE of Salisbury, Dominica",
+   "time": 1798875686707,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9uw",
+   "lng": -61.3897,
+   "lat": 15.4681,
+   "depthKm": 146.105
+  },
+  {
+   "id": "us7000u9ue",
+   "mag": 4.6,
+   "place": "203 km S of Burica, Panama",
+   "time": 1798866233849,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9ue",
+   "lng": -82.7056,
+   "lat": 6.1973,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u9uc",
+   "mag": 5.1,
+   "place": "Southwest Indian Ridge",
+   "time": 1798864558015,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9uc",
+   "lng": 58.4697,
+   "lat": -31.2736,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u9tz",
+   "mag": 4.9,
+   "place": "19 km NNE of Nanxi, China",
+   "time": 1798847111201,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9tz",
+   "lng": 105.0858,
+   "lat": 28.9925,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u9tn",
+   "mag": 5.4,
+   "place": "80 km WNW of Kirakira, Solomon Islands",
+   "time": 1798843413385,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9tn",
+   "lng": 161.2215,
+   "lat": -10.2383,
+   "depthKm": 48.88
+  },
+  {
+   "id": "us7000u9td",
+   "mag": 4.9,
+   "place": "202 km NW of Oula Xiuma, China",
+   "time": 1798840072440,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9td",
+   "lng": 99.4624,
+   "lat": 35.4575,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u9t8",
+   "mag": 4.5,
+   "place": "8 km SSE of Piedecuesta, Colombia",
+   "time": 1798838211422,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9t8",
+   "lng": -73.0178,
+   "lat": 6.9137,
+   "depthKm": 142.272
+  },
+  {
+   "id": "us7000u9t3",
+   "mag": 4,
+   "place": "63 km SW of Yonakuni, Japan",
+   "time": 1798836570637,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9t3",
+   "lng": 122.5021,
+   "lat": 24.1207,
+   "depthKm": 42.34
+  },
+  {
+   "id": "us7000u9t0",
+   "mag": 5.2,
+   "place": "117 km SSE of Pangai, Tonga",
+   "time": 1798835732406,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9t0",
+   "lng": -173.8909,
+   "lat": -20.7776,
+   "depthKm": 10
+  },
+  {
+   "id": "us7000u9sy",
+   "mag": 4.5,
+   "place": "9 km N of Coihueco, Chile",
+   "time": 1798833314614,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9sy",
+   "lng": -71.8433,
+   "lat": -36.5458,
+   "depthKm": 82.156
+  },
+  {
+   "id": "pr2027001000",
+   "mag": 4,
+   "place": "78 km N of Culebra, Puerto Rico",
+   "time": 1798833188130,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr2027001000",
+   "lng": -65.3606,
+   "lat": 19.014,
+   "depthKm": 22
+  },
+  {
+   "id": "us7000u9sx",
+   "mag": 4.5,
+   "place": "92 km SE of Vilyuchinsk, Russia",
+   "time": 1798832621417,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9sx",
+   "lng": 159.2178,
+   "lat": 52.2598,
+   "depthKm": 74.549
+  },
+  {
+   "id": "us7000u9si",
+   "mag": 4.5,
+   "place": "south of the Fiji Islands",
+   "time": 1798825149120,
+   "tsunami": false,
+   "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9si",
+   "lng": 179.9625,
+   "lat": -23.5374,
+   "depthKm": 543.112
+  }
+ ],
+ "initialized": true,
+ "schema": 5,
+ "gdacsSnapshot": [],
+ "flightsFetchedAt": "2027-01-02T13:07:23.365Z",
+ "squawkSnapshot": [],
+ "tleFetchedAt": "2027-01-02T08:22:25.565Z",
+ "reservoirs": {
+  "current": {
+   "date": "2026-12-31",
+   "items": [
+    {
+     "id": "mettur",
+     "label": "METTUR",
+     "fullFt": 120,
+     "levelFt": 61.35,
+     "inflow": 240,
+     "outflow": 1004
+    },
+    {
+     "id": "krs",
+     "label": "Krishna Raja Sagar",
+     "fullFt": 124.8,
+     "levelFt": 87.94,
+     "inflow": 368,
+     "outflow": 675
+    },
+    {
+     "id": "kabini",
+     "label": "Kabini",
+     "fullFt": 65,
+     "levelFt": 47.06,
+     "inflow": 133,
+     "outflow": 600
+    },
+    {
+     "id": "harangi",
+     "label": "Harangi",
+     "fullFt": 129,
+     "levelFt": 102.87,
+     "inflow": 142,
+     "outflow": 100
+    },
+    {
+     "id": "hemavathy",
+     "label": "Hemavathy",
+     "fullFt": 117,
+     "levelFt": 89.69,
+     "inflow": 30,
+     "outflow": 300
+    },
+    {
+     "id": "bhavanisagar",
+     "label": "BHAVANISAGAR",
+     "fullFt": 105,
+     "levelFt": 77.11,
+     "inflow": 150,
+     "outflow": 600
+    },
+    {
+     "id": "amaravathi",
+     "label": "AMARAVATHI*",
+     "fullFt": 90,
+     "levelFt": 63.06,
+     "inflow": 9,
+     "outflow": null
+    },
+    {
+     "id": "periyar",
+     "label": "Periyar**",
+     "fullFt": 152,
+     "levelFt": 116,
+     "inflow": 131,
+     "outflow": 333
+    },
+    {
+     "id": "vaigai",
+     "label": "Vaigai",
+     "fullFt": 71,
+     "levelFt": 43.47,
+     "inflow": 63,
+     "outflow": 50
+    },
+    {
+     "id": "papanasam",
+     "label": "Papanasam (TN EB Dam)",
+     "fullFt": 143,
+     "levelFt": 78.05,
+     "inflow": 580,
+     "outflow": 504.75
+    },
+    {
+     "id": "manimuthar",
+     "label": "Manimuthar",
+     "fullFt": 118,
+     "levelFt": 85.22,
+     "inflow": 29,
+     "outflow": 40
+    },
+    {
+     "id": "pechiparai",
+     "label": "Pechiparai",
+     "fullFt": 48,
+     "levelFt": 28.43,
+     "inflow": 401,
+     "outflow": 541
+    },
+    {
+     "id": "perunchani",
+     "label": "Perunchani",
+     "fullFt": 77,
+     "levelFt": 41.03,
+     "inflow": 23,
+     "outflow": null
+    },
+    {
+     "id": "krishnagiri",
+     "label": "Krishnagiri",
+     "fullFt": 52,
+     "levelFt": 49.25,
+     "inflow": 193,
+     "outflow": 310
+    },
+    {
+     "id": "sathanur",
+     "label": "Sathanur",
+     "fullFt": 119,
+     "levelFt": 102.6,
+     "inflow": null,
+     "outflow": null
+    },
+    {
+     "id": "sholayar",
+     "label": "Sholayar",
+     "fullFt": 160,
+     "levelFt": 58.25,
+     "inflow": 65,
+     "outflow": 20
+    },
+    {
+     "id": "parambikulam",
+     "label": "Parambikulam",
+     "fullFt": 72,
+     "levelFt": 33.46,
+     "inflow": 29,
+     "outflow": 1029
+    },
+    {
+     "id": "aliyar",
+     "label": "Aliyar",
+     "fullFt": 120,
+     "levelFt": 78.35,
+     "inflow": 960,
+     "outflow": 260
+    },
+    {
+     "id": "thirumurthy",
+     "label": "Thirumurthy",
+     "fullFt": 60,
+     "levelFt": 32.98,
+     "inflow": 2,
+     "outflow": 21
+    }
+   ]
+  },
+  "previous": {
+   "date": "2026-12-30",
+   "items": [
+    {
+     "id": "mettur",
+     "label": "METTUR",
+     "fullFt": 120,
+     "levelFt": 61.45,
+     "inflow": 228,
+     "outflow": 1003
+    },
+    {
+     "id": "krs",
+     "label": "Krishna Raja Sagar",
+     "fullFt": 124.8,
+     "levelFt": 88,
+     "inflow": 364,
+     "outflow": 681
+    },
+    {
+     "id": "kabini",
+     "label": "Kabini",
+     "fullFt": 65,
+     "levelFt": 47.16,
+     "inflow": 133,
+     "outflow": 600
+    },
+    {
+     "id": "harangi",
+     "label": "Harangi",
+     "fullFt": 129,
+     "levelFt": 102.86,
+     "inflow": 148,
+     "outflow": 100
+    },
+    {
+     "id": "hemavathy",
+     "label": "Hemavathy",
+     "fullFt": 117,
+     "levelFt": 89.74,
+     "inflow": 20,
+     "outflow": 290
+    },
+    {
+     "id": "bhavanisagar",
+     "label": "BHAVANISAGAR",
+     "fullFt": 105,
+     "levelFt": 77.2,
+     "inflow": 186,
+     "outflow": 1921
+    },
+    {
+     "id": "amaravathi",
+     "label": "AMARAVATHI*",
+     "fullFt": 90,
+     "levelFt": 63.06,
+     "inflow": 9,
+     "outflow": null
+    },
+    {
+     "id": "periyar",
+     "label": "Periyar**",
+     "fullFt": 152,
+     "levelFt": 116.1,
+     "inflow": 131,
+     "outflow": 333
+    },
+    {
+     "id": "vaigai",
+     "label": "Vaigai",
+     "fullFt": 71,
+     "levelFt": 43.47,
+     "inflow": 98,
+     "outflow": 50
+    },
+    {
+     "id": "papanasam",
+     "label": "Papanasam (TN EB Dam)",
+     "fullFt": 143,
+     "levelFt": 77.8,
+     "inflow": 202,
+     "outflow": 504.75
+    },
+    {
+     "id": "manimuthar",
+     "label": "Manimuthar",
+     "fullFt": 118,
+     "levelFt": 85.24,
+     "inflow": 173,
+     "outflow": 40
+    },
+    {
+     "id": "pechiparai",
+     "label": "Pechiparai",
+     "fullFt": 48,
+     "levelFt": 28.58,
+     "inflow": 384,
+     "outflow": 546
+    },
+    {
+     "id": "perunchani",
+     "label": "Perunchani",
+     "fullFt": 77,
+     "levelFt": 41,
+     "inflow": 19,
+     "outflow": null
+    },
+    {
+     "id": "krishnagiri",
+     "label": "Krishnagiri",
+     "fullFt": 52,
+     "levelFt": 49.35,
+     "inflow": 192,
+     "outflow": 310
+    },
+    {
+     "id": "sathanur",
+     "label": "Sathanur",
+     "fullFt": 119,
+     "levelFt": 102.6,
+     "inflow": null,
+     "outflow": null
+    },
+    {
+     "id": "sholayar",
+     "label": "Sholayar",
+     "fullFt": 160,
+     "levelFt": 58.09,
+     "inflow": 63,
+     "outflow": 20
+    },
+    {
+     "id": "parambikulam",
+     "label": "Parambikulam",
+     "fullFt": 72,
+     "levelFt": 33.98,
+     "inflow": 43,
+     "outflow": 1114
+    },
+    {
+     "id": "aliyar",
+     "label": "Aliyar",
+     "fullFt": 120,
+     "levelFt": 77.1,
+     "inflow": 999,
+     "outflow": 272
+    },
+    {
+     "id": "thirumurthy",
+     "label": "Thirumurthy",
+     "fullFt": 60,
+     "levelFt": 33.04,
+     "inflow": 2,
+     "outflow": 21
+    }
+   ]
+  }
+ },
+ "reservoirsFetchedAt": "2027-01-02T12:52:27.979Z",
+ "ships": {},
+ "shipStatic": {},
+ "reservoirHistoryGaps": [
+  "2026-09-27",
+  "2026-10-04",
+  "2026-10-17",
+  "2026-10-31",
+  "2026-11-01",
+  "2026-12-20"
+ ],
+ "rainSnapshot": [
+  {
+   "id": "ariyalur",
+   "name": "Ariyalur",
+   "state": "Tamil Nadu",
+   "lat": 11.14,
+   "lng": 79.08,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 2
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 2,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "chengalpattu",
+   "name": "Chengalpattu",
+   "state": "Tamil Nadu",
+   "lat": 12.69,
+   "lng": 79.98,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "chennai",
+   "name": "Chennai",
+   "state": "Tamil Nadu",
+   "lat": 13.08,
+   "lng": 80.27,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0.2
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0.2,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "coimbatore",
+   "name": "Coimbatore",
+   "state": "Tamil Nadu",
+   "lat": 11.02,
+   "lng": 76.96,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "cuddalore",
+   "name": "Cuddalore",
+   "state": "Tamil Nadu",
+   "lat": 11.75,
+   "lng": 79.75,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 1.8
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0.1
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 1.8,
+   "next72": 0.1,
+   "peakMm": 0.1,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "dharmapuri",
+   "name": "Dharmapuri",
+   "state": "Tamil Nadu",
+   "lat": 12.13,
+   "lng": 78.16,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "dindigul",
+   "name": "Dindigul",
+   "state": "Tamil Nadu",
+   "lat": 10.36,
+   "lng": 77.98,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0.1
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0.1,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "erode",
+   "name": "Erode",
+   "state": "Tamil Nadu",
+   "lat": 11.34,
+   "lng": 77.72,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "kallakurichi",
+   "name": "Kallakurichi",
+   "state": "Tamil Nadu",
+   "lat": 11.74,
+   "lng": 78.96,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 1
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 1,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "kancheepuram",
+   "name": "Kancheepuram",
+   "state": "Tamil Nadu",
+   "lat": 12.83,
+   "lng": 79.7,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "kanniyakumari",
+   "name": "Kanniyakumari",
+   "state": "Tamil Nadu",
+   "lat": 8.18,
+   "lng": 77.41,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "karur",
+   "name": "Karur",
+   "state": "Tamil Nadu",
+   "lat": 10.96,
+   "lng": 78.08,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "krishnagiri",
+   "name": "Krishnagiri",
+   "state": "Tamil Nadu",
+   "lat": 12.52,
+   "lng": 78.21,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "madurai",
+   "name": "Madurai",
+   "state": "Tamil Nadu",
+   "lat": 9.93,
+   "lng": 78.12,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "mayiladuthurai",
+   "name": "Mayiladuthurai",
+   "state": "Tamil Nadu",
+   "lat": 11.1,
+   "lng": 79.65,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 1
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0.3
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0.2
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 1,
+   "next72": 0.5,
+   "peakMm": 0.3,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "nagapattinam",
+   "name": "Nagapattinam",
+   "state": "Tamil Nadu",
+   "lat": 10.77,
+   "lng": 79.84,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0.1
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0.5
+    }
+   ],
+   "past24": 0,
+   "next72": 0.6,
+   "peakMm": 0.5,
+   "peakDate": "2027-01-04"
+  },
+  {
+   "id": "namakkal",
+   "name": "Namakkal",
+   "state": "Tamil Nadu",
+   "lat": 11.22,
+   "lng": 78.17,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "nilgiris",
+   "name": "Nilgiris",
+   "state": "Tamil Nadu",
+   "lat": 11.41,
+   "lng": 76.7,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "perambalur",
+   "name": "Perambalur",
+   "state": "Tamil Nadu",
+   "lat": 11.23,
+   "lng": 78.88,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0.9
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0.9,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "pudukkottai",
+   "name": "Pudukkottai",
+   "state": "Tamil Nadu",
+   "lat": 10.38,
+   "lng": 78.82,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0.1
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0.1,
+   "peakMm": 0.1,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "ramanathapuram",
+   "name": "Ramanathapuram",
+   "state": "Tamil Nadu",
+   "lat": 9.37,
+   "lng": 78.83,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0.9
+    }
+   ],
+   "past24": 0,
+   "next72": 0.9,
+   "peakMm": 0.9,
+   "peakDate": "2027-01-04"
+  },
+  {
+   "id": "ranipet",
+   "name": "Ranipet",
+   "state": "Tamil Nadu",
+   "lat": 12.93,
+   "lng": 79.33,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "salem",
+   "name": "Salem",
+   "state": "Tamil Nadu",
+   "lat": 11.66,
+   "lng": 78.15,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "sivaganga",
+   "name": "Sivaganga",
+   "state": "Tamil Nadu",
+   "lat": 9.85,
+   "lng": 78.48,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "tenkasi",
+   "name": "Tenkasi",
+   "state": "Tamil Nadu",
+   "lat": 8.96,
+   "lng": 77.3,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0.8
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0.8
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0.8,
+   "next72": 0.8,
+   "peakMm": 0.8,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "thanjavur",
+   "name": "Thanjavur",
+   "state": "Tamil Nadu",
+   "lat": 10.79,
+   "lng": 79.14,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0.9
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0.3
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0.9,
+   "next72": 0.3,
+   "peakMm": 0.3,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "theni",
+   "name": "Theni",
+   "state": "Tamil Nadu",
+   "lat": 10.01,
+   "lng": 77.48,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "thoothukudi",
+   "name": "Thoothukudi",
+   "state": "Tamil Nadu",
+   "lat": 8.76,
+   "lng": 78.13,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0.2
+    }
+   ],
+   "past24": 0,
+   "next72": 0.2,
+   "peakMm": 0.2,
+   "peakDate": "2027-01-04"
+  },
+  {
+   "id": "tiruchirappalli",
+   "name": "Tiruchirappalli",
+   "state": "Tamil Nadu",
+   "lat": 10.79,
+   "lng": 78.7,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0.6
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0.6,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "tirunelveli",
+   "name": "Tirunelveli",
+   "state": "Tamil Nadu",
+   "lat": 8.71,
+   "lng": 77.76,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0.2
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0.5
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0.8
+    }
+   ],
+   "past24": 0.2,
+   "next72": 1.3,
+   "peakMm": 0.8,
+   "peakDate": "2027-01-04"
+  },
+  {
+   "id": "tirupathur",
+   "name": "Tirupathur",
+   "state": "Tamil Nadu",
+   "lat": 12.5,
+   "lng": 78.57,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "tiruppur",
+   "name": "Tiruppur",
+   "state": "Tamil Nadu",
+   "lat": 11.11,
+   "lng": 77.34,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "tiruvallur",
+   "name": "Tiruvallur",
+   "state": "Tamil Nadu",
+   "lat": 13.14,
+   "lng": 79.91,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "tiruvannamalai",
+   "name": "Tiruvannamalai",
+   "state": "Tamil Nadu",
+   "lat": 12.23,
+   "lng": 79.07,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0.2
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0.2,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "tiruvarur",
+   "name": "Tiruvarur",
+   "state": "Tamil Nadu",
+   "lat": 10.77,
+   "lng": 79.64,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0.6
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0.6,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "vellore",
+   "name": "Vellore",
+   "state": "Tamil Nadu",
+   "lat": 12.92,
+   "lng": 79.13,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "viluppuram",
+   "name": "Viluppuram",
+   "state": "Tamil Nadu",
+   "lat": 11.94,
+   "lng": 79.49,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 1
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 1,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "virudhunagar",
+   "name": "Virudhunagar",
+   "state": "Tamil Nadu",
+   "lat": 9.58,
+   "lng": 77.96,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0.2
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0.2,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "puducherry",
+   "name": "Puducherry",
+   "state": "Puducherry",
+   "lat": 11.94,
+   "lng": 79.81,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 2.1
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0.3
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 2.1,
+   "next72": 0.3,
+   "peakMm": 0.3,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "karaikal",
+   "name": "Karaikal",
+   "state": "Puducherry",
+   "lat": 10.93,
+   "lng": 79.84,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0.5
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0.2
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0.3
+    }
+   ],
+   "past24": 0.5,
+   "next72": 0.5,
+   "peakMm": 0.3,
+   "peakDate": "2027-01-04"
+  },
+  {
+   "id": "idukki",
+   "name": "Idukki",
+   "state": "Kerala",
+   "lat": 9.85,
+   "lng": 76.97,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "palakkad",
+   "name": "Palakkad",
+   "state": "Kerala",
+   "lat": 10.78,
+   "lng": 76.65,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "thiruvananthapuram",
+   "name": "Thiruvananthapuram",
+   "state": "Kerala",
+   "lat": 8.52,
+   "lng": 76.94,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "kollam",
+   "name": "Kollam",
+   "state": "Kerala",
+   "lat": 8.89,
+   "lng": 76.61,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "pathanamthitta",
+   "name": "Pathanamthitta",
+   "state": "Kerala",
+   "lat": 9.26,
+   "lng": 76.79,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "kottayam",
+   "name": "Kottayam",
+   "state": "Kerala",
+   "lat": 9.59,
+   "lng": 76.52,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "ernakulam",
+   "name": "Ernakulam",
+   "state": "Kerala",
+   "lat": 9.98,
+   "lng": 76.28,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "thrissur",
+   "name": "Thrissur",
+   "state": "Kerala",
+   "lat": 10.53,
+   "lng": 76.21,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "wayanad",
+   "name": "Wayanad",
+   "state": "Kerala",
+   "lat": 11.69,
+   "lng": 76.13,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "chamarajanagar",
+   "name": "Chamarajanagar",
+   "state": "Karnataka",
+   "lat": 11.92,
+   "lng": 76.94,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "mysuru",
+   "name": "Mysuru",
+   "state": "Karnataka",
+   "lat": 12.3,
+   "lng": 76.64,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "bengaluru-urban",
+   "name": "Bengaluru Urban",
+   "state": "Karnataka",
+   "lat": 12.97,
+   "lng": 77.59,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "kolar",
+   "name": "Kolar",
+   "state": "Karnataka",
+   "lat": 13.14,
+   "lng": 78.13,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "chittoor",
+   "name": "Chittoor",
+   "state": "Andhra Pradesh",
+   "lat": 13.22,
+   "lng": 79.1,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0.1
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0.1,
+   "peakMm": 0.1,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "tirupati",
+   "name": "Tirupati",
+   "state": "Andhra Pradesh",
+   "lat": 13.63,
+   "lng": 79.42,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0.1
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0,
+   "next72": 0.1,
+   "peakMm": 0.1,
+   "peakDate": "2027-01-02"
+  },
+  {
+   "id": "nellore",
+   "name": "Nellore",
+   "state": "Andhra Pradesh",
+   "lat": 14.44,
+   "lng": 79.99,
+   "days": [
+    {
+     "date": "2027-01-01",
+     "mm": 0.3
+    },
+    {
+     "date": "2027-01-02",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-03",
+     "mm": 0
+    },
+    {
+     "date": "2027-01-04",
+     "mm": 0
+    }
+   ],
+   "past24": 0.3,
+   "next72": 0,
+   "peakMm": 0,
+   "peakDate": "2027-01-02"
+  }
+ ],
+ "rainFetchedAt": "2027-01-02T12:22:30.484Z",
+ "telegramCommandsVersion": 3,
+ "telegramOffset": 360264234,
+ "tleCatalog": 3,
+ "cycloneCache": {},
+ "cycloneSnapshot": [],
+ "seaSnapshot": [
+  {
+   "id": "pulicat",
+   "name": "Pulicat",
+   "lat": 13.42,
+   "lng": 80.42,
+   "nowM": 1.1,
+   "swellNowM": 0.8,
+   "directionDeg": 81,
+   "periodS": 6.1,
+   "days": [
+    {
+     "date": "2027-01-02",
+     "maxM": 1.2,
+     "swellM": 1,
+     "periodS": 6.5
+    },
+    {
+     "date": "2027-01-03",
+     "maxM": 1.2,
+     "swellM": 1,
+     "periodS": 6.4
+    },
+    {
+     "date": "2027-01-04",
+     "maxM": 1.1,
+     "swellM": 0.9,
+     "periodS": 6.6
+    }
+   ],
+   "peakM": 1.2,
+   "peakDate": "2027-01-02",
+   "state": "Slight"
+  },
+  {
+   "id": "chennai",
+   "name": "Chennai",
+   "lat": 13.08,
+   "lng": 80.4,
+   "nowM": 1.3,
+   "swellNowM": 0.9,
+   "directionDeg": 84,
+   "periodS": 6.6,
+   "days": [
+    {
+     "date": "2027-01-02",
+     "maxM": 1.4,
+     "swellM": 1.1,
+     "periodS": 7.1
+    },
+    {
+     "date": "2027-01-03",
+     "maxM": 1.4,
+     "swellM": 1.1,
+     "periodS": 6.8
+    },
+    {
+     "date": "2027-01-04",
+     "maxM": 1.2,
+     "swellM": 1,
+     "periodS": 7.1
+    }
+   ],
+   "peakM": 1.4,
+   "peakDate": "2027-01-02",
+   "state": "Moderate"
+  },
+  {
+   "id": "mamallapuram",
+   "name": "Mamallapuram",
+   "lat": 12.62,
+   "lng": 80.3,
+   "nowM": 1.1,
+   "swellNowM": 0.7,
+   "directionDeg": 77,
+   "periodS": 6.4,
+   "days": [
+    {
+     "date": "2027-01-02",
+     "maxM": 1.1,
+     "swellM": 0.8,
+     "periodS": 6.8
+    },
+    {
+     "date": "2027-01-03",
+     "maxM": 1.1,
+     "swellM": 0.9,
+     "periodS": 6.6
+    },
+    {
+     "date": "2027-01-04",
+     "maxM": 1,
+     "swellM": 0.8,
+     "periodS": 6.8
+    }
+   ],
+   "peakM": 1.1,
+   "peakDate": "2027-01-02",
+   "state": "Slight"
+  },
+  {
+   "id": "puducherry",
+   "name": "Puducherry",
+   "lat": 11.93,
+   "lng": 79.92,
+   "nowM": 1.2,
+   "swellNowM": 0.8,
+   "directionDeg": 79,
+   "periodS": 6.2,
+   "days": [
+    {
+     "date": "2027-01-02",
+     "maxM": 1.2,
+     "swellM": 1,
+     "periodS": 6.5
+    },
+    {
+     "date": "2027-01-03",
+     "maxM": 1.2,
+     "swellM": 1,
+     "periodS": 6.5
+    },
+    {
+     "date": "2027-01-04",
+     "maxM": 1.1,
+     "swellM": 0.9,
+     "periodS": 6.8
+    }
+   ],
+   "peakM": 1.2,
+   "peakDate": "2027-01-02",
+   "state": "Slight"
+  },
+  {
+   "id": "cuddalore",
+   "name": "Cuddalore",
+   "lat": 11.72,
+   "lng": 79.88,
+   "nowM": 1.2,
+   "swellNowM": 0.8,
+   "directionDeg": 75,
+   "periodS": 6.1,
+   "days": [
+    {
+     "date": "2027-01-02",
+     "maxM": 1.3,
+     "swellM": 0.9,
+     "periodS": 6.4
+    },
+    {
+     "date": "2027-01-03",
+     "maxM": 1.3,
+     "swellM": 1,
+     "periodS": 6.6
+    },
+    {
+     "date": "2027-01-04",
+     "maxM": 1.1,
+     "swellM": 0.9,
+     "periodS": 6.7
+    }
+   ],
+   "peakM": 1.3,
+   "peakDate": "2027-01-02",
+   "state": "Moderate"
+  },
+  {
+   "id": "nagapattinam",
+   "name": "Nagapattinam",
+   "lat": 10.77,
+   "lng": 79.95,
+   "nowM": 0.9,
+   "swellNowM": 0.5,
+   "directionDeg": 51,
+   "periodS": 4.8,
+   "days": [
+    {
+     "date": "2027-01-02",
+     "maxM": 0.9,
+     "swellM": 0.6,
+     "periodS": 4.9
+    },
+    {
+     "date": "2027-01-03",
+     "maxM": 1,
+     "swellM": 0.6,
+     "periodS": 5.1
+    },
+    {
+     "date": "2027-01-04",
+     "maxM": 0.8,
+     "swellM": 0.5,
+     "periodS": 5
+    }
+   ],
+   "peakM": 1,
+   "peakDate": "2027-01-03",
+   "state": "Slight"
+  },
+  {
+   "id": "point-calimere",
+   "name": "Point Calimere",
+   "lat": 10.22,
+   "lng": 79.95,
+   "nowM": 0.8,
+   "swellNowM": 0.3,
+   "directionDeg": 48,
+   "periodS": 4.1,
+   "days": [
+    {
+     "date": "2027-01-02",
+     "maxM": 0.9,
+     "swellM": 0.4,
+     "periodS": 4.3
+    },
+    {
+     "date": "2027-01-03",
+     "maxM": 1,
+     "swellM": 0.4,
+     "periodS": 4.5
+    },
+    {
+     "date": "2027-01-04",
+     "maxM": 0.8,
+     "swellM": 0.4,
+     "periodS": 4.2
+    }
+   ],
+   "peakM": 1,
+   "peakDate": "2027-01-03",
+   "state": "Slight"
+  },
+  {
+   "id": "rameswaram",
+   "name": "Rameswaram (Gulf of Mannar)",
+   "lat": 9.15,
+   "lng": 79.35,
+   "nowM": 0.9,
+   "swellNowM": 0.3,
+   "directionDeg": 33,
+   "periodS": 4.7,
+   "days": [
+    {
+     "date": "2027-01-02",
+     "maxM": 0.9,
+     "swellM": 0.4,
+     "periodS": 5.9
+    },
+    {
+     "date": "2027-01-03",
+     "maxM": 0.9,
+     "swellM": 0.4,
+     "periodS": 5.5
+    },
+    {
+     "date": "2027-01-04",
+     "maxM": 0.8,
+     "swellM": 0.4,
+     "periodS": 5.9
+    }
+   ],
+   "peakM": 0.9,
+   "peakDate": "2027-01-02",
+   "state": "Slight"
+  },
+  {
+   "id": "thoothukudi",
+   "name": "Thoothukudi",
+   "lat": 8.75,
+   "lng": 78.3,
+   "nowM": 1.3,
+   "swellNowM": 0.7,
+   "directionDeg": 81,
+   "periodS": 6.1,
+   "days": [
+    {
+     "date": "2027-01-02",
+     "maxM": 1.4,
+     "swellM": 0.8,
+     "periodS": 7.3
+    },
+    {
+     "date": "2027-01-03",
+     "maxM": 1.4,
+     "swellM": 0.7,
+     "periodS": 6.7
+    },
+    {
+     "date": "2027-01-04",
+     "maxM": 1.2,
+     "swellM": 0.7,
+     "periodS": 8.5
+    }
+   ],
+   "peakM": 1.4,
+   "peakDate": "2027-01-02",
+   "state": "Moderate"
+  },
+  {
+   "id": "kanyakumari",
+   "name": "Kanyakumari",
+   "lat": 7.98,
+   "lng": 77.55,
+   "nowM": 1.5,
+   "swellNowM": 0.8,
+   "directionDeg": 85,
+   "periodS": 6.5,
+   "days": [
+    {
+     "date": "2027-01-02",
+     "maxM": 1.7,
+     "swellM": 0.9,
+     "periodS": 7.3
+    },
+    {
+     "date": "2027-01-03",
+     "maxM": 1.7,
+     "swellM": 0.8,
+     "periodS": 6.8
+    },
+    {
+     "date": "2027-01-04",
+     "maxM": 1.6,
+     "swellM": 0.7,
+     "periodS": 7.2
+    }
+   ],
+   "peakM": 1.7,
+   "peakDate": "2027-01-02",
+   "state": "Moderate"
+  },
+  {
+   "id": "colachel",
+   "name": "Colachel",
+   "lat": 8.1,
+   "lng": 77.2,
+   "nowM": 1.1,
+   "swellNowM": 0.9,
+   "directionDeg": 143,
+   "periodS": 9.4,
+   "days": [
+    {
+     "date": "2027-01-02",
+     "maxM": 1.3,
+     "swellM": 0.9,
+     "periodS": 10.2
+    },
+    {
+     "date": "2027-01-03",
+     "maxM": 1.3,
+     "swellM": 0.9,
+     "periodS": 10.1
+    },
+    {
+     "date": "2027-01-04",
+     "maxM": 1.2,
+     "swellM": 0.7,
+     "periodS": 10.1
+    }
+   ],
+   "peakM": 1.3,
+   "peakDate": "2027-01-02",
+   "state": "Moderate"
+  }
+ ],
+ "seaFetchedAt": "2027-01-02T12:52:27.979Z",
+ "firesFetchedAt": "2027-01-02T12:52:27.979Z",
+ "newsFetchedAt": "2027-01-02T12:22:30.484Z",
+ "digestDate": "2027-01-02",
+ "digestAt": "2027-01-02T01:37:22.303Z",
+ "feedback": {},
+ "feedbackRefs": {
+  "a6b69a16a9": {
+   "at": "2026-12-21T14:37:29.684Z",
+   "items": [
+    {
+     "key": "squawk:a7d2b2:7600",
+     "rule": "flight_squawk",
+     "title": "Squawk 7600 (radio failure): VAAS"
+    }
+   ]
+  },
+  "ade5a33948": {
+   "at": "2026-12-24T10:52:30.638Z",
+   "items": [
+    {
+     "key": "fire:megamalai:medium:2026-12-24",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Megamalai and Theni hills (3 in 24 h)"
+    }
+   ]
+  },
+  "447f1c8e54": {
+   "at": "2026-12-24T23:52:50.091Z",
+   "items": [
+    {
+     "key": "fire:nilgiris:medium:2026-12-24",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Nilgiris and Mudumalai (3 in 24 h)"
+    }
+   ]
+  },
+  "a20be0b651": {
+   "at": "2026-12-27T19:07:27.629Z",
+   "items": [
+    {
+     "key": "squawk:3c4acd:7700",
+     "rule": "flight_squawk",
+     "title": "Squawk 7700 (general emergency): 3c4acd"
+    }
+   ]
+  },
+  "faa1379233": {
+   "at": "2026-12-28T11:22:35.492Z",
+   "items": [
+    {
+     "key": "fire:sathyamangalam:medium:2026-12-28",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Sathyamangalam (3 in 24 h)"
+    },
+    {
+     "key": "fire:anamalai:medium:2026-12-28",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Anamalai (4 in 24 h)"
+    }
+   ]
+  },
+  "7d7b73f9a6": {
+   "at": "2026-12-29T11:22:33.984Z",
+   "items": [
+    {
+     "key": "fire:sathyamangalam:medium:2026-12-29",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Sathyamangalam (5 in 24 h)"
+    },
+    {
+     "key": "fire:anamalai:medium:2026-12-29",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Anamalai (6 in 24 h)"
+    }
+   ]
+  },
+  "26b142b0b8": {
+   "at": "2026-12-29T14:37:48.588Z",
+   "items": [
+    {
+     "key": "squawk:80145c:7600",
+     "rule": "flight_squawk",
+     "title": "Squawk 7600 (radio failure): IGO6654"
+    }
+   ]
+  },
+  "136d00974b": {
+   "at": "2026-12-29T18:37:28.159Z",
+   "items": [
+    {
+     "key": "squawk:76cccf:7600",
+     "rule": "flight_squawk",
+     "title": "Squawk 7600 (radio failure): 76cccf"
+    }
+   ]
+  },
+  "630cf5e33f": {
+   "at": "2026-12-30T11:22:30.924Z",
+   "items": [
+    {
+     "key": "fire:anamalai:medium:2026-12-30",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Anamalai (3 in 24 h)"
+    }
+   ]
+  },
+  "c4fa546028": {
+   "at": "2026-12-30T23:37:43.376Z",
+   "items": [
+    {
+     "key": "fire:sathyamangalam:medium:2026-12-30",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Sathyamangalam (3 in 24 h)"
+    }
+   ]
+  },
+  "2eb325ae30": {
+   "at": "2026-12-31T10:07:28.375Z",
+   "items": [
+    {
+     "key": "fire:megamalai:medium:2026-12-31",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Megamalai and Theni hills (3 in 24 h)"
+    }
+   ]
+  },
+  "6e9949b7ac": {
+   "at": "2027-01-01T14:22:25.493Z",
+   "items": [
+    {
+     "key": "fire:megamalai:medium:2027-01-01",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Megamalai and Theni hills (8 in 24 h)"
+    }
+   ]
+  },
+  "8309fe4ac2": {
+   "at": "2027-01-02T00:37:25.565Z",
+   "items": [
+    {
+     "key": "fire:megamalai:high:2027-01-01",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Megamalai and Theni hills (9 in 24 h)"
+    }
+   ]
+  },
+  "6d3dd45f1b": {
+   "at": "2027-01-02T10:52:24.176Z",
+   "items": [
+    {
+     "key": "fire:nilgiris:medium:2027-01-02",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Nilgiris and Mudumalai (3 in 24 h)"
+    },
+    {
+     "key": "fire:sathyamangalam:medium:2027-01-02",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Sathyamangalam (3 in 24 h)"
+    },
+    {
+     "key": "fire:megamalai:medium:2027-01-02",
+     "rule": "forest_fire",
+     "title": "Fire hotspots: Megamalai and Theni hills (3 in 24 h)"
+    }
+   ]
+  }
+ },
+ "lastBrief": "2026-W52",
+ "weeklyWeek": "2026-W52",
+ "forecastChecks": {
+  "pennaiyar-cuddalore:2026-11-28": {
+   "pointId": "pennaiyar-cuddalore",
+   "name": "Thenpennai near Cuddalore",
+   "severity": "high",
+   "issuedAt": "2026-11-21T19:07:19.820Z",
+   "peakDate": "2026-11-28",
+   "leadDays": 6,
+   "forecastPeak": 99.9,
+   "baseline": 18.1,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 90.4,
+   "checkedAt": "2026-11-29T18:37:21.011Z"
+  },
+  "pennaiyar-krishnagiri:2026-11-27": {
+   "pointId": "pennaiyar-krishnagiri",
+   "name": "Thenpennai near Krishnagiri",
+   "severity": "medium",
+   "issuedAt": "2026-11-21T14:22:24.364Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 21.4,
+   "baseline": 9,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 21.3,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "vaigai-madurai:2026-11-27": {
+   "pointId": "vaigai-madurai",
+   "name": "Vaigai at Madurai",
+   "severity": "high",
+   "issuedAt": "2026-11-21T14:22:24.364Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 58,
+   "baseline": 15.7,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 203.2,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "vaigai-dam:2026-11-27": {
+   "pointId": "vaigai-dam",
+   "name": "Vaigai below Vaigai Dam",
+   "severity": "high",
+   "issuedAt": "2026-11-21T14:22:24.364Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 26.1,
+   "baseline": 6.5,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 77.7,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "pennaiyar-cuddalore:2026-11-27": {
+   "pointId": "pennaiyar-cuddalore",
+   "name": "Thenpennai near Cuddalore",
+   "severity": "medium",
+   "issuedAt": "2026-11-20T19:07:21.435Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 60.8,
+   "baseline": 19.4,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 70.6,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "palar-vellore:2026-11-27": {
+   "pointId": "palar-vellore",
+   "name": "Palar near Vellore",
+   "severity": "high",
+   "issuedAt": "2026-11-20T19:07:21.435Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 6,
+   "forecastPeak": 35.6,
+   "baseline": 8.6,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 56.9,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "palar-vellore:2026-11-26": {
+   "pointId": "palar-vellore",
+   "name": "Palar near Vellore",
+   "severity": "medium",
+   "issuedAt": "2026-11-20T12:37:25.137Z",
+   "peakDate": "2026-11-26",
+   "leadDays": 6,
+   "forecastPeak": 19.5,
+   "baseline": 9,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 56.9,
+   "checkedAt": "2026-11-27T18:37:23.619Z"
+  },
+  "thamirabarani:2026-11-26": {
+   "pointId": "thamirabarani",
+   "name": "Thamirabarani at Tirunelveli",
+   "severity": "high",
+   "issuedAt": "2026-11-20T12:37:25.137Z",
+   "peakDate": "2026-11-26",
+   "leadDays": 6,
+   "forecastPeak": 114.1,
+   "baseline": 36.8,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 147.6,
+   "checkedAt": "2026-11-27T18:37:23.619Z"
+  },
+  "pennaiyar-krishnagiri:2026-11-29": {
+   "pointId": "pennaiyar-krishnagiri",
+   "name": "Thenpennai near Krishnagiri",
+   "severity": "high",
+   "issuedAt": "2026-11-24T12:37:19.790Z",
+   "peakDate": "2026-11-29",
+   "leadDays": 5,
+   "forecastPeak": 33.7,
+   "baseline": 8.3,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 22.7,
+   "checkedAt": "2026-11-30T18:37:24.291Z"
+  },
+  "adyar-chennai:2026-11-27": {
+   "pointId": "adyar-chennai",
+   "name": "Adyar, Chennai",
+   "severity": "medium",
+   "issuedAt": "2026-11-26T18:37:20.828Z",
+   "peakDate": "2026-11-27",
+   "leadDays": 0,
+   "forecastPeak": 24.8,
+   "baseline": 7.9,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 35.1,
+   "checkedAt": "2026-11-28T18:37:20.535Z"
+  },
+  "pennaiyar-cuddalore:2026-11-29": {
+   "pointId": "pennaiyar-cuddalore",
+   "name": "Thenpennai near Cuddalore",
+   "severity": "medium",
+   "issuedAt": "2026-11-28T18:37:20.535Z",
+   "peakDate": "2026-11-29",
+   "leadDays": 0,
+   "forecastPeak": 90.4,
+   "baseline": 26,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 90.4,
+   "checkedAt": "2026-11-30T18:37:24.291Z"
+  },
+  "vaigai-madurai:2026-11-29": {
+   "pointId": "vaigai-madurai",
+   "name": "Vaigai at Madurai",
+   "severity": "medium",
+   "issuedAt": "2026-11-28T19:07:25.687Z",
+   "peakDate": "2026-11-29",
+   "leadDays": 0,
+   "forecastPeak": 203.6,
+   "baseline": 51.3,
+   "warningLevel": null,
+   "status": "happened",
+   "observedPeak": 203.6,
+   "checkedAt": "2026-11-30T18:37:24.291Z"
+  },
+  "thamirabarani:2026-12-06": {
+   "pointId": "thamirabarani",
+   "name": "Thamirabarani at Tirunelveli",
+   "severity": "medium",
+   "issuedAt": "2026-11-30T17:07:23.246Z",
+   "peakDate": "2026-12-06",
+   "leadDays": 6,
+   "forecastPeak": 268.8,
+   "baseline": 111.6,
+   "warningLevel": null,
+   "status": "partly",
+   "observedPeak": 199.9,
+   "checkedAt": "2026-12-07T18:37:27.345Z"
+  }
+ },
+ "forecastSeeded": 1,
+ "agentUsage": {
+  "spendUsd": {},
+  "date": "2027-01-02",
+  "counts": {
+   "verify": 2,
+   "brief": 2
+  }
+ },
+ "sachetActive": {
+  "IN-1798738625088029_29": {
+   "identifier": "IN-1798738625088029_29",
+   "sender": "Maharashtra-SDMA",
+   "senderName": "",
+   "sent": "2026-12-31T17:37:05.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Festival/Fair/Temple Stampedes",
+   "urgency": "Future",
+   "severity": "Severe",
+   "certainty": "Possible",
+   "headline": "While celebrating the New Year, please follow guidelines regarding crowds, road safety, and water safety; avoid rumors and adhere to instructions from the administration. Contact: 1077 / 9321587143 - SEOC, Maharashtra.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-31T17:31:00.000Z",
+   "onset": "2026-12-31T17:38:38.000Z",
+   "expires": "2027-11-30T19:30:00.000Z",
+   "web": "",
+   "areaDesc": "17 districts of Maharashtra",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "469"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "466"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "475"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "479"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "470"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "481"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "467"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "468"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "473"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "480"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "472"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "488"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "477"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "478"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "474"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "471"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "476"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "other"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798738625088029"
+  },
+  "IN-1798740515051029_29": {
+   "identifier": "IN-1798740515051029_29",
+   "sender": "Maharashtra-SDMA",
+   "senderName": "",
+   "sent": "2026-12-31T18:08:35.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Festival/Fair/Temple Stampedes",
+   "urgency": "Future",
+   "severity": "Severe",
+   "certainty": "Possible",
+   "headline": "While celebrating the New Year, please follow guidelines regarding crowds, road safety, and water safety; avoid rumors and adhere to instructions from the administration. Contact: 1077 / 9321587143 - SEOC, Maharashtra.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2026-12-31T18:06:00.000Z",
+   "onset": "2026-12-31T18:10:17.000Z",
+   "expires": "2027-11-30T20:06:00.000Z",
+   "web": "",
+   "areaDesc": "17 districts of Maharashtra",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "493"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "491"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "492"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "486"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "487"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "500"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "499"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "665"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "490"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "496"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "498"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "484"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "497"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "494"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "485"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "489"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "495"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "other"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798740515051029"
+  },
+  "IN-1798877156902009_65": {
+   "identifier": "IN-1798877156902009_65",
+   "sender": "IMD-Dehradun",
+   "senderName": "",
+   "sent": "2027-01-02T08:05:17.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Dense Fog",
+   "urgency": "Unknown",
+   "severity": "Moderate",
+   "certainty": "Possible",
+   "headline": "[2027/01/02 13:28 ] Dense Fog is possible to occur at few places over Haridwar, Udham Singh Nagar in next 24 hours.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2027-01-02T07:58:00.000Z",
+   "onset": "2027-01-02T08:05:57.000Z",
+   "expires": "2027-01-03T07:58:00.000Z",
+   "web": "",
+   "areaDesc": "Haridwar, Udham Singh Nagar districts of Uttarakhand",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "56"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "50"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "other"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798877156902009"
+  },
+  "IN-1798879430823009_9": {
+   "identifier": "IN-1798879430823009_9",
+   "sender": "Uttarakhand-SDMA",
+   "senderName": "",
+   "sent": "2027-01-02T08:46:41.000Z",
+   "status": "Actual",
+   "msgType": "Update",
+   "scope": "Public",
+   "references": "DGRE-Chandigarh,IN-1798879430823009_102,2027-01-02T14:13:25+05:30",
+   "categories": [
+    "Met"
+   ],
+   "event": "Avalanche",
+   "urgency": "Immediate",
+   "severity": "Minor",
+   "certainty": "Unlikely",
+   "headline": "Avalanche with low danger level is likely to occur above 2900 metres over Chamoli, Pithoragarh, Rudraprayag, Uttarkashi in next 24 hours.",
+   "description": "Partly unsafe conditions.",
+   "instruction": "Valley movement with care. Avoid movement on slopes.",
+   "effective": "2027-01-02T12:00:00.000Z",
+   "onset": "2027-01-02T08:46:41.000Z",
+   "expires": "2027-01-03T12:00:00.000Z",
+   "web": "",
+   "areaDesc": "4 districts of Uttarakhand",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "54"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "57"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "53"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "47"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "flood"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879430823009"
+  },
+  "IN-1798879316055014_102": {
+   "identifier": "IN-1798879316055014_102",
+   "sender": "DGRE-Chandigarh",
+   "senderName": "",
+   "sent": "2027-01-02T08:41:27.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Avalanche",
+   "urgency": "Immediate",
+   "severity": "Minor",
+   "certainty": "Unlikely",
+   "headline": "Avalanche with low danger level is likely to occur above 2700 metres over Chamba, Kinnaur, Kullu, Lahul and Spiti in next 24 hours.",
+   "description": "Partly unsafe conditions.",
+   "instruction": "Valley movement with care. Avoid movement on slopes.",
+   "effective": "2027-01-02T12:00:00.000Z",
+   "onset": "2027-01-02T08:41:56.000Z",
+   "expires": "2027-01-03T12:00:00.000Z",
+   "web": "",
+   "areaDesc": "Chamba, Kinnaur, Kullu, Lahul and Spiti districts of Himachal Pradesh",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "21"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "16"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "20"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "19"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "flood"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879316055014"
+  },
+  "IN-1798879955947040_40": {
+   "identifier": "IN-1798879955947040_40",
+   "sender": "Ladakh-SDMA",
+   "senderName": "",
+   "sent": "2027-01-02T09:01:50.000Z",
+   "status": "Actual",
+   "msgType": "Update",
+   "scope": "Public",
+   "references": "DGRE-Chandigarh,IN-1798879955947040_102,2027-01-02T14:21:35+05:30",
+   "categories": [
+    "Met"
+   ],
+   "event": "Avalanche",
+   "urgency": "Immediate",
+   "severity": "Severe",
+   "certainty": "Likely",
+   "headline": "Avalanche with high danger level is likely to occur above 2800 metres over Kargil in next 24 hours.",
+   "description": "Highly unsafe conditions.",
+   "instruction": "Suspend all movement. Evacuate from all settlements near avalanche path.",
+   "effective": "2027-01-02T12:00:00.000Z",
+   "onset": "2027-01-02T09:01:50.000Z",
+   "expires": "2027-01-03T12:00:00.000Z",
+   "web": "",
+   "areaDesc": "Kargil district of Ladakh",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "6"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "flood"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879955947040"
+  },
+  "IN-1798879956437040_40": {
+   "identifier": "IN-1798879956437040_40",
+   "sender": "Ladakh-SDMA",
+   "senderName": "",
+   "sent": "2027-01-02T08:59:30.000Z",
+   "status": "Actual",
+   "msgType": "Update",
+   "scope": "Public",
+   "references": "DGRE-Chandigarh,IN-1798879956437040_102,2027-01-02T14:21:35+05:30",
+   "categories": [
+    "Met"
+   ],
+   "event": "Avalanche",
+   "urgency": "Immediate",
+   "severity": "Severe",
+   "certainty": "Likely",
+   "headline": "Avalanche with high danger level is likely to occur above 4200 metres over Leh Ladakh in next 24 hours.",
+   "description": "Highly unsafe conditions.",
+   "instruction": "Suspend all movement. Evacuate from all settlements near avalanche path.",
+   "effective": "2027-01-02T12:00:00.000Z",
+   "onset": "2027-01-02T08:59:30.000Z",
+   "expires": "2027-01-03T12:00:00.000Z",
+   "web": "",
+   "areaDesc": "Leh Ladakh district of Ladakh",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "9"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "flood"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879956437040"
+  },
+  "IN-1798879952614011_11": {
+   "identifier": "IN-1798879952614011_11",
+   "sender": "Jammu-and-Kashmir-SDMA",
+   "senderName": "",
+   "sent": "2027-01-02T08:59:11.000Z",
+   "status": "Actual",
+   "msgType": "Update",
+   "scope": "Public",
+   "references": "DGRE-Chandigarh,IN-1798879952614011_102,2027-01-02T14:21:35+05:30",
+   "categories": [
+    "Met"
+   ],
+   "event": "Avalanche",
+   "urgency": "Immediate",
+   "severity": "Minor",
+   "certainty": "Unlikely",
+   "headline": "Avalanche with low danger level is likely to occur above 2200 metres over Anantnag, Doda, Kishtwar, Kulgam, Poonch, Ramban in next 24 hours.",
+   "description": "Partly unsafe conditions.",
+   "instruction": "Valley movement with care. Avoid movement on slopes.",
+   "effective": "2027-01-02T12:00:00.000Z",
+   "onset": "2027-01-02T08:59:11.000Z",
+   "expires": "2027-01-03T12:00:00.000Z",
+   "web": "",
+   "areaDesc": "6 districts of Jammu and Kashmir",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "10"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "620"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "4"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "1"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "622"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "621"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "flood"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879952614011"
+  },
+  "IN-1798880333402013_58": {
+   "identifier": "IN-1798880333402013_58",
+   "sender": "IMD-Lucknow",
+   "senderName": "",
+   "sent": "2027-01-02T08:58:12.000Z",
+   "status": "Actual",
+   "msgType": "Alert",
+   "scope": "Public",
+   "references": "",
+   "categories": [
+    "Met"
+   ],
+   "event": "Dense Fog",
+   "urgency": "Future",
+   "severity": "Severe",
+   "certainty": "Possible",
+   "headline": "Dense to Very Dense Fog is possible to occur at a few places over Azamgarh, Bahraich, Ballia, Balrampur, Basti, Deoria, Gonda, Gorakhpur, Kushinagar, Maharajganj, Mau, Sant Kabir Nagar, Shravasti, Siddharth Nagar in next 24 hours.",
+   "description": "",
+   "instruction": "Please follow SDMA guidelines.",
+   "effective": "2027-01-02T09:00:00.000Z",
+   "onset": "2027-01-02T08:58:54.000Z",
+   "expires": "2027-01-03T06:00:00.000Z",
+   "web": "",
+   "areaDesc": "Azamgarh, Bahraich, Ballia, Balrampur, Basti, Deoria, Gonda, Gorakhpur, Kushinagar, Maharajganj, Mau, Sant Kabir Nagar, Shravasti, Siddharth Nagar districts of Uttar Pradesh",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "137"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "164"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "168"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "160"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "182"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "178"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "125"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "147"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "127"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "148"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "123"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "181"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "131"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "126"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "other"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798880333402013"
+  },
+  "IN-1798879954091011_11": {
+   "identifier": "IN-1798879954091011_11",
+   "sender": "Jammu-and-Kashmir-SDMA",
+   "senderName": "",
+   "sent": "2027-01-02T08:57:42.000Z",
+   "status": "Actual",
+   "msgType": "Update",
+   "scope": "Public",
+   "references": "DGRE-Chandigarh,IN-1798879954091011_102,2027-01-02T14:21:35+05:30",
+   "categories": [
+    "Met"
+   ],
+   "event": "Avalanche",
+   "urgency": "Immediate",
+   "severity": "Severe",
+   "certainty": "Likely",
+   "headline": "Avalanche with high danger level is likely to occur above 2200 metres over Bandipora, Baramulla, Ganderbal, Kupwara in next 24 hours.",
+   "description": "Highly unsafe conditions.",
+   "instruction": "Suspend all movement. Evacuate from all settlements near avalanche path.",
+   "effective": "2027-01-02T12:00:00.000Z",
+   "onset": "2027-01-02T08:57:42.000Z",
+   "expires": "2027-01-03T12:00:00.000Z",
+   "web": "",
+   "areaDesc": "4 districts of Jammu and Kashmir",
+   "polygons": [],
+   "circles": [],
+   "places": [],
+   "geocodes": [
+    {
+     "name": "LGD District Code",
+     "value": "3"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "8"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "626"
+    },
+    {
+     "name": "LGD District Code",
+     "value": "623"
+    }
+   ],
+   "locatedBy": "none",
+   "lat": null,
+   "lng": null,
+   "kinds": [
+    "flood"
+   ],
+   "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879954091011"
+  }
+ },
+ "sachetSeen": {
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798292717527036": 1798293165492,
+  "superseded:IN-1798292717527036_53": 1798293165492,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798320119498024": 1798320149529,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798320116578036": 1798320149529,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798320117084036": 1798320149529,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798325028319036": 1798325548135,
+  "superseded:IN-1798325028319036_53": 1798325548135,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798325027033024": 1798325548135,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798334445025011": 1798334549118,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798337614121024": 1798338153605,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798341768715036": 1798342662677,
+  "superseded:IN-1798341768715036_53": 1798342662677,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798341767582024": 1798342662677,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798342631375028": 1798343553256,
+  "superseded:IN-1798342631375028_57": 1798343553256,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798344498849009": 1798345349880,
+  "superseded:IN-1798344498849009_65": 1798345349880,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798347784044009": 1798348046959,
+  "superseded:IN-1798347784044009_65": 1798348046959,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798347783676009": 1798348046959,
+  "superseded:IN-1798347783676009_65": 1798348046959,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798347785502009": 1798348046959,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798354120285028": 1798354366276,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798357768102009": 1798357952726,
+  "superseded:IN-1798357768102009_102": 1798357952726,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798357609809014": 1798357952726,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798357528641014": 1798357952726,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798360602758013": 1798360649543,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798361041791013": 1798361564234,
+  "superseded:IN-1798361041791013_58": 1798361564234,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798361311118040": 1798361564234,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798361310597040": 1798361564234,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798361309201011": 1798361564234,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798361308684011": 1798361564234,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798361307635011": 1798361564234,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798361308391011": 1798361564234,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798361307346011": 1798361564234,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798361307048011": 1798361564234,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798361269493013": 1798361564234,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798360742231013": 1798361564234,
+  "superseded:IN-1798360742231013_58": 1798361564234,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798363276939039": 1798363367167,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798363275063024": 1798363367167,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798363275928024": 1798363367167,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798363275279024": 1798363367167,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798363273228036": 1798363367167,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798363273942036": 1798363367167,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798363272637036": 1798363367167,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798363272192036": 1798363367167,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798363478644036": 1798364245479,
+  "superseded:IN-1798363478644036_53": 1798364245479,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798363478000036": 1798364245479,
+  "superseded:IN-1798363478000036_53": 1798364245479,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798365305057014": 1798366049492,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798371126398009": 1798371458433,
+  "superseded:IN-1798371126398009_65": 1798371458433,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798373077138024": 1798373248258,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798373075525036": 1798373248258,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798373074643036": 1798373248258,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798372600039009": 1798373248258,
+  "superseded:IN-1798372600039009_65": 1798373248258,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798384567152028": 1798384949049,
+  "superseded:IN-1798384567152028_57": 1798384949049,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798385835783009": 1798386189813,
+  "superseded:IN-1798385835783009_65": 1798386189813,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798387414544011": 1798387654301,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798388113151011": 1798388548451,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798387605622011": 1798388548451,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798388821727024": 1798389447214,
+  "superseded:IN-1798388821727024_53": 1798389447214,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798388822981036": 1798389447214,
+  "superseded:IN-1798388822981036_53": 1798389447214,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798389444017013": 1798390352916,
+  "superseded:IN-1798389444017013_58": 1798390352916,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798391004532028": 1798391250282,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798390646464036": 1798391250282,
+  "superseded:IN-1798390646464036_53": 1798391250282,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798396528175009": 1798396657166,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798399860078013": 1798400249134,
+  "superseded:IN-1798399860078013_58": 1798400249134,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798406054655028": 1798406566854,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798407771753009": 1798408350646,
+  "superseded:IN-1798407771753009_65": 1798408350646,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798417045648028": 1798417350041,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798416916658028": 1798417350041,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798418564932009": 1798419150855,
+  "superseded:IN-1798418564932009_65": 1798419150855,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798428494151028": 1798429045497,
+  "superseded:IN-1798428494151028_57": 1798429045497,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798430726355009": 1798430847924,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798442135921009": 1798442553131,
+  "superseded:IN-1798442135921009_65": 1798442553131,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798442822354036": 1798443450811,
+  "superseded:IN-1798442822354036_53": 1798443450811,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798442824524024": 1798443450811,
+  "superseded:IN-1798442824524024_53": 1798443450811,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798442821638036": 1798443450811,
+  "superseded:IN-1798442821638036_53": 1798443450811,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798442823997024": 1798443450811,
+  "superseded:IN-1798442823997024_53": 1798443450811,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798442823581024": 1798443450811,
+  "superseded:IN-1798442823581024_53": 1798443450811,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798442821004036": 1798443450811,
+  "superseded:IN-1798442821004036_53": 1798443450811,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798442825435039": 1798443450811,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798448655024009": 1798448847341,
+  "superseded:IN-1798448655024009_65": 1798448847341,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798448725032028": 1798448847341,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798448656966009": 1798448847341,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798448655842009": 1798448847341,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798448654592009": 1798448847341,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798450380712028": 1798450655737,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798450799612028": 1798451557378,
+  "superseded:IN-1798450799612028_57": 1798451557378,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798453251208040": 1798453351331,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798453250822040": 1798453351331,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798453249531011": 1798453351331,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798453249208011": 1798453351331,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798453248508011": 1798453351331,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798452841915009": 1798453351331,
+  "superseded:IN-1798452841915009_102": 1798453351331,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798452744189014": 1798453351331,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798458420481028": 1798458772716,
+  "superseded:IN-1798458420481028_57": 1798458772716,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798459431736009": 1798459648686,
+  "superseded:IN-1798459431736009_65": 1798459648686,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798463025386013": 1798463268381,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798463024307028": 1798463268381,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798462812556028": 1798463268381,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798462775499013": 1798463268381,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798468347462013": 1798468660603,
+  "superseded:IN-1798468347462013_58": 1798468660603,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798467868328013": 1798468660603,
+  "superseded:IN-1798467868328013_58": 1798468660603,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798472858845009": 1798473151655,
+  "superseded:IN-1798472858845009_65": 1798473151655,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798472466574028": 1798473151655,
+  "superseded:IN-1798472466574028_57": 1798473151655,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798473878218013": 1798474049715,
+  "superseded:IN-1798473878218013_58": 1798474049715,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798473973103009": 1798474049715,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798474472329028": 1798474682283,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798474722866028": 1798474950596,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798476815651009": 1798477646211,
+  "superseded:IN-1798476815651009_65": 1798477646211,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798477684881013": 1798478552838,
+  "superseded:IN-1798477684881013_58": 1798478552838,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798481317071009": 1798482150729,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798483773642028": 1798483950537,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798484969903028": 1798485750854,
+  "superseded:IN-1798484969903028_57": 1798485750854,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798484928054009": 1798485750854,
+  "superseded:IN-1798484928054009_65": 1798485750854,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798484927687009": 1798485750854,
+  "superseded:IN-1798484927687009_65": 1798485750854,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798486308891013": 1798486666308,
+  "superseded:IN-1798486308891013_58": 1798486666308,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798495945581028": 1798496551205,
+  "superseded:IN-1798495945581028_57": 1798496551205,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798495919641013": 1798496551205,
+  "superseded:IN-1798495919641013_58": 1798496551205,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798498037676013": 1798498350918,
+  "superseded:IN-1798498037676013_58": 1798498350918,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798497815304009": 1798498350918,
+  "superseded:IN-1798497815304009_65": 1798498350918,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798504607425013": 1798504666584,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798507293283028": 1798507351914,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798507020491028": 1798507351914,
+  "superseded:IN-1798507020491028_57": 1798507351914,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798509866847009": 1798510050093,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798509866429009": 1798510050093,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798510215087013": 1798510951174,
+  "superseded:IN-1798510215087013_58": 1798510951174,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798517038408028": 1798517248283,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798517370691028": 1798518151302,
+  "superseded:IN-1798517370691028_57": 1798518151302,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798518140058041": 1798519047314,
+  "superseded:IN-1798518140058041_43": 1798519047314,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798518138857007": 1798519047314,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798520074963013": 1798520851994,
+  "superseded:IN-1798520074963013_58": 1798520851994,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798522453861009": 1798522659580,
+  "superseded:IN-1798522453861009_65": 1798522659580,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798522424375016": 1798522659580,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798528629274007": 1798528952574,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798528632486041": 1798528952574,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798528117356009": 1798528952574,
+  "superseded:IN-1798528117356009_65": 1798528952574,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798529530028024": 1798529845991,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798529527519036": 1798529845991,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798529526623039": 1798529845991,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798530526508008": 1798530752208,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798531272167013": 1798531660765,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798532255006009": 1798532563996,
+  "superseded:IN-1798532255006009_65": 1798532563996,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798533615417009": 1798534354394,
+  "superseded:IN-1798533615417009_65": 1798534354394,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798533614253009": 1798534354394,
+  "superseded:IN-1798533614253009_65": 1798534354394,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798533613037009": 1798534354394,
+  "superseded:IN-1798533613037009_65": 1798534354394,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798538687931009": 1798538848484,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798538273849009": 1798538848484,
+  "superseded:IN-1798538273849009_65": 1798538848484,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798539114008011": 1798539752411,
+  "superseded:IN-1798539114008011_102": 1798539752411,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798539385856013": 1798539752411,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798539114163011": 1798539752411,
+  "superseded:IN-1798539114163011_102": 1798539752411,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798539116864040": 1798539752411,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798539116498040": 1798539752411,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798540431957013": 1798540736895,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798546391056008": 1798546951355,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798550004034009": 1798550553933,
+  "superseded:IN-1798550004034009_65": 1798550553933,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798549657653009": 1798550553933,
+  "superseded:IN-1798549657653009_65": 1798550553933,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798551373213008": 1798552355582,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798552757167008": 1798553248896,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798559326476009": 1798559554399,
+  "superseded:IN-1798559326476009_65": 1798559554399,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798559509492009": 1798560448302,
+  "superseded:IN-1798559509492009_65": 1798560448302,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798561966224041": 1798562252272,
+  "superseded:IN-1798561966224041_43": 1798562252272,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798561964034007": 1798562252272,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798572339946041": 1798573047195,
+  "superseded:IN-1798572339946041_43": 1798573047195,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798572338149007": 1798573047195,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798584423048041": 1798584752167,
+  "superseded:IN-1798584423048041_43": 1798584752167,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798584420988007": 1798584752167,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798588064939036": 1798588352883,
+  "superseded:IN-1798588064939036_53": 1798588352883,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798598425483009": 1798598816114,
+  "superseded:IN-1798598425483009_65": 1798598816114,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798601293095036": 1798601847695,
+  "superseded:IN-1798601293095036_53": 1798601847695,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798605863552009": 1798606352287,
+  "superseded:IN-1798605863552009_65": 1798606352287,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798614557186036": 1798615352878,
+  "superseded:IN-1798614557186036_53": 1798615352878,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798614555606036": 1798615352878,
+  "superseded:IN-1798614555606036_53": 1798615352878,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798614559753024": 1798615352878,
+  "superseded:IN-1798614559753024_53": 1798615352878,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798614558588024": 1798615352878,
+  "superseded:IN-1798614558588024_53": 1798615352878,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798614554599039": 1798615352878,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798616679987009": 1798617164067,
+  "superseded:IN-1798616679987009_65": 1798617164067,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798616681125009": 1798617164067,
+  "superseded:IN-1798616681125009_65": 1798617164067,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798616682361009": 1798617164067,
+  "superseded:IN-1798616682361009_65": 1798617164067,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798623167409009": 1798623449510,
+  "superseded:IN-1798623167409009_102": 1798623449510,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798623084556014": 1798623449510,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798624227038013": 1798624351896,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798625508147040": 1798626148780,
+  "superseded:IN-1798625508147040_102": 1798626148780,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798625505077011": 1798626148780,
+  "superseded:IN-1798625505077011_102": 1798626148780,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798625505225011": 1798626148780,
+  "superseded:IN-1798625505225011_102": 1798626148780,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798625506363011": 1798626148780,
+  "superseded:IN-1798625506363011_102": 1798626148780,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798625507646040": 1798626148780,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798665124415036": 1798665768100,
+  "superseded:IN-1798665124415036_53": 1798665768100,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798665126018024": 1798665768100,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798665123324039": 1798665768100,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798686442663009": 1798687352876,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798703553082009": 1798704446997,
+  "superseded:IN-1798703553082009_65": 1798704446997,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798709985983009": 1798710752783,
+  "superseded:IN-1798709985983009_102": 1798710752783,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798709883734014": 1798710752783,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798712738005011": 1798713441506,
+  "superseded:IN-1798712738005011_102": 1798713441506,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798712738419011": 1798713441506,
+  "superseded:IN-1798712738419011_102": 1798713441506,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798712739112011": 1798713441506,
+  "superseded:IN-1798712739112011_102": 1798713441506,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798712741045040": 1798713441506,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798712740625040": 1798713441506,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798726118032029": 1798726951831,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798727614471029": 1798727847850,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798726967946029": 1798727847850,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798738625088029": 1798739548886,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798739872216029": 1798740446746,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798740515051029": 1798741346100,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798763706812009": 1798763849344,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798776044911009": 1798776442591,
+  "superseded:IN-1798776044911009_65": 1798776442591,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798786013883009": 1798786347352,
+  "superseded:IN-1798786013883009_65": 1798786347352,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798792488498009": 1798792643580,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798798361759011": 1798798946457,
+  "superseded:IN-1798798361759011_102": 1798798946457,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798798362955011": 1798798946457,
+  "superseded:IN-1798798362955011_102": 1798798946457,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798798363312011": 1798798946457,
+  "superseded:IN-1798798363312011_102": 1798798946457,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798798365002040": 1798798946457,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798798364631040": 1798798946457,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798801268205014": 1798801641941,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798801137418009": 1798801641941,
+  "superseded:IN-1798801137418009_102": 1798801641941,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798840136431009": 1798840346503,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798849490817016": 1798850245565,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798850924491009": 1798851147334,
+  "superseded:IN-1798850924491009_65": 1798851147334,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798877156902009": 1798877243745,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879430823009": 1798879960919,
+  "superseded:IN-1798879430823009_102": 1798879960919,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879316055014": 1798879960919,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879955947040": 1798880845960,
+  "superseded:IN-1798879955947040_102": 1798880845960,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879956437040": 1798880845960,
+  "superseded:IN-1798879956437040_102": 1798880845960,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879952614011": 1798880845960,
+  "superseded:IN-1798879952614011_102": 1798880845960,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798880333402013": 1798880845960,
+  "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798879954091011": 1798880845960,
+  "superseded:IN-1798879954091011_102": 1798880845960
+ },
+ "outbox": [],
+ "undelivered": {},
+ "sachetFailed": {},
+ "requeued": {},
+ "held": {},
+ "sachetFreshness": {
+  "lastNewAt": "2027-01-02T09:07:25.960Z",
+  "newestInFeed": "2027-01-02T10:13:49.000Z"
+ }
+}

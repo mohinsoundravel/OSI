@@ -1,0 +1,243 @@
+{
+  "schema": 1,
+  "checkedAt": "2027-01-02T07:43:50.849Z",
+  "url": "https://mohinsoundravel.github.io/OSI/",
+  "ok": true,
+  "reasons": [],
+  "boot": {
+    "bootedMs": 2180,
+    "firstFrameMs": 2113
+  },
+  "imagery": {
+    "requested": 99,
+    "loaded": 99,
+    "failed": 0,
+    "pending": 0,
+    "baseRequested": 56,
+    "baseLoaded": 56,
+    "errors": {},
+    "offlineFallback": false,
+    "ok": true
+  },
+  "header": {
+    "text": "1 alert · 11/12 sources live",
+    "live": 11,
+    "configured": 12
+  },
+  "notLive": [
+    {
+      "key": "ships",
+      "status": "stale",
+      "error": "stale: ship snapshot 68h ago"
+    }
+  ],
+  "quiet": [
+    "ships"
+  ],
+  "poller": {
+    "generatedAt": "2027-01-02T07:37:22.919Z",
+    "ageMinutes": 6,
+    "failing": [
+      {
+        "key": "ships",
+        "failures": 283,
+        "error": "getaddrinfo ENOTFOUND stream.aisstream.io"
+      }
+    ]
+  },
+  "pageErrors": [],
+  "consoleErrors": [],
+  "officeErrors": [],
+  "history": [
+    {
+      "checkedAt": "2026-12-30T16:20:17.270Z",
+      "ok": false,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "reasons": [
+        "11/12 sources live, not live: ships",
+        "poller sources failing: ships"
+      ]
+    },
+    {
+      "checkedAt": "2026-12-30T16:52:09.174Z",
+      "ok": false,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "reasons": [
+        "11/12 sources live, not live: ships",
+        "poller sources failing: ships"
+      ]
+    },
+    {
+      "checkedAt": "2026-12-30T17:17:43.868Z",
+      "ok": false,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "reasons": [
+        "11/12 sources live, not live: ships",
+        "poller sources failing: ships"
+      ]
+    },
+    {
+      "checkedAt": "2026-12-30T19:52:23.924Z",
+      "ok": false,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "reasons": [
+        "11/12 sources live, not live: ships",
+        "poller sources failing: ships"
+      ]
+    },
+    {
+      "checkedAt": "2026-12-30T20:14:21.046Z",
+      "ok": false,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "reasons": [
+        "11/12 sources live, not live: ships",
+        "poller sources failing: ships"
+      ]
+    },
+    {
+      "checkedAt": "2026-12-30T22:13:34.293Z",
+      "ok": true,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "quiet": 1,
+      "reasons": []
+    },
+    {
+      "checkedAt": "2026-12-30T22:22:07.670Z",
+      "ok": true,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "quiet": 1,
+      "reasons": []
+    },
+    {
+      "checkedAt": "2026-12-30T22:36:13.906Z",
+      "ok": true,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "quiet": 1,
+      "reasons": []
+    },
+    {
+      "checkedAt": "2026-12-31T05:21:59.136Z",
+      "ok": true,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "quiet": 1,
+      "reasons": []
+    },
+    {
+      "checkedAt": "2026-12-31T07:57:05.229Z",
+      "ok": true,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "quiet": 1,
+      "reasons": []
+    },
+    {
+      "checkedAt": "2026-12-31T15:09:15.838Z",
+      "ok": true,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "quiet": 1,
+      "reasons": []
+    },
+    {
+      "checkedAt": "2026-12-31T20:31:51.767Z",
+      "ok": true,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "quiet": 1,
+      "reasons": []
+    },
+    {
+      "checkedAt": "2026-12-31T22:47:59.774Z",
+      "ok": true,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "quiet": 1,
+      "reasons": []
+    },
+    {
+      "checkedAt": "2027-01-01T05:53:39.904Z",
+      "ok": true,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "quiet": 1,
+      "reasons": []
+    },
+    {
+      "checkedAt": "2027-01-01T08:12:43.595Z",
+      "ok": true,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "quiet": 1,
+      "reasons": []
+    },
+    {
+      "checkedAt": "2027-01-01T15:25:52.531Z",
+      "ok": true,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "quiet": 1,
+      "reasons": []
+    },
+    {
+      "checkedAt": "2027-01-01T20:51:49.748Z",
+      "ok": true,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "quiet": 1,
+      "reasons": []
+    },
+    {
+      "checkedAt": "2027-01-01T22:38:20.202Z",
+      "ok": true,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "quiet": 1,
+      "reasons": []
+    },
+    {
+      "checkedAt": "2027-01-02T05:40:15.642Z",
+      "ok": true,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "quiet": 1,
+      "reasons": []
+    },
+    {
+      "checkedAt": "2027-01-02T07:43:50.849Z",
+      "ok": true,
+      "imageryOk": true,
+      "live": 11,
+      "configured": 12,
+      "quiet": 1,
+      "reasons": []
+    }
+  ]
+}
